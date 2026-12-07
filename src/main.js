@@ -344,7 +344,7 @@ const { execFile } = require('child_process');
 const { janelaNaFrente, jogoDoExe } = require('./janela-jogo');
 // ---------- dentro do jogo: quem estÃ¡ na frente? ----------
 // 'jogo' = PoE2 ou Diablo IV na frente (casado pelo executÃ¡vel); 'app' = o prÃ³prio DropQuest; 'outro' = qualquer outro programa
-let painelSobreJogo = false;
+let painelSobreJogo = false, abertoEm = 0;
 function vigiarFoco() {
   let f = null; try { f = janelaNaFrente(); } catch {}
   if (!f) return;
@@ -356,8 +356,9 @@ function vigiarFoco() {
     if (cfg.jogo !== g) { cfg.jogo = g; salvarCfg(); }   // casa o separador com o jogo aberto
   } else if (foco === 'outro') vivo.jogoFrente = null;
   vivo.foco = foco;
-  // clicou de volta no jogo: o painel que estava por cima some
-  if (foco === 'jogo' && painelSobreJogo) esconderSobreJogo();
+  // clicou de volta no jogo (saiu do DropQuest e voltou para o jogo): o painel que estava por cima some.
+  // Logo depois de abrir (1,5 s) não esconde, para dar tempo do Windows passar o foco para o painel.
+  if (foco === 'jogo' && painelSobreJogo && vivo.foco === 'app' && Date.now() - abertoEm > 1500) esconderSobreJogo();
   if (mudou) { aplicarVisibilidade(); ajustarAtalhos(); enviar(); }
 }
 // atalhos do teclado sÃ³ valem dentro do jogo (fora dele, Ctrl+F1 etc. ficam livres para os outros programas)
@@ -373,7 +374,7 @@ function abrirSobreJogo() {
   criarPainel();
   painel.setAlwaysOnTop(true, 'screen-saver');
   painel.show(); painel.moveTop(); painel.focus();
-  painelSobreJogo = true;
+  painelSobreJogo = true; abertoEm = Date.now();
 }
 function esconderSobreJogo() {
   painelSobreJogo = false;
@@ -500,6 +501,7 @@ ipcMain.handle('speedrun', (_, m) => {
   salvarCfg(); enviar();
 });
 ipcMain.handle('controleCfg', (_, m) => { Object.assign(cfg.controle, m); salvarCfg(); enviar(); });
+ipcMain.handle('abrirSteam', () => shell.openExternal('steam://open/bigpicture'));
 ipcMain.handle('abrirLink', (_, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 
 // ---------- inÃ­cio ----------

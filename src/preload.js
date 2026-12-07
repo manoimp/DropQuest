@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('imp', {
   acharLog: () => ipcRenderer.invoke('acharLog'),
   escolherLog: () => ipcRenderer.invoke('escolherLog'),
   abrirPastaBuilds: () => ipcRenderer.invoke('abrirPastaBuilds'),
+  abrirSteam: () => ipcRenderer.invoke('abrirSteam'),
   abrirLink: url => ipcRenderer.invoke('abrirLink', url),
   posicao: p => ipcRenderer.invoke('posicao', p),
   controleAcao: a => ipcRenderer.invoke('controleAcao', a),

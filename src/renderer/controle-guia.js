@@ -19,7 +19,8 @@
   // desenho em contorno neon (vermelho do canal) com legendas puxadas por linhas, como um mapa de botões
   function desenho(e, apertados, t, esc) {
     const NEON = '#FF0037', APAG = '#5A4A46', GELO = '#F2F2F2', TINTA = '#050403', LINHA = '#8A817D';
-    const usa = new Set([8, ...ATALHOS.map(a => a.b)]);
+    const mp = { ...(window.MAPA_PADRAO || {}), ...((window.__cfgControle || {}).mapa || {}) };
+    const usa = new Set(Object.values(mp).filter(v => /^b\d+$/.test(v || '')).map(v => +v.slice(1)));
     const tr = i => apertados.has(i) ? GELO : usa.has(i) ? NEON : APAG;           // contorno
     const fd = i => apertados.has(i) ? GELO : '#0B0807';                            // miolo
     const tx = i => apertados.has(i) ? TINTA : usa.has(i) ? GELO : '#8A817D';       // texto
@@ -75,7 +76,34 @@
     </svg>`;
   }
 
+  // nome de uma entrada no controle escolhido (pela posição do mapeamento padrão) ou genérico
+  const NOMES_B = e => ({ 0: e.baixo, 1: e.dir, 2: e.esq, 3: e.cima, 4: e.lb, 5: e.rb, 6: e.lt, 7: e.rt, 8: e.mod, 9: e.menu, 10: 'LS', 11: 'RS', 12: '↑', 13: '↓', 14: '←', 15: '→', 16: e.home });
+  function rotuloEntrada(ent, e, t) {
+    if (!ent) return '—';
+    const m = /^b(\d+)$/.exec(ent); if (m) { const n = NOMES_B(e)[+m[1]]; return n ? n + ' (' + t('cBotao') + ' ' + m[1] + ')' : t('cBotao') + ' ' + m[1]; }
+    const a = /^a(\d+)([+-])$/.exec(ent); if (a) return t('cEixo') + ' ' + a[1] + ' ' + a[2];
+    return ent;
+  }
+  const ACOES_MAPA = [['mod', 'cModificador'], ['avancar', 'cAvancar'], ['voltar', 'cVoltar'], ['mapa', 'cMapa'], ['hud', 'cHud'], ['posProxima', 'cPosProx'], ['posAnterior', 'cPosAnt'], ['modo', 'cModo']];
+  function secaoMapa(E, e, t, esc) {
+    const c = E.cfg.controle || {}, mp = { ...(window.MAPA_PADRAO || {}), ...(c.mapa || {}) }, v = E.vivo.controle, cap = window.__capturando;
+    const lista = v && v.lista && v.lista.length > 1 ? `<div class="campo"><div>${t('cQual')}<div class="desc">${t('cQualDica')}</div></div><div class="abas-c">${v.lista.map(p =>
+      `<button class="aba-c ${(c.padId || v.id) === p.id ? 'on' : ''}" data-pad="${esc(p.id)}">${esc(p.id.split('(')[0].trim().slice(0, 28))}</button>`).join('')}</div></div>` : '';
+    return `<div class="mapa-c">
+      <div class="rot">${t('cSeuMapa')}</div><p class="desc">${t('cSeuMapaDica')}</p>
+      ${lista}
+      ${ACOES_MAPA.map(([k, n]) => `<div class="campo"><div>${t(n)}${k === 'mod' ? `<div class="desc">${t('cModDica')}</div>` : ''}</div>
+        <div class="linha-btn"><kbd class="${cap === k ? 'gravando' : ''}">${cap === k ? t('cAperte') : esc(rotuloEntrada(mp[k], e, t))}</kbd>
+        <button class="btn" data-mapear="${k}">${cap === k ? t('cCancelar') : t('cMapear')}</button></div></div>`).join('')}
+      <div class="linha-btn" style="margin-top:14px">
+        <button class="btn" id="c-padrao">${t('cPadrao')}</button>
+        <button class="btn" id="c-calibrar">${t('cCalibrar')}</button>
+        <button class="btn" id="c-steam">${t('cSteam')}</button></div>
+      <p class="desc" style="margin-top:10px">${t('cSteamDica')}</p></div>`;
+  }
+
   window.guiaControle = function (E, t, esc) {
+    window.__cfgControle = E.cfg.controle || {};
     const c = E.cfg.controle || {}, v = E.vivo.controle;
     const auto = v ? v.tipo : 'xbox';
     const estilo = c.estilo && c.estilo !== 'auto' ? c.estilo : auto;
@@ -88,6 +116,7 @@
       <div class="campo"><div><div>${v ? t('cConectado') : t('cNenhum')}</div><div class="desc">${v ? esc(v.id) : t('cNenhumDica')}</div></div></div>
       <div class="abas-c">${abas}</div>
       <div class="guia-c">${desenho(e, apertados, t, esc)}</div>
+      ${secaoMapa(E, e, t, esc)}
       <p class="desc">${t('cDica')}</p></div>`;
   };
 })();

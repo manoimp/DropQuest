@@ -35,12 +35,18 @@ function desenhar(forcar) {
 
   desenharAtualizacao();
   desenharSelo();
+  // mapeando: a primeira entrada nova do controle vira o botão da ação
+  if (window.__capturando && E.vivo.controle) {
+    const nova = (E.vivo.controle.entradas || []).find(x => !window.__capAntes.has(x));
+    if (nova) { const k = window.__capturando; window.__capturando = null; window.imp.controleCfg({ mapa: { ...((E.cfg.controle || {}).mapa || {}), [k]: nova } }); }
+    else window.__capAntes = new Set([...window.__capAntes].filter(x => (E.vivo.controle.entradas || []).includes(x)));
+  }
   desenharJogos();
   const nb = E.vivo.marcosNovos || 0, navC = document.querySelector('.nav[data-guia="campanha"]');
   if (navC) { let b = navC.querySelector('.sinal-nav'); if (nb && guia !== 'campanha') { if (!b) { b = document.createElement('i'); b.className = 'sinal-nav'; navC.appendChild(b); } b.textContent = nb; } else if (b) b.remove(); }
   if (nb && guia === 'campanha' && document.hasFocus()) window.imp.marcosVistos();
   const c = E.campanha;
-  const chave = JSON.stringify([E.cfg.jogo, E.parciais, E.ultimaCorrida, guia === 'ajustes' ? E.vivo.controle : 0, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
+  const chave = JSON.stringify([window.__capturando, E.cfg.jogo, E.parciais, E.ultimaCorrida, guia === 'ajustes' ? E.vivo.controle : 0, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
   if (forcar || chave !== chaveAnt) {
     chaveAnt = chave;
     const m = $('#conteudo');
@@ -239,6 +245,11 @@ function ligar() {
   on('#h-trava', () => window.imp.hud({ travado: !E.cfg.hud.travado }));
   on('#h-modo', () => window.imp.hud({ modo: E.cfg.hud.modo === 'build' ? 'campanha' : 'build' }));
   on('.mini-mapa', el => { const z = $('#zoom'); z.querySelector('img').src = el.src; z.hidden = false; });
+  on('[data-mapear]', el => { const k = el.dataset.mapear; window.__capturando = window.__capturando === k ? null : k; window.__capAntes = new Set((E.vivo.controle && E.vivo.controle.entradas) || []); desenhar(true); });
+  on('#c-padrao', () => window.imp.controleCfg({ mapa: {} }));
+  on('#c-calibrar', () => { const gp = [...navigator.getGamepads()].find(p => p && p.connected); if (gp) window.imp.controleCfg({ zero: gp.axes.map(v => Math.abs(v) < 0.5 ? Math.round(v * 100) / 100 : 0) }); });
+  on('#c-steam', () => window.imp.abrirSteam());
+  on('[data-pad]', el => window.imp.controleCfg({ padId: el.dataset.pad }));
   on('[data-estilo]', el => window.imp.controleCfg({ estilo: el.dataset.estilo }));
   on('#c-ativo', () => window.imp.controleCfg({ ativo: !(E.cfg.controle && E.cfg.controle.ativo !== false) }));
   on('[data-pos]', el => window.imp.posicao(el.dataset.pos));

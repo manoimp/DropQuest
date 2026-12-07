@@ -28,6 +28,7 @@
 - **Segure ESC no jogo.** Como no Guia do Exilado e no Exile-UI: segurar ESC abre o DropQuest por cima do jogo, sem pausar; um toque rápido continua indo para o jogo; clicar de volta no jogo esconde o painel.
 - **Progresso do ato e prêmios.** Barra do ato no HUD com os passos que dão prêmio permanente, ícones oficiais dos prêmios (passiva, espírito, resistências, gemas) e um sinal quando você conclui uma quest importante.
 - **HUD em três posições.** Esquerda, meio (faixa embaixo + mapa grande no centro) ou direita, longe do minimapa e das missões do jogo.
+- **Controle do seu jeito.** Cabo ou Bluetooth, vários controles ao mesmo tempo. Em Ajustes → Controle você mapeia cada ação apertando o botão que quiser, calibra o ponto de repouso dos eixos e abre a calibragem completa da Steam (Big Picture).
 - **Teclado e controle.** Atalhos no teclado e no controle (PS5, Xbox Series, Switch 2 Pro, 8BitDo e genéricos), com um guia desenhado dentro do app.
 - **Separadores de jogo.** Path of Exile 2 e Diablo IV (em breve) no alto do menu, com os ícones oficiais dos jogos.
 - **Português e inglês.** Troca pelas bandeirinhas, no canto do painel.
