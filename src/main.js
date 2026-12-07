@@ -149,8 +149,7 @@ function origemApp() {
   if (!app.isPackaged) return { oficial: null, repo: REPO_OFICIAL };
   try {
     const y = fs.readFileSync(path.join(process.resourcesPath, 'app-update.yml'), 'utf8');
-    const campo = k => ((y.split(/?
-/).find(l => l.startsWith(k + ':')) || '').slice(k.length + 1).trim());
+    const campo = k => ((y.split(String.fromCharCode(10)).find(l => l.startsWith(k + ':')) || '').slice(k.length + 1).trim());
     const dono = campo('owner'), repo = campo('repo');
     return { oficial: `${dono}/${repo}` === REPO_OFICIAL, repo: `${dono}/${repo}` };
   } catch { return { oficial: false, repo: '' }; }

@@ -36,6 +36,7 @@ jobs:
         run: |
           npm ci
           npm run check
+          node --check src/main.js
 
       - name: Gerar o instalador e publicar a Release
         if: steps.versao.outputs.existe == 'nao'
