@@ -66,7 +66,7 @@ class LogWatcher extends EventEmitter {
     }
     this.emit('inicial', ultimo);
     this.pos = tam;
-    this.timer = setInterval(() => this._tick(), 600);
+    this.timer = setInterval(() => this._tick(), 250);   // lê o log 4x por segundo: a troca de área aparece quase na hora
     this.emit('status', { lendo: true, caminho });
   }
 

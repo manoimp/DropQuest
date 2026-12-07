@@ -14,6 +14,11 @@ class Campanha {
     this.dados = dados;
     this.atos = dados.atos;
     this.cidades = new Set((dados.cidades || []).map(norm));
+    // cidade de cada ato (ir pelo waypoint para a cidade de outro ato já muda o ato na hora)
+    this.cidadeAto = {};
+    const CIDADES = { a1: ['Clearfell Encampment', 'Acampamento de Clearfell'], a2: ['Ardura Caravan', 'Caravana Ardura'], a3: ['Ziggurat Encampment', 'Acampamento Zigurate'], a4: ['Kingsmarch'] };
+    this.atos.forEach((a, i) => (CIDADES[a.id] || []).forEach(c => { this.cidadeAto[norm(c)] = i; }));
+    this.ultimoPasso = progresso.ultimoPasso || {};   // último passo visto em cada ato (para voltar ao ponto certo)
     this.ato = progresso.ato || 0;
     this.passo = progresso.passo || 0;
     this.feitos = new Set(progresso.feitos || []);
@@ -41,7 +46,7 @@ class Campanha {
   }
 
   progresso() {
-    return { ato: this.ato, passo: this.passo, feitos: [...this.feitos], inicio: this.inicio, temposAto: this.temposAto, marcas: this.marcas };
+    return { ato: this.ato, passo: this.passo, feitos: [...this.feitos], inicio: this.inicio, temposAto: this.temposAto, marcas: this.marcas, ultimoPasso: this.ultimoPasso };
   }
 
   ir(a, p, hora = Date.now()) {
@@ -58,6 +63,7 @@ class Campanha {
       if (!this.temposAto[novo]) this.temposAto[novo] = { ini: hora };
     }
     this.ato = a; this.passo = p;
+    this.ultimoPasso[this.atos[a].id] = p;
   }
 
   // Marcação do speedrun: o passo atual foi concluído agora. Vale quando o log mostra a próxima área (sozinho)
@@ -119,7 +125,12 @@ class Campanha {
       const t = this.temposAto[ato.id]; if (t && !t.fim) t.fim = hora; this.marcarAte(this.ato, this.passo + 1, hora); this.fimEm = hora; return 'fim';
     }
     if (this.bate(ato.passos[this.passo], nome)) return false;   // voltou à mesma área
-    if (this.cidades.has(norm(nome))) return false;              // cidade não muda o passo
+    // cidade: se for a cidade de OUTRO ato (waypoint), vai para aquele ato, no passo em que você parou nele
+    if (this.cidades.has(norm(nome))) {
+      const a = this.cidadeAto[norm(nome)];
+      if (a === undefined || a === this.ato) return false;
+      this.ir(a, this.ultimoPasso[this.atos[a].id] ?? 0, hora); return true;
+    }
     for (let j = this.passo + 1; j < Math.min(ato.passos.length, this.passo + 7); j++) {
       if (this.bate(ato.passos[j], nome)) { this.marcarAte(this.ato, j, hora); this.ir(this.ato, j, hora); return true; }
     }
@@ -128,6 +139,13 @@ class Campanha {
       for (let j = 0; j < Math.min(ps.length, 3); j++) {
         if (this.bate(ps[j], nome)) { this.marcarAte(a, j, hora); this.ir(a, j, hora); return true; }
       }
+    }
+    // waypoint para uma área de outro ato (ou um passo mais longe neste): vai direto para ela, sem marcar tempo
+    // procura primeiro no ato atual, depois nos próximos e por fim nos anteriores (nome repetido fica no ato mais provável)
+    const ordem = [...this.atos.keys()].map(i => (this.ato + i) % this.atos.length);
+    for (const a of ordem) {
+      const ps = this.atos[a].passos;
+      for (let j = 0; j < ps.length; j++) if ((a !== this.ato || j !== this.passo) && this.bate(ps[j], nome)) { this.ir(a, j, hora); return true; }
     }
     return false;
   }

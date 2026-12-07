@@ -712,6 +712,11 @@ ipcMain.handle('abrirLink', (_, url) => { if (/^https:\/\//.test(url)) shell.ope
 
 // ---------- início ----------
 app.whenReady().then(async () => {
+  // controles lidos direto (cabo e Bluetooth): as telas do app podem abrir os controles (HID) para ler os botões.
+  // Teclado e mouse o próprio Chromium bloqueia; só controle/joystick é usado. O app não envia nada ao controle.
+  const { session } = require('electron');
+  session.defaultSession.setDevicePermissionHandler(d => d.deviceType === 'hid');
+  session.defaultSession.setPermissionCheckHandler(() => true);   // as telas são só arquivos locais do próprio app
   // teste do processador de mapas: MIP_MAPAS=<pasta com PNGs do POE2WAY> grava em <pasta>/saida
   if (process.env.MIP_MAPAS) {
     const { processarMapa } = require('./mapas');

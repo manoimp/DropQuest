@@ -59,7 +59,126 @@ function slotsDe(entradas, id, padrao) {
 }
 window.botoesCfg = c => ({ ...BOTOES_PADRAO, ...((c || cfgC).botoes || {}) });   // slot → ação
 
-function lerPads() { return [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(p => p && p.connected); }
+// ---------- PlayStation (DualSense e DualShock 4) lido direto, sem depender do leitor padrão ----------
+// Por cabo o Windows entrega o controle num formato que o leitor padrão entende; por Bluetooth (e quando a Steam
+// liga o modo dela) o formato muda e o leitor padrão não lê. Aqui o app lê os dados do próprio controle (HID),
+// nos três formatos: cabo, Bluetooth simples e o modo completo que a Steam ativa. Só LÊ; nada é enviado ao controle.
+const SONY = 0x054c, MODELOS = { 0x0ce6: 'DualSense', 0x0df2: 'DualSense Edge', 0x05c4: 'DualShock 4', 0x09cc: 'DualShock 4' };
+const hidPads = new Map();
+function lerRelatorio(pad, pid, id, d) {
+  const n = d.byteLength, ds4 = pid === 0x05c4 || pid === 0x09cc;
+  let o;                                                    // [eixo LX, botões 0, botões 1, botões 2, L2, R2]
+  if (id === 0x01 && !ds4 && n >= 60) o = [0, 7, 8, 9, 4, 5];       // DualSense por cabo
+  else if (id === 0x01 && n >= 9) o = [0, 4, 5, 6, 7, 8];           // DualShock 4 por cabo / Bluetooth simples
+  else if (id === 0x31 && !ds4 && n >= 11) o = [1, 8, 9, 10, 5, 6]; // DualSense Bluetooth completo (modo da Steam)
+  else if (id === 0x11 && ds4 && n >= 11) o = [2, 6, 7, 8, 9, 10];  // DualShock 4 Bluetooth completo
+  else return;
+  const u = i => d.getUint8(i), B = (i, v) => { pad.buttons[i] = { pressed: !!v, value: v ? 1 : 0, touched: !!v }; };
+  for (let k = 0; k < 4; k++) pad.axes[k] = (u(o[0] + k) - 128) / 128;
+  const b0 = u(o[1]), b1 = u(o[2]), b2 = u(o[3]), hat = b0 & 15;
+  B(0, b0 & 0x20); B(1, b0 & 0x40); B(2, b0 & 0x10); B(3, b0 & 0x80);
+  B(4, b1 & 1); B(5, b1 & 2); B(8, b1 & 0x10); B(9, b1 & 0x20); B(10, b1 & 0x40); B(11, b1 & 0x80);
+  const l2 = u(o[4]) / 255, r2 = u(o[5]) / 255;
+  pad.buttons[6] = { pressed: l2 > 0.5 || !!(b1 & 4), value: l2, touched: l2 > 0 }; pad.buttons[7] = { pressed: r2 > 0.5 || !!(b1 & 8), value: r2, touched: r2 > 0 };
+  B(12, hat === 7 || hat === 0 || hat === 1); B(15, hat >= 1 && hat <= 3); B(13, hat >= 3 && hat <= 5); B(14, hat >= 5 && hat <= 7);
+  B(16, b2 & 1); B(17, b2 & 2);
+  pad.timestamp = performance.now();
+}
+window.__lerRelatorioPS = lerRelatorio;   // usado nos testes
+// ---------- leitura direta genérica (qualquer controle: Xbox por Bluetooth, Switch Pro, 8BitDo, genéricos) ----------
+// Lê os dados do controle pela descrição que ele mesmo informa ao Windows (botões, eixos e direcional).
+// Os botões saem na ordem do controle; o Mapeamento automático (Ajustes → Controle) diz qual é qual.
+function montarLeitor(dev) {
+  const porId = {};
+  for (const col of dev.collections || []) for (const rep of col.inputReports || []) {
+    let bit = 0; const campos = [];
+    for (const it of rep.items || []) {
+      const n = it.reportCount || 0, tam = it.reportSize || 0;
+      if (!it.isConstant) {
+        const usos = it.isRange ? Array.from({ length: n }, (_, k) => it.usageMinimum + k) : it.usages || [];
+        for (let k = 0; k < n; k++) campos.push({ bit: bit + k * tam, tam, uso: usos[Math.min(k, usos.length - 1)] >>> 0, min: it.logicalMinimum, max: it.logicalMaximum, comSinal: it.logicalMinimum < 0 });
+      }
+      bit += n * tam;
+    }
+    porId[rep.reportId || 0] = campos;
+  }
+  return porId;
+}
+function bits(d, ini, tam, comSinal) {
+  let v = 0;
+  for (let k = 0; k < tam; k++) { const b = ini + k, byte = b >> 3; if (byte < d.byteLength && (d.getUint8(byte) >> (b & 7)) & 1) v |= 1 << k; }
+  if (comSinal && tam < 32 && v & (1 << (tam - 1))) v -= 1 << tam;
+  return v;
+}
+function lerGenerico(pad, leitor, id, d) {
+  const campos = leitor[id]; if (!campos) return;
+  let eixo = 0;
+  for (const c of campos) {
+    const pag = c.uso >>> 16, u = c.uso & 0xffff, v = bits(d, c.bit, c.tam, c.comSinal);
+    if (pag === 9 && c.tam === 1) { const i = u - 1; if (i >= 0 && i < 64) { while (pad.buttons.length <= i) pad.buttons.push({ pressed: false, value: 0 }); pad.buttons[i] = { pressed: !!v, value: v ? 1 : 0 }; } }
+    else if (pag === 1 && u === 0x39) {                       // direcional (hat): vira 4 botões no fim (↑ → ↓ ←)
+      const dir = v - c.min, ok = v >= c.min && v <= c.max, base = 60;
+      while (pad.buttons.length < base + 4) pad.buttons.push({ pressed: false, value: 0 });
+      const passos = c.max - c.min + 1, ang = ok ? dir * 8 / passos : -1;
+      const on = [ok && (ang >= 7 || ang <= 1), ok && ang >= 1 && ang <= 3, ok && ang >= 3 && ang <= 5, ok && ang >= 5 && ang <= 7];
+      on.forEach((x, k) => { pad.buttons[base + k] = { pressed: x, value: x ? 1 : 0 }; });
+    }
+    else if ((pag === 1 && u >= 0x30 && u <= 0x37) || (pag === 2 && (u === 0xc4 || u === 0xc5))) {
+      pad.axes[eixo++] = c.max > c.min ? ((v - c.min) / (c.max - c.min)) * 2 - 1 : 0;
+    }
+  }
+}
+
+async function ligarHid(dev) {
+  if ([...hidPads.keys()].some(d => d === dev)) return;
+  if (!(dev.collections || []).some(c => c.usagePage === 1 && (c.usage === 5 || c.usage === 4 || c.usage === 8))) return;
+  try { if (!dev.opened) await dev.open(); } catch (e) { return; }
+  const sony = dev.vendorId === SONY && MODELOS[dev.productId];
+  const vp = 'Vendor: ' + dev.vendorId.toString(16).padStart(4, '0') + ' Product: ' + dev.productId.toString(16).padStart(4, '0');
+  const nome = sony ? MODELOS[dev.productId] : (dev.productName || 'Controle');
+  const pad = { id: `${nome} (leitura direta · ${vp})`, chave: vp.toLowerCase(), index: 90 + hidPads.size, connected: true, mapping: sony ? 'standard' : '',
+    timestamp: 0, hid: true, sony: !!sony, mudou: 0, buttons: Array.from({ length: sony ? 18 : 0 }, () => ({ pressed: false, value: 0, touched: false })), axes: [0, 0, 0, 0] };
+  const leitor = sony ? null : montarLeitor(dev);
+  let ultimo = '';
+  hidPads.set(dev, pad);
+  dev.addEventListener('inputreport', e => {
+    const assinatura = Array.from(new Uint8Array(e.data.buffer, e.data.byteOffset, Math.min(e.data.byteLength, 16))).join(',');
+    if (assinatura !== ultimo) { ultimo = assinatura; pad.mudou = performance.now(); }
+    if (sony) lerRelatorio(pad, dev.productId, e.reportId, e.data); else lerGenerico(pad, leitor, e.reportId, e.data);
+  });
+  ultimoEnvio = ''; ler();
+}
+window.__lerGenerico = (descricao, id, bytes) => { const pad = { buttons: [], axes: [] }; lerGenerico(pad, montarLeitor({ collections: descricao }), id, new DataView(new Uint8Array(bytes).buffer)); return pad; };
+if (navigator.hid) {
+  navigator.hid.getDevices().then(ds => ds.forEach(ligarHid)).catch(() => {});
+  navigator.hid.addEventListener('connect', e => ligarHid(e.device));
+  navigator.hid.addEventListener('disconnect', e => { if (hidPads.delete(e.device)) { ultimoEnvio = ''; ler(); } });
+}
+window.atualizarHid = () => navigator.hid && navigator.hid.getDevices().then(ds => ds.forEach(ligarHid)).catch(() => {});
+
+// Os controles: o leitor padrão do Windows e a leitura direta. O mesmo controle não aparece duas vezes:
+// PlayStation usa sempre a leitura direta; os outros usam o leitor padrão e passam para a leitura direta quando o
+// leitor padrão não vê o controle ou fica sem receber os botões dele (comum por Bluetooth).
+const mudancaPadrao = {};
+function lerPads() {
+  const agora = performance.now();
+  const padrao = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(p => p && p.connected);
+  for (const p of padrao) {
+    const assin = p.buttons.map(b => b.pressed ? 1 : 0).join('') + p.axes.map(a => a.toFixed(2)).join(',');
+    const m = mudancaPadrao[p.id] || (mudancaPadrao[p.id] = { assin, quando: 0 });
+    if (m.assin !== assin) { m.assin = assin; m.quando = agora; }
+  }
+  const vpDe = id => ((/Vendor: (\w{4}) Product: (\w{4})/i.exec(id) || []).slice(1).join(':')).toLowerCase();
+  const usar = [], tapados = new Set();
+  for (const h of hidPads.values()) {
+    const k = h.chave.replace('vendor: ', '').replace(' product: ', ':');
+    const gemeo = padrao.find(p => vpDe(p.id) === k);
+    // leitor padrão "mudo": o controle mexeu na leitura direta e o padrão não viu nada nos últimos 1,5 s
+    const mudo = gemeo && h.mudou && agora - h.mudou < 1500 && agora - ((mudancaPadrao[gemeo.id] || {}).quando || 0) > 1500;
+    if (h.sony || !gemeo || mudo || h.preferido) { usar.push(h); if (gemeo) tapados.add(gemeo); if (mudo) h.preferido = true; }
+  }
+  return [...padrao.filter(p => !tapados.has(p)), ...usar];
+}
 function ler() {
   if (!ativo) return;
   // Com mais de um controle ligado, usa o escolhido nos Ajustes ou, sem escolha, o último que teve um botão apertado.
@@ -77,7 +196,7 @@ function ler() {
     }
   }
   antes = agora;
-  enviarEstado({ lista: pads.map(p => ({ id: p.id, tipo: tipoDe(p.id), padrao: p.mapping === 'standard' })), id: gp.id, tipo: tipoDe(gp.id), padrao,
+  enviarEstado({ lista: pads.map(p => ({ id: p.id, tipo: tipoDe(p.id), padrao: p.mapping === 'standard', direto: !!p.hid })), id: gp.id, tipo: tipoDe(gp.id), padrao,
     temLayout: !!(cfgC.layouts || {})[gp.id], entradas: [...cruas], slots: [...agora], eixos: gp.axes.map(v => Math.round(v * 100) / 100) });
 }
 function enviarEstado(e) {
@@ -86,7 +205,7 @@ function enviarEstado(e) {
   if (k !== ultimoEnvio) { ultimoEnvio = k; window.imp.controleEstado(e); }
 }
 // botão de atualizar (↻) nos Ajustes: mede o repouso de novo, esquece o "último usado" e procura os controles outra vez
-function atualizarControles() { repouso = {}; ehHat = {}; ultimoUsado = ''; antes = new Set(); ultimoEnvio = ''; ler(); }
+function atualizarControles() { repouso = {}; ehHat = {}; ultimoUsado = ''; antes = new Set(); ultimoEnvio = ''; window.atualizarHid && window.atualizarHid(); ler(); }
 window.atualizarControles = atualizarControles;
 window.imp.aoMudar(e => {
   const c = e.cfg.controle || {};

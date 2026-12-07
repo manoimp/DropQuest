@@ -50,6 +50,18 @@ s1.voltar(); assert.strictEqual(s1.passo, 2); assert.strictEqual(s1.marcas['a1:2
 const s0 = new Campanha(dados, { cronometro: false });
 assert.strictEqual(s0.marcar(1000), 'desligado'); assert.ok(!s0.inicio);           // speedrun desligado: nada conta
 
+// waypoint: cidade de outro ato muda o ato na hora e volta para onde você parou naquele ato
+const cw = new Campanha(dados);
+cw.entrou('The Grelwood'); cw.entrou('The Red Vale'); assert.strictEqual(cw.ato, 0); assert.strictEqual(cw.passo, 2);
+assert.ok(cw.entrou('Ardura Caravan')); assert.strictEqual(cw.ato, 1); assert.strictEqual(cw.passo, 0);
+cw.entrou('Mawdun Quarry'); const p2 = cw.passo;
+assert.ok(cw.entrou('Clearfell Encampment')); assert.strictEqual(cw.ato, 0); assert.strictEqual(cw.passo, 2);
+assert.ok(cw.entrou('Caravana Ardura')); assert.strictEqual(cw.ato, 1); assert.strictEqual(cw.passo, p2);
+assert.ok(!cw.entrou('Ardura Caravan'));                    // a cidade do próprio ato não muda nada
+assert.ok(cw.entrou('Kingsmarch')); assert.strictEqual(cw.ato, 3);
+// waypoint para uma área longe (outro ato) também leva direto para ela
+assert.ok(cw.entrou('The Grelwood')); assert.strictEqual(cw.ato, 0); assert.strictEqual(cw.passo, 1);
+
 // pausar e continuar: o tempo parado não conta
 const sp = new Campanha(dados, { cronometro: true }); sp.marcar(1000);
 sp.pausar(5000); sp.continuar(9000);
