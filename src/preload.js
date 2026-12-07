@@ -24,5 +24,7 @@ contextBridge.exposeInMainWorld('imp', {
   controleEstado: e => ipcRenderer.invoke('controleEstado', e),
   speedrun: m => ipcRenderer.invoke('speedrun', m),
   controleCfg: m => ipcRenderer.invoke('controleCfg', m),
+  telaOk: () => ipcRenderer.invoke('telaOk'),
+  telaErro: m => ipcRenderer.invoke('telaErro', m),
   hudAltura: h => ipcRenderer.invoke('hudAltura', h)
 });

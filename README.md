@@ -43,7 +43,7 @@
 3. O DropQuest abre com a tela de introdução e fica na bandeja do Windows, perto do relógio. Ele acha sozinho o log do jogo na Steam (ou escolha o `Client.txt` em **Ajustes**).
 4. Jogue em **janela** ou **tela cheia sem bordas**, para o HUD aparecer por cima do jogo.
 
-Quando sair uma versão nova, o app avisa e o botão **Atualizar** (no menu ao lado) acende. Sem versão nova, ele fica travado.
+Quando sair uma versão nova, o app avisa e o botão **Atualizar** (no menu ao lado) acende. Sem versão nova, ele fica travado. Também dá para atualizar pelo menu da bandeja. Se um dia o app não conseguir abrir direito, ele percebe sozinho e baixa e instala a versão corrigida (resgate).
 
 ## Atalhos
 

@@ -15,6 +15,25 @@ const { pathToFileURL } = require('url');
 // sem versão nova, o botão fica travado. Só funciona no app instalado (não no modo de desenvolvimento).
 const appAtual = { estado: app.isPackaged ? 'nada' : 'dev', versao: '', atual: app.getVersion(), pct: 0, erro: '' };
 let updater = null;
+// ---------- resgate: o app não conseguiu abrir direito → atualiza sozinho, sem depender do painel ----------
+let resgate = false;
+function modoResgate(motivo) {
+  if (resgate || PRINT) return;
+  resgate = true;
+  console.error('[resgate] ' + motivo);
+  appAtual.erro = String(motivo).slice(0, 160);
+  if (!updater) return avisoResgate(false);
+  // procura versão nova; se houver, baixa e instala sozinho (o evento update-available cuida do download)
+  updater.checkForUpdates().then(r => { if (!r || !r.isUpdateAvailable) avisoResgate(false); }).catch(() => avisoResgate(false));
+}
+function avisoResgate(temVersao) {
+  const en = cfg && cfg.idioma === 'en';
+  if (temVersao) { if (tray) tray.displayBalloon({ title: 'DropQuest', content: en ? 'Something went wrong. Downloading the fixed version…' : 'Algo deu errado. Baixando a versão corrigida…' }); return; }
+  dialog.showMessageBox({ type: 'warning', title: 'DropQuest', buttons: [en ? 'Open download page' : 'Abrir página de download', en ? 'Close' : 'Fechar'], defaultId: 0,
+    message: en ? 'DropQuest could not open correctly.' : 'O DropQuest não conseguiu abrir direito.',
+    detail: en ? 'Download the latest version on GitHub and install it over this one. Your settings are kept.' : 'Baixe a versão mais nova no GitHub e instale por cima desta. As suas configurações ficam guardadas.' })
+    .then(r => { if (r.response === 0) shell.openExternal('https://github.com/manoimp/DropQuest/releases/latest'); });
+}
 function iniciarAtualizador() {
   if (!app.isPackaged || PRINT) return;
   try { updater = require('electron-updater').autoUpdater; } catch { return; }
@@ -24,10 +43,14 @@ function iniciarAtualizador() {
   updater.on('checking-for-update', () => { if (appAtual.estado !== 'disponivel') muda({ estado: 'verificando' }); });
   updater.on('update-available', i => {
     muda({ estado: 'disponivel', versao: i.version, erro: '' });
+    montarMenu();
+    // no resgate a atualização vai sozinha: baixa e instala sem precisar do botão do painel
+    if (resgate) { avisoResgate(true); muda({ estado: 'baixando', pct: 0 }); updater.downloadUpdate().catch(() => avisoResgate(false)); return; }
     if (tray) tray.displayBalloon({ title: 'DropQuest', content: (cfg.idioma === 'en' ? 'New version available: ' : 'Atualização disponível: ') + 'v' + i.version });
   });
   updater.on('update-not-available', () => muda({ estado: 'nada', erro: '' }));
   updater.on('download-progress', p => muda({ estado: 'baixando', pct: Math.round(p.percent || 0) }));
+  updater.autoInstallOnAppQuit = true; // se o app fechar com a versão já baixada, ela instala ao sair
   updater.on('update-downloaded', () => { muda({ estado: 'instalando' }); setTimeout(() => { app.saindo = true; updater.quitAndInstall(true, true); }, 800); });
   updater.on('error', e => muda({ estado: appAtual.estado === 'baixando' ? 'erro' : 'nada', erro: String(e && e.message || e).slice(0, 160) }));
   const conferir = () => updater.checkForUpdates().catch(() => {});
@@ -186,9 +209,12 @@ function criarPainel() {
     titleBarStyle: 'hidden', titleBarOverlay: { color: COR.fundo, symbolColor: COR.simbolo, height: 38 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
-  painel.loadFile(path.join(__dirname, 'renderer', 'painel.html'));
+  // MIP_QUEBRAR=1 (só teste): o painel quebra de propósito para conferir o resgate
+  painel.loadFile(path.join(__dirname, 'renderer', 'painel.html'), process.env.MIP_QUEBRAR ? { search: 'quebrar' } : undefined);
   // o painel não abre sozinho: só pela bandeja ou Ctrl+F2 (ou se o log do jogo não for achado)
   painel.on('focus', () => { const b = lerBuilds(); if (JSON.stringify(b) !== JSON.stringify(buildsCache)) { buildsCache = b; dadosVer++; enviar(); } });
+  painel.webContents.on('render-process-gone', (_, d) => modoResgate('tela do painel caiu: ' + d.reason));
+  painel.webContents.on('did-fail-load', (_, c, desc) => modoResgate('painel não carregou: ' + desc));
   painel.on('close', e => { if (!app.saindo) { e.preventDefault(); painel.hide(); } });
 }
 
@@ -328,6 +354,10 @@ function montarMenu() {
   const T = MENU[cfg.idioma] || MENU.pt;
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: T.abrir, click: criarPainel },
+    appAtual.estado === 'disponivel'
+      ? { label: (cfg.idioma === 'en' ? 'Update to v' : 'Atualizar para v') + appAtual.versao, click: () => baixarAtualizacao() }
+      : { label: cfg.idioma === 'en' ? 'Check for updates' : 'Procurar atualização', enabled: !!updater, click: () => updater && updater.checkForUpdates().catch(() => {}) },
+    { type: 'separator' },
     { label: cfg.hud.visivel ? T.esconder : T.mostrar, click: () => alternarHud() },
     { label: cfg.hud.travado ? T.destravar : T.travar, click: () => { cfg.hud.travado = !cfg.hud.travado; aplicarTrava(); salvarCfg(); enviar(); montarMenu(); } },
     { type: 'separator' },
@@ -351,7 +381,12 @@ function registrarAtalhos() {
 
 // ---------- pedidos das telas ----------
 ipcMain.handle('estado', () => estadoCompleto());
-ipcMain.handle('atualizarApp', () => { if (updater && appAtual.estado === 'disponivel') { appAtual.estado = 'baixando'; appAtual.pct = 0; enviar(); updater.downloadUpdate().catch(() => {}); } });
+function baixarAtualizacao() { if (updater && appAtual.estado === 'disponivel') { appAtual.estado = 'baixando'; appAtual.pct = 0; enviar(); updater.downloadUpdate().catch(() => {}); } }
+ipcMain.handle('atualizarApp', () => baixarAtualizacao());
+// as telas avisam que desenharam (ok) ou que quebraram (erro) — sem o ok em 20 s, entra o resgate
+let painelOk = false;
+ipcMain.handle('telaOk', () => { painelOk = true; });
+ipcMain.handle('telaErro', (_, msg) => { if (!painelOk) modoResgate('erro na tela: ' + msg); });
 ipcMain.handle('dados', () => pacoteDados());
 ipcMain.handle('atualizar', () => { rodarAtualizacao(true); });
 ipcMain.handle('atualizarSozinho', (_, v) => { cfg.atualizarSozinho = !!v; salvarCfg(); enviar(); });
@@ -406,6 +441,8 @@ app.whenReady().then(async () => {
     app.exit(0); return;
   }
   lerCfg();
+  iniciarAtualizador();
+  try {
   // o HUD sempre começa fechado: só abre quando o Imp aperta o comando (Ctrl+F1 ou View + ↓ no controle)
   if (!PRINT) cfg.hud.visivel = false;
   carregarDados();
@@ -414,7 +451,6 @@ app.whenReady().then(async () => {
   criarPainel(); criarHud(); criarMapaCentro();
   if (!PRINT) criarIntro();
   conferirJogo(); setInterval(conferirJogo, 4000);
-  iniciarAtualizador();
   tray = new Tray(nativeImage.createFromPath(path.join(RAIZ, 'assets', 'icone-bandeja.png')).resize({ width: 16, height: 16 }));
   tray.setToolTip('DropQuest · by Mano Imp');
   tray.on('click', criarPainel);
@@ -422,6 +458,9 @@ app.whenReady().then(async () => {
   log.iniciar(cfg.logPath);
   if (!PRINT) rodarIntro();
   salvarCfg();
+  } catch (e) { modoResgate('erro ao abrir: ' + (e && e.message || e)); if (!tray) { try { tray = new Tray(nativeImage.createFromPath(path.join(RAIZ, 'assets', 'icone-bandeja.png')).resize({ width: 16, height: 16 })); montarMenu(); } catch {} } return; }
+  // vigia: se o painel não desenhar em 20 s, entra o resgate
+  if (!PRINT) setTimeout(() => { if (!painelOk) modoResgate('o painel não carregou'); }, 20000);
   setInterval(enviar, 1000); // relógio da corrida
   const m = dados.meta, agora = Date.now();
   if (process.env.MIP_ATUALIZAR) await rodarAtualizacao(process.env.MIP_ATUALIZAR !== 'mapas');

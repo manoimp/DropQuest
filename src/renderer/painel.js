@@ -1,3 +1,4 @@
+if (location.search.includes('quebrar')) throw new Error('teste de resgate');
 // Painel principal: Campanha, Builds do canal e Ajustes (PT-BR / EN pelas bandeirinhas).
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -44,6 +45,7 @@ function desenhar(forcar) {
     ligar();
   }
   relogios();
+  if (!window.__telaOk) { window.__telaOk = true; window.imp.telaOk(); }
 }
 
 function relogios() {
