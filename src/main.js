@@ -774,6 +774,30 @@ ipcMain.handle('abrirSteam', () => shell.openExternal('steam://open/bigpicture')
 ipcMain.handle('abrirLink', (_, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 
 // ---------- início ----------
+// Faxina depois de atualizar, para a pasta do app não crescer:
+//  - o atualizador guarda os instaladores baixados (~85 MB cada) em %LOCALAPPDATA%\<nome>-updater e nunca apaga;
+//    ao abrir o app nenhum download está rodando, então tudo ali pode sair (o próximo download recria o que precisar);
+//  - quando a versão muda, o cache das telas (páginas, código e sombreadores do Chromium) da versão anterior é apagado.
+// A versão antiga do programa em si o próprio instalador já remove ao instalar a nova. Ajustes, builds e mapas ficam.
+async function faxinaAtualizacao() {
+  const pastaUpd = PRINT ? path.join(PRINT, 'updater-teste') : path.join(process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local'), require('../package.json').name + '-updater');
+  let livre = 0;
+  try {
+    for (const f of fs.readdirSync(pastaUpd)) {
+      const p = path.join(pastaUpd, f);
+      try { const st = fs.statSync(p); livre += st.isDirectory() ? tamanhoPasta(p) : st.size; fs.rmSync(p, { recursive: true, force: true }); } catch {}
+    }
+  } catch {}
+  const ver = app.getVersion();
+  if (cfg.versaoApp !== ver) {
+    const { session } = require('electron'), s = session.defaultSession;
+    await Promise.all([s.clearCache(), s.clearCodeCaches({}), s.clearStorageData({ storages: ['shadercache', 'cachestorage', 'serviceworkers'] })].map(p => p.catch(() => {})));
+    cfg.versaoApp = ver; salvarCfg();
+  }
+  if (PRINT || process.env.MIP_DEPURAR) process.stderr.write(`[faxina] ${(livre / 1048576).toFixed(1)} MB do atualizador apagados; versão ${ver}` + String.fromCharCode(10));
+}
+function tamanhoPasta(p) { let t = 0; try { for (const f of fs.readdirSync(p)) { const q = path.join(p, f), st = fs.statSync(q); t += st.isDirectory() ? tamanhoPasta(q) : st.size; } } catch {} return t; }
+
 app.whenReady().then(async () => {
   // controles lidos direto (cabo e Bluetooth): as telas do app podem abrir os controles (HID) para ler os botões.
   // Teclado e mouse o próprio Chromium bloqueia; só controle/joystick é usado. O app não envia nada ao controle.
@@ -795,6 +819,7 @@ app.whenReady().then(async () => {
     app.exit(0); return;
   }
   lerCfg();
+  await faxinaAtualizacao();
   iniciarAtualizador();
   try {
   // o HUD sempre começa fechado: só abre quando o Imp aperta o comando (Ctrl+F1 ou View + ↓ no controle)
