@@ -12,7 +12,7 @@
     generico: { nome: 'Genérico', mod: 'Select', menu: 'Start', baixo: '1', dir: '2', esq: '3', cima: '4', lb: 'L', rb: 'R', lt: 'LT', rt: 'RT', home: 'Guia', simetrico: false }
   };
   const NOMES_B = e => ({ 0: e.baixo, 1: e.dir, 2: e.esq, 3: e.cima, 4: e.lb, 5: e.rb, 6: e.lt, 7: e.rt, 8: e.mod, 9: e.menu, 10: 'LS', 11: 'RS', 12: '↑', 13: '↓', 14: '←', 15: '→', 16: e.home });
-  const ACOES = [['mod', 'cModificador'], ['avancar', 'cAvancar'], ['voltar', 'cVoltar'], ['marcar', 'cMarcar'], ['mapa', 'cMapa'], ['hud', 'cHud'], ['posProxima', 'cPosProx'], ['posAnterior', 'cPosAnt'], ['modo', 'cModo']];
+  const ACOES = [['mod', 'cModificador'], ['avancar', 'cAvancar'], ['voltar', 'cVoltar'], ['marcar', 'cMarcar'], ['girar', 'cGirar'], ['mapa', 'cMapa'], ['hud', 'cHud'], ['posProxima', 'cPosProx'], ['posAnterior', 'cPosAnt'], ['modo', 'cModo']];
   window.__ACOES_CONTROLE = ACOES;
   const GRUPOS = [['cgBotoes', [0, 1, 2, 3]], ['cgDirecional', [12, 13, 14, 15]], ['cgOmbros', [4, 5, 6, 7]], ['cgCentro', [8, 9, 16]], ['cgAnalogicos', [10, 11]]];
   // ordem do "Definir layout" da Steam

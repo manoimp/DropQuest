@@ -57,7 +57,7 @@ function desenhar(forcar) {
   const c = E.campanha;
   // Sem piscar: a tela inteira só é refeita quando o conteúdo muda, e a animação de entrada só roda ao trocar de aba.
   // Botões do controle (Ajustes) refazem só o cartão do controle. A rolagem fica onde estava.
-  const chave = JSON.stringify([!!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
+  const chave = JSON.stringify([(E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
   const chaveCtl = JSON.stringify([window.__ident && window.__ident.passo, window.__autoFim, window.__slotSel, window.__tecla, guia === 'ajustes' ? E.vivo.controle : 0]);
   const m = $('#conteudo');
   if (forcar || chave !== chaveAnt) {
@@ -114,15 +114,35 @@ function proximoIdent() {
   desenhar(true);
 }
 
+// cronômetros de treino: vários ao mesmo tempo; pausar, continuar, resetar e deletar. Zeram ao abrir o app.
+const tempoTreino = (t, E) => t.acumulado + (t.desde ? E.agora - t.desde : 0);
+function cronometros() {
+  const c = E.campanha, sr = E.cfg.speedrun && E.cfg.speedrun.ativo, tr = E.treinos || [];
+  const bt = (acao, id, ico, dica, cls = '') => `<button class="btn cr-b ${cls}" data-treino="${acao}" data-id="${id ?? ''}" title="${dica}">${ico}</button>`;
+  const corrida = sr ? `<div class="cr-l"><span class="cr-n">${t('crCorrida')}</span><b class="cr-t" id="cr-corrida">—</b>
+      ${c.inicio ? (c.pausa ? bt('corrida-continuar', '', '▶', t('crContinuar')) : bt('corrida-pausar', '', '❚❚', t('crPausar'))) : `<span class="desc">${t('crEsperando')}</span>`}
+      ${bt('corrida-resetar', '', '↺', t('crResetar'))}</div>` : '';
+  const linhas = tr.map(x => `<div class="cr-l"><span class="cr-n">${esc(x.nome)}</span><b class="cr-t" data-cr="${x.id}">—</b>
+      ${x.desde ? bt('pausar', x.id, '❚❚', t('crPausar')) : bt('continuar', x.id, '▶', t('crContinuar'))}
+      ${bt('resetar', x.id, '↺', t('crResetar'))}${bt('deletar', x.id, '✕', t('crDeletar'), 'cr-del')}</div>`).join('');
+  return `<div class="cartao cronos"><div class="cr-topo"><div class="rot">${t('crTit')}</div>
+      <button class="btn" data-treino="adicionar">＋ ${t('crAdicionar')}</button></div>
+    ${corrida}${linhas}${!corrida && !linhas ? `<p class="desc">${t('crVazio')}</p>` : ''}
+    <p class="desc cr-dica">${t('crDica')}</p></div>`;
+}
+
 function relogios() {
+  const rc = $('#cr-corrida'), c0 = E.campanha;
+  if (rc) rc.textContent = c0.inicio ? tempo((c0.pausa || E.agora) - c0.inicio) : '—';
+  document.querySelectorAll('[data-cr]').forEach(el => { const x = (E.treinos || []).find(t => t.id === +el.dataset.cr); if (x) el.textContent = tempo(tempoTreino(x, E)); });
   const c = E.campanha, a = E.atos[c.ato], tt = c.temposAto[a.id];
   const r = $('#rel-corrida'), ra = $('#rel-ato');
   if (r) {
-    r.textContent = c.inicio ? tempo(E.agora - c.inicio) : '—';
-    const ref = E.cfg.speedrun && E.cfg.speedrun.ativo ? refAtual(E) : null, tot = c.inicio ? E.agora - c.inicio : null;
+    r.textContent = c.inicio ? tempo((c.pausa || E.agora) - c.inicio) : '—';
+    const ref = E.cfg.speedrun && E.cfg.speedrun.ativo ? refAtual(E) : null, tot = c.inicio ? (c.pausa || E.agora) - c.inicio : null;
     r.className = 'val' + (ref != null && tot != null ? (tot <= ref ? ' sr-verde' : ' sr-vermelho') : '');
   }
-  if (ra) ra.textContent = tt ? tempo((tt.fim || E.agora) - tt.ini) : '—';
+  if (ra) ra.textContent = tt ? tempo((tt.fim || E.campanha.pausa || E.agora) - tt.ini) : '—';
 }
 
 const nome2 = p => { const o = outroP(p); return esc(nomeP(p)) + (o ? ` <span class="en">${esc(o)}</span>` : ''); };
@@ -156,6 +176,7 @@ function telaCampanha() {
       : `<div><div class="rot">${t('progresso')}</div><div class="val">${Math.round(c.feitos.length / nPassos * 100)}%</div></div>
       <div><div class="rot">${t('srTit')}</div><div class="val peq desligado">${t('srDesligado')}</div></div>`}
     </div>
+    ${cronometros()}
     ${tabelaSR()}
     <div class="atos">${E.atos.map((a, i) => `<button class="ato ${i === ia ? 'ver' : ''} ${i === c.ato ? 'aqui' : ''} ${i < c.ato ? 'completo' : ''}" data-ato="${i}">${esc(rotA(a))}</button>`).join('')}</div>
     <div class="grade">
@@ -165,7 +186,7 @@ function telaCampanha() {
         <div class="area">${esc(nomeP(atual))}</div>${outro ? `<div class="en">${esc(outro)}</div>` : ''}
         ${etapasP(atual).length ? `<ol class="etapas">${etapasP(atual).map(x => `<li>${marcar(x)}</li>`).join('')}</ol>` : `<p class="txt">${esc(textoP(atual))}</p>`}
         ${prA ? `<dl><dt>${t('premio')}</dt><dd class="premio">${iconesPremio(prA, '../../')}${esc(prA)}</dd></dl>` : ''}
-        ${mapaP(atual, E) ? `<div class="bloco"><div class="rot">${t('mapa')}</div><img class="mini-mapa ${mapaP(atual, E).pronto ? '' : 'neutro'}" src="${esc(mapaP(atual, E).src)}" alt="${esc(atual.en)}" loading="lazy"><div class="legenda">${[['Waypoint', t('icMarco')], ['Entrance', t('icSaida')]].map(([k, n]) => `<span><img class="ic" src="../../assets/icones-jogo/${k}.webp" alt="">${n}</span>`).join('')}<span><b class="ic-x">✕</b>${t('icEntrada')}</span></div><div class="desc">${t('mapaDica')}</div></div>` : ''}
+        ${mapaP(atual, E) ? `<div class="bloco"><div class="rot">${t('mapa')}</div><div class="mapa-giro-c">${htmlMapa(mapaP(atual, E), E, 'mini-mapa')}${mapaP(atual, E).contorno ? `<div class="giro-btns"><button class="bj-g" data-girar="esq" title="${t('girarEsq')}">⟲</button><button class="bj-g" data-girar="dir" title="${t('girarDir')}">⟳</button><button class="bj-g" data-girar="espelho" title="${t('espelhar')}">⇋</button></div>` : ''}</div><div class="legenda">${[['Waypoint', t('icMarco')], ['Entrance', t('icSaida')]].map(([k, n]) => `<span><img class="ic" src="../../assets/icones-jogo/${k}.webp" alt="">${n}</span>`).join('')}<span><b class="ic-x">✕</b>${t('icEntrada')}</span></div><div class="desc">${t('mapaDica')}</div></div>` : ''}
         ${fichaChefes(atual)}
         ${fichaArea(atual)}
         ${notasP(atual).length ? `<div class="bloco"><div class="rot">${t('dicas')}</div><ul class="notas">${notasP(atual).map(x => `<li>${marcar(x)}</li>`).join('')}</ul></div>` : ''}
@@ -243,7 +264,7 @@ function telaBuilds() {
 function telaAjustes() {
   const h = E.cfg.hud, at = E.cfg.atalhos;
   const chave = (id, on) => `<button class="chave ${on ? 'on' : ''}" id="${id}" aria-pressed="${on}"></button>`;
-  const nomes = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), layout: t('aLayout'), posicao: t('aPosicao'), modo: t('aModo') };
+  const nomes = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), girar: t('aGirar'), layout: t('aLayout'), posicao: t('aPosicao'), modo: t('aModo') };
   const fonte = window.L === 'en' ? (E.fonteEn || E.fonte) : E.fonte;
   return `<section><h1>${t('navAjustes')}</h1>
     <div class="secao cartao"><h2>${t('logJogo')}</h2>
@@ -307,7 +328,9 @@ function ligar() {
   on('#h-sojogo', () => window.imp.hud({ soJogo: !(E.cfg.hud.soJogo !== false) }));
   on('#h-trava', () => window.imp.hud({ travado: !E.cfg.hud.travado }));
   on('#h-modo', () => window.imp.hud({ modo: E.cfg.hud.modo === 'build' ? 'campanha' : 'build' }));
-  on('.mini-mapa', el => { const z = $('#zoom'); z.querySelector('img').src = el.src; z.hidden = false; });
+  on('.mini-mapa', el => { const z = $('#zoom'); z.innerHTML = el.outerHTML.replace('mini-mapa', 'zoom-mapa'); z.hidden = false; });
+  on('[data-treino]', el => window.imp.treino(el.dataset.treino, el.dataset.id ? +el.dataset.id : undefined));
+  on('[data-girar]', el => window.imp.girar(el.dataset.girar, chaveMapa((mapaP(E.campanha.atual, E) || {}).src || '')));
   on('#c-auto', () => {
     const v = E.vivo.controle; if (!v) return;
     window.__autoFim = false; window.__ident = { passo: 0, pad: v.id, lay: {}, antes: new Set(v.entradas || []) }; desenhar(true);

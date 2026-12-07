@@ -75,9 +75,9 @@ const ARQ_CFG = () => path.join(app.getPath('userData'), 'config.json');
 const PASTA_BUILDS = () => path.join(app.getPath('userData'), 'builds');
 const PADRAO = {
   logPath: '', idioma: 'pt', jogo: 'poe2', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, speedrun: { ativo: false, ref: null }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', modo: 'campanha', mapa: false },
-  mapaCentro: { fixo: true, opacidade: 1, x: null, y: null, w: null, h: null },
+  mapaCentro: { fixo: true, opacidade: 1, x: null, y: null, w: null, h: null }, giros: {},
   buildAtiva: '', progresso: {}, atalhos: {
-    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', layout: 'Ctrl+F5', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7'
+    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', layout: 'Ctrl+F5', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', girar: 'Ctrl+F8'
   }
 };
 let cfg = PADRAO;
@@ -120,10 +120,11 @@ function carregarDados() {
   for (const [nome, a] of Object.entries(dados.areas)) dados.porId[a.id] = nome;
   buildsCache = lerBuilds(); dadosVer++;
   dados.contorno = fs.existsSync(path.join(PASTA_DADOS(), 'mapas', CONTORNO, 'pronto'));
+  carregarNomes();
 }
 // mapas no estilo "só contorno" (linha neon, fundo transparente): feitos a partir dos mapas já processados,
 // uma vez só, numa pasta própria. Enquanto não terminam, o app mostra os mapas normais.
-const CONTORNO = 'contorno-v2';      // v2: nomes reescritos com a Poppins em placa branca
+const CONTORNO = 'contorno-v3';      // v3: base sem os nomes; os nomes viram blocos por cima, desenhados pela janela
 let fazendoContorno = false;
 async function prepararContornos() {
   if (fazendoContorno || PRINT && !process.env.MIP_CONTORNO) return;
@@ -131,66 +132,81 @@ async function prepararContornos() {
   if (!fs.existsSync(pm) || fs.existsSync(path.join(pc, 'pronto'))) return;
   fazendoContorno = true;
   try {
-    const { prepararMapa, escreverNomes, larguraTexto } = require('./mapas');
+    const { prepararMapa, larguraTexto } = require('./mapas');
     const { dicionario, acharNome, lerImagens } = require('./nomes-mapa');
+    // nomes de cada mapa lidos e revisados à mão (exatamente como estão escritos); mapa novo cai na leitura automática
+    const revisados = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'nomes-mapas.json'), 'utf8'));
     fs.mkdirSync(pc, { recursive: true });
-    for (const velho of ['contorno-v1']) fs.rmSync(path.join(pm, velho), { recursive: true, force: true });
+    for (const velho of ['contorno-v1', 'contorno-v2']) fs.rmSync(path.join(pm, velho), { recursive: true, force: true });
     const tmp = path.join(app.getPath('temp'), 'dropquest-ocr');
     fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
-    // 1) base de cada mapa (contorno, ícones, seletinhos) e os recortes dos nomes
-    const mapas = [];
+    const nomes = {}, novos = [];
     for (const f of fs.readdirSync(pm).filter(f => f.endsWith('.png'))) {
       if (vivo.jogo) throw new Error('jogo aberto');                 // o jogo abriu no meio: para e continua depois
-      const r = await prepararMapa(fs.readFileSync(path.join(pm, f)));
-      r.placas.forEach((p, k) => {
-        p.arqs = {};
-        for (const v of ['preto', 'inv', 'cinza']) { p.arqs[v] = path.join(tmp, f.replace('.png', '') + '-' + k + '-' + v + '.png'); fs.writeFileSync(p.arqs[v], Buffer.from(p.ocr[v].split(',')[1], 'base64')); }
-        delete p.ocr;
-      });
-      mapas.push({ f, ...r });
-    }
-    // 2) uma leitura só (OCR do Windows) para todos os nomes, corrigida pela lista de nomes conhecidos
-    const lidos = await lerImagens(mapas.flatMap(m => m.placas.flatMap(p => Object.values(p.arqs))), tmp, path.join(__dirname, 'ocr-mapa.ps1'));
-    const lista = dicionario(dados);
-    for (const m of mapas) {
-      for (const p of m.placas) {
-        // a melhor leitura entre os três recortes
-        let nome = '', nota = 0, linhas = [];
-        for (const arq of Object.values(p.arqs)) {
-          const ls = lidos[arq] || []; if (!ls.length) continue;
-          const r = acharNome(ls.map(l => l.texto).join(' '), lista);
-          if (r.nota > nota) { nota = r.nota; nome = r.nome; linhas = ls; }
-        }
-        p.lido = linhas.map(l => l.texto).join(' ') + ' (' + nota.toFixed(2) + ')';
-        // confiança mínima: leitura curta (poucas letras) precisa bater mais, para não trocar um nome por outro
-        const letrasLidas = linhas.map(l => l.texto).join('').replace(/[^A-Za-z]/g, '').length;
-        if (nota < (letrasLidas < 8 ? 0.74 : 0.63)) continue;
-        // abaixo de 0,75, a primeira letra (sem "The") tem que bater, para não trocar um nome desconhecido por outro
-        const inicial = t => (String(t).replace(/^\W*t\s*h\s*e\b\W*/i, '').match(/[A-Za-z]/) || [''])[0].toLowerCase();
-        if (nota < 0.75 && inicial(linhas.map(l => l.texto).join(' ')) !== inicial(nome)) continue;
-        const palavras = nome.split(' ');
-        const nLinhas = Math.max(p.linhas || 1, linhas.length);
-        if (nLinhas > 1 && palavras.length > 1) {
-          // mesma quebra de linha do mapa: a divisão com a proporção de larguras mais parecida com a das linhas lidas
-          const alvo = linhas.length > 1 ? (linhas[0].x1 - linhas[0].x0) / Math.max(1, linhas[1].x1 - linhas[1].x0) : 1;
-          let melhor = null;
-          for (let i = 1; i < palavras.length; i++) {
-            const a = palavras.slice(0, i).join(' '), b = palavras.slice(i).join(' ');
-            const d = Math.abs(await larguraTexto(a, 40) / await larguraTexto(b, 40) - alvo);
-            if (!melhor || d < melhor.d) melhor = { d, partes: [a, b] };
-          }
-          p.partes = melhor.partes;
-        } else p.partes = [nome];
+      const k = f.replace('.png', ''), bytes = fs.readFileSync(path.join(pm, f)), rev = revisados[k];
+      if (rev) {
+        const r = await prepararMapa(bytes, rev.nomes.map(n => n.caixa));
+        fs.writeFileSync(path.join(pc, f), Buffer.from(r.base.split(',')[1], 'base64'));
+        nomes[k] = { tamanho: [r.largura, r.altura], nomes: rev.nomes };
+      } else {
+        const r = await prepararMapa(bytes);
+        r.placas.forEach((p, i) => {
+          p.arqs = {};
+          for (const v of ['preto', 'inv', 'cinza']) { p.arqs[v] = path.join(tmp, k + '-' + i + '-' + v + '.png'); fs.writeFileSync(p.arqs[v], Buffer.from(p.ocr[v].split(',')[1], 'base64')); }
+          delete p.ocr; delete p.pixel;
+        });
+        novos.push({ f, k, bytes, ...r });
       }
-      fs.writeFileSync(path.join(pc, m.f), await escreverNomes(m.base, m.placas));
-      if (PRINT) process.stderr.write('[nomes] ' + m.f + ' ' + JSON.stringify(m.placas.map(p => (p.partes ? p.partes.join(' / ') : '(original)') + ' <- ' + p.lido)) + String.fromCharCode(10));
     }
+    // mapas novos: uma leitura só (OCR do Windows), corrigida pela lista de nomes da campanha
+    if (novos.length) {
+      const lidos = await lerImagens(novos.flatMap(m => m.placas.flatMap(p => Object.values(p.arqs))), tmp, path.join(__dirname, 'ocr-mapa.ps1'));
+      const lista = dicionario(dados);
+      const inicial = t => (String(t).replace(/^\W*t\s*h\s*e\b\W*/i, '').match(/[A-Za-z]/) || [''])[0].toLowerCase();
+      for (const m of novos) {
+        const achados = [];
+        for (const p of m.placas) {
+          let nome = '', nota = 0, linhas = [];
+          for (const arq of Object.values(p.arqs)) {
+            const ls = lidos[arq] || []; if (!ls.length) continue;
+            const r = acharNome(ls.map(l => l.texto).join(' '), lista);
+            if (r.nota > nota) { nota = r.nota; nome = r.nome; linhas = ls; }
+          }
+          const letrasLidas = linhas.map(l => l.texto).join('').replace(/[^A-Za-z]/g, '').length;
+          if (nota < (letrasLidas < 8 ? 0.74 : 0.63)) continue;
+          if (nota < 0.75 && inicial(linhas.map(l => l.texto).join(' ')) !== inicial(nome)) continue;
+          const palavras = nome.split(' '), nLinhas = Math.max(p.linhas || 1, linhas.length);
+          let texto = nome;
+          if (nLinhas > 1 && palavras.length > 1) {
+            const alvo = linhas.length > 1 ? (linhas[0].x1 - linhas[0].x0) / Math.max(1, linhas[1].x1 - linhas[1].x0) : 1;
+            let melhor = null;
+            for (let i = 1; i < palavras.length; i++) {
+              const a = palavras.slice(0, i).join(' '), b = palavras.slice(i).join(' ');
+              const d = Math.abs(await larguraTexto(a, 40) / await larguraTexto(b, 40) - alvo);
+              if (!melhor || d < melhor.d) melhor = { d, texto: a + '\n' + b };
+            }
+            texto = melhor.texto;
+          }
+          achados.push({ texto, caixa: [p.x0, p.y0, p.x1, p.y1], alinhar: 'e' });
+        }
+        // só os nomes confirmados são tampados; o resto fica como está no mapa
+        const r = await prepararMapa(m.bytes, achados.map(a => a.caixa));
+        fs.writeFileSync(path.join(pc, m.f), Buffer.from(r.base.split(',')[1], 'base64'));
+        nomes[m.k] = { tamanho: [r.largura, r.altura], nomes: achados, automatico: true };
+        if (PRINT) process.stderr.write('[novo] ' + m.f + ' ' + JSON.stringify(achados.map(a => a.texto)) + String.fromCharCode(10));
+      }
+    }
+    fs.writeFileSync(path.join(pc, 'nomes.json'), JSON.stringify(nomes));
     fs.writeFileSync(path.join(pc, 'pronto'), String(Date.now()));
     fs.rmSync(tmp, { recursive: true, force: true });
     fecharTrabalhador();
-    dados.contorno = true; dadosVer++; enviar();
+    carregarNomes(); dados.contorno = true; dadosVer++; enviar();
   } catch (e) { process.stderr.write('contorno: ' + e.message + String.fromCharCode(10)); if (String(e.message).includes('jogo aberto')) pesadaPendente = true; }
   fazendoContorno = false;
+}
+// nomes (blocos) de cada mapa, para as janelas desenharem por cima
+function carregarNomes() {
+  try { dados.nomesMapas = JSON.parse(fs.readFileSync(path.join(PASTA_DADOS(), 'mapas', CONTORNO, 'nomes.json'), 'utf8')); } catch { dados.nomesMapas = {}; }
 }
 const atual = { rodando: false, etapa: '', feito: 0, total: 0, nome: '', erro: '' };
 async function rodarAtualizacao(poe2db) {
@@ -268,15 +284,15 @@ function origemApp() {
 const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
-    vivo, cfg: { jogo: cfg.jogo, idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapaCentro: cfg.mapaCentro },
-    parciais: campanha.parciais(), ultimaCorrida,
+    vivo, cfg: { jogo: cfg.jogo, idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapaCentro: cfg.mapaCentro, giros: cfg.giros },
+    parciais: campanha.parciais(), ultimaCorrida, treinos,
     campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
   };
 }
 // a parte grande (atos, áreas, chefes, builds) só vai para as telas quando muda
 function pacoteDados() {
   const c = dados.campanha;
-  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, contorno: dados.contorno ? 'mapas/' + CONTORNO + '/' : '', meta: dados.meta, builds: buildsCache, pastaBuilds: PASTA_BUILDS() };
+  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, contorno: dados.contorno ? 'mapas/' + CONTORNO + '/' : '', nomesMapas: dados.contorno ? dados.nomesMapas : {}, meta: dados.meta, builds: buildsCache, pastaBuilds: PASTA_BUILDS() };
 }
 // quest importante concluída (passiva, espírito, resistência, vida, mana): vira um sinal no HUD e no menu
 const PREMIO_IMPORTANTE = /passiva|passive skill point|esp[ií]rito|spirit|resist|vida m[aá]xima|maximum life|mana m[aá]xima|maximum mana/i;
@@ -359,6 +375,7 @@ function acaoControle(a) {
   if (cfg.controle.ativo === false) return;
   if (a === 'avancar') campanha.avancar();
   else if (a === 'marcar') campanha.marcar();
+  else if (a === 'girar') return girarMapa('dir');
   else if (a === 'voltar') campanha.voltar();
   else if (a === 'mapa') { cfg.hud.mapa = !cfg.hud.mapa; atualizarMapaCentro(); }
   else if (a === 'hud') return alternarHud();
@@ -555,6 +572,7 @@ function registrarAtalhos() {
     avancar: () => { campanha.avancar(); salvarCfg(); enviar(); },
     voltar: () => { campanha.voltar(); salvarCfg(); enviar(); },
     marcar: () => { campanha.marcar(); salvarCfg(); enviar(); },
+    girar: () => girarMapa('dir'),
     layout: () => { cfg.hud.mapa = !cfg.hud.mapa; atualizarMapaCentro(); salvarCfg(); enviar(); },
     posicao: () => escolherPosicao({ esquerda: 'meio', meio: 'direita', direita: 'esquerda' }[cfg.hud.posicao] || 'esquerda'),
     modo: () => { cfg.hud.modo = cfg.hud.modo === 'campanha' ? 'build' : 'campanha'; salvarCfg(); enviar(); }
@@ -637,6 +655,32 @@ ipcMain.handle('janela', (_, qual, acao, valor) => {
 });
 ipcMain.handle('pausarAtalhos', (_, v) => { if (v) { globalShortcut.unregisterAll(); atalhosLigados = null; } else ajustarAtalhos(); });
 ipcMain.handle('marcar', () => { campanha.marcar(); salvarCfg(); enviar(); });
+// ---------- cronômetros de treino ----------
+// Ficam só na memória: zeram sempre que o app abre ou atualiza. Vários ao mesmo tempo, cada um com pausar/continuar/resetar/deletar.
+let treinos = [], proxTreino = 1;
+ipcMain.handle('treino', (_, acao, id) => {
+  const agora = Date.now(), t = treinos.find(x => x.id === id);
+  if (acao === 'adicionar') treinos.push({ id: proxTreino, nome: 'Treino ' + proxTreino++, acumulado: 0, desde: agora });
+  else if (acao === 'corrida-pausar') campanha.pausar(agora);
+  else if (acao === 'corrida-continuar') campanha.continuar(agora);
+  else if (acao === 'corrida-resetar') campanha.ligarCronometro(cfg.speedrun.ativo);
+  else if (t && acao === 'pausar' && t.desde) { t.acumulado += agora - t.desde; t.desde = null; }
+  else if (t && acao === 'continuar' && !t.desde) t.desde = agora;
+  else if (t && acao === 'resetar') { t.acumulado = 0; t.desde = t.desde ? agora : null; }
+  else if (t && acao === 'deletar') treinos = treinos.filter(x => x !== t);
+  salvarCfg(); enviar();
+});
+// girar o mapa de 45° em 45° (ou espelhar); cada área guarda o seu giro
+function chaveMapaAtual() { const p = campanha.estado().atual; return p && p.mapa ? path.basename(p.mapa).replace(/\.png$/i, '') : ''; }
+function girarMapa(acao, chave) {
+  chave = chave || chaveMapaAtual(); if (!chave) return;
+  cfg.giros = cfg.giros || {};
+  const g = cfg.giros[chave] || { g: 0, e: false };
+  if (acao === 'dir') g.g = (g.g + 1) % 8; else if (acao === 'esq') g.g = (g.g + 7) % 8; else if (acao === 'espelho') g.e = !g.e;
+  if (acao === 'zerar' || (!g.g && !g.e)) delete cfg.giros[chave]; else cfg.giros[chave] = g;
+  salvarCfg(); enviar();
+}
+ipcMain.handle('girar', (_, acao, chave) => girarMapa(acao, chave));
 ipcMain.handle('hud', (_, mudanca) => {
   Object.assign(cfg.hud, mudanca);
   if ('mapa' in mudanca || 'soJogo' in mudanca) aplicarVisibilidade();
@@ -689,6 +733,7 @@ app.whenReady().then(async () => {
   if (!PRINT) cfg.hud.visivel = false;
   carregarDados();
   campanha = new Campanha(dados.campanha, { ...cfg.progresso, cronometro: cfg.speedrun.ativo });
+  campanha.ligarCronometro(cfg.speedrun.ativo);   // a corrida e os cronômetros de treino sempre começam zerados ao abrir o app
   if (!cfg.logPath || !fs.existsSync(cfg.logPath)) cfg.logPath = acharLog();
   criarPainel(); criarHud(); criarMapaCentro();
   if (!PRINT) criarIntro();
@@ -706,7 +751,7 @@ app.whenReady().then(async () => {
   // vigia: se o painel não desenhar em 20 s, entra o resgate
   if (!PRINT) setTimeout(() => { if (!painelOk) modoResgate('o painel não carregou'); }, 20000);
   // relógio da corrida: só precisa de 1 s com o speedrun ligado e a corrida começada
-  let tique = 0; setInterval(() => { if ((cfg.speedrun.ativo && campanha.inicio) || ++tique % 5 === 0) enviar(); }, 1000);
+  let tique = 0; setInterval(() => { if ((cfg.speedrun.ativo && campanha.inicio && !campanha.pausa) || treinos.some(t => t.desde) || ++tique % 5 === 0) enviar(); }, 1000);
   const m = dados.meta, agora = Date.now();
   if (process.env.MIP_ATUALIZAR) await rodarAtualizacao(process.env.MIP_ATUALIZAR !== 'mapas');
   if (PRINT) await tirarPrints();

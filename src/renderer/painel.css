@@ -323,3 +323,20 @@ kbd.gravando{border-color:var(--acento);color:var(--acento);animation:pisca 1s s
 .cmd-g,.cmd{min-width:0}
 .sel-c{min-width:0;width:100%}
 main{overflow-x:hidden}
+
+.zoom .zoom-mapa{width:min(92vw,calc(88vh * 1.4));max-height:92vh;--mvmin:13px}
+.zoom img.zoom-mapa{width:auto;max-width:92%;max-height:92%}
+.mapa-giro-c{position:relative}
+.giro-btns{position:absolute;top:6px;right:6px;display:flex;gap:3px}
+.bj-g{width:28px;height:28px;display:grid;place-items:center;font-size:15px;color:var(--texto2);background:rgba(11,8,7,.88);border:1px solid var(--linha2)}
+.bj-g:hover{color:var(--gelo);border-color:var(--vermelho)}
+
+/* cronômetros de treino */
+.cronos{margin:-6px 0 22px}
+.cr-topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cr-l{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--linha)}
+.cr-n{flex:1;color:var(--texto)}
+.cr-t{font-family:var(--titulo);font-weight:400;font-size:26px;line-height:1;color:var(--gelo);min-width:92px;text-align:right;font-variant-numeric:tabular-nums}
+.cr-b{width:34px;height:30px;padding:0;display:grid;place-items:center;font-size:12px}
+.cr-del:hover{background:var(--vermelho);border-color:var(--vermelho);color:#fff}
+.cr-dica{margin-top:6px}

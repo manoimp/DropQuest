@@ -24,8 +24,14 @@ function desenhar(src, neutro, contorno) {
 async function receber(e) {
   if (!D || D.ver !== e.dadosVer) D = await window.imp.dados();
   const E = { ...e, ...D }, m = mapaP(E.campanha.atual, E), src = m ? m.src : '';
-  if (src === ultimo) return;
-  ultimo = src;
+  const vivo = m && m.contorno && (E.nomesMapas || {})[chaveMapa(src)];
+  const k = JSON.stringify([src, vivo ? (E.cfg.giros || {})[chaveMapa(src)] : 0, D.ver]);
+  if (k === ultimo) return;
+  ultimo = k;
+  const caixaV = document.getElementById('vivo');
+  // mapa em contorno com os nomes por cima (blocos): desenhado pela janela, gira de 45° em 45°
+  if (vivo) { tela.style.visibility = 'hidden'; caixaV.innerHTML = htmlMapa(m, E, 'mapa-c'); caixaV.hidden = false; return; }
+  caixaV.hidden = true; caixaV.innerHTML = '';
   if (src) desenhar(src, !m.pronto, m.contorno); else tela.style.visibility = 'hidden';
 }
 window.imp.aoMudar(receber);

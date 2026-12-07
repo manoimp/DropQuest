@@ -174,7 +174,8 @@
     const o = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) o[i] = fora[i] ? 0 : 1; return o;
   }
 
-  async function prepararMapa(fonte) {
+  // caixasDadas: posições dos nomes já conhecidas (lista revisada à mão); sem elas, o app procura os nomes sozinho
+  async function prepararMapa(fonte, caixasDadas) {
     const img = new Image(); img.src = fonte; await img.decode();
     const W = img.naturalWidth, H = img.naturalHeight, N = W * H;
     const c0 = document.createElement('canvas'); c0.width = W; c0.height = H;
@@ -249,6 +250,7 @@
     for (let i = placas.length - 1; i >= 0; i--) if (!placas[i]) placas.splice(i, 1);
     const bloq = new Uint8Array(N);
     const bloquear = (x0, y0, x1, y1, px_, py_) => { for (let y = Math.max(0, y0 - py_); y < Math.min(H, y1 + py_); y++) for (let x = Math.max(0, x0 - px_); x < Math.min(W, x1 + px_); x++) bloq[y * W + x] = 1; };
+    if (caixasDadas) { placas.length = 0; for (const c of caixasDadas) placas.push({ x0: c[0], y0: c[1], x1: c[2], y1: c[3] }); }
     for (const p of placas) bloquear(p.x0, p.y0, p.x1, p.y1, 10, 8);
     // seletinhos de letra: quadrado cinza com uma letra branca dentro
     const quadM = new Uint8Array(N); for (let i = 0; i < N; i++) quadM[i] = cinza[i] | branco[i];
@@ -291,7 +293,7 @@
       const xb = big.getContext('2d'); xb.fillStyle = fundo; xb.fillRect(0, 0, big.width, big.height);
       xb.imageSmoothingQuality = 'high'; xb.drawImage(cc, 60, 60, cc.width * 3, cc.height * 3); return big.toDataURL('image/png');
     };
-    const recortes = placas.map(p => {
+    const recortes = (caixasDadas ? [] : placas).map(p => {
       const rx0 = Math.max(0, p.x0 - 8), ry0 = Math.max(0, p.y0 - 5), rw = Math.min(W, p.x1 + 8) - rx0, rh = Math.min(H, p.y1 + 5) - ry0;
       let mn = 255, mx = 0;
       for (let y = 0; y < rh; y++) for (let xx = 0; xx < rw; xx++) { const l = L[(ry0 + y) * W + rx0 + xx]; if (l < mn) mn = l; if (l > mx) mx = l; }
@@ -322,7 +324,8 @@
       }
       return { ocr: versoes, pixel: versoes.pixel, x: rx0, y: ry0 };
     });
-    return { base: c.toDataURL('image/png'), placas: placas.map((p, k) => ({ ...p, ...recortes[k] })) };
+    if (caixasDadas) return { base: c.toDataURL('image/png'), placas: [], largura: W, altura: H };
+    return { base: c.toDataURL('image/png'), largura: W, altura: H, placas: placas.map((p, k) => ({ ...p, ...recortes[k] })) };
   }
 
   // escreve os nomes com a Poppins (preto numa placa branca); nome não reconhecido fica como estava no mapa

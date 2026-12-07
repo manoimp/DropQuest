@@ -33,5 +33,7 @@ contextBridge.exposeInMainWorld('imp', {
   janela: (qual, acao, valor) => ipcRenderer.invoke('janela', qual, acao, valor),
   atalho: (k, acc) => ipcRenderer.invoke('atalho', k, acc),
   pausarAtalhos: v => ipcRenderer.invoke('pausarAtalhos', v),
-  marcar: () => ipcRenderer.invoke('marcar')
+  marcar: () => ipcRenderer.invoke('marcar'),
+  girar: (acao, chave) => ipcRenderer.invoke('girar', acao, chave),
+  treino: (acao, id) => ipcRenderer.invoke('treino', acao, id)
 });

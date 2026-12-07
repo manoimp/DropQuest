@@ -51,11 +51,15 @@ html,body{background:transparent;overflow:hidden;user-select:none}
 .sinal .ip{width:28px;height:28px;margin:0}
 .troca{animation:entra .3s var(--ease) both}
 .sinal.visto{animation:none}
+.treinos-h{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--texto2)}
+.treinos-h b{font-variant-numeric:tabular-nums;color:var(--gelo)}
+.treinos-h .pausado{opacity:.5}
 </style>
 </head>
 <body data-papel="hud" data-janela="hud">
 <div class="hud" id="hud"></div>
 <script src="i18n.js"></script>
+<script src="mapa-vivo.js"></script>
 <script src="hud.js"></script>
 <script src="controle.js"></script>
 <script src="barra-janela.js"></script>

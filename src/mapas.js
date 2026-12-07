@@ -19,10 +19,10 @@ async function processarMapa(bytes) {
 }
 
 // estilo só contorno (neon): 1) base + nomes encontrados (com recortes para o OCR); 2) nomes escritos com a Poppins
-async function prepararMapa(bytes) {
+async function prepararMapa(bytes, caixas) {
   const w = await janela();
   const url = 'data:image/png;base64,' + Buffer.from(bytes).toString('base64');
-  return w.webContents.executeJavaScript(`prepararMapa(${JSON.stringify(url)})`);
+  return w.webContents.executeJavaScript(`prepararMapa(${JSON.stringify(url)}, ${JSON.stringify(caixas || null)})`);
 }
 async function escreverNomes(base, placas) {
   const w = await janela();

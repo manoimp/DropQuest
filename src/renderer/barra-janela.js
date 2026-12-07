@@ -15,6 +15,8 @@
   const barra = document.createElement('div');
   barra.className = 'barra-j';
   barra.innerHTML = `${QUAL === 'hud' ? `<button class="bj" data-q="voltar" title="">◀</button><button class="bj" data-q="avancar" title="">▶</button><button class="bj marcar" data-q="marcar" title="">⚑</button><span class="bj-sep"></span>` : ''}
+    <button class="bj giro" data-g="esq">⟲</button><button class="bj giro" data-g="dir">⟳</button><button class="bj giro" data-g="espelho">⇋</button>
+    <span class="bj-esp"></span>
     <button class="bj" data-a="pin">${ICO.pin}</button>
     <input class="bj-op" type="range" min="0.3" max="1" step="0.02">
     <button class="bj" data-a="ajustes">${ICO.eng}</button>
@@ -25,8 +27,8 @@
   let E = null, tSome = null, sobreBarra = false;
 
   const T = {
-    pt: { voltar: 'Voltar a quest', avancar: 'Avançar a quest', marcar: 'Marcar quest concluída (speedrun)', iniciar: 'Iniciar a corrida do speedrun (a primeira marcação começa o tempo)', pin: 'PIN: travar no lugar (o clique passa para o jogo)', pinOff: 'PIN ligado: clique para soltar e poder arrastar', op: 'Opacidade (liga com o PIN)', ajustes: 'Configurações desta janela', fechar: 'Fechar esta janela', canto: 'Arraste para mudar o tamanho' },
-    en: { voltar: 'Previous quest', avancar: 'Next quest', marcar: 'Mark quest done (speedrun)', iniciar: 'Start the speedrun (the first mark starts the clock)', pin: 'PIN: lock in place (clicks go to the game)', pinOff: 'PIN on: click to unlock and drag', op: 'Opacity (on with the PIN)', ajustes: 'Settings for this window', fechar: 'Close this window', canto: 'Drag to resize' }
+    pt: { voltar: 'Voltar a quest', avancar: 'Avançar a quest', marcar: 'Marcar quest concluída (speedrun)', iniciar: 'Iniciar a corrida do speedrun (a primeira marcação começa o tempo)', pin: 'PIN: travar no lugar (o clique passa para o jogo)', pinOff: 'PIN ligado: clique para soltar e poder arrastar', op: 'Opacidade (liga com o PIN)', ajustes: 'Configurações desta janela', fechar: 'Fechar esta janela', canto: 'Arraste para mudar o tamanho', g_esq: 'Girar o mapa 45° para a esquerda', g_dir: 'Girar o mapa 45° para a direita', g_espelho: 'Espelhar o mapa' },
+    en: { voltar: 'Previous quest', avancar: 'Next quest', marcar: 'Mark quest done (speedrun)', iniciar: 'Start the speedrun (the first mark starts the clock)', pin: 'PIN: lock in place (clicks go to the game)', pinOff: 'PIN on: click to unlock and drag', op: 'Opacity (on with the PIN)', ajustes: 'Settings for this window', fechar: 'Close this window', canto: 'Drag to resize', g_esq: 'Rotate the map 45° left', g_dir: 'Rotate the map 45° right', g_espelho: 'Mirror the map' }
   };
   function aplicar() {
     if (!E) return;
@@ -43,6 +45,10 @@
     barra.querySelector('[data-a="ajustes"]').title = tx.ajustes;
     barra.querySelector('[data-a="fechar"]').title = tx.fechar;
     canto.title = tx.canto;
+    // girar: só aparece quando há um mapa em contorno à mostra nesta janela
+    const comMapa = QUAL === 'mapa' ? !!E.cfg.hud.mapa : !!(E.cfg.hud.mapa && E.cfg.hud.posicao !== 'meio');
+    barra.querySelectorAll('.giro').forEach(b => { b.hidden = !comMapa; b.title = tx['g_' + b.dataset.g]; });
+    document.body.classList.toggle('oculta', QUAL === 'hud' && !E.cfg.hud.visivel);
   }
   window.imp.aoMudar(e => { E = e; aplicar(); });
   window.imp.estado().then(e => { E = e; aplicar(); });
@@ -64,6 +70,7 @@
     if (b.dataset.q === 'voltar') window.imp.voltar();
     else if (b.dataset.q === 'avancar') window.imp.avancar();
     else if (b.dataset.q === 'marcar') window.imp.marcar();
+    else if (b.dataset.g) window.imp.girar(b.dataset.g);
     else if (b.dataset.a === 'ajustes') window.imp.janela(QUAL, 'ajustes', QUAL === 'mapa' ? 'sec-hud' : 'sec-hud');
     else if (b.dataset.a) window.imp.janela(QUAL, b.dataset.a);
   });
