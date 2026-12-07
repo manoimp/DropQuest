@@ -31,7 +31,8 @@
 - **Controle do seu jeito, igual à Steam.** Cabo, receptor sem fio ou Bluetooth. Em Ajustes → Controle você vê os controles conectados (o que está em uso fica aceso, com o botão ↻ para atualizar sem fechar o app), escolhe o que cada botão faz e usa o **Mapeamento automático** (como o Definir layout da Steam: cada botão acende no desenho e você aperta o mesmo), que faz funcionar também os controles fora do padrão.
 - **Teclas do seu jeito.** Em Ajustes → Atalhos cada atalho pode ser trocado: clique em Alterar e aperte a combinação.
 - **Janelinhas no jogo.** O HUD e o mapa central têm uma barrinha que aparece com o mouse: ◀ ▶ para voltar e avançar a quest, PIN para travar no lugar, opacidade, engrenagem para abrir os Ajustes daquela janela e fechar. Com o PIN solto, arraste e mude o tamanho pelo canto.
-- **Mapas só com contorno.** O mapa da área aparece só com a linha em vermelho neon, sem fundo, por cima do jogo.
+- **Mapas só com contorno.** O mapa da área aparece só com a linha em vermelho neon, sem fundo, por cima do jogo. Os nomes escritos no mapa são lidos com o leitor de texto do próprio Windows, conferidos com a lista de áreas e chefes da campanha e reescritos na fonte do app, em preto numa placa branca. Nome que não dá para confirmar fica como no mapa original.
+- **Leve com o jogo aberto.** Sem gancho de teclado ou mouse: o app só lê o arquivo de log. Baixar dados e preparar mapas só acontece com o jogo fechado.
 - **Speedrun opcional.** O cronômetro só conta quando ligado; cada quest ganha uma marcação de tempo sozinha (quando o log mostra a próxima área) ou pelo atalho de Marcar quest concluída.
 - **Teclado e controle.** Atalhos no teclado e no controle (PS5, Xbox Series, Switch 2 Pro, 8BitDo e genéricos), com um guia desenhado dentro do app.
 - **Separadores de jogo.** Path of Exile 2 e Diablo IV (em breve) no alto do menu, com os ícones oficiais dos jogos.

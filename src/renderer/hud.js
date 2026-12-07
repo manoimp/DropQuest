@@ -13,6 +13,7 @@ new ResizeObserver(() => window.medir()).observe(caixa);
 
 // speedrun: tempo total da corrida comparado com a referência do ato atual (verde abaixo, vermelho acima)
 function srConteudo(E) {
+  if (!E.campanha.inicio) return `<span class="sr-r">${window.L === 'en' ? 'Speedrun on · press Mark to start' : 'Speedrun ligado · aperte Marcar para começar'}${E.cfg.atalhos.marcar ? ' (' + esc(E.cfg.atalhos.marcar) + ')' : ''}</span>`;
   const c = E.campanha, total = c.inicio ? E.agora - c.inicio : null, ref = refAtual(E);
   const cls = total != null && ref != null ? (total <= ref ? 'sr-verde' : 'sr-vermelho') : '';
   return `<b class="sr-t ${cls}">${tempoSR(total)}</b>${ref != null && total != null ? `<span class="sr-d ${cls}">${difSR(total - ref)}</span><span class="sr-r">ref ${tempoSR(ref)}</span>` : ''}`;

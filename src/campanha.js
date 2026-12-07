@@ -58,13 +58,16 @@ class Campanha {
       if (!this.temposAto[novo]) this.temposAto[novo] = { ini: hora };
     }
     this.ato = a; this.passo = p;
-    if (!this.inicio && this.cronometro) { this.inicio = hora; this.temposAto[this.atos[a].id] = this.temposAto[this.atos[a].id] || { ini: hora }; }
   }
 
   // Marcação do speedrun: o passo atual foi concluído agora. Vale quando o log mostra a próxima área (sozinho)
   // ou quando o jogador aperta o atalho de marcar. Guarda o tempo do passo e vai para o próximo.
+  // O cronômetro só começa numa ação de registro do jogador: a primeira marcação inicia a corrida
+  // (no passo atual, sem avançar). Depois disso as marcações seguem sozinhas pelo log ou pelo atalho.
   marcar(hora = Date.now()) {
-    if (this.cronometro && this.inicio) this.marcas[this.chave(this.ato, this.passo)] = hora - this.inicio;
+    if (!this.cronometro) return 'desligado';
+    if (!this.inicio) { this.inicio = hora; this.temposAto[this.atos[this.ato].id] = { ini: hora }; return 'inicio'; }
+    this.marcas[this.chave(this.ato, this.passo)] = hora - this.inicio;
     const ato = this.atos[this.ato];
     if (this.passo < ato.passos.length - 1) this.ir(this.ato, this.passo + 1, hora);
     else if (this.ato < this.atos.length - 1) this.ir(this.ato + 1, 0, hora);
@@ -73,7 +76,6 @@ class Campanha {
   ligarCronometro(v, hora = Date.now()) {
     this.cronometro = !!v;
     this.inicio = null; this.temposAto = {}; this.marcas = {};
-    if (v && (this.ato || this.passo)) { this.inicio = hora; this.temposAto[this.atos[this.ato].id] = { ini: hora }; }
   }
 
   avancar() {
@@ -107,8 +109,6 @@ class Campanha {
       if (!this.inicio) return false;
       const t = this.temposAto[ato.id]; if (t && !t.fim) t.fim = hora; this.marcarAte(this.ato, this.passo + 1, hora); this.fimEm = hora; return 'fim';
     }
-    // primeira área da corrida (personagem novo): começa o relógio
-    if (!this.inicio && this.ato === 0 && this.passo === 0 && this.bate(ato.passos[0], nome)) { this.ir(0, 0, hora); return true; }
     if (this.bate(ato.passos[this.passo], nome)) return false;   // voltou à mesma área
     if (this.cidades.has(norm(nome))) return false;              // cidade não muda o passo
     for (let j = this.passo + 1; j < Math.min(ato.passos.length, this.passo + 7); j++) {

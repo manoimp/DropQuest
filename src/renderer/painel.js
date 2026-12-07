@@ -170,7 +170,7 @@ function telaCampanha() {
         ${fichaArea(atual)}
         ${notasP(atual).length ? `<div class="bloco"><div class="rot">${t('dicas')}</div><ul class="notas">${notasP(atual).map(x => `<li>${marcar(x)}</li>`).join('')}</ul></div>` : ''}
         ${prox ? `<div class="depois"><span class="rot">${t('depois')}</span><br>${esc(nomeP(prox))}</div>` : ''}
-        <div class="linha-btn"><button class="btn" id="voltar">${t('voltar')}</button><button class="btn prim" id="avancar">${t('avancar')}</button>${E.cfg.speedrun && E.cfg.speedrun.ativo ? `<button class="btn" data-quest="marcar" title="${esc(E.cfg.atalhos.marcar || '')}">${t('marcarQuest')}</button>` : ''}</div>
+        <div class="linha-btn"><button class="btn" id="voltar">${t('voltar')}</button><button class="btn prim" id="avancar">${t('avancar')}</button>${E.cfg.speedrun && E.cfg.speedrun.ativo ? `<button class="btn" data-quest="marcar" title="${esc(E.cfg.atalhos.marcar || '')}">${E.campanha.inicio ? t('marcarQuest') : t('iniciarCorrida')}</button>` : ''}</div>
         <p class="dica">${t('dicaPasso')}</p>
       </aside>
     </div></section>`;

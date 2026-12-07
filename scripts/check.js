@@ -25,8 +25,8 @@ assert.strictEqual(n.nivel, 12); assert.strictEqual(n.classe, 'Mercenary');
 
 // campanha: avança pelas áreas, ignora cidade, aceita PT, trata área repetida
 const c = new Campanha(dados);
-assert.ok(c.entrou('Clearfell'));
-assert.strictEqual(c.passo, 0); assert.ok(c.inicio);
+assert.ok(!c.entrou('Clearfell')); assert.strictEqual(c.passo, 0);   // primeira área: sem mudar de passo
+assert.ok(!c.inicio);                                                 // e o tempo NÃO começa sozinho
 assert.ok(!c.entrou('Clearfell Encampment'));
 assert.ok(c.entrou('The Grelwood')); assert.strictEqual(c.passo, 1);
 assert.ok(c.entrou('O Vale Vermelho')); assert.strictEqual(c.passo, 2);
@@ -35,12 +35,23 @@ c.entrou('Mausoleum of the Praetor'); assert.strictEqual(c.passo, 5);
 c.entrou('Cemetery of the Eternals'); assert.strictEqual(c.passo, 6);
 assert.ok(!c.entrou('Hideout Aleatório'));
 c.ir(0, 14); assert.ok(c.entrou('Vastiri Outskirts')); assert.strictEqual(c.ato, 1);
-assert.ok(c.temposAto.a1.fim && c.temposAto.a2.ini);
 c.voltar(); assert.strictEqual(c.ato, 0); assert.strictEqual(c.passo, 14);
 assert.strictEqual(c.feitos.size, 14);
+assert.ok(!c.inicio && !Object.keys(c.marcas).length);              // sem registro do jogador, nada de tempo
+
+// speedrun: só começa na primeira marcação; depois marca sozinho pelo log e pelo atalho
+const s1 = new Campanha(dados, { cronometro: true });
+s1.entrou('Clearfell', 1000); s1.entrou('The Grelwood', 2000);
+assert.ok(!s1.inicio);
+assert.strictEqual(s1.marcar(3000), 'inicio'); assert.strictEqual(s1.inicio, 3000); assert.strictEqual(s1.passo, 1);
+s1.entrou('The Red Vale', 5000); assert.strictEqual(s1.marcas['a1:1'], 2000);   // marcação automática pelo log
+s1.marcar(6000); assert.strictEqual(s1.marcas['a1:2'], 3000); assert.strictEqual(s1.passo, 3);   // pelo atalho
+s1.voltar(); assert.strictEqual(s1.passo, 2); assert.strictEqual(s1.marcas['a1:2'], 3000);       // seta só corrige
+const s0 = new Campanha(dados, { cronometro: false });
+assert.strictEqual(s0.marcar(1000), 'desligado'); assert.ok(!s0.inicio);           // speedrun desligado: nada conta
 
 // fim da campanha: no último passo, entrar em Oriath encerra a corrida
-const cf = new Campanha(dados); cf.entrou('Clearfell', 1000);
+const cf = new Campanha(dados, { cronometro: true }); cf.marcar(1000);
 const ua = dados.atos.length - 1; cf.ir(ua, dados.atos[ua].passos.length - 1, 5000);
 assert.strictEqual(cf.entrou('Oriath', 9000), 'fim');
 assert.ok(cf.parciais()[dados.atos[ua].id] === 8000);

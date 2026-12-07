@@ -82,7 +82,8 @@ const PADRAO = {
 };
 let cfg = PADRAO;
 function lerCfg() {
-  try { const c = JSON.parse(fs.readFileSync(ARQ_CFG(), 'utf8')); cfg = { ...PADRAO, ...c, hud: { ...PADRAO.hud, ...c.hud }, atalhos: { ...PADRAO.atalhos, ...c.atalhos }, controle: { ...PADRAO.controle, ...c.controle }, speedrun: { ...PADRAO.speedrun, ...c.speedrun }, mapaCentro: { ...PADRAO.mapaCentro, ...c.mapaCentro } }; migrarControle(); }
+  try { const c = JSON.parse(fs.readFileSync(ARQ_CFG(), 'utf8')); cfg = { ...PADRAO, ...c, hud: { ...PADRAO.hud, ...c.hud }, atalhos: { ...PADRAO.atalhos, ...c.atalhos }, controle: { ...PADRAO.controle, ...c.controle }, speedrun: { ...PADRAO.speedrun, ...c.speedrun }, mapaCentro: { ...PADRAO.mapaCentro, ...c.mapaCentro } }; migrarControle();
+    if (!cfg.speedrun.regraRegistro) { cfg.speedrun.regraRegistro = true; if (cfg.progresso) { cfg.progresso.inicio = null; cfg.progresso.temposAto = {}; cfg.progresso.marcas = {}; } } }
   catch { cfg = JSON.parse(JSON.stringify(PADRAO)); }
 }
 // mapeamento antigo (ação -> entrada crua) vira o layout da Steam: a entrada gravada para cada ação passa
@@ -122,7 +123,7 @@ function carregarDados() {
 }
 // mapas no estilo "só contorno" (linha neon, fundo transparente): feitos a partir dos mapas já processados,
 // uma vez só, numa pasta própria. Enquanto não terminam, o app mostra os mapas normais.
-const CONTORNO = 'contorno-v1';
+const CONTORNO = 'contorno-v2';      // v2: nomes reescritos com a Poppins em placa branca
 let fazendoContorno = false;
 async function prepararContornos() {
   if (fazendoContorno || PRINT && !process.env.MIP_CONTORNO) return;
@@ -130,16 +131,65 @@ async function prepararContornos() {
   if (!fs.existsSync(pm) || fs.existsSync(path.join(pc, 'pronto'))) return;
   fazendoContorno = true;
   try {
-    const { contornarMapa } = require('./mapas');
+    const { prepararMapa, escreverNomes, larguraTexto } = require('./mapas');
+    const { dicionario, acharNome, lerImagens } = require('./nomes-mapa');
     fs.mkdirSync(pc, { recursive: true });
+    for (const velho of ['contorno-v1']) fs.rmSync(path.join(pm, velho), { recursive: true, force: true });
+    const tmp = path.join(app.getPath('temp'), 'dropquest-ocr');
+    fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
+    // 1) base de cada mapa (contorno, ícones, seletinhos) e os recortes dos nomes
+    const mapas = [];
     for (const f of fs.readdirSync(pm).filter(f => f.endsWith('.png'))) {
-      const destino = path.join(pc, f);
-      if (!fs.existsSync(destino)) fs.writeFileSync(destino, await contornarMapa(fs.readFileSync(path.join(pm, f))));
+      if (vivo.jogo) throw new Error('jogo aberto');                 // o jogo abriu no meio: para e continua depois
+      const r = await prepararMapa(fs.readFileSync(path.join(pm, f)));
+      r.placas.forEach((p, k) => {
+        p.arqs = {};
+        for (const v of ['preto', 'inv', 'cinza']) { p.arqs[v] = path.join(tmp, f.replace('.png', '') + '-' + k + '-' + v + '.png'); fs.writeFileSync(p.arqs[v], Buffer.from(p.ocr[v].split(',')[1], 'base64')); }
+        delete p.ocr;
+      });
+      mapas.push({ f, ...r });
+    }
+    // 2) uma leitura só (OCR do Windows) para todos os nomes, corrigida pela lista de nomes conhecidos
+    const lidos = await lerImagens(mapas.flatMap(m => m.placas.flatMap(p => Object.values(p.arqs))), tmp, path.join(__dirname, 'ocr-mapa.ps1'));
+    const lista = dicionario(dados);
+    for (const m of mapas) {
+      for (const p of m.placas) {
+        // a melhor leitura entre os três recortes
+        let nome = '', nota = 0, linhas = [];
+        for (const arq of Object.values(p.arqs)) {
+          const ls = lidos[arq] || []; if (!ls.length) continue;
+          const r = acharNome(ls.map(l => l.texto).join(' '), lista);
+          if (r.nota > nota) { nota = r.nota; nome = r.nome; linhas = ls; }
+        }
+        p.lido = linhas.map(l => l.texto).join(' ') + ' (' + nota.toFixed(2) + ')';
+        // confiança mínima: leitura curta (poucas letras) precisa bater mais, para não trocar um nome por outro
+        const letrasLidas = linhas.map(l => l.texto).join('').replace(/[^A-Za-z]/g, '').length;
+        if (nota < (letrasLidas < 8 ? 0.74 : 0.63)) continue;
+        // abaixo de 0,75, a primeira letra (sem "The") tem que bater, para não trocar um nome desconhecido por outro
+        const inicial = t => (String(t).replace(/^\W*t\s*h\s*e\b\W*/i, '').match(/[A-Za-z]/) || [''])[0].toLowerCase();
+        if (nota < 0.75 && inicial(linhas.map(l => l.texto).join(' ')) !== inicial(nome)) continue;
+        const palavras = nome.split(' ');
+        const nLinhas = Math.max(p.linhas || 1, linhas.length);
+        if (nLinhas > 1 && palavras.length > 1) {
+          // mesma quebra de linha do mapa: a divisão com a proporção de larguras mais parecida com a das linhas lidas
+          const alvo = linhas.length > 1 ? (linhas[0].x1 - linhas[0].x0) / Math.max(1, linhas[1].x1 - linhas[1].x0) : 1;
+          let melhor = null;
+          for (let i = 1; i < palavras.length; i++) {
+            const a = palavras.slice(0, i).join(' '), b = palavras.slice(i).join(' ');
+            const d = Math.abs(await larguraTexto(a, 40) / await larguraTexto(b, 40) - alvo);
+            if (!melhor || d < melhor.d) melhor = { d, partes: [a, b] };
+          }
+          p.partes = melhor.partes;
+        } else p.partes = [nome];
+      }
+      fs.writeFileSync(path.join(pc, m.f), await escreverNomes(m.base, m.placas));
+      if (PRINT) process.stderr.write('[nomes] ' + m.f + ' ' + JSON.stringify(m.placas.map(p => (p.partes ? p.partes.join(' / ') : '(original)') + ' <- ' + p.lido)) + String.fromCharCode(10));
     }
     fs.writeFileSync(path.join(pc, 'pronto'), String(Date.now()));
+    fs.rmSync(tmp, { recursive: true, force: true });
     fecharTrabalhador();
     dados.contorno = true; dadosVer++; enviar();
-  } catch (e) { process.stderr.write('contorno: ' + e.message + '\n'); }
+  } catch (e) { process.stderr.write('contorno: ' + e.message + String.fromCharCode(10)); if (String(e.message).includes('jogo aberto')) pesadaPendente = true; }
   fazendoContorno = false;
 }
 const atual = { rodando: false, etapa: '', feito: 0, total: 0, nome: '', erro: '' };
@@ -382,7 +432,7 @@ function aplicarVisibilidade() {
   atualizarMapaCentro();
 }
 const { execFile } = require('child_process');
-const { janelaNaFrente, jogoDoExe } = require('./janela-jogo');
+const { janelaNaFrente, jogoDoExe, teclaApertada, jogosAbertos } = require('./janela-jogo');
 // ---------- dentro do jogo: quem está na frente? ----------
 // 'jogo' = PoE2 ou Diablo IV na frente (casado pelo executável); 'app' = o próprio DropQuest; 'outro' = qualquer outro programa
 let painelSobreJogo = false, abertoEm = 0;
@@ -396,10 +446,12 @@ function vigiarFoco() {
     vivo.jogoFrente = g;
     if (cfg.jogo !== g) { cfg.jogo = g; salvarCfg(); }   // casa o separador com o jogo aberto
   } else if (foco === 'outro') vivo.jogoFrente = null;
+  const antes = vivo.foco;
   vivo.foco = foco;
+  if (PRINT && mudou) process.stderr.write('[foco] ' + foco + ' ' + f.exe + String.fromCharCode(10));
   // clicou de volta no jogo (saiu do DropQuest e voltou para o jogo): o painel que estava por cima some.
   // Logo depois de abrir (1,5 s) não esconde, para dar tempo do Windows passar o foco para o painel.
-  if (foco === 'jogo' && painelSobreJogo && vivo.foco === 'app' && Date.now() - abertoEm > 1500) esconderSobreJogo();
+  if (foco === 'jogo' && painelSobreJogo && antes === 'app' && Date.now() - abertoEm > 1500) esconderSobreJogo();
   if (mudou) { aplicarVisibilidade(); ajustarAtalhos(); enviar(); }
 }
 // atalhos do teclado só valem dentro do jogo (fora dele, Ctrl+F1 etc. ficam livres para os outros programas)
@@ -412,6 +464,7 @@ function ajustarAtalhos() {
 }
 // abre o painel por cima do jogo (como segurar ESC no Guia do Exilado / Exile-UI)
 function abrirSobreJogo() {
+  if (PRINT) process.stderr.write('[sobre] abriu ' + Date.now() + String.fromCharCode(10));
   criarPainel();
   painel.setAlwaysOnTop(true, 'screen-saver');
   painel.show(); painel.moveTop(); painel.focus();
@@ -423,28 +476,39 @@ function esconderSobreJogo() {
 }
 // segurar ESC (meio segundo) com o jogo na frente abre o DropQuest; um toque rápido continua indo para o jogo
 let escDesde = 0, escTimer = null, teclado = null;
+// Segurar ESC no jogo: o app só PERGUNTA ao Windows se o ESC está apertado (GetAsyncKeyState), 20 vezes por segundo.
+// Não há gancho de teclado nem de mouse: as teclas e o mouse vão direto para o jogo, sem passar pelo DropQuest.
 function iniciarTeclado() {
-  if (PRINT) return;
-  try { teclado = require('uiohook-napi'); } catch (e) { console.error('[teclado] ' + e.message); return; }
-  const { uIOhook, UiohookKey } = teclado;
-  uIOhook.on('keydown', e => {
-    if (e.keycode !== UiohookKey.Escape || escDesde) return;
-    escDesde = Date.now();
-    escTimer = setTimeout(() => {
-      if (!escDesde) return;
-      if (painelSobreJogo) esconderSobreJogo();
-      else if (vivo.foco === 'jogo') abrirSobreJogo();
-    }, 500);
-  });
-  uIOhook.on('keyup', e => { if (e.keycode === UiohookKey.Escape) { escDesde = 0; clearTimeout(escTimer); } });
-  try { uIOhook.start(); } catch (e) { console.error('[teclado] ' + e.message); }
+  if (PRINT && !process.env.MIP_TECLADO) return;
+  setInterval(() => {
+    if (vivo.foco !== 'jogo' && !painelSobreJogo) { escDesde = 0; return; }
+    const apertado = teclaApertada(0x1B);
+    if (!apertado) { escDesde = 0; escUsado = false; return; }
+    if (!escDesde) escDesde = Date.now();
+    if (!escUsado && Date.now() - escDesde >= 500) {
+      escUsado = true;
+      if (painelSobreJogo) esconderSobreJogo(); else if (vivo.foco === 'jogo') abrirSobreJogo();
+    }
+  }, 50);
 }
+let escUsado = false;
+// jogo aberto? Lido direto da lista de processos do Windows (rápido, sem abrir o tasklist a cada vez)
 function conferirJogo() {
-  execFile('tasklist', ['/FO', 'CSV', '/NH'], { windowsHide: true }, (err, out) => {
-    if (err) return;
-    const aberto = /"pathofexile[^"]*.exe"/i.test(out);
-    if (aberto !== vivo.jogo) { vivo.jogo = aberto; aplicarVisibilidade(); enviar(); }
-  });
+  const abertos = jogosAbertos();
+  if (!abertos) return;
+  const aberto = abertos.has('poe2') || abertos.has('d4');
+  if (aberto !== vivo.jogo) { vivo.jogo = aberto; aplicarVisibilidade(); enviar(); if (!aberto) tarefasPesadas(); }
+}
+// Tarefas pesadas (baixar dados e mapas, gerar os mapas em contorno) nunca rodam com o jogo aberto:
+// para não disputar internet nem processador com o jogo. Esperam o jogo fechar.
+let pesadaPendente = false;
+function tarefasPesadas() {
+  if (PRINT) return;
+  if (vivo.jogo) { pesadaPendente = true; return; }
+  pesadaPendente = false;
+  prepararContornos();
+  const m = dados.meta, agora = Date.now();
+  if (cfg.atualizarSozinho && (!m || agora - m.quando > 24 * 3600e3)) rodarAtualizacao(!m || !m.poe2dbQuando || agora - m.poe2dbQuando > 7 * 24 * 3600e3);
 }
 function atualizarMapaCentro() {
   if (!mapaCentro || mapaCentro.isDestroyed()) return;
@@ -629,7 +693,8 @@ app.whenReady().then(async () => {
   criarPainel(); criarHud(); criarMapaCentro();
   if (!PRINT) criarIntro();
   conferirJogo(); setInterval(conferirJogo, 4000);
-  if (!PRINT) { setInterval(vigiarFoco, 350); iniciarTeclado(); setTimeout(ajustarAtalhos, 600); setTimeout(prepararContornos, 4000); }
+  if (PRINT && process.env.MIP_TECLADO) { setInterval(vigiarFoco, 350); iniciarTeclado(); }
+  if (!PRINT) { setInterval(vigiarFoco, 350); iniciarTeclado(); setTimeout(ajustarAtalhos, 600); setTimeout(tarefasPesadas, 5000); }
   tray = new Tray(nativeImage.createFromPath(path.join(RAIZ, 'assets', 'icone-bandeja.png')).resize({ width: 16, height: 16 }));
   tray.setToolTip('DropQuest · by Mano Imp');
   tray.on('click', criarPainel);
@@ -640,13 +705,13 @@ app.whenReady().then(async () => {
   } catch (e) { modoResgate('erro ao abrir: ' + (e && e.message || e)); if (!tray) { try { tray = new Tray(nativeImage.createFromPath(path.join(RAIZ, 'assets', 'icone-bandeja.png')).resize({ width: 16, height: 16 })); montarMenu(); } catch {} } return; }
   // vigia: se o painel não desenhar em 20 s, entra o resgate
   if (!PRINT) setTimeout(() => { if (!painelOk) modoResgate('o painel não carregou'); }, 20000);
-  setInterval(enviar, 1000); // relógio da corrida
+  // relógio da corrida: só precisa de 1 s com o speedrun ligado e a corrida começada
+  let tique = 0; setInterval(() => { if ((cfg.speedrun.ativo && campanha.inicio) || ++tique % 5 === 0) enviar(); }, 1000);
   const m = dados.meta, agora = Date.now();
   if (process.env.MIP_ATUALIZAR) await rodarAtualizacao(process.env.MIP_ATUALIZAR !== 'mapas');
-  else if (!PRINT && cfg.atualizarSozinho && (!m || agora - m.quando > 24 * 3600e3)) rodarAtualizacao(!m || !m.poe2dbQuando || agora - m.poe2dbQuando > 7 * 24 * 3600e3);
   if (PRINT) await tirarPrints();
 });
-app.on('will-quit', () => { globalShortcut.unregisterAll(); try { teclado && teclado.uIOhook.stop(); } catch {} });
+app.on('will-quit', () => { globalShortcut.unregisterAll(); });
 app.on('second-instance', criarPainel);
 app.on('window-all-closed', e => e.preventDefault());
 

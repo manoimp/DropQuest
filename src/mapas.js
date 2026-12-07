@@ -18,14 +18,19 @@ async function processarMapa(bytes) {
   return { png: Buffer.from(r.png.split(',')[1], 'base64'), marcas: r.marcas, largura: r.largura, altura: r.altura };
 }
 
-// estilo só contorno (neon) a partir do mapa já processado
-async function contornarMapa(bytes) {
+// estilo só contorno (neon): 1) base + nomes encontrados (com recortes para o OCR); 2) nomes escritos com a Poppins
+async function prepararMapa(bytes) {
   const w = await janela();
   const url = 'data:image/png;base64,' + Buffer.from(bytes).toString('base64');
-  const r = await w.webContents.executeJavaScript(`contornarMapa(${JSON.stringify(url)})`);
-  return Buffer.from(r.png.split(',')[1], 'base64');
+  return w.webContents.executeJavaScript(`prepararMapa(${JSON.stringify(url)})`);
 }
+async function escreverNomes(base, placas) {
+  const w = await janela();
+  const r = await w.webContents.executeJavaScript(`escreverNomes(${JSON.stringify(base)}, ${JSON.stringify(placas)})`);
+  return Buffer.from(r.split(',')[1], 'base64');
+}
+async function larguraTexto(t, px) { const w = await janela(); return w.webContents.executeJavaScript(`larguraTexto(${JSON.stringify(t)}, ${px})`); }
 
 function fecharTrabalhador() { if (trabalhador && !trabalhador.isDestroyed()) trabalhador.destroy(); trabalhador = null; }
 
-module.exports = { processarMapa, contornarMapa, fecharTrabalhador };
+module.exports = { processarMapa, prepararMapa, escreverNomes, larguraTexto, fecharTrabalhador };

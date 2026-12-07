@@ -131,59 +131,230 @@
 
   window.processarMapa = processarMapa;
 
-  // Estilo "só contorno": a partir do mapa já processado, deixa fundo e piso transparentes e desenha
-  // só a borda da área em vermelho neon (#FF0037) com brilho. Ícones oficiais e nomes ficam como estão.
-  async function contornarMapa(fonte) {
+  // ---------------- Estilo "só contorno" (aprovado 07/12/2026) ----------------
+  // A partir do mapa já processado: fundo e piso transparentes, só a borda da área em vermelho neon (#FF0037)
+  // com brilho. Os NOMES escritos no mapa não recebem contorno: o app lê cada um (OCR do Windows, corrigido
+  // pela lista de áreas e chefes) e escreve de novo com a fonte do app (Poppins), em preto numa placa branca.
+  // Os seletinhos de letra ("a", "C") viram placa branca com a letra preta. Ícones oficiais ficam como estão.
+
+  // grupos de pixels marcados (8 vizinhos): rótulo de cada pixel + caixa e tamanho de cada grupo
+  function rotular(mask, W, H) {
+    const lab = new Int32Array(W * H), grupos = [{}]; let n = 0;
+    const fila = new Int32Array(W * H);
+    for (let i = 0; i < W * H; i++) {
+      if (!mask[i] || lab[i]) continue;
+      n++; let ini = 0, fim = 0; fila[fim++] = i; lab[i] = n;
+      const g = { n: 0, x0: W, y0: H, x1: 0, y1: 0 };
+      while (ini < fim) {
+        const k = fila[ini++], x = k % W, y = (k / W) | 0; g.n++;
+        if (x < g.x0) g.x0 = x; if (x > g.x1) g.x1 = x; if (y < g.y0) g.y0 = y; if (y > g.y1) g.y1 = y;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          const j = ny * W + nx; if (mask[j] && !lab[j]) { lab[j] = n; fila[fim++] = j; }
+        }
+      }
+      g.w = g.x1 - g.x0 + 1; g.h = g.y1 - g.y0 + 1; grupos.push(g);
+    }
+    return { lab, grupos };
+  }
+  // soma dos vizinhos numa janela (2rx+1) x (2ry+1)
+  function soma(m, W, H, rx, ry) {
+    const o = new Uint16Array(W * H), lin = new Uint16Array(W * H);
+    for (let y = 0; y < H; y++) { let a = 0; for (let x = -rx; x < W; x++) { if (x + rx < W) a += m[y * W + x + rx]; if (x - rx - 1 >= 0) a -= m[y * W + x - rx - 1]; if (x >= 0) lin[y * W + x] = a; } }
+    for (let x = 0; x < W; x++) { let a = 0; for (let y = -ry; y < H; y++) { if (y + ry < H) a += lin[(y + ry) * W + x]; if (y - ry - 1 >= 0) a -= lin[(y - ry - 1) * W + x]; if (y >= 0) o[y * W + x] = a; } }
+    return o;
+  }
+  // preenche os buracos de uma máscara (o que não é alcançado pela borda da imagem)
+  function encherBuracos(m, W, H) {
+    const fora = new Uint8Array(W * H), fila = [];
+    for (let x = 0; x < W; x++) for (const y of [0, H - 1]) { const i = y * W + x; if (!m[i] && !fora[i]) { fora[i] = 1; fila.push(i); } }
+    for (let y = 0; y < H; y++) for (const x of [0, W - 1]) { const i = y * W + x; if (!m[i] && !fora[i]) { fora[i] = 1; fila.push(i); } }
+    while (fila.length) { const k = fila.pop(), x = k % W, y = (k / W) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx; if (!m[j] && !fora[j]) { fora[j] = 1; fila.push(j); } } }
+    const o = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) o[i] = fora[i] ? 0 : 1; return o;
+  }
+
+  async function prepararMapa(fonte) {
     const img = new Image(); img.src = fonte; await img.decode();
     const W = img.naturalWidth, H = img.naturalHeight, N = W * H;
     const c0 = document.createElement('canvas'); c0.width = W; c0.height = H;
-    const x0 = c0.getContext('2d'); x0.drawImage(img, 0, 0);
-    const px = x0.getImageData(0, 0, W, H).data;
-    const L = new Float32Array(N), icone = new Uint8Array(N), branco = new Uint8Array(N), piso0 = new Uint8Array(N);
+    const x0c = c0.getContext('2d'); x0c.drawImage(img, 0, 0);
+    const px = x0c.getImageData(0, 0, W, H).data;
+    const L = new Float32Array(N), S = new Float32Array(N), icone = new Uint8Array(N), branco = new Uint8Array(N), cinza = new Uint8Array(N), piso0 = new Uint8Array(N);
     for (let i = 0; i < N; i++) {
       const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
       const l = 0.299 * r + 0.587 * g + 0.114 * b, sat = mx ? (mx - mn) / mx : 0;
-      L[i] = l; piso0[i] = l > 30 ? 1 : 0;
+      L[i] = l; S[i] = sat; piso0[i] = l > 30 ? 1 : 0;
       if (sat > 0.35 && mx > 80) icone[i] = 1;
-      else if (l > 175 && sat < 0.2) branco[i] = 1;
+      if (l > 175 && sat < 0.2) branco[i] = 1;
+      if (l > 85 && l < 175 && sat < 0.25) cinza[i] = 1;
     }
-    // piso sem ruído (maioria 5x5) e borda = piso menos o piso encolhido 2 px
-    const soma = (m, raio) => {
-      const o = new Uint16Array(N), lin = new Uint16Array(N);
-      for (let y = 0; y < H; y++) { let a = 0; for (let x = -raio; x < W; x++) { if (x + raio < W) a += m[y * W + x + raio]; if (x - raio - 1 >= 0) a -= m[y * W + x - raio - 1]; if (x >= 0) lin[y * W + x] = a; } }
-      for (let x = 0; x < W; x++) { let a = 0; for (let y = -raio; y < H; y++) { if (y + raio < H) a += lin[(y + raio) * W + x]; if (y - raio - 1 >= 0) a -= lin[(y - raio - 1) * W + x]; if (y >= 0) o[y * W + x] = a; } }
-      return o;
-    };
-    const s1 = soma(piso0, 2), piso = new Uint8Array(N);
-    for (let i = 0; i < N; i++) piso[i] = s1[i] >= 13 ? 1 : 0;
-    const s2 = soma(piso, 2), borda = new Uint8Array(N);
-    for (let i = 0; i < N; i++) borda[i] = piso[i] && s2[i] < 25 ? 1 : 0;
-    // nomes e símbolos: só grupos brancos com 60 px ou mais (tira os pontinhos soltos)
-    const grande = new Uint8Array(N), vis = new Uint8Array(N);
+    const { lab, grupos } = rotular(branco, W, H);
+    // letras: o contorno claro das letras passa de 200 de brilho (a borda do piso nunca passa), então as letras
+    // não grudam no piso mesmo quando o nome fica em cima dele. Juntando na horizontal viram nomes.
+    const claro = new Uint8Array(N); for (let i = 0; i < N; i++) claro[i] = L[i] > 200 && S[i] < 0.2 ? 1 : 0;
+    const rl = rotular(claro, W, H);
+    const tamLetra = g => g.n && g.h >= 12 && g.h <= 60 && g.w <= 70 && g.n >= 15;
+    const ehLetra = rl.grupos.map(tamLetra), ehLetraB = grupos.map(tamLetra);
+    // letra = pedaço do tamanho de uma letra pelos dois jeitos (contorno claro ou branco); o que achar primeiro vale
+    const letra = new Uint8Array(N), qual = new Int32Array(N);
     for (let i = 0; i < N; i++) {
-      if (!branco[i] || vis[i]) continue;
-      const fila = [i], grupo = []; vis[i] = 1;
-      while (fila.length) { const k = fila.pop(); grupo.push(k); const x = k % W, y = (k / W) | 0;
-        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx; if (branco[j] && !vis[j]) { vis[j] = 1; fila.push(j); } } }
-      if (grupo.length >= 60) for (const k of grupo) grande[k] = 1;
+      if (rl.lab[i] && ehLetra[rl.lab[i]]) { letra[i] = 1; qual[i] = rl.lab[i]; }
+      else if (lab[i] && ehLetraB[lab[i]]) { letra[i] = 1; qual[i] = -lab[i]; }
     }
-    // camada da linha
+    const sl = soma(letra, W, H, 10, 2), perto = new Uint8Array(N); for (let i = 0; i < N; i++) perto[i] = sl[i] ? 1 : 0;
+    const rp = rotular(perto, W, H);
+    const caixas = rp.grupos.map(() => ({ x0: W, y0: H, x1: -1, y1: -1, letras: new Set() }));
+    for (let i = 0; i < N; i++) if (letra[i]) { const c = caixas[rp.lab[i]], x = i % W, y = (i / W) | 0; if (x < c.x0) c.x0 = x; if (x > c.x1) c.x1 = x; if (y < c.y0) c.y0 = y; if (y > c.y1) c.y1 = y; c.letras.add(qual[i]); }
+    const coluna = (m, y0, y1, xa, xb) => { for (let y = y0; y <= y1; y++) for (let x = Math.max(0, xa); x < Math.min(W, xb); x++) if (m[y * W + x]) return true; return false; };
+    const placas = [];
+    for (const c of caixas) {
+      if (c.x1 < 0 || c.letras.size < 3) continue;
+      let { x0, y0, x1, y1 } = c; x1++; y1++;
+      if (x1 - x0 < 1.6 * (y1 - y0)) continue;                       // nome é mais largo que alto
+      while (x1 < W - 1 && coluna(claro, y0, y1 - 1, x1, x1 + 6) && !coluna(icone, y0, y1 - 1, x1, x1 + 6)) x1 += 6;
+      while (x0 > 0 && coluna(claro, y0, y1 - 1, x0 - 6, x0) && !coluna(icone, y0, y1 - 1, x0 - 6, x0)) x0 -= 6;
+      // altura típica das letras deste nome (para escrever do mesmo tamanho)
+      const hs = [...c.letras].map(k => (k > 0 ? rl.grupos[k] : grupos[-k]).h).sort((a, b) => a - b);
+      placas.push({ x0, y0, x1: Math.min(W, x1), y1, altLetra: hs[Math.floor(hs.length * 0.75)] || (y1 - y0) });
+    }
+    // pedaços do mesmo nome na mesma linha (o OCR leria duas vezes): vira um só
+    for (let i = 0; i < placas.length; i++) for (let j = 0; j < placas.length; j++) {
+      const a = placas[i], b = placas[j]; if (i === j || !a || !b) continue;
+      const sobreV = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0), h = Math.min(a.y1 - a.y0, b.y1 - b.y0);
+      const vao = Math.max(a.x0, b.x0) - Math.min(a.x1, b.x1);
+      if (sobreV > 0.5 * h && vao < 1.6 * h) { placas[i] = { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1), altLetra: Math.max(a.altLetra, b.altLetra) }; placas[j] = null; }
+    }
+    for (let i = placas.length - 1; i >= 0; i--) if (!placas[i]) placas.splice(i, 1);
+    // nomes de duas linhas ("Mausoleum of the / Praetor"): linhas uma embaixo da outra viram uma placa só
+    placas.sort((a, b) => a.y0 - b.y0);
+    for (let i = 0; i < placas.length; i++) for (let j = i + 1; j < placas.length; j++) {
+      const a = placas[i], b = placas[j]; if (!a || !b) continue;
+      const h = Math.min(a.y1 - a.y0, b.y1 - b.y0), gap = b.y0 - a.y1;
+      const sobre = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+      // a linha de baixo com o próprio ícone na frente (caveira, porta...) é outro nome, não a 2ª linha
+      // (um ícone só ocupando as duas linhas, como a porta de "Ogham / Farmlands", é o mesmo nome)
+      // ícones na frente das duas linhas: conta quantos blocos de ícone separados há na altura das duas
+      const xi0 = Math.max(0, Math.min(a.x0, b.x0) - 45), xi1 = Math.min(a.x0, b.x0) - 2;
+      let blocos = 0, dentro = false, vazio = 0;
+      for (let y = a.y0; y < b.y1; y++) {
+        const tem = coluna(icone, y, y, xi0, xi1);
+        if (tem) { if (!dentro) blocos++; dentro = true; vazio = 0; } else if (dentro && ++vazio >= 3) dentro = false;
+      }
+      const iconeNaFrente = blocos >= 2;
+      if (!iconeNaFrente && gap >= -2 && gap < h * 0.9 && sobre > 0.2 * Math.min(a.x1 - a.x0, b.x1 - b.x0)) {
+        placas[i] = { x0: Math.min(a.x0, b.x0), y0: a.y0, x1: Math.max(a.x1, b.x1), y1: b.y1, linhas: (a.linhas || 1) + (b.linhas || 1), altLetra: Math.max(a.altLetra, b.altLetra) }; placas[j] = null;
+      }
+    }
+    for (let i = placas.length - 1; i >= 0; i--) if (!placas[i]) placas.splice(i, 1);
+    const bloq = new Uint8Array(N);
+    const bloquear = (x0, y0, x1, y1, px_, py_) => { for (let y = Math.max(0, y0 - py_); y < Math.min(H, y1 + py_); y++) for (let x = Math.max(0, x0 - px_); x < Math.min(W, x1 + px_); x++) bloq[y * W + x] = 1; };
+    for (const p of placas) bloquear(p.x0, p.y0, p.x1, p.y1, 10, 8);
+    // seletinhos de letra: quadrado cinza com uma letra branca dentro
+    const quadM = new Uint8Array(N); for (let i = 0; i < N; i++) quadM[i] = cinza[i] | branco[i];
+    const quad = encherBuracos(quadM, W, H), rq = rotular(quad, W, H), selos = [];
+    rq.grupos.forEach((g, k) => {
+      if (!k || g.h < 20 || g.h > 60 || g.w / g.h <= 0.75 || g.w / g.h >= 1.4) return;
+      let n = 0, nb = 0, nc = 0, ocupado = false;
+      for (let y = g.y0; y <= g.y1; y++) for (let x = g.x0; x <= g.x1; x++) { const i = y * W + x; if (bloq[i]) ocupado = true; if (rq.lab[i] !== k) continue; n++; nb += branco[i]; nc += cinza[i]; }
+      if (ocupado || n / (g.w * g.h) < 0.84 || nb / n <= 0.06 || nb / n >= 0.45 || nc / n < 0.3) return;
+      selos.push({ k, ...g }); bloquear(g.x0, g.y0, g.x1 + 1, g.y1 + 1, 6, 6);
+    });
+    // contorno do piso (sem os nomes e seletinhos)
+    const s1 = soma(piso0, W, H, 2, 2), piso = new Uint8Array(N);
+    for (let i = 0; i < N; i++) piso[i] = s1[i] >= 13 ? 1 : 0;
+    const s2 = soma(piso, W, H, 2, 2), borda = new Uint8Array(N);
+    for (let i = 0; i < N; i++) borda[i] = piso[i] && s2[i] < 25 && !bloq[i] ? 1 : 0;
     const cl = document.createElement('canvas'); cl.width = W; cl.height = H;
     const xl = cl.getContext('2d'), dl = xl.createImageData(W, H), q = dl.data;
     for (let i = 0; i < N; i++) if (borda[i]) { q[i * 4] = 255; q[i * 4 + 1] = 0; q[i * 4 + 2] = 55; q[i * 4 + 3] = 255; }
     xl.putImageData(dl, 0, 0);
-    // resultado: brilho (linha borrada) + linha + nomes + ícones
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d');
     x.filter = 'blur(6px)'; x.globalAlpha = 0.9; x.drawImage(cl, 0, 0); x.drawImage(cl, 0, 0);
     x.filter = 'none'; x.globalAlpha = 1; x.drawImage(cl, 0, 0);
     const fim = x.getImageData(0, 0, W, H), f = fim.data;
     for (let i = 0; i < N; i++) {
+      if (bloq[i]) { if (!icone[i]) continue; }
       if (icone[i]) { f[i * 4] = px[i * 4]; f[i * 4 + 1] = px[i * 4 + 1]; f[i * 4 + 2] = px[i * 4 + 2]; f[i * 4 + 3] = 255; }
-      else if (grande[i] && !borda[i]) { f[i * 4] = 242; f[i * 4 + 1] = 242; f[i * 4 + 2] = 242; f[i * 4 + 3] = 255; }
+      else if (lab[i] && grupos[lab[i]].n >= 60 && !borda[i]) { f[i * 4] = 242; f[i * 4 + 1] = 242; f[i * 4 + 2] = 242; f[i * 4 + 3] = 255; }   // símbolos brancos
+    }
+    for (const s of selos) for (let y = s.y0; y <= s.y1; y++) for (let xx = s.x0; xx <= s.x1; xx++) {
+      const i = y * W + xx; if (rq.lab[i] !== s.k) continue;
+      const preto = L[i] > 175; f[i * 4] = preto ? 5 : 242; f[i * 4 + 1] = preto ? 4 : 242; f[i * 4 + 2] = preto ? 3 : 242; f[i * 4 + 3] = 255;
     }
     x.putImageData(fim, 0, 0);
-    return { png: c.toDataURL('image/png') };
+    // recortes de cada nome para a leitura do Windows (ampliados 3x): letras pretas no branco, original invertido
+    // e original em cinza; o app fica com a leitura que bater melhor com a lista de nomes conhecidos
+    const ampliar = (cc, fundo) => {
+      const big = document.createElement('canvas'); big.width = (cc.width + 40) * 3; big.height = (cc.height + 40) * 3;
+      const xb = big.getContext('2d'); xb.fillStyle = fundo; xb.fillRect(0, 0, big.width, big.height);
+      xb.imageSmoothingQuality = 'high'; xb.drawImage(cc, 60, 60, cc.width * 3, cc.height * 3); return big.toDataURL('image/png');
+    };
+    const recortes = placas.map(p => {
+      const rx0 = Math.max(0, p.x0 - 8), ry0 = Math.max(0, p.y0 - 5), rw = Math.min(W, p.x1 + 8) - rx0, rh = Math.min(H, p.y1 + 5) - ry0;
+      let mn = 255, mx = 0;
+      for (let y = 0; y < rh; y++) for (let xx = 0; xx < rw; xx++) { const l = L[(ry0 + y) * W + rx0 + xx]; if (l < mn) mn = l; if (l > mx) mx = l; }
+      const versoes = {};
+      for (const v of ['preto', 'inv', 'cinza']) {
+        const cc = document.createElement('canvas'); cc.width = rw; cc.height = rh;
+        const xc = cc.getContext('2d'), d = xc.createImageData(rw, rh), e = d.data;
+        for (let y = 0; y < rh; y++) for (let xx = 0; xx < rw; xx++) {
+          const i = (ry0 + y) * W + rx0 + xx, o = (y * rw + xx) * 4;
+          let g;
+          if (v === 'preto') { const dentro = (ry0 + y) >= p.y0 && (ry0 + y) < p.y1 && (rx0 + xx) >= p.x0 && (rx0 + xx) < p.x1; g = dentro && L[i] > 95 && L[i] < 185 && S[i] < 0.3 ? 5 : 242; }
+          else { const n = (L[i] - mn) / Math.max(1, mx - mn) * 255; g = v === 'inv' ? 255 - n : n; }
+          e[o] = e[o + 1] = e[o + 2] = g; e[o + 3] = 255;
+        }
+        xc.putImageData(d, 0, 0);
+        versoes[v] = ampliar(cc, v === 'cinza' ? '#000' : '#fff');
+        if (v === 'preto') {
+          // nome não confirmado: fica o desenho original do mapa (só sem o fundo escuro), sem inventar texto
+          const co = document.createElement('canvas'); co.width = rw; co.height = rh;
+          const xo = co.getContext('2d'), od = xo.createImageData(rw, rh), oe = od.data;
+          for (let y = 0; y < rh; y++) for (let xx = 0; xx < rw; xx++) {
+            const i = (ry0 + y) * W + rx0 + xx, o = (y * rw + xx) * 4, l = L[i];
+            oe[o] = px[i * 4]; oe[o + 1] = px[i * 4 + 1]; oe[o + 2] = px[i * 4 + 2];
+            oe[o + 3] = l < 80 ? 0 : l < 110 ? Math.round((l - 80) / 30 * 255) : 255;   // só as letras (o piso cinza some)
+          }
+          xo.putImageData(od, 0, 0); versoes.pixel = co.toDataURL('image/png');
+        }
+      }
+      return { ocr: versoes, pixel: versoes.pixel, x: rx0, y: ry0 };
+    });
+    return { base: c.toDataURL('image/png'), placas: placas.map((p, k) => ({ ...p, ...recortes[k] })) };
   }
-  window.contornarMapa = contornarMapa;
+
+  // escreve os nomes com a Poppins (preto numa placa branca); nome não reconhecido fica como estava no mapa
+  let poppins = null;
+  async function escreverNomes(baseURL, placas) {
+    if (!poppins) { poppins = new FontFace('Poppins', 'url(../../../assets/fontes/Poppins-SemiBold.ttf)', { weight: '600' }); await poppins.load(); document.fonts.add(poppins); }
+    const img = new Image(); img.src = baseURL; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    // um tamanho só por mapa: a altura das letras originais (maiúscula ≈ 0,72 do tamanho da fonte)
+    const alts = placas.filter(p => p.partes).map(p => p.altLetra).sort((a, b) => a - b);
+    const TAM = Math.max(12, Math.min(40, Math.round((alts.length ? alts[alts.length >> 1] : 18) / 0.74)));
+    x.font = `600 ${TAM}px Poppins`; x.textBaseline = 'alphabetic';
+    const cap = x.measureText('A').actualBoundingBoxAscent;
+    for (const p of placas) {
+      if (!p.partes) {                                   // não reconhecido: as letras originais, em preto na placa branca
+        const im = new Image(); im.src = p.pixel; await im.decode();
+        x.drawImage(im, p.x, p.y); continue;
+      }
+      const desc = p.partes.map(t => x.measureText(t).actualBoundingBoxDescent);
+      const esp = Math.round(TAM * 0.08), alturas = desc.map(d => cap + d);
+      const altTxt = alturas.reduce((a, b) => a + b, 0) + esp * (p.partes.length - 1);
+      const larg = Math.max(...p.partes.map(t => x.measureText(t).width));
+      const P = 7, topo = Math.max(P, Math.min(c.height - altTxt - P, (p.y0 + p.y1) / 2 - altTxt / 2));
+      const xt = Math.max(P, Math.min(p.x0, c.width - larg - P - 1));      // nunca passa da borda do mapa
+      x.fillStyle = '#F2F2F2'; x.beginPath(); x.roundRect(xt - P, topo - P + 1, larg + 2 * P, altTxt + 2 * P - 1, 4); x.fill();
+      x.fillStyle = '#050403'; let y = topo;
+      p.partes.forEach((t, k) => { x.fillText(t, xt, y + cap); y += alturas[k] + esp; });
+    }
+    return c.toDataURL('image/png');
+  }
+  window.prepararMapa = prepararMapa;
+  window.escreverNomes = escreverNomes;
+  window.larguraTexto = async (t, px) => { if (!poppins) { poppins = new FontFace('Poppins', 'url(../../../assets/fontes/Poppins-SemiBold.ttf)', { weight: '600' }); await poppins.load(); document.fonts.add(poppins); } const c = document.createElement('canvas').getContext('2d'); c.font = `600 ${px}px Poppins`; return c.measureText(t).width; };
 })();

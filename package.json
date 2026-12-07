@@ -1,7 +1,7 @@
 {
   "name": "guia-poe2-mano-imp",
   "productName": "DropQuest",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "DropQuest, by Mano Imp: guia de campanha e builds para Path of Exile 2, com HUD por cima do jogo, mapas das áreas, chefes e monstros (dados do POE2WAY e do poe2db).",
   "main": "src/main.js",
   "scripts": {
@@ -21,8 +21,7 @@
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
-    "koffi": "^2.16.4",
-    "uiohook-napi": "^1.5.5"
+    "koffi": "^2.16.4"
   },
   "repository": {
     "type": "git",
@@ -77,7 +76,6 @@
     ],
     "npmRebuild": false,
     "asarUnpack": [
-      "node_modules/uiohook-napi/**",
       "node_modules/koffi/**"
     ]
   }

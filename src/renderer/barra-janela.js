@@ -25,8 +25,8 @@
   let E = null, tSome = null, sobreBarra = false;
 
   const T = {
-    pt: { voltar: 'Voltar a quest', avancar: 'Avançar a quest', marcar: 'Marcar quest concluída (speedrun)', pin: 'PIN: travar no lugar (o clique passa para o jogo)', pinOff: 'PIN ligado: clique para soltar e poder arrastar', op: 'Opacidade (liga com o PIN)', ajustes: 'Configurações desta janela', fechar: 'Fechar esta janela', canto: 'Arraste para mudar o tamanho' },
-    en: { voltar: 'Previous quest', avancar: 'Next quest', marcar: 'Mark quest done (speedrun)', pin: 'PIN: lock in place (clicks go to the game)', pinOff: 'PIN on: click to unlock and drag', op: 'Opacity (on with the PIN)', ajustes: 'Settings for this window', fechar: 'Close this window', canto: 'Drag to resize' }
+    pt: { voltar: 'Voltar a quest', avancar: 'Avançar a quest', marcar: 'Marcar quest concluída (speedrun)', iniciar: 'Iniciar a corrida do speedrun (a primeira marcação começa o tempo)', pin: 'PIN: travar no lugar (o clique passa para o jogo)', pinOff: 'PIN ligado: clique para soltar e poder arrastar', op: 'Opacidade (liga com o PIN)', ajustes: 'Configurações desta janela', fechar: 'Fechar esta janela', canto: 'Arraste para mudar o tamanho' },
+    en: { voltar: 'Previous quest', avancar: 'Next quest', marcar: 'Mark quest done (speedrun)', iniciar: 'Start the speedrun (the first mark starts the clock)', pin: 'PIN: lock in place (clicks go to the game)', pinOff: 'PIN on: click to unlock and drag', op: 'Opacity (on with the PIN)', ajustes: 'Settings for this window', fechar: 'Close this window', canto: 'Drag to resize' }
   };
   function aplicar() {
     if (!E) return;
@@ -38,6 +38,7 @@
     op.disabled = !fixo; op.title = tx.op;
     if (document.activeElement !== op) op.value = QUAL === 'mapa' ? (E.cfg.mapaCentro || {}).opacidade || 1 : E.cfg.hud.opacidade;
     barra.querySelectorAll('[data-q]').forEach(b => b.title = tx[b.dataset.q]);
+    if (!(E.campanha && E.campanha.inicio)) barra.querySelector('[data-q="marcar"]') && (barra.querySelector('[data-q="marcar"]').title = tx.iniciar);
     const mk = barra.querySelector('.marcar'); if (mk) mk.hidden = !(E.cfg.speedrun && E.cfg.speedrun.ativo);
     barra.querySelector('[data-a="ajustes"]').title = tx.ajustes;
     barra.querySelector('[data-a="fechar"]').title = tx.fechar;
