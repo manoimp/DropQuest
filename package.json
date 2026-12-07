@@ -1,7 +1,7 @@
 {
   "name": "guia-poe2-mano-imp",
   "productName": "DropQuest",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "DropQuest, by Mano Imp: guia de campanha e builds para Path of Exile 2, com HUD por cima do jogo, mapas das áreas, chefes e monstros (dados do POE2WAY e do poe2db).",
   "main": "src/main.js",
   "scripts": {
@@ -52,7 +52,7 @@
           ]
         }
       ],
-      "icon": "assets/icone.png",
+      "icon": "assets/icone.ico",
       "artifactName": "DropQuest-Setup-${version}.${ext}"
     },
     "nsis": {
@@ -60,7 +60,10 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "DropQuest"
+      "shortcutName": "DropQuest",
+      "installerIcon": "assets/icone.ico",
+      "uninstallerIcon": "assets/icone.ico",
+      "installerHeaderIcon": "assets/icone.ico"
     },
     "publish": [
       {

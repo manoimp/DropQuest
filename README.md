@@ -1,3 +1,5 @@
+<img src="assets/icone.png" width="96" align="right" alt="Ícone do DropQuest">
+
 # DropQuest · by Mano Imp
 
 **Guia de campanha e builds para Path of Exile 2**

@@ -404,6 +404,8 @@ app.whenReady().then(async () => {
     app.exit(0); return;
   }
   lerCfg();
+  // o HUD sempre começa fechado: só abre quando o Imp aperta o comando (Ctrl+F1 ou View + ↓ no controle)
+  if (!PRINT) cfg.hud.visivel = false;
   carregarDados();
   campanha = new Campanha(dados.campanha, cfg.progresso);
   if (!cfg.logPath || !fs.existsSync(cfg.logPath)) cfg.logPath = acharLog();
@@ -411,7 +413,7 @@ app.whenReady().then(async () => {
   if (!PRINT) criarIntro();
   conferirJogo(); setInterval(conferirJogo, 4000);
   iniciarAtualizador();
-  tray = new Tray(nativeImage.createFromPath(path.join(RAIZ, 'assets', 'icone.png')).resize({ width: 16, height: 16 }));
+  tray = new Tray(nativeImage.createFromPath(path.join(RAIZ, 'assets', 'icone-bandeja.png')).resize({ width: 16, height: 16 }));
   tray.setToolTip('DropQuest · by Mano Imp');
   tray.on('click', criarPainel);
   montarMenu(); registrarAtalhos();
