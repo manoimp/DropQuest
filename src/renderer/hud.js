@@ -8,6 +8,8 @@ const tempo = ms => {
 const caixa = document.getElementById('hud');
 let chaveAnt = '';
 window.medir = () => window.imp.hudAltura(Math.ceil(caixa.getBoundingClientRect().height) + 14);
+// largura mudada pelo canto: o texto se reorganiza e a altura da janela acompanha
+new ResizeObserver(() => window.medir()).observe(caixa);
 
 // speedrun: tempo total da corrida comparado com a referência do ato atual (verde abaixo, vermelho acima)
 function srConteudo(E) {

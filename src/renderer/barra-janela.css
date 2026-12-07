@@ -1,0 +1,19 @@
+/* barrinha das janelinhas (HUD e mapa central): aparece com o mouse por cima */
+.barra-j{position:fixed;top:8px;right:10px;z-index:50;display:flex;align-items:center;gap:4px;padding:4px;
+  background:rgba(11,8,7,.94);border:1px solid var(--linha2);border-top:2px solid var(--vermelho);
+  opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .16s var(--ease),transform .16s var(--ease);-webkit-app-region:no-drag}
+body.sobre .barra-j{opacity:1;transform:none;pointer-events:auto}
+.bj{width:26px;height:26px;display:grid;place-items:center;color:var(--texto2);font-size:12px;border:1px solid transparent;transition:color .14s,border-color .14s,background .14s}
+.bj svg{width:15px;height:15px}
+.bj:hover{color:var(--gelo);border-color:var(--linha2);background:var(--sup2)}
+.bj.on{color:var(--tinta);background:var(--vermelho);border-color:var(--vermelho)}
+.bj.fechar:hover{color:#fff;background:var(--vermelho);border-color:var(--vermelho)}
+.bj[hidden]{display:none}
+.bj-sep{width:1px;height:18px;background:var(--linha2);margin:0 2px}
+.bj-op{width:74px;accent-color:var(--vermelho)}
+.bj-op:disabled{opacity:.3}
+.canto-j{position:fixed;right:6px;bottom:6px;width:16px;height:16px;z-index:50;cursor:nwse-resize;opacity:0;pointer-events:none;transition:opacity .16s;-webkit-app-region:no-drag;
+  background:linear-gradient(135deg,transparent 50%,var(--vermelho) 50%,var(--vermelho) 60%,transparent 60%,transparent 72%,var(--vermelho) 72%,var(--vermelho) 82%,transparent 82%)}
+body.sobre:not(.fixa) .canto-j{opacity:1;pointer-events:auto}
+body.fixa .hud{-webkit-app-region:no-drag}
+body:not(.fixa) .caixa{-webkit-app-region:drag}

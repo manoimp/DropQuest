@@ -10,7 +10,11 @@ const tempo = ms => {
 
 let E = null, guia = 'campanha', verAto = null, verBuild = null, chaveAnt = '', ctlAnt = '', abaAnt = '';
 
-window.irGuia = g => { guia = g; desenhar(true); };
+// ir para uma aba e, se pedido, rolar até uma seção (a engrenagem das janelinhas usa isso)
+window.irGuia = (g, secao) => {
+  guia = g; desenhar(true);
+  if (secao) setTimeout(() => { const el = document.getElementById(secao); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); el.classList.remove('realce'); void el.offsetWidth; el.classList.add('realce'); } }, 60);
+};
 document.querySelectorAll('.nav').forEach(b => b.onclick = () => irGuia(b.dataset.guia));
 document.querySelectorAll('.bandeira').forEach(b => b.onclick = () => window.imp.idioma(b.dataset.lang));
 
@@ -35,20 +39,16 @@ function desenhar(forcar) {
 
   desenharAtualizacao();
   desenharSelo();
-  // mapeamento automático: cada botão novo apertado vira a ação do passo; precisa soltar antes do próximo
-  if (window.__auto && E.vivo.controle) {
-    const au = window.__auto, atuais = E.vivo.controle.entradas || [];
-    const nova = atuais.find(x => !au.antes.has(x) && !Object.values(au.mapa).includes(x));
-    if (nova) {
-      au.mapa[window.__PASSOS_AUTO[au.passo]] = nova; au.passo++; au.antes = new Set(atuais);
-      if (au.passo >= window.__PASSOS_AUTO.length) { window.imp.controleCfg({ mapa: au.mapa }); window.__auto = null; window.__autoFim = true; }
-    } else au.antes = new Set([...au.antes].filter(x => atuais.includes(x)));
-  }
-  // mapeando: a primeira entrada nova do controle vira o botão da ação
-  if (window.__capturando && E.vivo.controle) {
-    const nova = (E.vivo.controle.entradas || []).find(x => !window.__capAntes.has(x));
-    if (nova) { const k = window.__capturando; window.__capturando = null; window.imp.controleCfg({ mapa: { ...((E.cfg.controle || {}).mapa || {}), [k]: nova } }); }
-    else window.__capAntes = new Set([...window.__capAntes].filter(x => (E.vivo.controle.entradas || []).includes(x)));
+  // Mapeamento automático ("Definir layout" da Steam): o botão aceso no desenho espera ser apertado;
+  // a primeira entrada nova do controle vira aquele botão. Precisa soltar antes do próximo.
+  if (window.__ident && E.vivo.controle) {
+    const id = window.__ident, atuais = E.vivo.controle.entradas || [];
+    if (E.vivo.controle.id !== id.pad) window.__ident = null;
+    else {
+      const nova = atuais.find(x => !id.antes.has(x) && !(x in id.lay));
+      if (nova) { id.lay[nova] = window.__ORDEM_STEAM[id.passo]; id.antes = new Set(atuais); proximoIdent(); }
+      else id.antes = new Set([...id.antes].filter(x => atuais.includes(x)));
+    }
   }
   desenharJogos();
   const nb = E.vivo.marcosNovos || 0, navC = document.querySelector('.nav[data-guia="campanha"]');
@@ -57,8 +57,8 @@ function desenhar(forcar) {
   const c = E.campanha;
   // Sem piscar: a tela inteira só é refeita quando o conteúdo muda, e a animação de entrada só roda ao trocar de aba.
   // Botões do controle (Ajustes) refazem só o cartão do controle. A rolagem fica onde estava.
-  const chave = JSON.stringify([E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
-  const chaveCtl = JSON.stringify([window.__auto && window.__auto.passo, window.__autoFim, window.__capturando, guia === 'ajustes' ? E.vivo.controle : 0]);
+  const chave = JSON.stringify([!!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
+  const chaveCtl = JSON.stringify([window.__ident && window.__ident.passo, window.__autoFim, window.__slotSel, window.__tecla, guia === 'ajustes' ? E.vivo.controle : 0]);
   const m = $('#conteudo');
   if (forcar || chave !== chaveAnt) {
     chaveAnt = chave; ctlAnt = chaveCtl;
@@ -76,6 +76,42 @@ function desenhar(forcar) {
   }
   relogios();
   if (!window.__telaOk) { window.__telaOk = true; window.imp.telaOk(); }
+}
+
+// Primeira vez: orienta a ajustar os comandos do jeito mais confortável (controle e teclado), antes de começar.
+function orientacao() {
+  if ((E.cfg.controle || {}).orientado) return '';
+  const v = E.vivo.controle;
+  return `<div class="orient cartao"><span class="los"></span><div><b>${v ? t('orientTitCtl', esc(v.id.split('(')[0].trim())) : t('orientTit')}</b>
+    <p>${v ? t('orientCtl') : t('orientTec')}</p></div>
+    <div class="linha-btn"><button class="btn prim" id="orient-ajustar">${t('orientAjustar')}</button><button class="btn" id="orient-depois">${t('orientDepois')}</button></div></div>`;
+}
+
+// captura da tecla nova (Ajustes → Atalhos): precisa ter Ctrl, Alt ou Shift, ou ser uma tecla F
+const TECLA_NOME = { ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', ' ': 'Space', '+': 'Plus' };
+document.addEventListener('keydown', async ev => {
+  if (!window.__tecla) return;
+  ev.preventDefault(); ev.stopPropagation();
+  if (ev.key === 'Escape') { window.__tecla = null; window.imp.pausarAtalhos(false); return desenhar(true); }
+  if (['Control', 'Shift', 'Alt', 'Meta'].includes(ev.key)) return;
+  let k = TECLA_NOME[ev.key] || (/^F\d{1,2}$/.test(ev.key) ? ev.key : ev.code.startsWith('Key') ? ev.code.slice(3) : ev.code.startsWith('Digit') ? ev.code.slice(5) : ev.key.length === 1 ? ev.key.toUpperCase() : ev.key);
+  const mods = [ev.ctrlKey && 'Ctrl', ev.altKey && 'Alt', ev.shiftKey && 'Shift'].filter(Boolean);
+  if (!mods.length && !/^F\d{1,2}$/.test(k)) { window.__teclaErro = 'sozinha'; return desenhar(true); }
+  const acc = [...mods, k].join('+'), alvo = window.__tecla;
+  const erro = await window.imp.atalho(alvo, acc);
+  window.__teclaErro = erro; if (!erro) { window.__tecla = null; window.imp.pausarAtalhos(false); }
+  desenhar(true);
+}, true);
+
+function proximoIdent() {
+  const id = window.__ident; id.passo++;
+  if (id.passo >= window.__ORDEM_STEAM.length) {
+    const c = E.cfg.controle || {};
+    window.imp.controleCfg({ layouts: { ...(c.layouts || {}), [id.pad]: id.lay } });
+    window.__ident = null; window.__autoFim = true;
+    setTimeout(() => { window.__autoFim = false; desenhar(true); }, 15000);
+  }
+  desenhar(true);
 }
 
 function relogios() {
@@ -101,19 +137,24 @@ function telaCampanha() {
   const passos = ato.passos.map((p, j) => {
     const k = `${ato.id}:${j}`, atual = ia === c.ato && j === c.passo;
     const cls = atual ? 'atual' : c.feitos.includes(k) ? 'feito' : '';
-    const pr = premioP(p);
+    const pr = premioP(p), mc = E.cfg.speedrun && E.cfg.speedrun.ativo && c.marcas ? c.marcas[k] : null;
+    const rf = mc != null && E.cfg.speedrun.ref && E.cfg.speedrun.ref.marcas ? E.cfg.speedrun.ref.marcas[k] : null;
+    const split = mc != null ? `<span class="split">${tempo(mc)}${rf != null ? ` <b class="${mc <= rf ? 'sr-verde' : 'sr-vermelho'}">${difSR(mc - rf)}</b>` : ''}</span>` : '';
     return `<li class="passo ${cls}" data-a="${ia}" data-p="${j}"><span class="marca"></span><div>
-      <div class="nome">${nome2(p)}</div>
+      <div class="nome">${nome2(p)}${split}</div>
       <div class="txt">${esc(textoP(p))}</div>${pr ? `<div class="pr premio ${premioImportante(pr) ? 'imp' : ''}">${iconesPremio(pr, '../../')}${esc(pr)}</div>` : ''}</div></li>`;
   }).join('');
   const atual = c.atual, prox = c.proximo, prA = premioP(atual), outro = outroP(atual);
   return `<section>
     <h1>${t('navCampanha')}</h1><p class="sub">${t('campSub')} ${t('liga')} ${esc(String(E.versao).replace(/^\D+/, ''))}.</p>
+    ${orientacao()}
     <div class="agora">
       <div><div class="rot">${t('areaAgora')}</div><div class="val peq">${esc(v.area || '—')}${v.nivelArea ? ` <span class="en">${t('nivel')} ${v.nivelArea}</span>` : ''}</div></div>
       <div><div class="rot">${t('personagem')}</div><div class="val">${v.nivel ? t('nv') + ' ' + v.nivel : '—'}</div></div>
-      <div><div class="rot">${t('tempoAto')}</div><div class="val" id="rel-ato">—</div></div>
-      <div><div class="rot">${t('corrida')} · ${Math.round(c.feitos.length / nPassos * 100)}%</div><div class="val" id="rel-corrida">—</div></div>
+      ${E.cfg.speedrun && E.cfg.speedrun.ativo ? `<div><div class="rot">${t('tempoAto')}</div><div class="val" id="rel-ato">—</div></div>
+      <div><div class="rot">${t('corrida')} · ${Math.round(c.feitos.length / nPassos * 100)}%</div><div class="val" id="rel-corrida">—</div></div>`
+      : `<div><div class="rot">${t('progresso')}</div><div class="val">${Math.round(c.feitos.length / nPassos * 100)}%</div></div>
+      <div><div class="rot">${t('srTit')}</div><div class="val peq desligado">${t('srDesligado')}</div></div>`}
     </div>
     ${tabelaSR()}
     <div class="atos">${E.atos.map((a, i) => `<button class="ato ${i === ia ? 'ver' : ''} ${i === c.ato ? 'aqui' : ''} ${i < c.ato ? 'completo' : ''}" data-ato="${i}">${esc(rotA(a))}</button>`).join('')}</div>
@@ -129,7 +170,7 @@ function telaCampanha() {
         ${fichaArea(atual)}
         ${notasP(atual).length ? `<div class="bloco"><div class="rot">${t('dicas')}</div><ul class="notas">${notasP(atual).map(x => `<li>${marcar(x)}</li>`).join('')}</ul></div>` : ''}
         ${prox ? `<div class="depois"><span class="rot">${t('depois')}</span><br>${esc(nomeP(prox))}</div>` : ''}
-        <div class="linha-btn"><button class="btn" id="voltar">${t('voltar')}</button><button class="btn prim" id="avancar">${t('avancar')}</button></div>
+        <div class="linha-btn"><button class="btn" id="voltar">${t('voltar')}</button><button class="btn prim" id="avancar">${t('avancar')}</button>${E.cfg.speedrun && E.cfg.speedrun.ativo ? `<button class="btn" data-quest="marcar" title="${esc(E.cfg.atalhos.marcar || '')}">${t('marcarQuest')}</button>` : ''}</div>
         <p class="dica">${t('dicaPasso')}</p>
       </aside>
     </div></section>`;
@@ -202,7 +243,7 @@ function telaBuilds() {
 function telaAjustes() {
   const h = E.cfg.hud, at = E.cfg.atalhos;
   const chave = (id, on) => `<button class="chave ${on ? 'on' : ''}" id="${id}" aria-pressed="${on}"></button>`;
-  const nomes = { posicao: t('aPosicao'), layout: t('aLayout'), hud: t('aHud'), painel: t('aPainel'), avancar: t('aAvancar'), voltar: t('aVoltar'), modo: t('aModo') };
+  const nomes = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), layout: t('aLayout'), posicao: t('aPosicao'), modo: t('aModo') };
   const fonte = window.L === 'en' ? (E.fonteEn || E.fonte) : E.fonte;
   return `<section><h1>${t('navAjustes')}</h1>
     <div class="secao cartao"><h2>${t('logJogo')}</h2>
@@ -210,7 +251,7 @@ function telaAjustes() {
         <div class="desc">${t('logSeguro')}</div></div>
         <div class="linha-btn"><button class="btn" id="achar">${t('procurar')}</button><button class="btn" id="escolher">${t('escolher')}</button></div></div></div>
     ${secaoDados()}
-    <div class="secao cartao"><h2>${t('hudTitulo')}</h2>
+    <div class="secao cartao" id="sec-hud"><h2>${t('hudTitulo')}</h2>
       <div class="campo pos-campo"><div>${t('posTit')}<div class="desc">${t('posDica')}${h.manual ? ' ' + t('manual') : ''}</div></div>
         <div class="posicoes">${['esquerda', 'meio', 'direita'].map(p => `<button class="pos ${h.posicao === p && !h.manual ? 'on' : ''}" data-pos="${p}"><span class="tela ${p}"><i></i><b></b></span>${t('pos_' + p)}</button>`).join('')}</div></div>
       <div class="campo"><div>${t('mostrarHud')}<div class="desc">${t('mostrarHudDica')}</div></div>${chave('h-vis', h.visivel)}</div>
@@ -221,9 +262,12 @@ function telaAjustes() {
       <div class="campo"><div>${t('opacidade')}</div><input type="range" id="h-op" min="0.5" max="1" step="0.02" value="${h.opacidade}"></div></div>
     ${secaoSR()}
     ${window.guiaControle(E, t, esc)}
-    <div class="secao cartao"><h2>${t('atalhos')}</h2>
+    <div class="secao cartao" id="sec-atalhos"><h2>${t('atalhos')}</h2><p class="desc" style="margin-bottom:6px">${t('teclasDica')}</p>
       <div class="campo"><div>${t('escSegurar')}<div class="desc">${t('escDica')}</div></div><kbd>ESC</kbd></div>
-      ${Object.entries(nomes).map(([k, n]) => `<div class="campo"><div>${n}</div><kbd>${esc(at[k])}</kbd></div>`).join('')}</div>
+      ${Object.entries(nomes).map(([k, n]) => `<div class="campo"><div>${n}${window.__tecla === k && window.__teclaErro ? `<div class="desc erro">${t('teclaErro_' + window.__teclaErro)}</div>` : ''}</div>
+        <div class="linha-btn"><kbd class="${window.__tecla === k ? 'gravando' : ''}">${window.__tecla === k ? t('teclaAperte') : esc(at[k] || t('cNada'))}</kbd>
+        <button class="btn" data-tecla="${k}">${window.__tecla === k ? t('cCancelar') : t('teclaAlterar')}</button></div></div>`).join('')}
+      <div class="linha-btn" style="margin-top:12px"><button class="btn" id="teclas-padrao">${t('teclasPadrao')}</button></div></div>
     <div class="secao cartao"><h2>${t('zerarTit')}</h2>
       <div class="campo"><div>${t('zerarRot')}<div class="desc">${t('zerarDica')}</div></div><button class="btn" id="zerar">${t('zerar')}</button></div></div>
     ${secaoSobre()}
@@ -264,10 +308,33 @@ function ligar() {
   on('#h-trava', () => window.imp.hud({ travado: !E.cfg.hud.travado }));
   on('#h-modo', () => window.imp.hud({ modo: E.cfg.hud.modo === 'build' ? 'campanha' : 'build' }));
   on('.mini-mapa', el => { const z = $('#zoom'); z.querySelector('img').src = el.src; z.hidden = false; });
-  on('#c-auto', () => { window.__autoFim = false; window.__auto = { passo: 0, mapa: {}, antes: new Set((E.vivo.controle && E.vivo.controle.entradas) || []) }; desenhar(true); });
-  on('#c-auto-cancelar', () => { window.__auto = null; desenhar(true); });
-  on('[data-mapear]', el => { const k = el.dataset.mapear; window.__capturando = window.__capturando === k ? null : k; window.__capAntes = new Set((E.vivo.controle && E.vivo.controle.entradas) || []); desenhar(true); });
-  on('#c-padrao', () => window.imp.controleCfg({ mapa: {} }));
+  on('#c-auto', () => {
+    const v = E.vivo.controle; if (!v) return;
+    window.__autoFim = false; window.__ident = { passo: 0, pad: v.id, lay: {}, antes: new Set(v.entradas || []) }; desenhar(true);
+    setTimeout(() => { const g = $('.guia-c'); g && g.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 50);
+  });
+  on('#c-pular', () => window.__ident && proximoIdent());
+  on('#c-auto-cancelar', () => { window.__ident = null; desenhar(true); });
+  on('#c-refresh', el => { el.classList.add('girando'); window.atualizarControles && window.atualizarControles(); window.imp.controleCfg({ refresh: ((E.cfg.controle || {}).refresh || 0) + 1 }); });
+  on('#c-padrao', () => { if (confirm(t('cPadraoConf'))) window.imp.controleCfg({ botoes: {}, layouts: {}, padId: '' }); });
+  // clique num botão do desenho: marca a linha dele na lista de comandos (como na Steam)
+  document.querySelectorAll('.ctl .bt').forEach(g => g.onclick = () => {
+    window.__slotSel = +g.dataset.slot; desenhar(true);
+    const l = document.querySelector(`[data-linha="${window.__slotSel}"]`); if (l) { l.scrollIntoView({ block: 'center', behavior: 'smooth' }); const s = l.querySelector('select'); s && s.focus(); }
+  });
+  // trocar o comando de um botão: cada ação fica num botão só (a que estava em outro sai de lá)
+  document.querySelectorAll('select[data-botao]').forEach(sel => sel.onchange = () => {
+    const bt = window.botoesCfg(E.cfg.controle), slot = sel.dataset.botao, acao = sel.value, novo = {};
+    for (let i = 0; i <= 16; i++) novo[i] = bt[i] && bt[i] !== acao ? bt[i] : '';
+    novo[slot] = acao;
+    window.__slotSel = +slot; window.imp.controleCfg({ botoes: novo });
+  });
+  // teclado: clique em Alterar e aperte a combinação nova
+  on('[data-tecla]', el => { window.__tecla = window.__tecla === el.dataset.tecla ? null : el.dataset.tecla; window.__teclaErro = ''; window.imp.pausarAtalhos(!!window.__tecla); desenhar(true); });
+  on('#teclas-padrao', () => window.imp.atalho('hud', null));
+  on('#orient-ajustar', () => { window.imp.controleCfg({ orientado: true }); irGuia('ajustes', E.vivo.controle ? 'sec-controle' : 'sec-atalhos'); });
+  on('#orient-depois', () => window.imp.controleCfg({ orientado: true }));
+  on('[data-quest]', el => el.dataset.quest === 'voltar' ? window.imp.voltar() : window.imp.marcar());
   on('#c-calibrar', () => { const gp = [...navigator.getGamepads()].find(p => p && p.connected); if (gp) window.imp.controleCfg({ zero: gp.axes.map(v => Math.abs(v) < 0.5 ? Math.round(v * 100) / 100 : 0) }); });
   on('#c-steam', () => window.imp.abrirSteam());
   on('[data-pad]', el => window.imp.controleCfg({ padId: el.dataset.pad }));
@@ -323,7 +390,7 @@ function tabelaSR() {
 }
 function secaoSR() {
   const s = E.cfg.speedrun || {};
-  return `<div class="secao cartao"><h2>${t('srTit')}</h2>
+  return `<div class="secao cartao" id="sec-speedrun"><h2>${t('srTit')}</h2>
     <div class="campo"><div>${t('srUsar')}<div class="desc">${t('srDica')}</div></div><button class="chave ${s.ativo ? 'on' : ''}" id="sr-ativo"></button></div>
     <div class="campo"><div>${t('srRef')}<div class="desc">${s.ref ? tempo(s.ref.total) : t('srSemRef')}</div></div><button class="btn" id="sr-apagar" ${s.ref ? '' : 'disabled'}>${t('srApagar')}</button></div>
     <div class="campo"><div>${t('srEncerrar')}<div class="desc">${t('srEncerrarDica')}</div></div><button class="btn" id="sr-encerrar" ${E.campanha.inicio ? '' : 'disabled'}>${t('srEncerrar')}</button></div></div>`;

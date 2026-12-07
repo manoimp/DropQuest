@@ -18,6 +18,14 @@ async function processarMapa(bytes) {
   return { png: Buffer.from(r.png.split(',')[1], 'base64'), marcas: r.marcas, largura: r.largura, altura: r.altura };
 }
 
+// estilo só contorno (neon) a partir do mapa já processado
+async function contornarMapa(bytes) {
+  const w = await janela();
+  const url = 'data:image/png;base64,' + Buffer.from(bytes).toString('base64');
+  const r = await w.webContents.executeJavaScript(`contornarMapa(${JSON.stringify(url)})`);
+  return Buffer.from(r.png.split(',')[1], 'base64');
+}
+
 function fecharTrabalhador() { if (trabalhador && !trabalhador.isDestroyed()) trabalhador.destroy(); trabalhador = null; }
 
-module.exports = { processarMapa, fecharTrabalhador };
+module.exports = { processarMapa, contornarMapa, fecharTrabalhador };

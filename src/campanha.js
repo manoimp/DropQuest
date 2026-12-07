@@ -19,6 +19,10 @@ class Campanha {
     this.feitos = new Set(progresso.feitos || []);
     this.inicio = progresso.inicio || null;          // hora do 1º passo da corrida
     this.temposAto = progresso.temposAto || {};      // id do ato -> { ini, fim }
+    this.marcas = progresso.marcas || {};            // 'ato:passo' -> ms desde o início (marcações do speedrun)
+    // o cronômetro é opcional: só conta quando o speedrun está ligado nos Ajustes
+    this.cronometro = progresso.cronometro !== undefined ? !!progresso.cronometro : true;
+    if (!this.cronometro) { this.inicio = null; this.temposAto = {}; this.marcas = {}; }
     // dados novos podem ter menos atos ou passos: mantém o índice dentro do que existe
     this.ato = Math.min(this.ato, this.atos.length - 1);
     this.passo = Math.min(this.passo, this.atos[this.ato].passos.length - 1);
@@ -30,14 +34,14 @@ class Campanha {
     const ato = this.atos[this.ato];
     return {
       ato: this.ato, passo: this.passo, feitos: [...this.feitos],
-      inicio: this.inicio, temposAto: this.temposAto,
+      inicio: this.inicio, temposAto: this.temposAto, marcas: this.marcas, cronometro: this.cronometro,
       atual: ato.passos[this.passo], rotulo: ato.rotulo, total: ato.passos.length,
       proximo: ato.passos[this.passo + 1] || (this.atos[this.ato + 1] ? this.atos[this.ato + 1].passos[0] : null)
     };
   }
 
   progresso() {
-    return { ato: this.ato, passo: this.passo, feitos: [...this.feitos], inicio: this.inicio, temposAto: this.temposAto };
+    return { ato: this.ato, passo: this.passo, feitos: [...this.feitos], inicio: this.inicio, temposAto: this.temposAto, marcas: this.marcas };
   }
 
   ir(a, p, hora = Date.now()) {
@@ -47,14 +51,29 @@ class Campanha {
     this.feitos = new Set();
     for (let i = 0; i < a; i++) this.atos[i].passos.forEach((_, j) => this.feitos.add(this.chave(i, j)));
     for (let j = 0; j < p; j++) this.feitos.add(this.chave(a, j));
-    if (a !== this.ato) {
+    if (a !== this.ato && this.cronometro && this.inicio) {
       const velho = this.atos[this.ato].id;
       if (this.temposAto[velho] && !this.temposAto[velho].fim) this.temposAto[velho].fim = hora;
       const novo = this.atos[a].id;
       if (!this.temposAto[novo]) this.temposAto[novo] = { ini: hora };
     }
     this.ato = a; this.passo = p;
-    if (!this.inicio) { this.inicio = hora; this.temposAto[this.atos[a].id] = this.temposAto[this.atos[a].id] || { ini: hora }; }
+    if (!this.inicio && this.cronometro) { this.inicio = hora; this.temposAto[this.atos[a].id] = this.temposAto[this.atos[a].id] || { ini: hora }; }
+  }
+
+  // Marcação do speedrun: o passo atual foi concluído agora. Vale quando o log mostra a próxima área (sozinho)
+  // ou quando o jogador aperta o atalho de marcar. Guarda o tempo do passo e vai para o próximo.
+  marcar(hora = Date.now()) {
+    if (this.cronometro && this.inicio) this.marcas[this.chave(this.ato, this.passo)] = hora - this.inicio;
+    const ato = this.atos[this.ato];
+    if (this.passo < ato.passos.length - 1) this.ir(this.ato, this.passo + 1, hora);
+    else if (this.ato < this.atos.length - 1) this.ir(this.ato + 1, 0, hora);
+  }
+  // liga/desliga o cronômetro; desligar apaga a corrida atual (a referência fica)
+  ligarCronometro(v, hora = Date.now()) {
+    this.cronometro = !!v;
+    this.inicio = null; this.temposAto = {}; this.marcas = {};
+    if (v && (this.ato || this.passo)) { this.inicio = hora; this.temposAto[this.atos[this.ato].id] = { ini: hora }; }
   }
 
   avancar() {
@@ -84,24 +103,37 @@ class Campanha {
   // Entrou numa área: avança se for um dos próximos passos. Devolve true se mudou, 'fim' se a campanha acabou.
   entrou(nome, hora = Date.now()) {
     const ato = this.atos[this.ato];
-    if (this.inicio && this.noFim() && /^oriath( |$)/i.test(norm(nome))) { const t = this.temposAto[ato.id]; if (t && !t.fim) t.fim = hora; this.fimEm = hora; return 'fim'; }
+    if (this.noFim() && /^oriath( |$)/i.test(norm(nome))) {
+      if (!this.inicio) return false;
+      const t = this.temposAto[ato.id]; if (t && !t.fim) t.fim = hora; this.marcarAte(this.ato, this.passo + 1, hora); this.fimEm = hora; return 'fim';
+    }
     // primeira área da corrida (personagem novo): começa o relógio
     if (!this.inicio && this.ato === 0 && this.passo === 0 && this.bate(ato.passos[0], nome)) { this.ir(0, 0, hora); return true; }
     if (this.bate(ato.passos[this.passo], nome)) return false;   // voltou à mesma área
     if (this.cidades.has(norm(nome))) return false;              // cidade não muda o passo
     for (let j = this.passo + 1; j < Math.min(ato.passos.length, this.passo + 7); j++) {
-      if (this.bate(ato.passos[j], nome)) { this.ir(this.ato, j, hora); return true; }
+      if (this.bate(ato.passos[j], nome)) { this.marcarAte(this.ato, j, hora); this.ir(this.ato, j, hora); return true; }
     }
     for (let a = this.ato + 1; a < Math.min(this.atos.length, this.ato + 2); a++) {
       const ps = this.atos[a].passos;
       for (let j = 0; j < Math.min(ps.length, 3); j++) {
-        if (this.bate(ps[j], nome)) { this.ir(a, j, hora); return true; }
+        if (this.bate(ps[j], nome)) { this.marcarAte(a, j, hora); this.ir(a, j, hora); return true; }
       }
     }
     return false;
   }
 
-  zerar() { this.ato = 0; this.passo = 0; this.feitos = new Set(); this.inicio = null; this.temposAto = {}; }
+  // marcação automática: todos os passos entre o atual e o novo ganham o tempo de agora
+  marcarAte(a, p, hora) {
+    if (!this.cronometro || !this.inicio) return;
+    let ia = this.ato, ip = this.passo;
+    while (ia < a || (ia === a && ip < p)) {
+      if (!(this.chave(ia, ip) in this.marcas)) this.marcas[this.chave(ia, ip)] = hora - this.inicio;
+      if (ip < this.atos[ia].passos.length - 1) ip++; else { ia++; ip = 0; }
+    }
+  }
+
+  zerar() { this.ato = 0; this.passo = 0; this.feitos = new Set(); this.inicio = null; this.temposAto = {}; this.marcas = {}; }
 }
 
 module.exports = { Campanha, norm };

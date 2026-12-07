@@ -28,7 +28,11 @@
 - **Segure ESC no jogo.** Como no Guia do Exilado e no Exile-UI: segurar ESC abre o DropQuest por cima do jogo, sem pausar; um toque rápido continua indo para o jogo; clicar de volta no jogo esconde o painel.
 - **Progresso do ato e prêmios.** Barra do ato no HUD com os passos que dão prêmio permanente, ícones oficiais dos prêmios (passiva, espírito, resistências, gemas) e um sinal quando você conclui uma quest importante.
 - **HUD em três posições.** Esquerda, meio (faixa embaixo + mapa grande no centro) ou direita, longe do minimapa e das missões do jogo.
-- **Controle do seu jeito.** Cabo ou Bluetooth, vários controles ao mesmo tempo. Em Ajustes → Controle você mapeia cada ação apertando o botão que quiser, calibra o ponto de repouso dos eixos e abre a calibragem completa da Steam (Big Picture). O botão **Mapeamento automático** pede um botão de cada vez e já deixa tudo pronto, inclusive em controles fora do padrão do Windows (8BitDo no modo DirectInput e genéricos, com direcional em eixo).
+- **Controle do seu jeito, igual à Steam.** Cabo, receptor sem fio ou Bluetooth. Em Ajustes → Controle você vê os controles conectados (o que está em uso fica aceso, com o botão ↻ para atualizar sem fechar o app), escolhe o que cada botão faz e usa o **Mapeamento automático** (como o Definir layout da Steam: cada botão acende no desenho e você aperta o mesmo), que faz funcionar também os controles fora do padrão.
+- **Teclas do seu jeito.** Em Ajustes → Atalhos cada atalho pode ser trocado: clique em Alterar e aperte a combinação.
+- **Janelinhas no jogo.** O HUD e o mapa central têm uma barrinha que aparece com o mouse: ◀ ▶ para voltar e avançar a quest, PIN para travar no lugar, opacidade, engrenagem para abrir os Ajustes daquela janela e fechar. Com o PIN solto, arraste e mude o tamanho pelo canto.
+- **Mapas só com contorno.** O mapa da área aparece só com a linha em vermelho neon, sem fundo, por cima do jogo.
+- **Speedrun opcional.** O cronômetro só conta quando ligado; cada quest ganha uma marcação de tempo sozinha (quando o log mostra a próxima área) ou pelo atalho de Marcar quest concluída.
 - **Teclado e controle.** Atalhos no teclado e no controle (PS5, Xbox Series, Switch 2 Pro, 8BitDo e genéricos), com um guia desenhado dentro do app.
 - **Separadores de jogo.** Path of Exile 2 e Diablo IV (em breve) no alto do menu, com os ícones oficiais dos jogos.
 - **Português e inglês.** Troca pelas bandeirinhas, no canto do painel.

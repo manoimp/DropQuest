@@ -5,6 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://cdn.warmheartstranger.com file:">
 <title>HUD</title>
 <link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="barra-janela.css">
 <style>
 html,body{background:transparent;overflow:hidden;user-select:none}
 .hud{margin:6px;border-radius:3px;border:1px solid rgba(61,50,47,.95);padding:12px 14px 13px 20px;position:relative;
@@ -52,10 +53,11 @@ html,body{background:transparent;overflow:hidden;user-select:none}
 .sinal.visto{animation:none}
 </style>
 </head>
-<body data-papel="hud">
+<body data-papel="hud" data-janela="hud">
 <div class="hud" id="hud"></div>
 <script src="i18n.js"></script>
 <script src="hud.js"></script>
 <script src="controle.js"></script>
+<script src="barra-janela.js"></script>
 </body>
 </html>

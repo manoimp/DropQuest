@@ -2,14 +2,14 @@
 // O fundo escuro do mapa vira transparente, para ficar como o mapa sobreposto do jogo.
 const tela = document.getElementById('m');
 let D = null, ultimo = '';
-function desenhar(src, neutro) {
+function desenhar(src, neutro, contorno) {
   const img = new Image();
   img.onload = () => {
     tela.width = img.naturalWidth; tela.height = img.naturalHeight;
     const c = tela.getContext('2d');
     c.filter = neutro ? 'grayscale(1) contrast(1.1)' : 'none';
     c.drawImage(img, 0, 0);
-    try {
+    if (!contorno) try {
       const d = c.getImageData(0, 0, tela.width, tela.height), p = d.data;
       for (let i = 0; i < p.length; i += 4) {
         const l = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
@@ -26,7 +26,7 @@ async function receber(e) {
   const E = { ...e, ...D }, m = mapaP(E.campanha.atual, E), src = m ? m.src : '';
   if (src === ultimo) return;
   ultimo = src;
-  if (src) desenhar(src, !m.pronto); else tela.style.visibility = 'hidden';
+  if (src) desenhar(src, !m.pronto, m.contorno); else tela.style.visibility = 'hidden';
 }
 window.imp.aoMudar(receber);
 window.imp.estado().then(receber);

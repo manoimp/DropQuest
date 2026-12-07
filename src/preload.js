@@ -29,5 +29,9 @@ contextBridge.exposeInMainWorld('imp', {
   controleCfg: m => ipcRenderer.invoke('controleCfg', m),
   telaOk: () => ipcRenderer.invoke('telaOk'),
   telaErro: m => ipcRenderer.invoke('telaErro', m),
-  hudAltura: h => ipcRenderer.invoke('hudAltura', h)
+  hudAltura: h => ipcRenderer.invoke('hudAltura', h),
+  janela: (qual, acao, valor) => ipcRenderer.invoke('janela', qual, acao, valor),
+  atalho: (k, acc) => ipcRenderer.invoke('atalho', k, acc),
+  pausarAtalhos: v => ipcRenderer.invoke('pausarAtalhos', v),
+  marcar: () => ipcRenderer.invoke('marcar')
 });

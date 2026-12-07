@@ -130,4 +130,60 @@
   }
 
   window.processarMapa = processarMapa;
+
+  // Estilo "só contorno": a partir do mapa já processado, deixa fundo e piso transparentes e desenha
+  // só a borda da área em vermelho neon (#FF0037) com brilho. Ícones oficiais e nomes ficam como estão.
+  async function contornarMapa(fonte) {
+    const img = new Image(); img.src = fonte; await img.decode();
+    const W = img.naturalWidth, H = img.naturalHeight, N = W * H;
+    const c0 = document.createElement('canvas'); c0.width = W; c0.height = H;
+    const x0 = c0.getContext('2d'); x0.drawImage(img, 0, 0);
+    const px = x0.getImageData(0, 0, W, H).data;
+    const L = new Float32Array(N), icone = new Uint8Array(N), branco = new Uint8Array(N), piso0 = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      const l = 0.299 * r + 0.587 * g + 0.114 * b, sat = mx ? (mx - mn) / mx : 0;
+      L[i] = l; piso0[i] = l > 30 ? 1 : 0;
+      if (sat > 0.35 && mx > 80) icone[i] = 1;
+      else if (l > 175 && sat < 0.2) branco[i] = 1;
+    }
+    // piso sem ruído (maioria 5x5) e borda = piso menos o piso encolhido 2 px
+    const soma = (m, raio) => {
+      const o = new Uint16Array(N), lin = new Uint16Array(N);
+      for (let y = 0; y < H; y++) { let a = 0; for (let x = -raio; x < W; x++) { if (x + raio < W) a += m[y * W + x + raio]; if (x - raio - 1 >= 0) a -= m[y * W + x - raio - 1]; if (x >= 0) lin[y * W + x] = a; } }
+      for (let x = 0; x < W; x++) { let a = 0; for (let y = -raio; y < H; y++) { if (y + raio < H) a += lin[(y + raio) * W + x]; if (y - raio - 1 >= 0) a -= lin[(y - raio - 1) * W + x]; if (y >= 0) o[y * W + x] = a; } }
+      return o;
+    };
+    const s1 = soma(piso0, 2), piso = new Uint8Array(N);
+    for (let i = 0; i < N; i++) piso[i] = s1[i] >= 13 ? 1 : 0;
+    const s2 = soma(piso, 2), borda = new Uint8Array(N);
+    for (let i = 0; i < N; i++) borda[i] = piso[i] && s2[i] < 25 ? 1 : 0;
+    // nomes e símbolos: só grupos brancos com 60 px ou mais (tira os pontinhos soltos)
+    const grande = new Uint8Array(N), vis = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      if (!branco[i] || vis[i]) continue;
+      const fila = [i], grupo = []; vis[i] = 1;
+      while (fila.length) { const k = fila.pop(); grupo.push(k); const x = k % W, y = (k / W) | 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx; if (branco[j] && !vis[j]) { vis[j] = 1; fila.push(j); } } }
+      if (grupo.length >= 60) for (const k of grupo) grande[k] = 1;
+    }
+    // camada da linha
+    const cl = document.createElement('canvas'); cl.width = W; cl.height = H;
+    const xl = cl.getContext('2d'), dl = xl.createImageData(W, H), q = dl.data;
+    for (let i = 0; i < N; i++) if (borda[i]) { q[i * 4] = 255; q[i * 4 + 1] = 0; q[i * 4 + 2] = 55; q[i * 4 + 3] = 255; }
+    xl.putImageData(dl, 0, 0);
+    // resultado: brilho (linha borrada) + linha + nomes + ícones
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    x.filter = 'blur(6px)'; x.globalAlpha = 0.9; x.drawImage(cl, 0, 0); x.drawImage(cl, 0, 0);
+    x.filter = 'none'; x.globalAlpha = 1; x.drawImage(cl, 0, 0);
+    const fim = x.getImageData(0, 0, W, H), f = fim.data;
+    for (let i = 0; i < N; i++) {
+      if (icone[i]) { f[i * 4] = px[i * 4]; f[i * 4 + 1] = px[i * 4 + 1]; f[i * 4 + 2] = px[i * 4 + 2]; f[i * 4 + 3] = 255; }
+      else if (grande[i] && !borda[i]) { f[i * 4] = 242; f[i * 4 + 1] = 242; f[i * 4 + 2] = 242; f[i * 4 + 3] = 255; }
+    }
+    x.putImageData(fim, 0, 0);
+    return { png: c.toDataURL('image/png') };
+  }
+  window.contornarMapa = contornarMapa;
 })();

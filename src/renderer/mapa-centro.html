@@ -5,6 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://cdn.warmheartstranger.com file:">
 <title>Mapa</title>
 <link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="barra-janela.css">
 <style>
 /* mapa grande no centro (posição Meio): transparente, o mouse atravessa; cantoneiras do canal */
 html,body{background:transparent;overflow:hidden;height:100%}
@@ -15,10 +16,11 @@ html,body{background:transparent;overflow:hidden;height:100%}
 .c3{left:0;bottom:0;border-left-width:4px;border-bottom-width:4px}.c4{right:0;bottom:0;border-right-width:4px;border-bottom-width:4px}
 </style>
 </head>
-<body>
+<body data-janela="mapa">
 <div class="caixa"><canvas id="m"></canvas></div>
 <i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i>
 <script src="i18n.js"></script>
 <script src="mapa-centro.js"></script>
+<script src="barra-janela.js"></script>
 </body>
 </html>
