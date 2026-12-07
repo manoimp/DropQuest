@@ -30,7 +30,9 @@ function desenhar(forcar) {
   document.documentElement.lang = window.L === 'en' ? 'en' : 'pt-BR';
   document.querySelectorAll('.bandeira').forEach(b => { const on = b.dataset.lang === window.L; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), ajustes: t('navAjustes') };
-  document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia); b.lastChild.textContent = nomesNav[b.dataset.guia]; });
+  document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia); if (nomesNav[b.dataset.guia]) b.lastChild.textContent = nomesNav[b.dataset.guia]; });
+  $('#apoio-nome').textContent = t('apoioNav'); $('#apoio-sub').textContent = t('apoioSub');
+  desenharRedes();
   const st = $('#status');
   st.className = 'status ' + (E.vivo.lendo ? 'ok' : 'falta');
   st.innerHTML = E.vivo.lendo
@@ -62,10 +64,10 @@ function desenhar(forcar) {
   const m = $('#conteudo');
   if (forcar || chave !== chaveAnt) {
     chaveAnt = chave; ctlAnt = chaveCtl;
-    const d4 = E.cfg.jogo === 'd4' && guia !== 'ajustes';
+    const d4 = E.cfg.jogo === 'd4' && guia !== 'ajustes' && guia !== 'apoio';
     const novaAba = guia + E.cfg.jogo !== abaAnt; abaAnt = guia + E.cfg.jogo;
     const rol = novaAba ? null : [m.scrollTop, ($('.foco') || {}).scrollTop];
-    m.innerHTML = d4 ? telaEmBreve() : guia === 'campanha' ? telaCampanha() : guia === 'builds' ? telaBuilds() : telaAjustes();
+    m.innerHTML = d4 ? telaEmBreve() : guia === 'campanha' ? telaCampanha() : guia === 'builds' ? telaBuilds() : guia === 'apoio' ? telaApoio() : telaAjustes();
     if (novaAba) m.firstElementChild?.classList.add('entra');
     else { m.scrollTop = rol[0]; const f = $('.foco'); if (f && rol[1] != null) f.scrollTop = rol[1]; }
     ligar();
@@ -437,6 +439,39 @@ function secaoSobre() {
     <p class="sobre">${t('sobreTxt')}</p>
     <div class="campo"><div>${status}<div class="desc">${t('repoOficial')}: github.com/manoimp/DropQuest · © 2026 Mano Imp</div></div>
       <button class="btn leve" data-link="https://github.com/manoimp/DropQuest">GitHub</button></div></div>`;
+}
+
+// ---------------- Me pague um Café (Apoie o Projeto) e as redes sociais do rodapé ----------------
+const REDES = [
+  { id: 'youtube', nome: 'YouTube', url: 'https://www.youtube.com/@manoimp', cor: '#FF0033', svg: '<path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3z"/>' },
+  { id: 'twitch', nome: 'Twitch', url: 'https://www.twitch.tv/mano_imp', cor: '#9146FF', svg: '<path d="M4.3 1 2 5v15h5v3h3l3-3h4l5-5V1zm15.7 13-3 3h-5l-3 3v-3H5V3h15zM16 6.5h-2v6h2zm-5 0H9v6h2z"/>' },
+  { id: 'kick', nome: 'Kick', url: 'https://kick.com/mano_imp', cor: '#53FC18', svg: '<path d="M3 2h6v6h2V5h2V2h8v7h-2v2h-2v2h2v2h2v7h-8v-3h-2v-3H9v6H3z"/>' },
+  { id: 'instagram', nome: 'Instagram', url: 'https://www.instagram.com/manoimp', cor: '#E1306C', svg: '<path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 1c-3 0-3.4 0-4.6.1C3.2 1.3 1.3 3.2 1.1 7.4 1 8.6 1 9 1 12s0 3.4.1 4.6c.2 4.2 2.1 6.1 6.3 6.3 1.2.1 1.6.1 4.6.1s3.4 0 4.6-.1c4.2-.2 6.1-2.1 6.3-6.3.1-1.2.1-1.6.1-4.6s0-3.4-.1-4.6c-.2-4.2-2.1-6.1-6.3-6.3C15.4 1 15 1 12 1zm0 2c2.9 0 3.3 0 4.5.1 3 .1 4.3 1.5 4.4 4.4.1 1.2.1 1.5.1 4.5s0 3.3-.1 4.5c-.1 2.9-1.5 4.3-4.4 4.4-1.2.1-1.5.1-4.5.1s-3.3 0-4.5-.1c-3-.1-4.3-1.5-4.4-4.4C3 15.3 3 15 3 12s0-3.3.1-4.5C3.2 4.6 4.6 3.2 7.5 3.1 8.7 3 9.1 3 12 3z"/>' },
+  { id: 'tiktok', nome: 'TikTok', url: 'https://www.tiktok.com/@manoimp', cor: '#25F4EE', svg: '<path d="M16.6 1h-3.7v14.6a3.1 3.1 0 1 1-3.1-3.1c.3 0 .6 0 .9.1V8.8a6.9 6.9 0 1 0 5.9 6.8V8.2a8.4 8.4 0 0 0 4.9 1.6V6.1a4.9 4.9 0 0 1-4.9-5.1z"/>' },
+  { id: 'x', nome: 'X', url: 'https://x.com/manoimp', cor: '#F2F2F2', svg: '<path d="M17.8 2h3.4l-7.4 8.5L22.5 22h-6.8l-5.3-7-6.1 7H.9l7.9-9.1L.5 2h7l4.8 6.4zm-1.2 18h1.9L6.5 3.9h-2z"/>' }
+];
+const icoRede = (r, cls) => `<svg viewBox="0 0 24 24" class="${cls}" fill="currentColor" aria-hidden="true">${r.svg}</svg>`;
+let chaveRedes = '';
+function desenharRedes() {
+  if (chaveRedes === window.L) return; chaveRedes = window.L;
+  $('#redes').innerHTML = `<span>${t('redes')}</span>` + REDES.map(r => `<button class="rede" data-link="${r.url}" title="${r.nome}" aria-label="${r.nome}" style="--rc:${r.cor}">${icoRede(r, 'ri')}</button>`).join('');
+  $('#redes').querySelectorAll('[data-link]').forEach(b => b.onclick = () => window.imp.abrirLink(b.dataset.link));
+}
+function telaApoio() {
+  const yt = REDES[0], tw = REDES[1];
+  return `<div class="tela-apoio"><h1>☕ ${t('apoioTit')}</h1><p class="sub">${t('apoioIntro')}</p>
+    <div class="apoio-grade">
+      <div class="cartao apoio-pix"><div class="rot">${t('apoioPixTit')}</div>
+        <div class="qr-moldura"><img src="../../assets/apoio-pix.png" alt="QR Code Pix"></div>
+        <div class="apoio-cam"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg><p>${t('apoioPixTxt')}</p></div>
+        <div class="apoio-valeu">${t('apoioPixObrig')}</div></div>
+      <div class="cartao apoio-outra"><div class="rot">${t('apoioOutraTit')}</div>
+        <p>${t('apoioOutraTxt')}</p>
+        <div class="apoio-canais">
+          <button class="canal" data-link="${yt.url}" style="--rc:${yt.cor}">${icoRede(yt, 'ci')}<span><b>YouTube</b><small>${t('apoioYt')}</small></span></button>
+          <button class="canal" data-link="${tw.url}" style="--rc:${tw.cor}">${icoRede(tw, 'ci')}<span><b>Twitch</b><small>${t('apoioTw')}</small></span></button>
+        </div></div>
+    </div></div>`;
 }
 
 // ---------------- jogos: Path of Exile 2 e Diablo IV ----------------

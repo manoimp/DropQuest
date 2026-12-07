@@ -3,6 +3,10 @@ window.L = 'pt';
 const TEXTOS = {
   pt: {
     navCampanha: 'Campanha', navBuilds: 'Builds do canal', navAjustes: 'Ajustes',
+    apoioNav: 'Me pague um Café', apoioSub: '(Apoie o Projeto)', apoioTit: 'Me pague um Café', apoioIntro: 'O DropQuest é gratuito e feito com carinho pelo Mano Imp. Se ele te ajuda na campanha, um cafezinho ajuda a manter o projeto vivo e cheio de novidades.',
+    apoioPixTit: 'Doação por Pix', apoioPixTxt: 'Abra o app do seu banco, escolha <b>Pix › Ler QR Code</b> e aponte a câmera do celular para o código. Qualquer valor já faz diferença!', apoioPixObrig: 'Valeu demais pelo apoio! 🙏',
+    apoioOutraTit: 'Outra forma de ajudar', apoioOutraTxt: 'Se você curtiu meu trabalho e quer me ajudar de outra forma, você pode se inscrever clicando aqui no <b>YouTube</b> e na <b>Twitch</b>, seguindo e se inscrevendo.',
+    apoioYt: 'Inscrever-se no YouTube', apoioTw: 'Seguir na Twitch', redes: 'Redes Sociais:',
     lendo: 'Lendo o log do jogo', esperando: 'Esperando o jogo', nivel: 'nível',
     semLog: 'Log do jogo não encontrado', semLogDica: 'Abra Ajustes para escolher o Client.txt',
     campSub: 'O passo avança sozinho quando você entra na próxima área.', liga: 'Liga',
@@ -25,6 +29,10 @@ const TEXTOS = {
   },
   en: {
     navCampanha: 'Campaign', navBuilds: 'Channel builds', navAjustes: 'Settings',
+    apoioNav: 'Buy me a Coffee', apoioSub: '(Support the Project)', apoioTit: 'Buy me a Coffee', apoioIntro: 'DropQuest is free and made with care by Mano Imp. If it helps you through the campaign, a coffee helps keep the project alive and full of new features.',
+    apoioPixTit: 'Donate with Pix (Brazil)', apoioPixTxt: 'Open your bank app, choose <b>Pix › Scan QR Code</b> and point your phone camera at the code. Any amount makes a difference!', apoioPixObrig: 'Thank you so much for the support! 🙏',
+    apoioOutraTit: 'Another way to help', apoioOutraTxt: 'If you enjoyed my work and want to help in another way, you can subscribe by clicking here on <b>YouTube</b> and follow on <b>Twitch</b>.',
+    apoioYt: 'Subscribe on YouTube', apoioTw: 'Follow on Twitch', redes: 'Social Media:',
     lendo: 'Reading the game log', esperando: 'Waiting for the game', nivel: 'level',
     semLog: 'Game log not found', semLogDica: 'Open Settings to pick Client.txt',
     campSub: 'The step moves on by itself when you enter the next area.', liga: 'League',
