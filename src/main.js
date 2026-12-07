@@ -119,7 +119,8 @@ function carregarDados() {
   dados.porId = {};
   for (const [nome, a] of Object.entries(dados.areas)) dados.porId[a.id] = nome;
   buildsCache = lerBuilds(); dadosVer++;
-  dados.contorno = fs.existsSync(path.join(PASTA_DADOS(), 'mapas', CONTORNO, 'pronto'));
+  // mapas neon: a versão mais nova que já está pronta (a anterior continua valendo enquanto a nova é feita)
+  dados.contorno = [CONTORNO, 'contorno-v2', 'contorno-v1'].find(v => fs.existsSync(path.join(PASTA_DADOS(), 'mapas', v, 'pronto'))) || '';
   carregarNomes();
 }
 // mapas no estilo "só contorno" (linha neon, fundo transparente): feitos a partir dos mapas já processados,
@@ -137,12 +138,12 @@ async function prepararContornos() {
     // nomes de cada mapa lidos e revisados à mão (exatamente como estão escritos); mapa novo cai na leitura automática
     const revisados = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'nomes-mapas.json'), 'utf8'));
     fs.mkdirSync(pc, { recursive: true });
-    for (const velho of ['contorno-v1', 'contorno-v2']) fs.rmSync(path.join(pm, velho), { recursive: true, force: true });
     const tmp = path.join(app.getPath('temp'), 'dropquest-ocr');
     fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
     const nomes = {}, novos = [];
     for (const f of fs.readdirSync(pm).filter(f => f.endsWith('.png'))) {
-      if (vivo.jogo) throw new Error('jogo aberto');                 // o jogo abriu no meio: para e continua depois
+      // com o jogo aberto: um mapa de cada vez, com folga entre eles (prioridade baixa no processador)
+      if (vivo.jogo) await new Promise(r => setTimeout(r, 400));
       const k = f.replace('.png', ''), bytes = fs.readFileSync(path.join(pm, f)), rev = revisados[k];
       if (rev) {
         const r = await prepararMapa(bytes, rev.nomes.map(n => n.caixa));
@@ -200,7 +201,8 @@ async function prepararContornos() {
     fs.writeFileSync(path.join(pc, 'pronto'), String(Date.now()));
     fs.rmSync(tmp, { recursive: true, force: true });
     fecharTrabalhador();
-    carregarNomes(); dados.contorno = true; dadosVer++; enviar();
+    for (const velho of ['contorno-v1', 'contorno-v2']) fs.rmSync(path.join(pm, velho), { recursive: true, force: true });   // só agora: a nova está pronta
+    carregarNomes(); dados.contorno = CONTORNO; dadosVer++; enviar();
   } catch (e) { process.stderr.write('contorno: ' + e.message + String.fromCharCode(10)); if (String(e.message).includes('jogo aberto')) pesadaPendente = true; }
   fazendoContorno = false;
 }
@@ -292,7 +294,7 @@ function estadoCompleto() {
 // a parte grande (atos, áreas, chefes, builds) só vai para as telas quando muda
 function pacoteDados() {
   const c = dados.campanha;
-  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, contorno: dados.contorno ? 'mapas/' + CONTORNO + '/' : '', nomesMapas: dados.contorno ? dados.nomesMapas : {}, meta: dados.meta, builds: buildsCache, pastaBuilds: PASTA_BUILDS() };
+  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, contorno: dados.contorno ? 'mapas/' + dados.contorno + '/' : '', nomesMapas: dados.contorno === CONTORNO ? dados.nomesMapas : {}, meta: dados.meta, builds: buildsCache, pastaBuilds: PASTA_BUILDS() };
 }
 // quest importante concluída (passiva, espírito, resistência, vida, mana): vira um sinal no HUD e no menu
 const PREMIO_IMPORTANTE = /passiva|passive skill point|esp[ií]rito|spirit|resist|vida m[aá]xima|maximum life|mana m[aá]xima|maximum mana/i;
@@ -521,9 +523,11 @@ function conferirJogo() {
 let pesadaPendente = false;
 function tarefasPesadas() {
   if (PRINT) return;
+  // os mapas neon são feitos a partir dos mapas que já estão no PC (sem internet): rodam mesmo com o jogo
+  // aberto, devagar e com prioridade baixa. Baixar dados da internet continua esperando o jogo fechar.
+  prepararContornos();
   if (vivo.jogo) { pesadaPendente = true; return; }
   pesadaPendente = false;
-  prepararContornos();
   const m = dados.meta, agora = Date.now();
   if (cfg.atualizarSozinho && (!m || agora - m.quando > 24 * 3600e3)) rodarAtualizacao(!m || !m.poe2dbQuando || agora - m.poe2dbQuando > 7 * 24 * 3600e3);
 }

@@ -7,6 +7,8 @@ async function janela() {
   if (trabalhador && !trabalhador.isDestroyed()) return trabalhador;
   trabalhador = new BrowserWindow({ show: false, width: 200, height: 200, webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
   await trabalhador.loadFile(path.join(__dirname, 'renderer', 'mapas', 'mapas.html'));
+  // prioridade baixa no processador: o jogo sempre vem antes
+  try { const os = require('os'); os.setPriority(trabalhador.webContents.getOSProcessId(), os.constants.priority.PRIORITY_BELOW_NORMAL); } catch {}
   return trabalhador;
 }
 
