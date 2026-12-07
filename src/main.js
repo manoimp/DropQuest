@@ -79,7 +79,7 @@ const PADRAO = {
   logPath: '', idioma: 'pt', jogo: 'poe2', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, speedrun: { ativo: false, ref: null }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', modo: 'campanha', mapa: false },
   mapaCentro: { fixo: true, opacidade: 1, x: null, y: null, w: null, h: null }, giros: {},
   buildAtiva: '', progresso: {}, atalhos: {
-    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', layout: 'Ctrl+F5', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', girar: 'Ctrl+F8', arvore: 'Ctrl+F9'
+    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', layout: 'Ctrl+F5', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', girar: 'Ctrl+F8', arvore: 'Ctrl+F9', corridaIniciar: 'Ctrl+F10', corridaPausar: 'Ctrl+F11', corridaParar: 'Ctrl+Shift+F10', corridaResetar: 'Ctrl+Shift+F11'
   }
 };
 let cfg = PADRAO;
@@ -382,10 +382,24 @@ async function rodarIntro() {
   if (intro.erro) painel.webContents.executeJavaScript("window.irGuia && window.irGuia('ajustes')");
 }
 const ORDEM_POS = ['esquerda', 'meio', 'direita'];
+// Corrida da campanha: as mesmas 5 ações em todo lugar (botões do HUD e do app, teclado e controle).
+//   iniciar (ou play/continuar) · pausar (alterna pausa) · parar · resetar · e o Marcar quest concluída (campanha.marcar)
+function acaoCorrida(a, hora = Date.now()) {
+  sincronizarCronometro();
+  if (a === 'iniciar' || a === 'play') campanha.iniciar(hora);
+  else if (a === 'pausar') campanha.alternarPausa(hora);
+  else if (a === 'continuar') campanha.continuar(hora);
+  else if (a === 'parar') campanha.parar(hora);
+  else if (a === 'resetar') campanha.resetar();
+}
 function acaoControle(a) {
   if (cfg.controle.ativo === false) return;
   if (a === 'avancar') campanha.avancar();
   else if (a === 'marcar') campanha.marcar();
+  else if (a === 'corridaIniciar') acaoCorrida('iniciar');
+  else if (a === 'corridaPausar') acaoCorrida('pausar');
+  else if (a === 'corridaParar') acaoCorrida('parar');
+  else if (a === 'corridaResetar') acaoCorrida('resetar');
   else if (a === 'girar') return girarMapa('dir');
   else if (a === 'voltar') campanha.voltar();
   else if (a === 'mapa') { cfg.hud.mapa = !cfg.hud.mapa; atualizarMapaCentro(); }
@@ -592,6 +606,10 @@ function registrarAtalhos() {
     marcar: () => { campanha.marcar(); salvarCfg(); enviar(); },
     girar: () => girarMapa('dir'),
     arvore: () => alternarArvoreJogo(),
+    corridaIniciar: () => { acaoCorrida('iniciar'); salvarCfg(); enviar(); },
+    corridaPausar: () => { acaoCorrida('pausar'); salvarCfg(); enviar(); },
+    corridaParar: () => { acaoCorrida('parar'); salvarCfg(); enviar(); },
+    corridaResetar: () => { acaoCorrida('resetar'); salvarCfg(); enviar(); },
     layout: () => { cfg.hud.mapa = !cfg.hud.mapa; atualizarMapaCentro(); salvarCfg(); enviar(); },
     posicao: () => escolherPosicao({ esquerda: 'meio', meio: 'direita', direita: 'esquerda' }[cfg.hud.posicao] || 'esquerda'),
     modo: () => { trocarModo(PROX_MODO[cfg.hud.modo] || 'campanha'); salvarCfg(); enviar(); }
@@ -772,10 +790,7 @@ let treinos = [], proxTreino = 1;
 ipcMain.handle('treino', (_, acao, id) => {
   const agora = Date.now(), t = treinos.find(x => x.id === id);
   if (acao === 'adicionar') treinos.push({ id: proxTreino, nome: 'Treino ' + proxTreino++, acumulado: 0, desde: agora });
-  else if (acao === 'corrida-pausar') campanha.pausar(agora);
-  else if (acao === 'corrida-continuar') campanha.continuar(agora);
-  else if (acao === 'corrida-resetar') campanha.ligarCronometro(cronometroLigado());   // zera e fica parado até o ▶
-  else if (acao === 'corrida-play') { sincronizarCronometro(); if (!campanha.inicio) campanha.marcar(agora); else if (campanha.pausa) campanha.continuar(agora); }
+  else if (/^corrida-/.test(acao)) acaoCorrida(acao.slice(8), agora);
   else if (t && acao === 'pausar' && t.desde) { t.acumulado += agora - t.desde; t.desde = null; }
   else if (t && acao === 'continuar' && !t.desde) t.desde = agora;
   else if (t && acao === 'resetar') { t.acumulado = 0; t.desde = t.desde ? agora : null; }
@@ -940,7 +955,7 @@ app.whenReady().then(async () => {
   // vigia: se o painel não desenhar em 20 s, entra o resgate
   if (!PRINT) setTimeout(() => { if (!painelOk) modoResgate('o painel não carregou'); }, 20000);
   // relógio da corrida: só precisa de 1 s com o speedrun ligado e a corrida começada
-  let tique = 0; setInterval(() => { if ((cfg.speedrun.ativo && campanha.inicio && !campanha.pausa) || treinos.some(t => t.desde) || (timerMapa && timerMapa.rodando()) || ((cfg.hud.modo === 'timer' || cfg.hud.modo === 'buildtimer') && campanha.inicio && !campanha.pausa) || ++tique % 5 === 0) enviar(); }, 1000);
+  let tique = 0; setInterval(() => { if ((cfg.speedrun.ativo && campanha.inicio && !campanha.pausa) || treinos.some(t => t.desde) || (timerMapa && timerMapa.rodando()) || (campanha.inicio && !campanha.pausa) || ++tique % 5 === 0) enviar(); }, 1000);
   const m = dados.meta, agora = Date.now();
   if (process.env.MIP_ATUALIZAR) await rodarAtualizacao(process.env.MIP_ATUALIZAR !== 'mapas');
   if (PRINT) await tirarPrints();

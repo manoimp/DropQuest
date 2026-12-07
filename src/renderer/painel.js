@@ -59,7 +59,7 @@ function desenhar(forcar) {
   const c = E.campanha;
   // Sem piscar: a tela inteira só é refeita quando o conteúdo muda, e a animação de entrada só roda ao trocar de aba.
   // Botões do controle (Ajustes) refazem só o cartão do controle. A rolagem fica onde estava.
-  const chave = JSON.stringify([atoBuild, vistaBuild, gemaAberta, window.__importMsg, (E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.zerado, E.timerMapa.ref], Object.keys(E.temposMapa || {}).length, E.timerMapa && E.timerMapa.ultimo && E.timerMapa.ultimo.hora, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
+  const chave = JSON.stringify([atoBuild, vistaBuild, gemaAberta, window.__importMsg, (E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, E.campanha.parado, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.zerado, E.timerMapa.ref], Object.keys(E.temposMapa || {}).length, E.timerMapa && E.timerMapa.ultimo && E.timerMapa.ultimo.hora, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
   const chaveCtl = JSON.stringify([window.__ident && window.__ident.passo, window.__autoFim, window.__slotSel, window.__tecla, guia === 'ajustes' ? E.vivo.controle : 0]);
   const m = $('#conteudo');
   if (forcar || chave !== chaveAnt) {
@@ -121,14 +121,17 @@ const tempoTreino = (t, E) => t.acumulado + (t.desde ? E.agora - t.desde : 0);
 function cronometros() {
   const c = E.campanha, sr = E.cfg.speedrun && E.cfg.speedrun.ativo, tr = E.treinos || [];
   const bt = (acao, id, ico, dica, cls = '') => `<button class="btn cr-b ${cls}" data-treino="${acao}" data-id="${id ?? ''}" title="${dica}">${ico}</button>`;
-  const corrida = sr ? `<div class="cr-l"><span class="cr-n">${t('crCorrida')}</span><b class="cr-t" id="cr-corrida">—</b>
-      ${c.inicio ? (c.pausa ? bt('corrida-continuar', '', '▶', t('crContinuar')) : bt('corrida-pausar', '', '❚❚', t('crPausar'))) : `<span class="desc">${t('crEsperando')}</span>`}
-      ${bt('corrida-resetar', '', '↺', t('crResetar'))}</div>` : '';
+  // corrida: sem corrida ▶ · rodando ❚❚ ■ ↺ · pausada ▶ ■ ↺ · parada ▶ ↺ (o ▶ não avança a quest)
+  const btC = c.inicio ? (c.parado ? bt('corrida-iniciar', '', '▶', t('crComecar')) + bt('corrida-resetar', '', '↺', t('crResetar'))
+    : (c.pausa ? bt('corrida-continuar', '', '▶', t('crContinuar')) : bt('corrida-pausar', '', '❚❚', t('crPausar'))) + bt('corrida-parar', '', '■', t('crParar')) + bt('corrida-resetar', '', '↺', t('crResetar')))
+    : `<span class="desc">${t('crEsperando')}</span>` + bt('corrida-iniciar', '', '▶', t('crComecar'));
+  const corrida = sr ? `<div class="cr-l"><span class="cr-n">${t('crCorrida')}<span class="desc cr-desc">${t('crDesc', esc(E.cfg.atalhos.corridaIniciar || 'Ctrl+F10'))}</span></span><b class="cr-t" id="cr-corrida">—</b>
+      ${c.parado ? `<span class="desc">${t('crParado')}</span>` : ''}${btC}</div>` : '';
   const linhas = tr.map(x => `<div class="cr-l"><span class="cr-n">${esc(x.nome)}</span><b class="cr-t" data-cr="${x.id}">—</b>
       ${x.desde ? bt('pausar', x.id, '❚❚', t('crPausar')) : bt('continuar', x.id, '▶', t('crContinuar'))}
       ${bt('resetar', x.id, '↺', t('crResetar'))}${bt('deletar', x.id, '✕', t('crDeletar'), 'cr-del')}</div>`).join('');
   // cronômetro do mapa (o mesmo do HUD)
-  const tm = E.timerMapa, mapa = tm && tm.area ? `<div class="cr-l"><span class="cr-n">⏱ ${t('tmMapa')} · ${esc(tm.area)} <span class="desc">${tm.ref != null ? t('tmMelhor') + ' ' + tempo(tm.ref) : t('tmPrimeira')}</span></span><b class="cr-t" id="cr-mapa">—</b>
+  const tm = E.timerMapa, mapa = tm && tm.area ? `<div class="cr-l"><span class="cr-n">⏱ ${t('tmMapa')} · ${esc(tm.area)} <span class="desc">· ${tm.ref != null ? t('tmMelhorMin') + ' ' + tempo(tm.ref) : t('tmPrimeira')}</span><span class="desc cr-desc">${t('tmDesc')}</span></span><b class="cr-t" id="cr-mapa">—</b>
       ${tm.parado ? bt('continuar', '', '▶', t('tmIniciar')).replace('data-treino', 'data-tmp') : tm.pausado ? bt('continuar', '', '▶', t('crContinuar')).replace('data-treino', 'data-tmp') : bt('pausar', '', '❚❚', t('crPausar')).replace('data-treino', 'data-tmp')}
       ${tm.parado ? '' : bt('parar', '', '■', t('tmParar')).replace('data-treino', 'data-tmp')}${tm.zerado ? '' : bt('zerar', '', '↺', t('tmZerar')).replace('data-treino', 'data-tmp')}</div>` : '';
   return `<div class="cartao cronos"><div class="cr-topo"><div class="rot">${t('crTit')}</div>
@@ -302,7 +305,7 @@ function telaBuilds() {
 function telaAjustes() {
   const h = E.cfg.hud, at = E.cfg.atalhos;
   const chave = (id, on) => `<button class="chave ${on ? 'on' : ''}" id="${id}" aria-pressed="${on}"></button>`;
-  const nomes = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), girar: t('aGirar'), arvore: t('aArvore'), layout: t('aLayout'), posicao: t('aPosicao'), modo: t('aModo') };
+  const nomes = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), girar: t('aGirar'), arvore: t('aArvore'), corridaIniciar: t('cCorIniciar'), corridaPausar: t('cCorPausar'), corridaParar: t('cCorParar'), corridaResetar: t('cCorResetar'), layout: t('aLayout'), posicao: t('aPosicao'), modo: t('aModo') };
   const fonte = window.L === 'en' ? (E.fonteEn || E.fonte) : E.fonte;
   return `<section><h1>${t('navAjustes')}</h1>
     <div class="secao cartao"><h2>${t('logJogo')}</h2>

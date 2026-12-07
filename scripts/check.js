@@ -43,12 +43,12 @@ assert.ok(!c.inicio && !Object.keys(c.marcas).length);              // sem regis
 const s1 = new Campanha(dados, { cronometro: true });
 s1.entrou('Clearfell', 1000); s1.entrou('The Grelwood', 2000);
 assert.ok(!s1.inicio);
-assert.strictEqual(s1.marcar(3000), 'inicio'); assert.strictEqual(s1.inicio, 3000); assert.strictEqual(s1.passo, 1);
+assert.strictEqual(s1.iniciar(3000), 'inicio'); assert.strictEqual(s1.inicio, 3000); assert.strictEqual(s1.passo, 1);   // Iniciar não avança a quest
 s1.entrou('The Red Vale', 5000); assert.strictEqual(s1.marcas['a1:1'], 2000);   // marcação automática pelo log
 s1.marcar(6000); assert.strictEqual(s1.marcas['a1:2'], 3000); assert.strictEqual(s1.passo, 3);   // pelo atalho
 s1.voltar(); assert.strictEqual(s1.passo, 2); assert.strictEqual(s1.marcas['a1:2'], 3000);       // seta só corrige
 const s0 = new Campanha(dados, { cronometro: false });
-assert.strictEqual(s0.marcar(1000), 'desligado'); assert.ok(!s0.inicio);           // speedrun desligado: nada conta
+assert.strictEqual(s0.iniciar(1000), 'desligado'); assert.ok(!s0.inicio);          // speedrun desligado: nada conta
 
 // waypoint: cidade de outro ato muda o ato na hora e volta para onde você parou naquele ato
 const cw = new Campanha(dados);
@@ -63,13 +63,13 @@ assert.ok(cw.entrou('Kingsmarch')); assert.strictEqual(cw.ato, 3);
 assert.ok(cw.entrou('The Grelwood')); assert.strictEqual(cw.ato, 0); assert.strictEqual(cw.passo, 1);
 
 // pausar e continuar: o tempo parado não conta
-const sp = new Campanha(dados, { cronometro: true }); sp.marcar(1000);
+const sp = new Campanha(dados, { cronometro: true }); sp.iniciar(1000);
 sp.pausar(5000); sp.continuar(9000);
 assert.strictEqual(sp.inicio, 5000);                       // 4 s parado: o início andou 4 s
 sp.marcar(10000); assert.strictEqual(sp.marcas['a1:0'], 5000);
 
 // fim da campanha: no último passo, entrar em Oriath encerra a corrida
-const cf = new Campanha(dados, { cronometro: true }); cf.marcar(1000);
+const cf = new Campanha(dados, { cronometro: true }); cf.iniciar(1000);
 const ua = dados.atos.length - 1; cf.ir(ua, dados.atos[ua].passos.length - 1, 5000);
 assert.strictEqual(cf.entrou('Oriath', 9000), 'fim');
 assert.ok(cf.parciais()[dados.atos[ua].id] === 8000);
@@ -97,6 +97,18 @@ tm.continuar(420000); g = tm.entrou('Clearfell', false, 432000);      // ▶ em 
 assert.strictEqual(tm.recordes['The Grelwood'].melhor, 12000); assert.strictEqual(g.ref, 20000); assert.ok(g.recorde);
 tm.pausar(433000); assert.strictEqual(tm.entrou('Mud Burrow', false, 440000), null);   // pausado: o mapa novo espera o ▶
 assert.ok(!tm.rodando()); tm.continuar(450000); assert.strictEqual(tm.tempo(452000), 2000);
+
+// corrida: Iniciar / Marcar / Pausar / Parar / Resetar
+const cr = new Campanha(dados, { cronometro: true });
+cr.marcar(500); assert.strictEqual(cr.passo, 1); assert.ok(!cr.inicio);            // Marcar sem corrida: só avança a quest
+cr.iniciar(1000); assert.strictEqual(cr.passo, 1); assert.strictEqual(cr.inicio, 1000);   // Iniciar: não avança
+assert.strictEqual(cr.iniciar(1500), null);                                          // Iniciar de novo: nada
+cr.marcar(4000); assert.strictEqual(cr.marcas['a1:1'], 3000); assert.strictEqual(cr.passo, 2);
+cr.alternarPausa(5000); cr.marcar(7000); assert.strictEqual(cr.passo, 3); assert.ok(!('a1:2' in cr.marcas));   // pausada: avança sem tempo
+cr.alternarPausa(9000); assert.strictEqual(cr.inicio, 5000);                         // continuou: 4 s de pausa
+cr.parar(11000); assert.ok(cr.parado); assert.strictEqual(cr.temposAto.a1.fim, 11000);
+cr.iniciar(20000); assert.ok(!cr.parado); assert.strictEqual(cr.inicio, 20000); assert.ok(!cr.temposAto.a1.fim);   // parada: começa outra do zero
+cr.resetar(); assert.ok(!cr.inicio && !cr.parado && !cr.pausa);
 
 // builds: todas abrem
 for (const f of fs.readdirSync(path.join(__dirname, '..', 'data', 'builds'))) JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'builds', f), 'utf8'));

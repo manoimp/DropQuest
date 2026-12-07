@@ -39,7 +39,7 @@ class Campanha {
     const ato = this.atos[this.ato];
     return {
       ato: this.ato, passo: this.passo, feitos: [...this.feitos],
-      inicio: this.inicio, temposAto: this.temposAto, marcas: this.marcas, cronometro: this.cronometro, pausa: this.pausa || null,
+      inicio: this.inicio, temposAto: this.temposAto, marcas: this.marcas, cronometro: this.cronometro, pausa: this.pausa || null, parado: !!this.parado,
       atual: ato.passos[this.passo], rotulo: ato.rotulo, total: ato.passos.length,
       proximo: ato.passos[this.passo + 1] || (this.atos[this.ato + 1] ? this.atos[this.ato + 1].passos[0] : null)
     };
@@ -56,41 +56,54 @@ class Campanha {
     this.feitos = new Set();
     for (let i = 0; i < a; i++) this.atos[i].passos.forEach((_, j) => this.feitos.add(this.chave(i, j)));
     for (let j = 0; j < p; j++) this.feitos.add(this.chave(a, j));
-    if (a !== this.ato && this.cronometro && this.inicio) {
+    if (a !== this.ato && this.cronometro && this.inicio && !this.parado) {
+      const h = this.pausa || hora;               // pausada: a troca de ato conta no momento da pausa
       const velho = this.atos[this.ato].id;
-      if (this.temposAto[velho] && !this.temposAto[velho].fim) this.temposAto[velho].fim = hora;
+      if (this.temposAto[velho] && !this.temposAto[velho].fim) this.temposAto[velho].fim = h;
       const novo = this.atos[a].id;
-      if (!this.temposAto[novo]) this.temposAto[novo] = { ini: hora };
+      if (!this.temposAto[novo]) this.temposAto[novo] = { ini: h };
     }
     this.ato = a; this.passo = p;
     this.ultimoPasso[this.atos[a].id] = p;
   }
 
-  // Marcação do speedrun: o passo atual foi concluído agora. Vale quando o log mostra a próxima área (sozinho)
-  // ou quando o jogador aperta o atalho de marcar. Guarda o tempo do passo e vai para o próximo.
-  // O cronômetro só começa numa ação de registro do jogador: a primeira marcação inicia a corrida
-  // (no passo atual, sem avançar). Depois disso as marcações seguem sozinhas pelo log ou pelo atalho.
-  marcar(hora = Date.now()) {
+  // ---- Corrida da campanha (speedrun) ----
+  // Iniciar ▶: sem corrida, começa do 0:00 no passo atual SEM avançar a quest; pausada, continua; parada, começa outra do zero.
+  // Marcar ⚑ (quest concluída): avança a quest; com a corrida rodando, grava o tempo daquele passo. Não liga a corrida.
+  // Pausar ❚❚: pausa; apertar de novo continua. Parar ■: congela o tempo e fecha o ato atual. Resetar ↺: volta a 0:00, parada.
+  iniciar(hora = Date.now()) {
     if (!this.cronometro) return 'desligado';
-    if (this.pausa) this.continuar(hora);
+    if (this.parado) this.resetar();
     if (!this.inicio) { this.inicio = hora; this.temposAto[this.atos[this.ato].id] = { ini: hora }; return 'inicio'; }
-    this.marcas[this.chave(this.ato, this.passo)] = hora - this.inicio;
+    if (this.pausa) { this.continuar(hora); return 'continuou'; }
+    return null;
+  }
+  marcar(hora = Date.now()) {
+    if (this.cronometro && this.inicio && !this.pausa && !this.parado) this.marcas[this.chave(this.ato, this.passo)] = hora - this.inicio;
     const ato = this.atos[this.ato];
     if (this.passo < ato.passos.length - 1) this.ir(this.ato, this.passo + 1, hora);
     else if (this.ato < this.atos.length - 1) this.ir(this.ato + 1, 0, hora);
   }
   // pausar e continuar a corrida: na volta, tudo o que aconteceu antes da pausa anda para frente o tempo parado
-  pausar(hora = Date.now()) { if (this.inicio && !this.pausa) this.pausa = hora; }
+  pausar(hora = Date.now()) { if (this.inicio && !this.pausa && !this.parado) this.pausa = hora; }
   continuar(hora = Date.now()) {
-    if (!this.pausa) return;
+    if (!this.pausa || this.parado) return;
     const d = hora - this.pausa; this.pausa = null;
     this.inicio += d;
     for (const t of Object.values(this.temposAto)) { if (t.ini) t.ini += d; if (t.fim) t.fim += d; }
   }
+  alternarPausa(hora = Date.now()) { if (this.pausa) this.continuar(hora); else this.pausar(hora); }
+  parar(hora = Date.now()) {
+    if (!this.inicio || this.parado) return;
+    if (!this.pausa) this.pausa = hora;
+    const t = this.temposAto[this.atos[this.ato].id]; if (t && !t.fim) t.fim = this.pausa;
+    this.parado = true;
+  }
+  resetar() { this.inicio = null; this.temposAto = {}; this.marcas = {}; this.pausa = null; this.parado = false; }
   // liga/desliga o cronômetro; desligar apaga a corrida atual (a referência fica)
   ligarCronometro(v, hora = Date.now()) {
     this.cronometro = !!v;
-    this.inicio = null; this.temposAto = {}; this.marcas = {}; this.pausa = null;
+    this.resetar();
   }
 
   avancar() {
@@ -152,7 +165,7 @@ class Campanha {
 
   // marcação automática: todos os passos entre o atual e o novo ganham o tempo de agora
   marcarAte(a, p, hora) {
-    if (!this.cronometro || !this.inicio) return;
+    if (!this.cronometro || !this.inicio || this.pausa || this.parado) return;
     let ia = this.ato, ip = this.passo;
     while (ia < a || (ia === a && ip < p)) {
       if (!(this.chave(ia, ip) in this.marcas)) this.marcas[this.chave(ia, ip)] = hora - this.inicio;
@@ -160,7 +173,7 @@ class Campanha {
     }
   }
 
-  zerar() { this.ato = 0; this.passo = 0; this.feitos = new Set(); this.inicio = null; this.temposAto = {}; this.marcas = {}; }
+  zerar() { this.ato = 0; this.passo = 0; this.feitos = new Set(); this.resetar(); }
 }
 
 module.exports = { Campanha, norm };

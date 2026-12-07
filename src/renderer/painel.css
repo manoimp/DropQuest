@@ -422,3 +422,4 @@ main{padding-bottom:110px}
 .modos-h{display:inline-flex;border:1px solid var(--linha2);flex:none}.modos-h button{padding:6px 14px;font:500 13px Poppins,sans-serif;color:var(--texto2);background:none;cursor:pointer}.modos-h button.on{background:var(--vermelho);color:var(--tinta);font-weight:600}
 .av-tot{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px}.av-jogo{margin-left:auto;align-self:center}
 .nome2{font-weight:400;color:var(--texto3);font-size:.86em}
+.cr-desc{display:block;font-size:11.5px;margin-top:2px;max-width:560px}
