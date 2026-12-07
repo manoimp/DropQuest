@@ -219,7 +219,9 @@ async function rodarIntro() {
   if (!intro.erro) { passoIntro({ etapa: 'dados', pct: 86 }); await espera(450); passoIntro({ etapa: 'pronto', pct: 100, ok: true }); }
   await espera(Math.max(900, 2800 - (Date.now() - t0)));
   if (introJan) { introJan.webContents.send('sair'); await espera(420); if (introJan) introJan.close(); }
-  if (intro.erro) { criarPainel(); painel.webContents.executeJavaScript("window.irGuia && window.irGuia('ajustes')"); }
+  // aberto pelo ícone: o painel aparece depois da introdução; fechar o painel manda o app para a bandeja
+  criarPainel();
+  if (intro.erro) painel.webContents.executeJavaScript("window.irGuia && window.irGuia('ajustes')");
 }
 const ORDEM_POS = ['esquerda', 'meio', 'direita'];
 function acaoControle(a) {
