@@ -17,10 +17,28 @@
   const nomeBotao = (e, a) => a.rot === 'faceCima' ? e.cima : a.rot === 'rb' ? e.rb : a.rot === 'lb' ? e.lb : ({ dir: '→', esq: '←', cima: '↑', baixo: '↓' })[a.rot];
 
   // desenho em contorno neon (vermelho do canal) com legendas puxadas por linhas, como um mapa de botões
-  function desenho(e, apertados, t, esc) {
+  // Cada ação mora num lugar do desenho ("slot", pela posição do mapeamento padrão).
+  // Controle padrão: o número do botão já é o lugar dele no desenho.
+  // Controle fora do padrão: o número não diz onde o botão fica, então vale o mapeamento do usuário:
+  // o botão que ele gravou para uma ação acende o lugar daquela ação.
+  const idxB = s => /^b\d+$/.test(s || '') ? +s.slice(1) : null;
+  function lugares(v) {
+    const MP = window.MAPA_PADRAO || {}, mp = { ...MP, ...((window.__cfgControle || {}).mapa || {}) };
+    const padrao = !v || v.padrao !== false;
+    const slotAcao = k => (padrao && idxB(mp[k]) !== null) ? idxB(mp[k]) : idxB(MP[k]);
+    const apertados = new Set();
+    for (const ent of (v && v.entradas) || []) {
+      const acoes = Object.keys(mp).filter(k => mp[k] === ent);
+      if (acoes.length) acoes.forEach(k => apertados.add(slotAcao(k)));
+      else if (padrao && idxB(ent) !== null) apertados.add(idxB(ent));
+    }
+    return { padrao, slotAcao, apertados, usa: new Set(Object.keys(MP).map(slotAcao)) };
+  }
+  window.__lugaresControle = lugares;   // usado nos testes
+
+  function desenho(e, v, t, esc) {
     const NEON = '#FF0037', APAG = '#5A4A46', GELO = '#F2F2F2', TINTA = '#050403', LINHA = '#8A817D';
-    const mp = { ...(window.MAPA_PADRAO || {}), ...((window.__cfgControle || {}).mapa || {}) };
-    const usa = new Set(Object.values(mp).filter(v => /^b\d+$/.test(v || '')).map(v => +v.slice(1)));
+    const { slotAcao, apertados, usa } = lugares(v);
     const tr = i => apertados.has(i) ? GELO : usa.has(i) ? NEON : APAG;           // contorno
     const fd = i => apertados.has(i) ? GELO : '#0B0807';                            // miolo
     const tx = i => apertados.has(i) ? TINTA : usa.has(i) ? GELO : '#8A817D';       // texto
@@ -33,6 +51,9 @@
     const d = { 12: [dp[0], dp[1] - 25, '▲'], 13: [dp[0], dp[1] + 25, '▼'], 14: [dp[0] - 25, dp[1], '◀'], 15: [dp[0] + 25, dp[1], '▶'] };
     const f = { 3: [fc[0], fc[1] - 25, e.cima], 1: [fc[0] + 25, fc[1], e.dir], 2: [fc[0] - 25, fc[1], e.esq], 0: [fc[0], fc[1] + 25, e.baixo] };
     const mod = [290 + X, 212], menu = [350 + X, 212], home = [320 + X, 186];
+    // ponto de cada lugar do desenho, para as linhas das legendas seguirem o mapeamento
+    const pos = { ...Object.fromEntries(Object.entries({ ...d, ...f }).map(([i, p]) => [i, [p[0], p[1]]])),
+      4: [214 + X, 164], 5: [426 + X, 164], 6: [217 + X, 96], 7: [423 + X, 96], 8: mod, 9: menu, 16: home, 10: ls, 11: rs };
     // legenda: texto, ponto do botão, lado
     const leg = (txt, y, alvo, lado, forte) => {
       const xt = lado === 'e' ? 236 : 788, xl = lado === 'e' ? 244 : 780, xm = lado === 'e' ? 262 : 762;
@@ -40,7 +61,14 @@
       return `<polyline points="${xl},${y} ${xm},${y} ${alvo[0]},${alvo[1]}" fill="none" stroke="${LINHA}" stroke-width="1.5"/>` +
         `<text x="${xt}" y="${y + 4}" fill="${cor}" font-size="13" font-weight="600" text-anchor="${lado === 'e' ? 'end' : 'start'}">${esc(txt)}</text>`;
     };
-    const ponta = (i, lado) => { const p = d[i] || f[i]; return [p[0] + (lado === 'e' ? -13 : 13), p[1]]; };
+    const ponta = (i, lado) => {
+      if (i === 4 && lado === 'e') return [170 + X, 162];
+      if (i === 5 && lado === 'd') return [470 + X, 162];
+      if (i === 15 && lado === 'e') return [d[15][0] - 6, d[15][1] + 11];
+      const p = pos[i] || mod, r = d[i] || f[i] ? 13 : 0; return [p[0] + (lado === 'e' ? -r : r), p[1]];
+    };
+    const lg = (k, chave, y, lado) => leg(t(chave), y, ponta(slotAcao(k), lado), lado);
+    const pm = pos[slotAcao('mod')] || mod, nomeMod = NOMES_B(e)[slotAcao('mod')] || e.mod;
     return `<svg viewBox="0 0 1000 440" class="ctl" style="filter:drop-shadow(0 0 6px rgba(255,0,55,.35))">
       <!-- gatilhos e ombros -->
       <rect x="${188 + X}" y="92" width="58" height="74" rx="26" fill="${fd(6)}" stroke="${tr(6)}" stroke-width="3"/>
@@ -64,23 +92,24 @@
       ${Object.entries(f).map(([i, [x, y, r]]) => b(x, y, 13, +i, r, 12)).join('')}
       ${b(mod[0], mod[1], 11, 8, '')}${b(menu[0], menu[1], 11, 9, '')}${b(home[0], home[1], 9, 16, '')}
       <!-- legendas -->
-      <polyline points="${mod[0]},${mod[1] - 12} ${mod[0]},120 ${mod[0] + 30},80" fill="none" stroke="${NEON}" stroke-width="1.5"/>
-      <text x="${mod[0] + 34}" y="76" fill="${NEON}" font-size="14" font-weight="700">${esc(t('cSegure').toUpperCase() + ' ' + e.mod)}</text>
-      ${leg(t('cPosAnt'), 150, [170 + X, 162], 'e')}
-      ${leg(t('cMapa'), dp[1] - 39, ponta(12, 'e'), 'e')}
-      ${leg(t('cVoltar'), dp[1] - 13, ponta(14, 'e'), 'e')}
-      ${leg(t('cAvancar'), dp[1] + 13, [d[15][0] - 6, d[15][1] + 11], 'e')}
-      ${leg(t('cHud'), dp[1] + 39, ponta(13, 'e'), 'e')}
-      ${leg(t('cPosProx'), 150, [470 + X, 162], 'd')}
-      ${leg(t('cModo'), fc[1] - 25, ponta(3, 'd'), 'd')}
+      <polyline points="${pm[0]},${pm[1] - 12} ${pm[0]},120 ${mod[0] + 30},80" fill="none" stroke="${NEON}" stroke-width="1.5"/>
+      <text x="${mod[0] + 34}" y="76" fill="${NEON}" font-size="14" font-weight="700">${esc(t('cSegure').toUpperCase() + ' ' + nomeMod)}</text>
+      ${lg('posAnterior', 'cPosAnt', 150, 'e')}
+      ${lg('mapa', 'cMapa', dp[1] - 39, 'e')}
+      ${lg('voltar', 'cVoltar', dp[1] - 13, 'e')}
+      ${lg('avancar', 'cAvancar', dp[1] + 13, 'e')}
+      ${lg('hud', 'cHud', dp[1] + 39, 'e')}
+      ${lg('posProxima', 'cPosProx', 150, 'd')}
+      ${lg('modo', 'cModo', fc[1] - 25, 'd')}
     </svg>`;
   }
 
   // nome de uma entrada no controle escolhido (pela posição do mapeamento padrão) ou genérico
   const NOMES_B = e => ({ 0: e.baixo, 1: e.dir, 2: e.esq, 3: e.cima, 4: e.lb, 5: e.rb, 6: e.lt, 7: e.rt, 8: e.mod, 9: e.menu, 10: 'LS', 11: 'RS', 12: '↑', 13: '↓', 14: '←', 15: '→', 16: e.home });
-  function rotuloEntrada(ent, e, t) {
+  // fora do padrão, o nome vem do lugar da ação no desenho (o mesmo que acende quando aperta)
+  function rotuloEntrada(ent, e, t, padrao = true, acao) {
     if (!ent) return '—';
-    const m = /^b(\d+)$/.exec(ent); if (m) { const n = NOMES_B(e)[+m[1]]; return n ? n + ' (' + t('cBotao') + ' ' + m[1] + ')' : t('cBotao') + ' ' + m[1]; }
+    const m = /^b(\d+)$/.exec(ent); if (m) { const n = padrao ? NOMES_B(e)[+m[1]] : acao ? NOMES_B(e)[idxB((window.MAPA_PADRAO || {})[acao])] : null; return n ? n + ' (' + t('cBotao') + ' ' + m[1] + ')' : t('cBotao') + ' ' + m[1]; }
     const a = /^a(\d+)([+-])$/.exec(ent); if (a) return t('cEixo') + ' ' + a[1] + ' ' + a[2];
     const h = /^a(\d+)=(-?[\d.]+)$/.exec(ent); if (h) return t('cDirecional') + ' ' + h[1] + ' (' + h[2] + ')';
     return ent;
@@ -108,7 +137,7 @@
       <div class="linha-btn" style="margin:10px 0 4px"><button class="btn prim" id="c-auto" ${au || !v ? 'disabled' : ''}>${t('cAutoBtn')}</button></div>
       ${lista}
       ${ACOES_MAPA.map(([k, n]) => `<div class="campo"><div>${t(n)}${k === 'mod' ? `<div class="desc">${t('cModDica')}</div>` : ''}</div>
-        <div class="linha-btn"><kbd class="${cap === k ? 'gravando' : ''}">${cap === k ? t('cAperte') : esc(rotuloEntrada(mp[k], e, t))}</kbd>
+        <div class="linha-btn"><kbd class="${cap === k ? 'gravando' : ''}">${cap === k ? t('cAperte') : esc(rotuloEntrada(mp[k], e, t, !v || v.padrao !== false, k))}</kbd>
         <button class="btn" data-mapear="${k}">${cap === k ? t('cCancelar') : t('cMapear')}</button></div></div>`).join('')}
       <div class="linha-btn" style="margin-top:14px">
         <button class="btn" id="c-padrao">${t('cPadrao')}</button>
@@ -123,14 +152,13 @@
     const auto = v ? v.tipo : 'xbox';
     const estilo = c.estilo && c.estilo !== 'auto' ? c.estilo : auto;
     const e = ESTILOS[estilo] || ESTILOS.generico;
-    const apertados = new Set(v ? v.botoes : []);
     const abas = ['auto', 'ps5', 'xbox', 'switch', '8bitdo', 'generico'].map(k =>
       `<button class="aba-c ${(c.estilo || 'auto') === k ? 'on' : ''}" data-estilo="${k}">${k === 'auto' ? t('cAuto') : ESTILOS[k].nome.split(' (')[0]}</button>`).join('');
     return `<div class="secao cartao" id="sec-controle"><h2>${t('cTit')}</h2>
       <div class="campo"><div>${t('cUsar')}<div class="desc">${t('cUsarDica')}</div></div><button class="chave ${c.ativo !== false ? 'on' : ''}" id="c-ativo"></button></div>
       <div class="campo"><div><div>${v ? t('cConectado') : t('cNenhum')}</div><div class="desc">${v ? esc(v.id) : t('cNenhumDica')}</div></div></div>
       <div class="abas-c">${abas}</div>
-      <div class="guia-c">${desenho(e, apertados, t, esc)}</div>
+      <div class="guia-c">${desenho(e, v, t, esc)}</div>
       ${secaoMapa(E, e, t, esc)}
       <p class="desc">${t('cDica')}</p></div>`;
   };
