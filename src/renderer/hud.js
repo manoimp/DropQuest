@@ -62,9 +62,16 @@ function faixa(E) {
     ${E.cfg.speedrun && E.cfg.speedrun.ativo ? `<span class="sep">·</span><span class="sr sr-faixa" id="sr">${srConteudo(E)}</span>` : ''}<span class="sep">·</span><span class="ft" id="t">${c.passo + 1}/${c.total}${tt ? ' · ' + tempo((tt.fim || E.campanha.pausa || E.agora) - tt.ini) : ''}</span></div>`;
 }
 
+let hudGema = -1;
 function build(E) {
   const b = E.builds.find(x => x.id === E.cfg.buildAtiva) || E.builds[0];
   if (!b) return `<div class="topo"><span class="los"></span>Build</div><div class="txt">${t('hudEscolha')}</div>`;
+  // build importada por ato: mostra o ato em que você está; clicar na gema abre as suportes
+  if (b.formato === 'atos') {
+    const k = atoBuildAtual(E, b);
+    return `<div class="topo"><span class="los"></span>Build · ${esc(rotAtoBuild(k))}<span class="t">${t('nv')} ${E.vivo.nivel ?? '?'}</span></div>
+      <div class="area" style="font-size:24px">${esc(b.nome)}</div><div class="gemas-h">${listaGemas(E, b.atos[k] || [], hudGema, 'h')}</div>`;
+  }
   const nv = E.vivo.nivel || 1;
   const f = (b.fases || []).find(f => nv >= f.de && nv <= f.ate) || (b.fases || [])[0];
   return `<div class="topo"><span class="los"></span>${esc((window.L === 'en' && b.nome_en) || b.nome)}<span class="t">${t('nv')} ${E.vivo.nivel ?? '?'}</span></div>
@@ -83,7 +90,7 @@ function desenhar(E) {
   caixa.style.setProperty('--op', E.cfg.hud.opacidade);
   const modo = E.cfg.hud.modo;
   const m0 = (E.vivo.marcos || [])[0];
-  const chave = JSON.stringify([m0 && E.agora - m0.hora <= 8000 ? m0.hora : 0, E.cfg.speedrun && E.cfg.speedrun.ativo, E.cfg.speedrun && E.cfg.speedrun.ref, E.ver, E.cfg.hud.posicao, window.L, modo, E.campanha.ato, E.campanha.passo, E.cfg.buildAtiva, E.vivo.nivel, E.cfg.hud.opacidade, E.cfg.hud.mapa, E.cfg.giros, (E.treinos || []).length]);
+  const chave = JSON.stringify([m0 && E.agora - m0.hora <= 8000 ? m0.hora : 0, E.cfg.speedrun && E.cfg.speedrun.ativo, E.cfg.speedrun && E.cfg.speedrun.ref, E.ver, E.cfg.hud.posicao, window.L, modo, E.campanha.ato, E.campanha.passo, E.cfg.buildAtiva, E.vivo.nivel, E.cfg.hud.opacidade, E.cfg.hud.mapa, E.cfg.giros, (E.treinos || []).length, hudGema]);
   if (chave !== chaveAnt) {
     chaveAnt = chave;
     const meio = E.cfg.hud.posicao === 'meio' && modo !== 'build';
@@ -111,3 +118,10 @@ let D = null;
 async function receber(e) { if (!D || D.ver !== e.dadosVer) D = await window.imp.dados(); desenhar({ ...e, ...D }); }
 window.imp.aoMudar(receber);
 window.imp.estado().then(receber);
+
+// clicar numa gema da build no HUD abre/fecha as suportes
+caixa.addEventListener('click', ev => {
+  const g = ev.target.closest('[data-gema^="h:"]'); if (!g) return;
+  const i = +g.dataset.gema.split(':')[1]; hudGema = hudGema === i ? -1 : i;
+  window.imp.estado().then(e => receber(e));
+});

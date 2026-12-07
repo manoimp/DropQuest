@@ -720,6 +720,18 @@ ipcMain.handle('escolherLog', async () => {
   if (r.canceled || !r.filePaths[0]) return '';
   cfg.logPath = r.filePaths[0]; salvarCfg(); log.iniciar(cfg.logPath); return cfg.logPath;
 });
+// importar build (arquivo .zip ou .build do planejador do jogo, ex.: "Download Build File" do Mobalytics)
+async function importarBuild(caminhos) {
+  const gemas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8'));
+  const b = await require('./importar-build').importar(caminhos, PASTA_BUILDS(), gemas);
+  buildsCache = lerBuilds(); dadosVer++; enviar();
+  return { ok: true, id: b.id, nome: b.nome, atos: Object.keys(b.atos) };
+}
+ipcMain.handle('importarBuild', async () => {
+  const r = await dialog.showOpenDialog(painel, { title: 'Importar build (.zip ou .build)', filters: [{ name: 'Build', extensions: ['zip', 'build'] }], properties: ['openFile', 'multiSelections'] });
+  if (r.canceled || !r.filePaths.length) return { ok: false };
+  try { return await importarBuild(r.filePaths); } catch (e) { return { ok: false, erro: e.message }; }
+});
 ipcMain.handle('abrirPastaBuilds', () => { fs.mkdirSync(PASTA_BUILDS(), { recursive: true }); shell.openPath(PASTA_BUILDS()); });
 ipcMain.handle('hudAltura', (_, h) => { posicionarHud(Math.max(60, Math.min(980, Math.round(h)))); });
 ipcMain.handle('posicao', (_, p) => escolherPosicao(p));
@@ -801,6 +813,7 @@ async function tirarPrints() {
   fs.mkdirSync(PRINT, { recursive: true });
   for (const w of [painel, hud]) w.webContents.on('console-message', (_e, nivel, msg, linha) => process.stderr.write(`[tela] ${msg} (linha ${linha})\n`));
   const guia = process.env.MIP_GUIA || 'campanha';
+  if (process.env.MIP_IMPORTAR) { try { process.stderr.write('[importar] ' + JSON.stringify(await importarBuild(process.env.MIP_IMPORTAR.split('|'))) + String.fromCharCode(10)); } catch (e) { process.stderr.write('[importar] erro ' + e.message + String.fromCharCode(10)); } }
   if (process.env.MIP_CONTORNO) { const t0 = Date.now(); await prepararContornos(); process.stderr.write(`[contorno] ${Date.now() - t0} ms\n`); }
   if (guia === 'intro') {
     criarIntro(); introJan.setOpacity(0.01); await espera(1800);

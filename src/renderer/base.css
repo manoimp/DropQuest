@@ -61,3 +61,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   color:#050403;background:#F2F2F2;padding:.16em .42em .12em;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.45)}
 .mv-n.mv-d span{text-align:right}
 .mv-s{background:#050403;color:#F2F2F2;padding:0 .28em;border-radius:2px;font-weight:700}
+
+/* build por ato: gemas principais com ícone; clicar abre as suportes daquele ato */
+.gema{border-bottom:1px solid var(--linha)} .gema:last-child{border-bottom:0}
+.g-l{width:100%;display:flex;align-items:center;gap:12px;padding:8px 4px;background:none;border:0;color:var(--texto);text-align:left;cursor:pointer;font:inherit}
+.g-l:hover .g-n{color:#fff}
+.g-ic{width:32px;height:32px;flex:none;display:grid;place-items:center;background:#0B0807;border:1px solid var(--linha2);border-radius:50%;overflow:hidden}
+.g-ic img{width:27px;height:27px;object-fit:contain}
+.g-n{flex:1;font-weight:600;font-size:14px;color:var(--gelo)}
+.g-q{font-size:11.5px;color:var(--texto3)} .g-s{width:18px;text-align:center;color:var(--texto3);font-size:13px}
+.gema.aberta{background:rgba(255,0,55,.04)} .gema.aberta .g-s{color:var(--vermelho)}
+.g-sup{list-style:none;margin:0 0 10px 19px;padding:2px 0 4px 26px;border-left:2px solid var(--vermelho)}
+.g-sup li{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:13px;color:var(--texto2)}
+.s-ic{width:24px;height:24px;flex:none;display:grid;place-items:center;background:#0B0807;border:1px solid var(--linha);border-radius:50%;overflow:hidden}
+.s-ic img{width:20px;height:20px;object-fit:contain}
+.abas-b{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.aba-b{padding:6px 14px;border:1px solid var(--linha);color:var(--texto2);font:500 13px Poppins,sans-serif;background:none;display:flex;align-items:center;gap:7px;cursor:pointer}
+.aba-b.on{border-color:var(--vermelho);color:var(--gelo);background:rgba(255,0,55,.08)}
+.aba-b .aqui{width:6px;height:6px;background:var(--vermelho);transform:rotate(45deg)}

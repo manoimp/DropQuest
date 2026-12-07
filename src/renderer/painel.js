@@ -59,7 +59,7 @@ function desenhar(forcar) {
   const c = E.campanha;
   // Sem piscar: a tela inteira só é refeita quando o conteúdo muda, e a animação de entrada só roda ao trocar de aba.
   // Botões do controle (Ajustes) refazem só o cartão do controle. A rolagem fica onde estava.
-  const chave = JSON.stringify([(E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
+  const chave = JSON.stringify([atoBuild, gemaAberta, window.__importMsg, (E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
   const chaveCtl = JSON.stringify([window.__ident && window.__ident.passo, window.__autoFim, window.__slotSel, window.__tecla, guia === 'ajustes' ? E.vivo.controle : 0]);
   const m = $('#conteudo');
   if (forcar || chave !== chaveAnt) {
@@ -230,6 +230,15 @@ function fichaArea(p) {
 }
 
 // ---------------- Builds ----------------
+// build importada (por ato): abas Ato 1..4 / Interlúdio; abre no ato em que você está; clicar na gema abre as suportes
+let atoBuild = null, gemaAberta = null;
+function telaBuildAtos(b) {
+  const atual = atoBuildAtual(E, b), ver = b.atos[atoBuild] ? atoBuild : atual;
+  const abas = ATOS_BUILD.filter(k => b.atos[k]).map(k => `<button class="aba-b ${k === ver ? 'on' : ''}" data-ato-build="${k}">${k === atual ? '<i class="aqui"></i>' : ''}${rotAtoBuild(k)}</button>`).join('');
+  return `<div class="rot" style="margin-top:16px">${t('gemasPorAto', rotAtoBuild(atual))}</div><div class="abas-b">${abas}</div>
+    <div class="cartao">${listaGemas(E, b.atos[ver], gemaAberta && gemaAberta.k === b.id + ver ? gemaAberta.i : -1, 'p')}</div>
+    <p class="dica">${t('gemasDica')}</p>`;
+}
 function telaBuilds() {
   const bs = E.builds, en = window.L === 'en';
   const b = bs.find(x => x.id === verBuild) || bs.find(x => x.id === E.cfg.buildAtiva) || bs[0];
@@ -247,6 +256,7 @@ function telaBuilds() {
           <button class="btn ${b.id === E.cfg.buildAtiva ? '' : 'prim'}" data-usar="${esc(b.id)}">${b.id === E.cfg.buildAtiva ? t('estaNoHud') : t('usarNoHud')}</button>
           ${b.video?.url ? `<button class="btn leve" data-link="${esc(b.video.url)}">${t('verVideo')}</button>` : ''}
         </div></div>
+      ${b.formato === 'atos' ? telaBuildAtos(b) : ''}
       ${(b.fases || []).map(f => `<div class="fase"><div class="rot">${t('faixa', f.de, f.ate)} · ${esc((en && f.titulo_en) || f.titulo || '')}</div>
         ${(f.gemas || []).map(g => `<div class="grupo"><div class="hab"><span class="los"></span>${esc(g.habilidade)}</div>
           <div class="sups">${(g.suportes || []).map(s => `<div class="sup"><b>${esc(s.nome)}</b><span>${esc(descS(s) || '')}</span></div>`).join('')}</div>
@@ -258,6 +268,8 @@ function telaBuilds() {
   return `<section><h1>${t('navBuilds')}</h1>
     <p class="sub">${t('buildsSub', esc(E.cfg.atalhos.modo))}</p>
     <div class="builds"><div class="lista-b">${lista}
+      <button class="btn prim" id="importar-build" style="margin-top:8px">＋ ${t('importarBuild')}</button>
+      ${window.__importMsg ? `<p class="desc" style="margin-top:6px">${esc(window.__importMsg)}</p>` : ''}
       <button class="btn leve" id="pasta-builds" style="margin-top:8px">${t('pastaBuilds')}</button></div>
       <div>${det}</div></div></section>`;
 }
@@ -324,6 +336,19 @@ function ligar() {
   on('[data-usar]', el => window.imp.build(el.dataset.usar));
   on('[data-link]', el => window.imp.abrirLink(el.dataset.link));
   on('#pasta-builds', () => window.imp.abrirPastaBuilds());
+  on('#importar-build', async () => {
+    const r = await window.imp.importarBuild();
+    if (r.ok) { verBuild = r.id; window.__importMsg = t('importOk', r.nome, r.atos.map(rotAtoBuild).join(', ')); }
+    else if (r.erro) window.__importMsg = t('importErro', r.erro);
+    desenhar(true);
+  });
+  on('[data-ato-build]', el => { atoBuild = el.dataset.atoBuild; gemaAberta = null; desenhar(true); });
+  on('[data-gema^="p:"]', el => {
+    const b = E.builds.find(x => x.id === verBuild) || E.builds.find(x => x.id === E.cfg.buildAtiva) || E.builds[0];
+    const ver = b && b.atos && b.atos[atoBuild] ? atoBuild : b && atoBuildAtual(E, b), i = +el.dataset.gema.split(':')[1];
+    gemaAberta = gemaAberta && gemaAberta.k === b.id + ver && gemaAberta.i === i ? null : { k: b.id + ver, i };
+    desenhar(true);
+  });
   on('#achar', () => window.imp.acharLog());
   on('#escolher', () => window.imp.escolherLog());
   on('#h-vis', () => window.imp.hud({ visivel: !E.cfg.hud.visivel }));
