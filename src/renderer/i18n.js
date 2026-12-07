@@ -3,6 +3,8 @@ window.L = 'pt';
 const TEXTOS = {
   pt: {
     navCampanha: 'Campanha', navBuilds: 'Builds do canal', navAjustes: 'Ajustes',
+    tmMapa: 'Mapa', tmMelhor: 'Melhor', tmPrimeira: 'primeira vez', tmParar: 'Parar e gravar o tempo deste mapa', tmTit: 'Tempos por mapa', tmApagar: 'Apagar tempos', tmApagarConf: 'Apagar todos os tempos gravados dos mapas?', tmArea: 'Mapa', tmUltimo: 'Último', tmVezes: 'Vezes',
+    tmDica: 'Grava sozinho quando você sai de um mapa (cidade e esconderijo não contam) e na hora quando você aperta ■. Verde com + = no ritmo do seu melhor tempo; vermelho com − = acima dele.',
     apoioNav: 'Me pague um Café', apoioSub: '(Apoie o Projeto)', apoioTit: 'Me pague um Café', apoioIntro: 'O DropQuest é gratuito e feito com carinho pelo Mano Imp. Se ele te ajuda na campanha, um cafezinho ajuda a manter o projeto vivo e cheio de novidades.',
     apoioPixTit: 'Doação por Pix', apoioPixTxt: 'Abra o app do seu banco, escolha <b>Pix › Ler QR Code</b> e aponte a câmera do celular para o código. Qualquer valor já faz diferença!', apoioPixObrig: 'Valeu demais pelo apoio! 🙏',
     apoioOutraTit: 'Outra forma de ajudar', apoioOutraTxt: 'Se você curtiu meu trabalho e quer me ajudar de outra forma, você pode se inscrever clicando aqui no <b>YouTube</b> e na <b>Twitch</b>, seguindo e se inscrevendo.',
@@ -29,6 +31,8 @@ const TEXTOS = {
   },
   en: {
     navCampanha: 'Campaign', navBuilds: 'Channel builds', navAjustes: 'Settings',
+    tmMapa: 'Map', tmMelhor: 'Best', tmPrimeira: 'first time', tmParar: 'Stop and save this map time', tmTit: 'Times per map', tmApagar: 'Clear times', tmApagarConf: 'Clear all saved map times?', tmArea: 'Map', tmUltimo: 'Last', tmVezes: 'Runs',
+    tmDica: 'Saved automatically when you leave a map (town and hideout do not count) and right away when you press ■. Green with + = on pace with your best time; red with − = above it.',
     apoioNav: 'Buy me a Coffee', apoioSub: '(Support the Project)', apoioTit: 'Buy me a Coffee', apoioIntro: 'DropQuest is free and made with care by Mano Imp. If it helps you through the campaign, a coffee helps keep the project alive and full of new features.',
     apoioPixTit: 'Donate with Pix (Brazil)', apoioPixTxt: 'Open your bank app, choose <b>Pix › Scan QR Code</b> and point your phone camera at the code. Any amount makes a difference!', apoioPixObrig: 'Thank you so much for the support! 🙏',
     apoioOutraTit: 'Another way to help', apoioOutraTxt: 'If you enjoyed my work and want to help in another way, you can subscribe by clicking here on <b>YouTube</b> and follow on <b>Twitch</b>.',

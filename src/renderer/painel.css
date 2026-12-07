@@ -378,3 +378,9 @@ main{overflow-x:hidden}
 .rede .ri{width:15px;height:15px}
 .rede:hover{color:var(--rc);background:var(--sup2);transform:translateY(-1px)}
 main{padding-bottom:110px}
+
+/* tempos por mapa */
+.tab-tm{width:100%;border-collapse:collapse;font-size:13px}
+.tab-tm th{text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--texto3);font-weight:600;padding:6px 8px 6px 0}
+.tab-tm td{padding:6px 8px 6px 0;border-top:1px solid var(--linha);font-variant-numeric:tabular-nums}
+.tab-tm td.sr-verde{color:var(--verde);font-weight:700}.tab-tm td.sr-vermelho{color:var(--vermelho);font-weight:700}

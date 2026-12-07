@@ -57,6 +57,24 @@ html,body{background:transparent;overflow:hidden;user-select:none}
 .treinos-h{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--texto2)}
 .treinos-h b{font-variant-numeric:tabular-nums;color:var(--gelo)}
 .treinos-h .pausado{opacity:.5}
+.treinos-h .clicavel{cursor:pointer;-webkit-app-region:no-drag;padding:1px 4px;margin:-1px -4px;border-radius:2px}.treinos-h .clicavel:hover{background:var(--sup2)}
+/* cronômetro do mapa */
+.tm{margin-top:8px;padding:8px 10px 9px;background:rgba(0,0,0,.28);border-left:2px solid var(--linha2)}
+.tm-vazio{font-size:12px;color:var(--texto3);padding:6px 10px}
+.tm-l1{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--texto3)}
+.tm-l1 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tm-l1 em{margin-left:auto;font-style:normal;color:var(--vermelho);white-space:nowrap}
+.tm-l2{display:flex;align-items:center;gap:10px;margin-top:3px}
+.tm-t{font-family:var(--titulo);font-weight:400;font-size:44px;line-height:.95;color:var(--gelo);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.tm-verde{color:var(--verde)}.tm-vermelho{color:var(--vermelho)}
+.tm-ref{font-size:11px;color:var(--texto3);align-self:flex-end;margin-bottom:5px;white-space:nowrap}
+.tm-bs{margin-left:auto;display:flex;gap:4px}
+.tm-b{width:30px;height:30px;display:grid;place-items:center;font-size:13px;color:var(--gelo);background:var(--sup2);border:1px solid var(--linha2);border-radius:2px;-webkit-app-region:no-drag;cursor:pointer;transition:background .14s,border-color .14s}
+.tm-b:hover{background:var(--vermelho);border-color:var(--vermelho);color:var(--tinta)}
+.tm-quieto .tm-t{opacity:.55}
+.tm-u{margin-top:5px;font-size:12px;color:var(--texto2)}.tm-u b{font-variant-numeric:tabular-nums;font-weight:700;color:var(--gelo)}.tm-u b.tm-verde{color:var(--verde)}.tm-u b.tm-vermelho{color:var(--vermelho)}
+.tm-u i{font-style:normal;font-weight:700;color:var(--verde);margin-left:4px}
+.tm-f{display:inline-flex;align-items:center;gap:4px}.tm-f .tm-t{font-size:24px;margin-right:4px}.tm-f .tm-b{width:24px;height:24px;font-size:11px}
 </style>
 </head>
 <body data-papel="hud" data-janela="hud">

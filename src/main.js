@@ -5,6 +5,8 @@ const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, dialog, shell, 
 const fs = require('fs');
 const path = require('path');
 const { LogWatcher, acharLog, logDaPasta } = require('./logwatcher');
+const { TimerMapa } = require('./timer-mapa');
+const { norm } = require('./campanha');
 const { Campanha } = require('./campanha');
 const { atualizar, lerDados } = require('./atualizador');
 const { processarMapa, fecharTrabalhador } = require('./mapas');
@@ -255,16 +257,22 @@ function fimDaCampanha(hora, completa = true) {
 // ---------- estado ao vivo ----------
 const vivo = { marcos: [], marcosNovos: 0, foco: 'outro', jogoFrente: null, jogo: false, controle: null, lendo: false, caminho: '', area: '', nivelArea: null, areaId: '', personagem: '', classe: '', nivel: null };
 const log = new LogWatcher();
+// cronômetro do mapa (só na memória; os recordes de cada área ficam nos ajustes, em temposMapa)
+let timerMapa = null;
+const ehCidade = nome => /hideout|esconderijo/i.test(nome) || (campanha && campanha.cidades.has(norm(nome)));
+function timerEntrou(nome) { if (!timerMapa) return; if (timerMapa.entrou(nome, ehCidade(nome), Date.now())) salvarCfg(); }
 log.on('status', s => { vivo.lendo = s.lendo; vivo.caminho = s.caminho; enviar(); });
 log.on('inicial', u => {
   if (u.area) vivo.area = u.area.nome;
+  // app aberto com você já dentro de um mapa (entrou há pouco): o cronômetro começa agora
+  if (u.area && timerMapa && !timerMapa.area && Date.now() - u.area.hora < 120e3) timerEntrou(u.area.nome);
   if (u.gerada) { vivo.nivelArea = u.gerada.nivelArea; vivo.areaId = u.gerada.id; }
   if (u.nivel) { vivo.personagem = u.nivel.personagem; vivo.classe = u.nivel.classe; vivo.nivel = u.nivel.nivel; }
   enviar();
 });
 log.on('evento', e => {
   if (e.tipo === 'gerada' && dados.porId[e.id] && campanha.entrou(dados.porId[e.id], e.hora)) salvarCfg();
-  if (e.tipo === 'area') { vivo.area = e.nome; const r = campanha.entrou(e.nome, e.hora); if (r === 'fim') fimDaCampanha(e.hora); else if (r) salvarCfg(); }
+  if (e.tipo === 'area') { vivo.area = e.nome; const r = campanha.entrou(e.nome, e.hora); if (r === 'fim') fimDaCampanha(e.hora); else if (r) salvarCfg(); timerEntrou(e.nome); }
   else if (e.tipo === 'gerada') { vivo.nivelArea = e.nivelArea; vivo.areaId = e.id; }
   else if (e.tipo === 'nivel') { vivo.personagem = e.personagem; vivo.classe = e.classe; vivo.nivel = e.nivel; }
   enviar();
@@ -287,7 +295,7 @@ const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
     vivo, cfg: { jogo: cfg.jogo, idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapaCentro: cfg.mapaCentro, giros: cfg.giros },
-    parciais: campanha.parciais(), ultimaCorrida, treinos,
+    parciais: campanha.parciais(), ultimaCorrida, treinos, timerMapa: timerMapa ? timerMapa.estado() : null, temposMapa: cfg.temposMapa || {},
     campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
   };
 }
@@ -636,14 +644,17 @@ function aplicarMouse(qual, sobreBarra) {
 // Com o PIN ligado o clique atravessa para o jogo, e aí o Windows nem sempre avisa a janela que o mouse chegou.
 // Então o próprio app olha onde está o cursor (só a posição, nada do jogo): em cima da janela acende a barrinha;
 // em cima da barrinha a janela passa a aceitar o clique, para ◀ ▶ ⚑ e os outros botões funcionarem.
-const BARRA_H = 34, mouseSobre = { hud: -1, mapa: -1 };
+const BARRA_H = 34, mouseSobre = { hud: -1, mapa: -1 }, zonas = { hud: [], mapa: [] };
 function vigiarMouse() {
   let p; try { p = screen.getCursorScreenPoint(); } catch { return; }
   for (const qual of ['hud', 'mapa']) {
     const w = janelaDe(qual); let est = 0;
     if (w && !w.isDestroyed() && w.isVisible() && !(qual === 'hud' && !cfg.hud.visivel)) {
       const b = w.getBounds();
-      if (p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height) est = p.y - b.y < BARRA_H ? 2 : 1;
+      if (p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height) {
+        const x = p.x - b.x, y = p.y - b.y;
+        est = y < BARRA_H || zonas[qual].some(z => x >= z[0] && x < z[0] + z[2] && y >= z[1] && y < z[1] + z[3]) ? 2 : 1;
+      }
     }
     if (est === mouseSobre[qual]) continue;
     mouseSobre[qual] = est;
@@ -654,6 +665,7 @@ function vigiarMouse() {
 let redim = null, mover = null;
 ipcMain.handle('janela', (_, qual, acao, valor) => {
   const w = janelaDe(qual); if (!w || w.isDestroyed()) return;
+  if (acao === 'zonas') { zonas[qual] = Array.isArray(valor) ? valor.slice(0, 40) : []; mouseSobre[qual] = -1; return; }
   if (acao === 'mouse') return aplicarMouse(qual, !!valor || mouseSobre[qual] === 2);
   if (acao === 'pin') {
     if (qual === 'mapa') cfg.mapaCentro.fixo = !fixa('mapa'); else cfg.hud.travado = !cfg.hud.travado;
@@ -719,6 +731,14 @@ ipcMain.handle('treino', (_, acao, id) => {
   else if (t && acao === 'continuar' && !t.desde) t.desde = agora;
   else if (t && acao === 'resetar') { t.acumulado = 0; t.desde = t.desde ? agora : null; }
   else if (t && acao === 'deletar') treinos = treinos.filter(x => x !== t);
+  salvarCfg(); enviar();
+});
+// cronômetro do mapa: pausar, continuar, parar (grava agora) e recomeçar; apagar todos os recordes
+ipcMain.handle('timerMapa', (_, acao) => {
+  if (!timerMapa) return; const h = Date.now();
+  if (acao === 'pausar') timerMapa.pausar(h); else if (acao === 'continuar') timerMapa.continuar(h);
+  else if (acao === 'parar') timerMapa.parar(h); else if (acao === 'zerar') timerMapa.zerar(h);
+  else if (acao === 'apagar') timerMapa.apagarRecordes();
   salvarCfg(); enviar();
 });
 // girar o mapa de 45° em 45° (ou espelhar); cada área guarda o seu giro
@@ -819,6 +839,7 @@ app.whenReady().then(async () => {
     app.exit(0); return;
   }
   lerCfg();
+  timerMapa = new TimerMapa(cfg.temposMapa = cfg.temposMapa || {});
   await faxinaAtualizacao();
   iniciarAtualizador();
   try {
@@ -847,7 +868,7 @@ app.whenReady().then(async () => {
   // vigia: se o painel não desenhar em 20 s, entra o resgate
   if (!PRINT) setTimeout(() => { if (!painelOk) modoResgate('o painel não carregou'); }, 20000);
   // relógio da corrida: só precisa de 1 s com o speedrun ligado e a corrida começada
-  let tique = 0; setInterval(() => { if ((cfg.speedrun.ativo && campanha.inicio && !campanha.pausa) || treinos.some(t => t.desde) || ++tique % 5 === 0) enviar(); }, 1000);
+  let tique = 0; setInterval(() => { if ((cfg.speedrun.ativo && campanha.inicio && !campanha.pausa) || treinos.some(t => t.desde) || (timerMapa && timerMapa.rodando()) || ++tique % 5 === 0) enviar(); }, 1000);
   const m = dados.meta, agora = Date.now();
   if (process.env.MIP_ATUALIZAR) await rodarAtualizacao(process.env.MIP_ATUALIZAR !== 'mapas');
   if (PRINT) await tirarPrints();

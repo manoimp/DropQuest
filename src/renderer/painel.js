@@ -59,7 +59,7 @@ function desenhar(forcar) {
   const c = E.campanha;
   // Sem piscar: a tela inteira só é refeita quando o conteúdo muda, e a animação de entrada só roda ao trocar de aba.
   // Botões do controle (Ajustes) refazem só o cartão do controle. A rolagem fica onde estava.
-  const chave = JSON.stringify([atoBuild, gemaAberta, window.__importMsg, (E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
+  const chave = JSON.stringify([atoBuild, gemaAberta, window.__importMsg, (E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.ref], Object.keys(E.temposMapa || {}).length, E.timerMapa && E.timerMapa.ultimo && E.timerMapa.ultimo.hora, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
   const chaveCtl = JSON.stringify([window.__ident && window.__ident.passo, window.__autoFim, window.__slotSel, window.__tecla, guia === 'ajustes' ? E.vivo.controle : 0]);
   const m = $('#conteudo');
   if (forcar || chave !== chaveAnt) {
@@ -127,13 +127,30 @@ function cronometros() {
   const linhas = tr.map(x => `<div class="cr-l"><span class="cr-n">${esc(x.nome)}</span><b class="cr-t" data-cr="${x.id}">—</b>
       ${x.desde ? bt('pausar', x.id, '❚❚', t('crPausar')) : bt('continuar', x.id, '▶', t('crContinuar'))}
       ${bt('resetar', x.id, '↺', t('crResetar'))}${bt('deletar', x.id, '✕', t('crDeletar'), 'cr-del')}</div>`).join('');
+  // cronômetro do mapa (o mesmo do HUD)
+  const tm = E.timerMapa, mapa = tm && tm.area ? `<div class="cr-l"><span class="cr-n">⏱ ${t('tmMapa')} · ${esc(tm.area)} <span class="desc">${tm.ref != null ? t('tmMelhor') + ' ' + tempo(tm.ref) : t('tmPrimeira')}</span></span><b class="cr-t" id="cr-mapa">—</b>
+      ${tm.parado ? '' : tm.pausado ? bt('continuar', '', '▶', t('crContinuar')).replace('data-treino', 'data-tmp') : bt('pausar', '', '❚❚', t('crPausar')).replace('data-treino', 'data-tmp')}
+      ${tm.parado ? '' : bt('parar', '', '■', t('tmParar')).replace('data-treino', 'data-tmp')}${bt('zerar', '', '↺', t('crResetar')).replace('data-treino', 'data-tmp')}</div>` : '';
   return `<div class="cartao cronos"><div class="cr-topo"><div class="rot">${t('crTit')}</div>
       <button class="btn" data-treino="adicionar">＋ ${t('crAdicionar')}</button></div>
-    ${corrida}${linhas}${!corrida && !linhas ? `<p class="desc">${t('crVazio')}</p>` : ''}
+    ${mapa}${corrida}${linhas}${!mapa && !corrida && !linhas ? `<p class="desc">${t('crVazio')}</p>` : ''}
     <p class="desc cr-dica">${t('crDica')}</p></div>`;
 }
 
+// tempos gravados de cada mapa: o mais recente primeiro, com o melhor e o último
+function temposMapa() {
+  const lista = Object.entries(E.temposMapa || {}).sort((a, b) => (b[1].quando || 0) - (a[1].quando || 0));
+  if (!lista.length) return '';
+  const cor = (v, ref) => v == null || ref == null ? '' : v <= ref ? 'sr-verde' : 'sr-vermelho';
+  return `<div class="cartao cronos tmapas"><div class="cr-topo"><div class="rot">${t('tmTit')}</div><button class="btn" data-tmp="apagar">${t('tmApagar')}</button></div>
+    <table class="tab-tm"><thead><tr><th>${t('tmArea')}</th><th>${t('tmUltimo')}</th><th>${t('tmMelhor')}</th><th>${t('tmVezes')}</th></tr></thead><tbody>
+    ${lista.slice(0, 40).map(([n, r]) => `<tr><td>${esc(n)}</td><td class="${cor(r.ultimo, r.melhor)}">${r.ultimo === r.melhor ? '+' : '−'}${tempo(r.ultimo)}</td><td>${tempo(r.melhor)}</td><td>${r.vezes || 1}</td></tr>`).join('')}</tbody></table>
+    <p class="desc cr-dica">${t('tmDica')}</p></div>`;
+}
+
 function relogios() {
+  const rm = $('#cr-mapa'), tmx = E.timerMapa;
+  if (rm && tmx) { rm.textContent = (tmx.ref != null ? (tmx.tempo <= tmx.ref ? '+' : '−') : '') + tempo(tmx.tempo); rm.className = 'cr-t' + (tmx.ref != null ? (tmx.tempo <= tmx.ref ? ' sr-verde' : ' sr-vermelho') : ''); }
   const rc = $('#cr-corrida'), c0 = E.campanha;
   if (rc) rc.textContent = c0.inicio ? tempo((c0.pausa || E.agora) - c0.inicio) : '—';
   document.querySelectorAll('[data-cr]').forEach(el => { const x = (E.treinos || []).find(t => t.id === +el.dataset.cr); if (x) el.textContent = tempo(tempoTreino(x, E)); });
@@ -179,6 +196,7 @@ function telaCampanha() {
       <div><div class="rot">${t('srTit')}</div><div class="val peq desligado">${t('srDesligado')}</div></div>`}
     </div>
     ${cronometros()}
+    ${temposMapa()}
     ${tabelaSR()}
     <div class="atos">${E.atos.map((a, i) => `<button class="ato ${i === ia ? 'ver' : ''} ${i === c.ato ? 'aqui' : ''} ${i < c.ato ? 'completo' : ''}" data-ato="${i}">${esc(rotA(a))}</button>`).join('')}</div>
     <div class="grade">
@@ -356,6 +374,7 @@ function ligar() {
   on('#h-trava', () => window.imp.hud({ travado: !E.cfg.hud.travado }));
   on('#h-modo', () => window.imp.hud({ modo: E.cfg.hud.modo === 'build' ? 'campanha' : 'build' }));
   on('.mini-mapa', el => { const z = $('#zoom'); z.innerHTML = el.outerHTML.replace('mini-mapa', 'zoom-mapa'); z.hidden = false; });
+  on('[data-tmp]', el => { if (el.dataset.tmp !== 'apagar' || confirm(t('tmApagarConf'))) window.imp.timerMapa(el.dataset.tmp); });
   on('[data-treino]', el => window.imp.treino(el.dataset.treino, el.dataset.id ? +el.dataset.id : undefined));
   on('[data-girar]', el => window.imp.girar(el.dataset.girar, chaveMapa((mapaP(E.campanha.atual, E) || {}).src || '')));
   on('#c-auto', () => {

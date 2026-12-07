@@ -20,6 +20,49 @@ function srConteudo(E) {
 }
 const srLinha = E => E.cfg.speedrun && E.cfg.speedrun.ativo ? `<div class="sr" id="sr">${srConteudo(E)}</div>` : '';
 
+// ---------------- cronômetro do mapa ----------------
+// Tempo no mapa atual, grande. Com um melhor tempo gravado para a área: "+" verde = no ritmo do speedrun (igual ou
+// abaixo do melhor), "−" vermelho = acima do melhor. Botões: pausar/continuar, parar (grava agora) e recomeçar.
+const TXT_TM = {
+  pt: { mapa: 'Mapa', espera: 'Cronômetro do mapa · entre numa área', pausado: 'Pausado', cidade: 'Na cidade · parado', parado: 'Gravado · parado', melhor: 'melhor', semRef: 'primeira vez', ultimo: 'Último', recorde: 'Recorde!', pausar: 'Pausar o cronômetro do mapa', continuar: 'Continuar', parar: 'Parar e gravar o tempo deste mapa', zerar: 'Recomeçar do zero' },
+  en: { mapa: 'Map', espera: 'Map timer · enter an area', pausado: 'Paused', cidade: 'In town · stopped', parado: 'Saved · stopped', melhor: 'best', semRef: 'first time', ultimo: 'Last', recorde: 'Record!', pausar: 'Pause the map timer', continuar: 'Resume', parar: 'Stop and save this map time', zerar: 'Restart from zero' }
+};
+const tmT = k => (TXT_TM[window.L] || TXT_TM.pt)[k];
+// sinal e cor em relação ao melhor tempo da área
+function tmComp(tempoMs, ref) {
+  if (ref == null || tempoMs == null) return { cls: '', txt: tempo(tempoMs) };
+  return tempoMs <= ref ? { cls: 'tm-verde', txt: '+' + tempo(tempoMs) } : { cls: 'tm-vermelho', txt: '−' + tempo(tempoMs) };
+}
+function tmStatus(s) { return s.parado ? tmT('parado') : s.pausado ? tmT('pausado') : s.naCidade ? tmT('cidade') : ''; }
+function tmBloco(E, faixa) {
+  const s = E.timerMapa;
+  if (!s || !s.area) return faixa ? '' : `<div class="tm tm-vazio">⏱ ${tmT('espera')}</div>`;
+  const c = tmComp(s.tempo, s.ref), u = s.ultimo;
+  const bt = (acao, ico, dica) => `<button class="tm-b clicavel" data-tm="${acao}" title="${dica}">${ico}</button>`;
+  const botoes = s.parado ? bt('zerar', '↺', tmT('zerar'))
+    : (s.pausado ? bt('continuar', '▶', tmT('continuar')) : bt('pausar', '❚❚', tmT('pausar'))) + bt('parar', '■', tmT('parar')) + bt('zerar', '↺', tmT('zerar'));
+  if (faixa) return `<span class="tm-f"><b class="tm-t ${c.cls}" id="tm-t">${c.txt}</b>${botoes}</span>`;
+  const uc = u ? tmComp(u.tempo, u.ref) : null;
+  return `<div class="tm ${s.pausado || s.parado || s.naCidade ? 'tm-quieto' : ''}">
+    <div class="tm-l1"><span>⏱ ${tmT('mapa')} · ${esc(s.area)}</span><em id="tm-st">${tmStatus(s)}</em></div>
+    <div class="tm-l2"><b class="tm-t ${c.cls}" id="tm-t">${c.txt}</b><span class="tm-ref">${s.ref != null ? tmT('melhor') + ' ' + tempo(s.ref) : tmT('semRef')}</span><span class="tm-bs">${botoes}</span></div>
+    ${u ? `<div class="tm-u">${tmT('ultimo')} · ${esc(u.area)} <b class="${uc.cls}">${uc.txt}</b>${u.recorde && u.ref != null ? ` <i>${tmT('recorde')}</i>` : ''}</div>` : ''}
+  </div>`;
+}
+// a cada segundo: só o número e o status mudam (os botões ficam, para o clique nunca se perder)
+function tmTique(E) {
+  const s = E.timerMapa, el = document.getElementById('tm-t'); if (!s || !el) return;
+  const c = tmComp(s.tempo, s.ref); el.textContent = c.txt; el.className = 'tm-t ' + c.cls;
+  const st = document.getElementById('tm-st'); if (st) st.textContent = tmStatus(s);
+}
+// onde ficam os botões: o app deixa o clique passar só neles (com o PIN ligado o resto vai para o jogo)
+let zonasAnt = '';
+function enviarZonas() {
+  const z = [...document.querySelectorAll('.clicavel,[data-gema^="h:"]')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height)
+    .map(r => [Math.floor(r.left) - 2, Math.floor(r.top) - 2, Math.ceil(r.width) + 4, Math.ceil(r.height) + 4]);
+  const k = JSON.stringify(z); if (k === zonasAnt) return; zonasAnt = k; window.imp.janela('hud', 'zonas', z);
+}
+
 // progresso do ato e prêmios importantes já feitos no ato
 function progressoAto(E) {
   const c = E.campanha, a = E.atos[c.ato];
@@ -41,6 +84,7 @@ function campanha(E) {
   const c = E.campanha, p = c.atual, a = E.atos[c.ato], tt = c.temposAto[a.id];
   return `<div class="topo"><span class="los"></span>${esc(rotA(a))} · ${c.passo + 1}/${c.total}<span class="t" id="t">${tt ? tempo((tt.fim || E.campanha.pausa || E.agora) - tt.ini) : ''}</span></div>
     ${sinalMarco(E)}
+    ${tmBloco(E)}
     ${srLinha(E)}
     ${(E.treinos || []).length ? `<div class="treinos-h" id="treinos-h">${treinosH(E)}</div>` : ''}
     <div class="area">${esc(nomeP(p))}</div>
@@ -59,7 +103,7 @@ function faixa(E) {
   const ch = p.chefe ? p.chefe.split(' · ')[0] : '', info = ch && (E.chefes || {})[ch];
   return `<div class="faixa"><span class="los"></span><span class="fn">${esc(nomeP(p))}</span><span class="sep">·</span><span class="fe">${et}</span>
     ${ch ? `<span class="sep">·</span><b>${esc(ch)}</b>${info && info.fraco.length ? ` <span class="fraca">${esc(t('fracoA') + ' ' + el(info.fraco[0]))}</span>` : ''}` : ''}
-    ${E.cfg.speedrun && E.cfg.speedrun.ativo ? `<span class="sep">·</span><span class="sr sr-faixa" id="sr">${srConteudo(E)}</span>` : ''}<span class="sep">·</span><span class="ft" id="t">${c.passo + 1}/${c.total}${tt ? ' · ' + tempo((tt.fim || E.campanha.pausa || E.agora) - tt.ini) : ''}</span></div>`;
+    ${E.cfg.speedrun && E.cfg.speedrun.ativo ? `<span class="sep">·</span><span class="sr sr-faixa" id="sr">${srConteudo(E)}</span>` : ''}${tmBloco(E, true) ? `<span class="sep">·</span>${tmBloco(E, true)}` : ''}<span class="sep">·</span><span class="ft" id="t">${c.passo + 1}/${c.total}${tt ? ' · ' + tempo((tt.fim || E.campanha.pausa || E.agora) - tt.ini) : ''}</span></div>`;
 }
 
 let hudGema = -1;
@@ -83,14 +127,14 @@ function build(E) {
 let vezHud = 0, layoutAnt = '';
 function treinosH(E) {
   const tr = E.treinos || []; if (!tr.length) return '';
-  return tr.map(x => `<span class="${x.desde ? '' : 'pausado'}">${esc(x.nome)} <b>${tempo(x.acumulado + (x.desde ? E.agora - x.desde : 0))}</b></span>`).join('');
+  return tr.map(x => `<span class="clicavel ${x.desde ? '' : 'pausado'}" data-treino-h="${x.id}" data-rodando="${x.desde ? 1 : ''}" title="${x.desde ? (window.L === 'en' ? 'Click to pause' : 'Clique para pausar') : (window.L === 'en' ? 'Click to resume' : 'Clique para continuar')}">${x.desde ? '' : '❚❚ '}${esc(x.nome)} <b>${tempo(x.acumulado + (x.desde ? E.agora - x.desde : 0))}</b></span>`).join('');
 }
 function desenhar(E) {
   window.L = E.cfg.idioma || 'pt';
   caixa.style.setProperty('--op', E.cfg.hud.opacidade);
   const modo = E.cfg.hud.modo;
   const m0 = (E.vivo.marcos || [])[0];
-  const chave = JSON.stringify([m0 && E.agora - m0.hora <= 8000 ? m0.hora : 0, E.cfg.speedrun && E.cfg.speedrun.ativo, E.cfg.speedrun && E.cfg.speedrun.ref, E.ver, E.cfg.hud.posicao, window.L, modo, E.campanha.ato, E.campanha.passo, E.cfg.buildAtiva, E.vivo.nivel, E.cfg.hud.opacidade, E.cfg.hud.mapa, E.cfg.giros, (E.treinos || []).length, hudGema]);
+  const chave = JSON.stringify([m0 && E.agora - m0.hora <= 8000 ? m0.hora : 0, E.cfg.speedrun && E.cfg.speedrun.ativo, E.cfg.speedrun && E.cfg.speedrun.ref, E.ver, E.cfg.hud.posicao, window.L, modo, E.campanha.ato, E.campanha.passo, E.cfg.buildAtiva, E.vivo.nivel, E.cfg.hud.opacidade, E.cfg.hud.mapa, E.cfg.giros, (E.treinos || []).map(x => !!x.desde), hudGema, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.naCidade, E.timerMapa.ref, E.timerMapa.ultimo && E.timerMapa.ultimo.hora]]);
   if (chave !== chaveAnt) {
     chaveAnt = chave;
     const meio = E.cfg.hud.posicao === 'meio' && modo !== 'build';
@@ -104,11 +148,12 @@ function desenhar(E) {
       caixa.classList.toggle('em-faixa', meio);
       caixa.replaceChildren(...novo.childNodes);
       if (layout !== layoutAnt) { layoutAnt = layout; caixa.classList.remove('troca'); void caixa.offsetWidth; caixa.classList.add('troca'); }
-      window.medir();
+      window.medir(); enviarZonas();
     });
   } else {
     const sr = document.getElementById('sr'); if (sr) sr.innerHTML = srConteudo(E);
-    const th = document.getElementById('treinos-h'); if (th) th.innerHTML = treinosH(E);
+    const th = document.getElementById('treinos-h'); if (th) th.querySelectorAll('[data-treino-h] b').forEach((b, i) => { const x = (E.treinos || [])[i]; if (x) b.textContent = tempo(x.acumulado + (x.desde ? E.agora - x.desde : 0)); });
+    tmTique(E); enviarZonas();
     const rel = document.getElementById('t'), a = E.atos[E.campanha.ato], tt = E.campanha.temposAto[a.id];
     if (rel && tt) rel.textContent = rel.classList.contains('ft') ? `${E.campanha.passo + 1}/${E.campanha.total} · ${tempo((tt.fim || E.campanha.pausa || E.agora) - tt.ini)}` : tempo((tt.fim || E.campanha.pausa || E.agora) - tt.ini);
   }
@@ -121,6 +166,8 @@ window.imp.estado().then(receber);
 
 // clicar numa gema da build no HUD abre/fecha as suportes
 caixa.addEventListener('click', ev => {
+  const tb = ev.target.closest('[data-tm]'); if (tb) { window.imp.timerMapa(tb.dataset.tm); return; }
+  const tr = ev.target.closest('[data-treino-h]'); if (tr) { window.imp.treino(tr.dataset.rodando ? 'pausar' : 'continuar', +tr.dataset.treinoH); return; }
   const g = ev.target.closest('[data-gema^="h:"]'); if (!g) return;
   const i = +g.dataset.gema.split(':')[1]; hudGema = hudGema === i ? -1 : i;
   window.imp.estado().then(e => receber(e));

@@ -74,7 +74,25 @@ const ua = dados.atos.length - 1; cf.ir(ua, dados.atos[ua].passos.length - 1, 50
 assert.strictEqual(cf.entrou('Oriath', 9000), 'fim');
 assert.ok(cf.parciais()[dados.atos[ua].id] === 8000);
 
+// cronômetro do mapa: grava sozinho ao sair, cidade não conta, pausar/parar/zerar
+const { TimerMapa } = require('../src/timer-mapa');
+const tm = new TimerMapa();
+tm.entrou('Clearfell', false, 0);
+tm.entrou('Clearfell Encampment', true, 60000);             // 60 s no mapa, vai para a cidade
+assert.strictEqual(tm.tempo(90000), 60000);                 // na cidade o tempo fica parado
+tm.entrou('Clearfell', false, 100000);                      // volta: continua de 60 s
+assert.strictEqual(tm.tempo(110000), 70000);
+let g = tm.entrou('The Grelwood', false, 120000);           // sai para outra área: grava 80 s
+assert.strictEqual(g.tempo, 80000); assert.strictEqual(g.como, 'auto'); assert.strictEqual(tm.recordes.Clearfell.melhor, 80000);
+tm.pausar(130000); assert.strictEqual(tm.tempo(200000), 10000); tm.continuar(200000); assert.strictEqual(tm.tempo(205000), 15000);
+g = tm.parar(210000); assert.strictEqual(g.tempo, 20000); assert.strictEqual(g.como, 'manual');
+assert.strictEqual(tm.entrou('The Red Vale', false, 300000), null);   // parado: não grava de novo ao sair
+tm.entrou('The Grelwood', false, 400000); g = tm.entrou('Clearfell', false, 412000);
+assert.strictEqual(tm.recordes['The Grelwood'].melhor, 12000); assert.strictEqual(g.ref, 20000); assert.ok(g.recorde);
+tm.zerar(415000); assert.strictEqual(tm.tempo(416000), 1000);
+assert.strictEqual(tm.entrou('Mud Burrow', false, 417000), null);     // menos de 5 s: não vira recorde
+
 // builds: todas abrem
 for (const f of fs.readdirSync(path.join(__dirname, '..', 'data', 'builds'))) JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'builds', f), 'utf8'));
 
-console.log('ok: leitor do log, campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos) e builds');
+console.log('ok: leitor do log, cronômetro do mapa, campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos) e builds');
