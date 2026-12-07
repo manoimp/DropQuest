@@ -84,6 +84,9 @@
     if (QUAL === 'hud') document.getElementById('hud').style.setProperty('--op', op.value);
     window.imp.janela(QUAL, 'opacidade', +op.value);
   });
+  // arrastar pelo espaço vazio da barrinha (PIN solto): o app move a janela seguindo o cursor até soltar
+  // (o app acompanha o botão do mouse e solta sozinho)
+  barra.addEventListener('pointerdown', ev => { if (ev.button !== 0 || document.body.classList.contains('fixa') || ev.target.closest('button,input')) return; ev.preventDefault(); window.imp.janela(QUAL, 'mover-inicio'); });
   // canto: redimensiona seguindo o mouse (o processo principal acompanha o cursor até soltar)
   canto.addEventListener('pointerdown', ev => { if (document.body.classList.contains('fixa')) return; canto.setPointerCapture(ev.pointerId); window.imp.janela(QUAL, 'redim-inicio'); });
   canto.addEventListener('pointerup', () => window.imp.janela(QUAL, 'redim-fim'));

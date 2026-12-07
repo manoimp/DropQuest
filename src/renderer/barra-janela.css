@@ -4,11 +4,12 @@
 body{padding-top:calc(var(--barra-h) + 4px)}
 .barra-j{position:fixed;top:0;left:6px;right:6px;height:var(--barra-h);z-index:50;display:flex;align-items:center;gap:2px;padding:0 4px;
   background:rgba(11,8,7,.92);border:1px solid var(--linha2);border-top:2px solid var(--vermelho);
-  opacity:0;pointer-events:none;transition:opacity .16s var(--ease);-webkit-app-region:drag}
+  opacity:0;pointer-events:none;transition:opacity .16s var(--ease);-webkit-app-region:no-drag}
 /* só aparece com o mouse por cima da janela */
 body.sobre .barra-j,.barra-j:hover{opacity:1;pointer-events:auto}
-body.fixa .barra-j{-webkit-app-region:no-drag}
-.barra-j>*{-webkit-app-region:no-drag}
+/* sem área de arrastar do Windows na barrinha: ela engolia o clique dos botões. Arrastar pela barrinha é feito pelo app. */
+body:not(.fixa) .barra-j{cursor:move}
+.barra-j>*{cursor:default}
 .bj{flex:none;width:24px;height:24px;display:grid;place-items:center;color:var(--texto2);font-size:12px;border:1px solid transparent;transition:color .14s,border-color .14s,background .14s}
 .bj svg{width:14px;height:14px}
 .bj:hover{color:var(--gelo);border-color:var(--linha2);background:var(--sup2)}

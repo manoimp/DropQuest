@@ -629,7 +629,9 @@ function fixa(qual) { return qual === 'mapa' ? cfg.mapaCentro.fixo !== false : !
 function aplicarMouse(qual, sobreBarra) {
   const w = janelaDe(qual); if (!w || w.isDestroyed()) return;
   const escondido = qual === 'hud' && !cfg.hud.visivel;
-  w.setIgnoreMouseEvents(escondido || (fixa(qual) && !sobreBarra), { forward: true });
+  // em cima da barrinha (avisado pela janela ou visto pelo app) a janela sempre aceita o clique
+  const naBarra = sobreBarra || (typeof mouseSobre !== 'undefined' && mouseSobre[qual] === 2);
+  w.setIgnoreMouseEvents(escondido || (fixa(qual) && !naBarra), { forward: true });
 }
 // Com o PIN ligado o clique atravessa para o jogo, e aí o Windows nem sempre avisa a janela que o mouse chegou.
 // Então o próprio app olha onde está o cursor (só a posição, nada do jogo): em cima da janela acende a barrinha;
@@ -649,7 +651,7 @@ function vigiarMouse() {
     if (w && !w.isDestroyed()) { aplicarMouse(qual, est === 2); w.webContents.send('mouseSobre', est); }
   }
 }
-let redim = null;
+let redim = null, mover = null;
 ipcMain.handle('janela', (_, qual, acao, valor) => {
   const w = janelaDe(qual); if (!w || w.isDestroyed()) return;
   if (acao === 'mouse') return aplicarMouse(qual, !!valor || mouseSobre[qual] === 2);
@@ -676,6 +678,28 @@ ipcMain.handle('janela', (_, qual, acao, valor) => {
       else { cfg.hud.largura = largura; movendoPorCodigo = true; w.setBounds({ x: b.x, y: b.y, width: largura, height: b.height }); Object.assign(cfg.hud, { x: b.x, y: b.y, manual: true }); }
     }, 16);
     return;
+  }
+  // mover pela barrinha: a janela segue o cursor mantendo o ponto onde foi agarrada
+  if (process.env.MIP_DEPURAR && /^mover/.test(acao)) process.stderr.write(`[mover] ${qual} ${acao} fixa=${fixa(qual)} cursor=${JSON.stringify(screen.getCursorScreenPoint())} botao=${teclaApertada(0x01)}` + String.fromCharCode(10));
+  if (acao === 'mover-inicio' && !fixa(qual)) {
+    clearInterval(mover);
+    const p0 = screen.getCursorScreenPoint(), b0 = w.getBounds(), dx = p0.x - b0.x, dy = p0.y - b0.y;
+    if (qual === 'hud') movendoPorCodigo = true;
+    // segue o cursor enquanto o botão esquerdo do mouse estiver apertado (lido do Windows: não depende da janela)
+    mover = setInterval(() => {
+      let solto = false; try { solto = !teclaApertada(0x01) && !teclaApertada(0x02); } catch {}
+      if (solto) { clearInterval(mover); mover = null; movendoPorCodigo = false; const [x, y] = w.getPosition(); if (qual === 'mapa') Object.assign(cfg.mapaCentro, { x, y }); else Object.assign(cfg.hud, { x, y, manual: true }); salvarCfg(); return; }
+      // o lugar novo já vai para os ajustes: quando o HUD muda de altura ele se reposiciona por eles
+      const p = screen.getCursorScreenPoint(), x = p.x - dx, y = p.y - dy;
+      if (qual === 'mapa') Object.assign(cfg.mapaCentro, { x, y }); else Object.assign(cfg.hud, { x, y, manual: true });
+      w.setPosition(x, y);
+    }, 16);
+    return;
+  }
+  if (acao === 'mover-fim') {
+    if (!mover) return; clearInterval(mover); mover = null; movendoPorCodigo = false;
+    const [x, y] = w.getPosition();
+    if (qual === 'mapa') Object.assign(cfg.mapaCentro, { x, y }); else Object.assign(cfg.hud, { x, y, manual: true });
   }
   if (acao === 'redim-fim') { clearInterval(redim); redim = null; movendoPorCodigo = false; if (qual === 'hud') hud.webContents.executeJavaScript('window.medir && window.medir()').catch(() => {}); }
   salvarCfg(); enviar();
