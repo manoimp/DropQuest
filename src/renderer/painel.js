@@ -59,7 +59,7 @@ function desenhar(forcar) {
   const c = E.campanha;
   // Sem piscar: a tela inteira só é refeita quando o conteúdo muda, e a animação de entrada só roda ao trocar de aba.
   // Botões do controle (Ajustes) refazem só o cartão do controle. A rolagem fica onde estava.
-  const chave = JSON.stringify([atoBuild, gemaAberta, window.__importMsg, (E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.ref], Object.keys(E.temposMapa || {}).length, E.timerMapa && E.timerMapa.ultimo && E.timerMapa.ultimo.hora, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
+  const chave = JSON.stringify([atoBuild, vistaBuild, gemaAberta, window.__importMsg, (E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.zerado, E.timerMapa.ref], Object.keys(E.temposMapa || {}).length, E.timerMapa && E.timerMapa.ultimo && E.timerMapa.ultimo.hora, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
   const chaveCtl = JSON.stringify([window.__ident && window.__ident.passo, window.__autoFim, window.__slotSel, window.__tecla, guia === 'ajustes' ? E.vivo.controle : 0]);
   const m = $('#conteudo');
   if (forcar || chave !== chaveAnt) {
@@ -129,8 +129,8 @@ function cronometros() {
       ${bt('resetar', x.id, '↺', t('crResetar'))}${bt('deletar', x.id, '✕', t('crDeletar'), 'cr-del')}</div>`).join('');
   // cronômetro do mapa (o mesmo do HUD)
   const tm = E.timerMapa, mapa = tm && tm.area ? `<div class="cr-l"><span class="cr-n">⏱ ${t('tmMapa')} · ${esc(tm.area)} <span class="desc">${tm.ref != null ? t('tmMelhor') + ' ' + tempo(tm.ref) : t('tmPrimeira')}</span></span><b class="cr-t" id="cr-mapa">—</b>
-      ${tm.parado ? '' : tm.pausado ? bt('continuar', '', '▶', t('crContinuar')).replace('data-treino', 'data-tmp') : bt('pausar', '', '❚❚', t('crPausar')).replace('data-treino', 'data-tmp')}
-      ${tm.parado ? '' : bt('parar', '', '■', t('tmParar')).replace('data-treino', 'data-tmp')}${bt('zerar', '', '↺', t('crResetar')).replace('data-treino', 'data-tmp')}</div>` : '';
+      ${tm.parado ? bt('continuar', '', '▶', t('tmIniciar')).replace('data-treino', 'data-tmp') : tm.pausado ? bt('continuar', '', '▶', t('crContinuar')).replace('data-treino', 'data-tmp') : bt('pausar', '', '❚❚', t('crPausar')).replace('data-treino', 'data-tmp')}
+      ${tm.parado ? '' : bt('parar', '', '■', t('tmParar')).replace('data-treino', 'data-tmp')}${tm.zerado ? '' : bt('zerar', '', '↺', t('tmZerar')).replace('data-treino', 'data-tmp')}</div>` : '';
   return `<div class="cartao cronos"><div class="cr-topo"><div class="rot">${t('crTit')}</div>
       <button class="btn" data-treino="adicionar">＋ ${t('crAdicionar')}</button></div>
     ${mapa}${corrida}${linhas}${!mapa && !corrida && !linhas ? `<p class="desc">${t('crVazio')}</p>` : ''}
@@ -249,13 +249,16 @@ function fichaArea(p) {
 
 // ---------------- Builds ----------------
 // build importada (por ato): abas Ato 1..4 / Interlúdio; abre no ato em que você está; clicar na gema abre as suportes
-let atoBuild = null, gemaAberta = null;
+let atoBuild = null, gemaAberta = null, vistaBuild = 'gemas';
+window.redesenharBuild = () => desenhar(true);
 function telaBuildAtos(b) {
   const atual = atoBuildAtual(E, b), ver = b.atos[atoBuild] ? atoBuild : atual;
   const abas = ATOS_BUILD.filter(k => b.atos[k]).map(k => `<button class="aba-b ${k === ver ? 'on' : ''}" data-ato-build="${k}">${k === atual ? '<i class="aqui"></i>' : ''}${rotAtoBuild(k)}</button>`).join('');
-  return `<div class="rot" style="margin-top:16px">${t('gemasPorAto', rotAtoBuild(atual))}</div><div class="abas-b">${abas}</div>
-    <div class="cartao">${listaGemas(E, b.atos[ver], gemaAberta && gemaAberta.k === b.id + ver ? gemaAberta.i : -1, 'p')}</div>
-    <p class="dica">${t('gemasDica')}</p>`;
+  window.__av = { b, ver };
+  const vistas = `<div class="vistas-b"><button class="${vistaBuild !== 'arvore' ? 'on' : ''}" data-vista-build="gemas">${t('vGemas')}</button><button class="${vistaBuild === 'arvore' ? 'on' : ''}" data-vista-build="arvore">${t('vArvore')}</button></div>`;
+  return `<div class="rot" style="margin-top:16px">${t('gemasPorAto', rotAtoBuild(atual))}</div><div class="abas-b">${abas}</div>${vistas}
+    ${vistaBuild === 'arvore' ? htmlArvore(E, b, ver) : `<div class="cartao">${listaGemas(E, b.atos[ver], gemaAberta && gemaAberta.k === b.id + ver ? gemaAberta.i : -1, 'p')}</div>
+    <p class="dica">${t('gemasDica')}</p>`}`;
 }
 function telaBuilds() {
   const bs = E.builds, en = window.L === 'en';
@@ -273,6 +276,7 @@ function telaBuilds() {
         <div class="linha-btn" style="margin-top:14px">
           <button class="btn ${b.id === E.cfg.buildAtiva ? '' : 'prim'}" data-usar="${esc(b.id)}">${b.id === E.cfg.buildAtiva ? t('estaNoHud') : t('usarNoHud')}</button>
           ${b.video?.url ? `<button class="btn leve" data-link="${esc(b.video.url)}">${t('verVideo')}</button>` : ''}
+          <button class="btn apagar-b" data-apagar-build="${esc(b.id)}" title="${t('apagarBuildDica')}">🗑 ${t('apagarBuild')}</button>
         </div></div>
       ${b.formato === 'atos' ? telaBuildAtos(b) : ''}
       ${(b.fases || []).map(f => `<div class="fase"><div class="rot">${t('faixa', f.de, f.ate)} · ${esc((en && f.titulo_en) || f.titulo || '')}</div>
@@ -310,7 +314,8 @@ function telaAjustes() {
       <div class="campo"><div>${t('mostrarHud')}<div class="desc">${t('mostrarHudDica')}</div></div>${chave('h-vis', h.visivel)}</div>
       <div class="campo"><div>${t('soJogo')}<div class="desc">${t('soJogoDica')}</div></div>${chave('h-sojogo', h.soJogo !== false)}</div>
       <div class="campo"><div>${t('travar')}<div class="desc">${t('travarDica')}</div></div>${chave('h-trava', h.travado)}</div>
-      <div class="campo"><div>${t('hudBuild')}<div class="desc">${t('hudBuildDica')}</div></div>${chave('h-modo', h.modo === 'build')}</div>
+      <div class="campo"><div>${t('hudModo')}<div class="desc">${t('hudModoDica')} ${esc(at.modo || 'Ctrl+F4')}</div></div>
+        <div class="modos-h">${['campanha', 'build', 'timer'].map(m => `<button class="${(h.modo || 'campanha') === m ? 'on' : ''}" data-modo-hud="${m}">${t('modo_' + m)}</button>`).join('')}</div></div>
       <div class="campo"><div>${t('mapaHud')}<div class="desc">${esc(at.layout || 'Ctrl+F5')}</div></div>${chave('h-mapa', h.mapa)}</div>
       <div class="campo"><div>${t('opacidade')}</div><input type="range" id="h-op" min="0.5" max="1" step="0.02" value="${h.opacidade}"></div></div>
     ${secaoSR()}
@@ -360,6 +365,15 @@ function ligar() {
     else if (r.erro) window.__importMsg = t('importErro', r.erro);
     desenhar(true);
   });
+  on('[data-apagar-build]', async el => {
+    const b = E.builds.find(x => x.id === el.dataset.apagarBuild); if (!b) return;
+    if (!confirm(t(b._usuario ? 'apagarBuildConf' : 'apagarBuildConfApp', b.nome))) return;
+    const r = await window.imp.apagarBuild(b.id);
+    if (r && r.ok) { verBuild = null; atoBuild = null; window.__importMsg = t('apagarBuildOk', b.nome); } else if (r && r.erro) window.__importMsg = r.erro;
+    desenhar(true);
+  });
+  on('[data-vista-build]', el => { vistaBuild = el.dataset.vistaBuild; desenhar(true); });
+  { const av = document.querySelector('.av'); if (av && window.__av) ligarArvore(av, window.__av.b, window.__av.ver); }
   on('[data-ato-build]', el => { atoBuild = el.dataset.atoBuild; gemaAberta = null; desenhar(true); });
   on('[data-gema^="p:"]', el => {
     const b = E.builds.find(x => x.id === verBuild) || E.builds.find(x => x.id === E.cfg.buildAtiva) || E.builds[0];
@@ -372,7 +386,7 @@ function ligar() {
   on('#h-vis', () => window.imp.hud({ visivel: !E.cfg.hud.visivel }));
   on('#h-sojogo', () => window.imp.hud({ soJogo: !(E.cfg.hud.soJogo !== false) }));
   on('#h-trava', () => window.imp.hud({ travado: !E.cfg.hud.travado }));
-  on('#h-modo', () => window.imp.hud({ modo: E.cfg.hud.modo === 'build' ? 'campanha' : 'build' }));
+  on('[data-modo-hud]', el => window.imp.hud({ modo: el.dataset.modoHud }));
   on('.mini-mapa', el => { const z = $('#zoom'); z.innerHTML = el.outerHTML.replace('mini-mapa', 'zoom-mapa'); z.hidden = false; });
   on('[data-tmp]', el => { if (el.dataset.tmp !== 'apagar' || confirm(t('tmApagarConf'))) window.imp.timerMapa(el.dataset.tmp); });
   on('[data-treino]', el => window.imp.treino(el.dataset.treino, el.dataset.id ? +el.dataset.id : undefined));

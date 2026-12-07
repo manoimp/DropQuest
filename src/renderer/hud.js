@@ -20,12 +20,41 @@ function srConteudo(E) {
 }
 const srLinha = E => E.cfg.speedrun && E.cfg.speedrun.ativo ? `<div class="sr" id="sr">${srConteudo(E)}</div>` : '';
 
+// ---------------- modo Só timer ----------------
+// Só o tempo da campanha, grande, e embaixo o tempo de cada ato (registrado quando o ato termina).
+// "+" verde = no ritmo da sua melhor corrida; "−" vermelho = acima dela. ▶ começa/continua, ❚❚ pausa, ↺ zera e fica parado.
+const TXT_TS = {
+  pt: { tit: 'Tempo da campanha', espera: 'Aperte ▶ para começar', pausado: 'Pausado · aperte ▶', play: 'Começar / continuar', pausar: 'Pausar', zerar: 'Zerar (fica parado até o ▶)', total: 'Total', ref: 'melhor' },
+  en: { tit: 'Campaign time', espera: 'Press ▶ to start', pausado: 'Paused · press ▶', play: 'Start / resume', pausar: 'Pause', zerar: 'Reset (stays stopped until ▶)', total: 'Total', ref: 'best' }
+};
+const tsT = k => (TXT_TS[window.L] || TXT_TS.pt)[k];
+const sinalTs = (v, ref) => ref == null || v == null ? { cls: '', txt: tempo(v) } : v <= ref ? { cls: 'tm-verde', txt: '+' + tempo(v) } : { cls: 'tm-vermelho', txt: '−' + tempo(v) };
+function tsDin(E) {
+  const c = E.campanha, agora = c.pausa || E.agora, total = c.inicio ? agora - c.inicio : null;
+  const ref = E.cfg.speedrun && E.cfg.speedrun.ref, refAtos = ref ? ref.atos || {} : {};
+  const tot = sinalTs(total, refAtual(E));
+  let antRef = 0;
+  const linhas = E.atos.map((a, i) => {
+    const tt = c.temposAto[a.id], dur = tt ? (tt.fim || agora) - tt.ini : null;
+    const rCum = refAtos[a.id], rDur = rCum != null ? rCum - antRef : null; if (rCum != null) antRef = rCum;
+    const st = !tt ? 'espera' : tt.fim ? 'feito' : 'agora', s = tt && tt.fim ? sinalTs(dur, rDur) : { cls: '', txt: tempo(dur) };
+    return `<li class="ts-${st}"><span>${st === 'feito' ? '✓' : st === 'agora' ? '▸' : '·'} ${esc(rotA(a))}</span><b class="${s.cls}">${tt ? s.txt : '—'}</b></li>`;
+  }).join('');
+  return `<div class="ts-tot"><b class="tm-t ts-t ${tot.cls}">${c.inicio ? tot.txt : '0:00'}</b><span class="tm-ref">${!c.inicio ? tsT('espera') : c.pausa ? tsT('pausado') : refAtual(E) != null ? tsT('ref') + ' ' + tempo(refAtual(E)) : ''}</span></div>
+    <ol class="ts-atos">${linhas}</ol>`;
+}
+function timerSo(E) {
+  const c = E.campanha, bt = (acao, ico, dica) => `<button class="tm-b clicavel" data-ts="${acao}" title="${dica}">${ico}</button>`;
+  const botoes = (!c.inicio || c.pausa ? bt('corrida-play', '▶', tsT('play')) : bt('corrida-pausar', '❚❚', tsT('pausar'))) + (c.inicio ? bt('corrida-resetar', '↺', tsT('zerar')) : '');
+  return `<div class="topo"><span class="los"></span>${tsT('tit')}<span class="ts-bs">${botoes}</span></div><div id="ts-din">${tsDin(E)}</div>`;
+}
+
 // ---------------- cronômetro do mapa ----------------
 // Tempo no mapa atual, grande. Com um melhor tempo gravado para a área: "+" verde = no ritmo do speedrun (igual ou
 // abaixo do melhor), "−" vermelho = acima do melhor. Botões: pausar/continuar, parar (grava agora) e recomeçar.
 const TXT_TM = {
-  pt: { mapa: 'Mapa', espera: 'Cronômetro do mapa · entre numa área', pausado: 'Pausado', cidade: 'Na cidade · parado', parado: 'Gravado · parado', melhor: 'melhor', semRef: 'primeira vez', ultimo: 'Último', recorde: 'Recorde!', pausar: 'Pausar o cronômetro do mapa', continuar: 'Continuar', parar: 'Parar e gravar o tempo deste mapa', zerar: 'Recomeçar do zero' },
-  en: { mapa: 'Map', espera: 'Map timer · enter an area', pausado: 'Paused', cidade: 'In town · stopped', parado: 'Saved · stopped', melhor: 'best', semRef: 'first time', ultimo: 'Last', recorde: 'Record!', pausar: 'Pause the map timer', continuar: 'Resume', parar: 'Stop and save this map time', zerar: 'Restart from zero' }
+  pt: { mapa: 'Mapa', espera: 'Cronômetro do mapa · entre numa área', pausado: 'Pausado · aperte ▶', cidade: 'Na cidade · parado', parado: 'Gravado · aperte ▶', zerado: 'Zerado · aperte ▶', melhor: 'melhor', semRef: 'primeira vez', ultimo: 'Último', recorde: 'Recorde!', pausar: 'Pausar o cronômetro do mapa', continuar: 'Continuar', parar: 'Parar e gravar o tempo deste mapa', zerar: 'Zerar (fica parado até o ▶)', iniciar: 'Começar do zero neste mapa' },
+  en: { mapa: 'Map', espera: 'Map timer · enter an area', pausado: 'Paused · press ▶', cidade: 'In town · stopped', parado: 'Saved · press ▶', zerado: 'Reset · press ▶', melhor: 'best', semRef: 'first time', ultimo: 'Last', recorde: 'Record!', pausar: 'Pause the map timer', continuar: 'Resume', parar: 'Stop and save this map time', zerar: 'Reset (stays stopped until ▶)', iniciar: 'Start from zero on this map' }
 };
 const tmT = k => (TXT_TM[window.L] || TXT_TM.pt)[k];
 // sinal e cor em relação ao melhor tempo da área
@@ -33,13 +62,13 @@ function tmComp(tempoMs, ref) {
   if (ref == null || tempoMs == null) return { cls: '', txt: tempo(tempoMs) };
   return tempoMs <= ref ? { cls: 'tm-verde', txt: '+' + tempo(tempoMs) } : { cls: 'tm-vermelho', txt: '−' + tempo(tempoMs) };
 }
-function tmStatus(s) { return s.parado ? tmT('parado') : s.pausado ? tmT('pausado') : s.naCidade ? tmT('cidade') : ''; }
+function tmStatus(s) { return s.parado ? tmT(s.zerado ? 'zerado' : 'parado') : s.pausado ? tmT('pausado') : s.naCidade ? tmT('cidade') : ''; }
 function tmBloco(E, faixa) {
   const s = E.timerMapa;
   if (!s || !s.area) return faixa ? '' : `<div class="tm tm-vazio">⏱ ${tmT('espera')}</div>`;
   const c = tmComp(s.tempo, s.ref), u = s.ultimo;
   const bt = (acao, ico, dica) => `<button class="tm-b clicavel" data-tm="${acao}" title="${dica}">${ico}</button>`;
-  const botoes = s.parado ? bt('zerar', '↺', tmT('zerar'))
+  const botoes = s.parado ? bt('continuar', '▶', tmT('iniciar')) + (s.zerado ? '' : bt('zerar', '↺', tmT('zerar')))
     : (s.pausado ? bt('continuar', '▶', tmT('continuar')) : bt('pausar', '❚❚', tmT('pausar'))) + bt('parar', '■', tmT('parar')) + bt('zerar', '↺', tmT('zerar'));
   if (faixa) return `<span class="tm-f"><b class="tm-t ${c.cls}" id="tm-t">${c.txt}</b>${botoes}</span>`;
   const uc = u ? tmComp(u.tempo, u.ref) : null;
@@ -134,14 +163,14 @@ function desenhar(E) {
   caixa.style.setProperty('--op', E.cfg.hud.opacidade);
   const modo = E.cfg.hud.modo;
   const m0 = (E.vivo.marcos || [])[0];
-  const chave = JSON.stringify([m0 && E.agora - m0.hora <= 8000 ? m0.hora : 0, E.cfg.speedrun && E.cfg.speedrun.ativo, E.cfg.speedrun && E.cfg.speedrun.ref, E.ver, E.cfg.hud.posicao, window.L, modo, E.campanha.ato, E.campanha.passo, E.cfg.buildAtiva, E.vivo.nivel, E.cfg.hud.opacidade, E.cfg.hud.mapa, E.cfg.giros, (E.treinos || []).map(x => !!x.desde), hudGema, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.naCidade, E.timerMapa.ref, E.timerMapa.ultimo && E.timerMapa.ultimo.hora]]);
+  const chave = JSON.stringify([m0 && E.agora - m0.hora <= 8000 ? m0.hora : 0, E.cfg.speedrun && E.cfg.speedrun.ativo, E.cfg.speedrun && E.cfg.speedrun.ref, E.ver, E.cfg.hud.posicao, window.L, modo, E.campanha.ato, E.campanha.passo, E.cfg.buildAtiva, E.vivo.nivel, modo === 'timer' && [!!E.campanha.inicio, !!E.campanha.pausa, Object.keys(E.campanha.temposAto || {}).length], E.cfg.hud.opacidade, E.cfg.hud.mapa, E.cfg.giros, (E.treinos || []).map(x => !!x.desde), hudGema, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.zerado, E.timerMapa.naCidade, E.timerMapa.ref, E.timerMapa.ultimo && E.timerMapa.ultimo.hora]]);
   if (chave !== chaveAnt) {
     chaveAnt = chave;
-    const meio = E.cfg.hud.posicao === 'meio' && modo !== 'build';
+    const meio = E.cfg.hud.posicao === 'meio' && modo === 'campanha';
     // Sem piscar: monta o novo conteúdo fora da tela, espera as imagens (mapa, ícones) ficarem prontas
     // e só então troca de uma vez. A animação de entrada só roda quando muda o modo ou a posição do HUD.
     const novo = document.createElement('div');
-    novo.innerHTML = modo === 'build' ? build(E) : meio ? faixa(E) : campanha(E);
+    novo.innerHTML = modo === 'build' ? build(E) : modo === 'timer' ? timerSo(E) : meio ? faixa(E) : campanha(E);
     const vez = ++vezHud, layout = modo + '|' + E.cfg.hud.posicao;
     Promise.all([...novo.querySelectorAll('img')].map(i => i.decode().catch(() => {}))).then(() => {
       if (vez !== vezHud) return;                     // chegou outra atualização no meio: vale a mais nova
@@ -154,6 +183,7 @@ function desenhar(E) {
     const sr = document.getElementById('sr'); if (sr) sr.innerHTML = srConteudo(E);
     const th = document.getElementById('treinos-h'); if (th) th.querySelectorAll('[data-treino-h] b').forEach((b, i) => { const x = (E.treinos || [])[i]; if (x) b.textContent = tempo(x.acumulado + (x.desde ? E.agora - x.desde : 0)); });
     tmTique(E); enviarZonas();
+    const td = document.getElementById('ts-din'); if (td) { td.innerHTML = tsDin(E); }
     const rel = document.getElementById('t'), a = E.atos[E.campanha.ato], tt = E.campanha.temposAto[a.id];
     if (rel && tt) rel.textContent = rel.classList.contains('ft') ? `${E.campanha.passo + 1}/${E.campanha.total} · ${tempo((tt.fim || E.campanha.pausa || E.agora) - tt.ini)}` : tempo((tt.fim || E.campanha.pausa || E.agora) - tt.ini);
   }
@@ -166,6 +196,7 @@ window.imp.estado().then(receber);
 
 // clicar numa gema da build no HUD abre/fecha as suportes
 caixa.addEventListener('click', ev => {
+  const tsb = ev.target.closest('[data-ts]'); if (tsb) { window.imp.treino(tsb.dataset.ts); return; }
   const tb = ev.target.closest('[data-tm]'); if (tb) { window.imp.timerMapa(tb.dataset.tm); return; }
   const tr = ev.target.closest('[data-treino-h]'); if (tr) { window.imp.treino(tr.dataset.rodando ? 'pausar' : 'continuar', +tr.dataset.treinoH); return; }
   const g = ev.target.closest('[data-gema^="h:"]'); if (!g) return;

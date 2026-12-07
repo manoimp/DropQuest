@@ -7,6 +7,10 @@
 - **POE2WAY** (https://www.poe2way.com): guia dos atos de Path of Exile 2 (passos, prêmios, dicas e imagens de layout das áreas). O app lê o guia público quando o usuário clica em *Atualizar dados* e mostra o conteúdo com crédito. Os textos que vêm dentro do app (`data/campanha.json`) são um resumo feito a partir desse guia.
 - **poe2db** (https://poe2db.tw): áreas, monstros, chefes e os ícones de minimapa usados nos mapas. Conteúdo do site sob CC BY-NC-SA 3.0, salvo indicação em contrário.
 
+- **Path of Building Community (PoE2)** (https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2): posições, nomes, bônus e ligações da árvore de passivas (`data/arvore.json`, gerado por `scripts/gerar-arvore.py`). Licença MIT, texto em `data/LICENCA-PathOfBuilding.txt`.
+- **RePoE** (https://github.com/repoe-fork/repoe-fork): dados extraídos do jogo para os nomes e ícones das gemas (`data/gemas.json`) e os nomes internos das passivas que vêm nos arquivos .build.
+- Ícones de gemas e passivas das builds importadas: arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db e guardada na pasta de builds do usuário.
+
 ## Arte e marcas
 
 - Símbolo de membros do canal Mano Imp (`assets/simbolo-membros.png`): marca do canal Mano Imp, usada só na tela de introdução.

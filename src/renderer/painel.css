@@ -384,3 +384,39 @@ main{padding-bottom:110px}
 .tab-tm th{text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--texto3);font-weight:600;padding:6px 8px 6px 0}
 .tab-tm td{padding:6px 8px 6px 0;border-top:1px solid var(--linha);font-variant-numeric:tabular-nums}
 .tab-tm td.sr-verde{color:var(--verde);font-weight:700}.tab-tm td.sr-vermelho{color:var(--vermelho);font-weight:700}
+
+/* build por ato: Gemas | Árvore de passivas */
+.vistas-b{display:inline-flex;margin:0 0 14px;border:1px solid var(--linha2)}
+.vistas-b button{padding:6px 16px;font:500 13px Poppins,sans-serif;color:var(--texto2);background:none;cursor:pointer}
+.vistas-b button.on{background:var(--vermelho);color:var(--tinta);font-weight:600}
+.av{display:flex;flex-direction:column;gap:16px}
+.av-palco{position:relative;height:520px;background:radial-gradient(ellipse at 50% 45%,rgba(40,30,28,.9),rgba(12,9,8,.95));border:1px solid var(--linha);overflow:hidden}
+.av-canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.av-canvas.arrastando{cursor:grabbing}
+.av-dica{position:absolute;right:10px;top:8px;text-align:right;font-size:11px;color:var(--texto3);pointer-events:none}
+.av-leg{position:absolute;left:10px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--texto2);pointer-events:none}
+.av-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.av-leg .l-pego{background:var(--vermelho)}.av-leg .l-novo{background:var(--gelo);box-shadow:0 0 6px var(--vermelho)}
+.av-leg .l-a1{border:2px solid #4FC3F7}.av-leg .l-a2{border:2px solid #FFB300}
+.av-tip{position:absolute;max-width:280px;padding:8px 10px;background:rgba(8,6,5,.96);border:1px solid var(--linha2);border-left:3px solid var(--vermelho);pointer-events:none;z-index:2}
+.av-tip b{display:block;color:var(--gelo);font-size:13px}.av-tip em{display:block;font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--vermelho);margin-top:1px}
+.av-tip small{display:block;font-size:12px;color:var(--texto2);margin-top:4px;line-height:1.4}.av-tip i{display:block;font-style:normal;font-size:11px;color:var(--texto3);margin-top:4px}
+.av-lado{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 22px;align-items:start}
+.av-lado>.av-tot,.av-lado>.rot,.av-lado>.av-chips,.av-lado>.av-fonte,.av-lado>.av-peq,.av-lado>p{grid-column:1/-1}
+.av-tot{font-size:13px;color:var(--texto2);margin-bottom:12px}.av-tot b{font-family:var(--titulo);font-weight:400;font-size:30px;color:var(--gelo);margin-right:4px}
+.av-mais{color:var(--gelo);background:rgba(255,0,55,.14);border:1px solid var(--vermelho);padding:1px 7px;margin-left:6px;font-weight:600}
+.av-n{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--linha)}
+.av-n.novo b{color:var(--gelo)}
+.av-ic{width:34px;height:34px;flex:none;border-radius:50%;background:var(--sup2);border:1px solid var(--linha2);display:grid;place-items:center;overflow:hidden}
+.av-n.novo .av-ic{border-color:var(--vermelho);box-shadow:0 0 8px rgba(255,0,55,.45)}
+.av-ic img{width:30px;height:30px}
+.av-n b{display:block;font-size:13px;color:var(--texto)}.av-n em{display:block;font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--vermelho)}
+.av-n small{display:block;font-size:12px;color:var(--texto3);line-height:1.4;margin-top:2px}
+.av-peq{font-size:12px;color:var(--texto2);margin:6px 0 0}
+.av-q{float:right;color:var(--texto3);letter-spacing:.06em}
+.av-chips{display:flex;flex-wrap:wrap;gap:5px}.av-chips span{font-size:12px;padding:3px 8px;border:1px solid var(--linha2);color:var(--texto2)}
+.av-fonte{font-size:10px;color:var(--texto3);margin-top:16px}
+
+.av-joia{width:14px;height:14px;transform:rotate(45deg);border:2px solid var(--gelo);background:rgba(255,0,55,.35)}
+.apagar-b{margin-left:auto}.apagar-b:hover{background:var(--vermelho);border-color:var(--vermelho);color:var(--tinta)}
+.modos-h{display:inline-flex;border:1px solid var(--linha2);flex:none}.modos-h button{padding:6px 14px;font:500 13px Poppins,sans-serif;color:var(--texto2);background:none;cursor:pointer}.modos-h button.on{background:var(--vermelho);color:var(--tinta);font-weight:600}

@@ -222,7 +222,7 @@ async function rodarAtualizacao(poe2db) {
     fecharTrabalhador();
     const prog = campanha.progresso();
     carregarDados();
-    campanha = new Campanha(dados.campanha, { ...prog, cronometro: cfg.speedrun.ativo });
+    campanha = new Campanha(dados.campanha, { ...prog, cronometro: cronometroLigado() });
     salvarCfg();
     prepararContornos();
   } catch (e) { atual.erro = String(e.message || e); }
@@ -234,7 +234,7 @@ function lerBuilds() {
   for (const pasta of [path.join(RAIZ, 'data', 'builds'), PASTA_BUILDS()]) {
     if (!fs.existsSync(pasta)) continue;
     for (const f of fs.readdirSync(pasta).filter(f => f.endsWith('.json'))) {
-      try { const b = JSON.parse(fs.readFileSync(path.join(pasta, f), 'utf8')); b._arquivo = path.join(pasta, f); lista.push(b); }
+      try { const b = JSON.parse(fs.readFileSync(path.join(pasta, f), 'utf8')); b._arquivo = path.join(pasta, f); b._usuario = pasta === PASTA_BUILDS(); lista.push(b); }
       catch (e) { lista.push({ id: f, nome: f, erro: 'Arquivo com erro: ' + e.message, fases: [] }); }
     }
   }
@@ -302,7 +302,7 @@ function estadoCompleto() {
 // a parte grande (atos, áreas, chefes, builds) só vai para as telas quando muda
 function pacoteDados() {
   const c = dados.campanha;
-  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, contorno: dados.contorno ? 'mapas/' + dados.contorno + '/' : '', nomesMapas: dados.contorno === CONTORNO || dados.contorno === 'contorno-v3' ? dados.nomesMapas : {}, meta: dados.meta, builds: buildsCache, pastaBuilds: PASTA_BUILDS(), pastaBuildsUrl: pathToFileURL(PASTA_BUILDS()).href };
+  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, contorno: dados.contorno ? 'mapas/' + dados.contorno + '/' : '', nomesMapas: dados.contorno === CONTORNO || dados.contorno === 'contorno-v3' ? dados.nomesMapas : {}, meta: dados.meta, builds: buildsCache.filter(b => !(cfg.buildsOcultas || []).includes(b.id)), pastaBuilds: PASTA_BUILDS(), pastaBuildsUrl: pathToFileURL(PASTA_BUILDS()).href };
 }
 // quest importante concluída (passiva, espírito, resistência, vida, mana): vira um sinal no HUD e no menu
 const PREMIO_IMPORTANTE = /passiva|passive skill point|esp[ií]rito|spirit|resist|vida m[aá]xima|maximum life|mana m[aá]xima|maximum mana/i;
@@ -389,7 +389,7 @@ function acaoControle(a) {
   else if (a === 'voltar') campanha.voltar();
   else if (a === 'mapa') { cfg.hud.mapa = !cfg.hud.mapa; atualizarMapaCentro(); }
   else if (a === 'hud') return alternarHud();
-  else if (a === 'modo') cfg.hud.modo = cfg.hud.modo === 'build' ? 'campanha' : 'build';
+  else if (a === 'modo') trocarModo(PROX_MODO[cfg.hud.modo] || 'campanha');
   else if (a === 'posProxima' || a === 'posAnterior') { const i = ORDEM_POS.indexOf(cfg.hud.posicao); return escolherPosicao(ORDEM_POS[(i + (a === 'posProxima' ? 1 : 2)) % 3]); }
   salvarCfg(); enviar();
 }
@@ -592,7 +592,7 @@ function registrarAtalhos() {
     girar: () => girarMapa('dir'),
     layout: () => { cfg.hud.mapa = !cfg.hud.mapa; atualizarMapaCentro(); salvarCfg(); enviar(); },
     posicao: () => escolherPosicao({ esquerda: 'meio', meio: 'direita', direita: 'esquerda' }[cfg.hud.posicao] || 'esquerda'),
-    modo: () => { cfg.hud.modo = cfg.hud.modo === 'campanha' ? 'build' : 'campanha'; salvarCfg(); enviar(); }
+    modo: () => { trocarModo(PROX_MODO[cfg.hud.modo] || 'campanha'); salvarCfg(); enviar(); }
   };
   for (const [k, fn] of Object.entries(acoes)) { try { if (cfg.atalhos[k]) globalShortcut.register(cfg.atalhos[k], fn); } catch {} }
 }
@@ -726,13 +726,20 @@ ipcMain.handle('treino', (_, acao, id) => {
   if (acao === 'adicionar') treinos.push({ id: proxTreino, nome: 'Treino ' + proxTreino++, acumulado: 0, desde: agora });
   else if (acao === 'corrida-pausar') campanha.pausar(agora);
   else if (acao === 'corrida-continuar') campanha.continuar(agora);
-  else if (acao === 'corrida-resetar') campanha.ligarCronometro(cfg.speedrun.ativo);
+  else if (acao === 'corrida-resetar') campanha.ligarCronometro(cronometroLigado());   // zera e fica parado até o ▶
+  else if (acao === 'corrida-play') { sincronizarCronometro(); if (!campanha.inicio) campanha.marcar(agora); else if (campanha.pausa) campanha.continuar(agora); }
   else if (t && acao === 'pausar' && t.desde) { t.acumulado += agora - t.desde; t.desde = null; }
   else if (t && acao === 'continuar' && !t.desde) t.desde = agora;
   else if (t && acao === 'resetar') { t.acumulado = 0; t.desde = t.desde ? agora : null; }
   else if (t && acao === 'deletar') treinos = treinos.filter(x => x !== t);
   salvarCfg(); enviar();
 });
+// Modos do HUD: campanha (o passo atual), build (as gemas) e timer (só o tempo da campanha e o de cada ato).
+// O tempo da campanha conta com o speedrun ligado ou no modo Só timer; sair do modo timer não apaga a corrida.
+const PROX_MODO = { campanha: 'build', build: 'timer', timer: 'campanha' };
+function cronometroLigado() { return !!(cfg.speedrun.ativo || cfg.hud.modo === 'timer'); }
+function sincronizarCronometro() { if (cronometroLigado() && !campanha.cronometro) campanha.ligarCronometro(true); }
+function trocarModo(m) { cfg.hud.modo = PROX_MODO[m] ? m : 'campanha'; sincronizarCronometro(); }
 // cronômetro do mapa: pausar, continuar, parar (grava agora) e recomeçar; apagar todos os recordes
 ipcMain.handle('timerMapa', (_, acao) => {
   if (!timerMapa) return; const h = Date.now();
@@ -754,6 +761,7 @@ function girarMapa(acao, chave) {
 ipcMain.handle('girar', (_, acao, chave) => girarMapa(acao, chave));
 ipcMain.handle('hud', (_, mudanca) => {
   Object.assign(cfg.hud, mudanca);
+  if ('modo' in mudanca) trocarModo(mudanca.modo);
   if ('mapa' in mudanca || 'soJogo' in mudanca) aplicarVisibilidade();
   if ('visivel' in mudanca) alternarHud(mudanca.visivel);
   aplicarTrava(); salvarCfg(); enviar(); montarMenu();
@@ -764,10 +772,23 @@ ipcMain.handle('escolherLog', async () => {
   if (r.canceled || !r.filePaths[0]) return '';
   cfg.logPath = r.filePaths[0]; salvarCfg(); log.iniciar(cfg.logPath); return cfg.logPath;
 });
+// deletar uma build: a importada vai para a Lixeira do Windows (dá para recuperar); a que vem com o app só some da lista
+ipcMain.handle('apagarBuild', async (_, id) => {
+  const b = buildsCache.find(x => x.id === id); if (!b) return { ok: false };
+  if (b._usuario && b._arquivo) { try { await shell.trashItem(b._arquivo); } catch { try { fs.rmSync(b._arquivo, { force: true }); } catch (e) { return { ok: false, erro: e.message }; } } }
+  else { cfg.buildsOcultas = [...new Set([...(cfg.buildsOcultas || []), id])]; }
+  if (cfg.buildAtiva === id) cfg.buildAtiva = null;
+  buildsCache = lerBuilds(); dadosVer++; salvarCfg(); enviar();
+  return { ok: true };
+});
+// árvore de passivas (data/arvore.json): carregada só quando alguém abre a árvore de uma build
+let arvoreCache = null;
+function lerArvore() { if (!arvoreCache) { try { arvoreCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'arvore.json'), 'utf8')); } catch { arvoreCache = null; } } return arvoreCache; }
+ipcMain.handle('arvore', () => lerArvore());
 // importar build (arquivo .zip ou .build do planejador do jogo, ex.: "Download Build File" do Mobalytics)
 async function importarBuild(caminhos) {
   const gemas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8'));
-  const b = await require('./importar-build').importar(caminhos, PASTA_BUILDS(), gemas);
+  const b = await require('./importar-build').importar(caminhos, PASTA_BUILDS(), gemas, lerArvore());
   buildsCache = lerBuilds(); dadosVer++; enviar();
   return { ok: true, id: b.id, nome: b.nome, atos: Object.keys(b.atos) };
 }
@@ -783,7 +804,7 @@ ipcMain.handle('controleAcao', (_, a) => { if (PRINT) process.stderr.write('[aca
 ipcMain.handle('controleEstado', (_, e) => { vivo.controle = e; enviar(); });
 ipcMain.handle('speedrun', (_, m) => {
   if (m.apagarRef) cfg.speedrun.ref = null;
-  if ('ativo' in m) { cfg.speedrun.ativo = !!m.ativo; campanha.ligarCronometro(cfg.speedrun.ativo); }
+  if ('ativo' in m) { cfg.speedrun.ativo = !!m.ativo; campanha.ligarCronometro(cronometroLigado()); }
   if (m.marcar) campanha.marcar();
   if (m.encerrar && campanha.inicio) fimDaCampanha(Date.now(), campanha.noFim());
   if (m.apagarUltima) ultimaCorrida = null;
@@ -846,8 +867,8 @@ app.whenReady().then(async () => {
   // o HUD sempre começa fechado: só abre quando o Imp aperta o comando (Ctrl+F1 ou View + ↓ no controle)
   if (!PRINT) cfg.hud.visivel = false;
   carregarDados();
-  campanha = new Campanha(dados.campanha, { ...cfg.progresso, cronometro: cfg.speedrun.ativo });
-  campanha.ligarCronometro(cfg.speedrun.ativo);   // a corrida e os cronômetros de treino sempre começam zerados ao abrir o app
+  campanha = new Campanha(dados.campanha, { ...cfg.progresso, cronometro: cronometroLigado() });
+  campanha.ligarCronometro(cronometroLigado());   // a corrida e os cronômetros de treino sempre começam zerados ao abrir o app
   // log: o salvo nos Ajustes, a menos que haja outro log do jogo mexido mais recentemente (outra instalação)
   { const achado = acharLog(), mt = p => { try { return fs.statSync(p).mtimeMs; } catch { return 0; } };
     if (achado && (!cfg.logPath || !fs.existsSync(cfg.logPath) || mt(achado) > mt(cfg.logPath) + 60e3)) cfg.logPath = achado; }
@@ -868,7 +889,7 @@ app.whenReady().then(async () => {
   // vigia: se o painel não desenhar em 20 s, entra o resgate
   if (!PRINT) setTimeout(() => { if (!painelOk) modoResgate('o painel não carregou'); }, 20000);
   // relógio da corrida: só precisa de 1 s com o speedrun ligado e a corrida começada
-  let tique = 0; setInterval(() => { if ((cfg.speedrun.ativo && campanha.inicio && !campanha.pausa) || treinos.some(t => t.desde) || (timerMapa && timerMapa.rodando()) || ++tique % 5 === 0) enviar(); }, 1000);
+  let tique = 0; setInterval(() => { if ((cfg.speedrun.ativo && campanha.inicio && !campanha.pausa) || treinos.some(t => t.desde) || (timerMapa && timerMapa.rodando()) || (cfg.hud.modo === 'timer' && campanha.inicio && !campanha.pausa) || ++tique % 5 === 0) enviar(); }, 1000);
   const m = dados.meta, agora = Date.now();
   if (process.env.MIP_ATUALIZAR) await rodarAtualizacao(process.env.MIP_ATUALIZAR !== 'mapas');
   if (PRINT) await tirarPrints();

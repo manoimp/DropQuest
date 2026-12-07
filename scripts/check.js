@@ -86,11 +86,17 @@ let g = tm.entrou('The Grelwood', false, 120000);           // sai para outra á
 assert.strictEqual(g.tempo, 80000); assert.strictEqual(g.como, 'auto'); assert.strictEqual(tm.recordes.Clearfell.melhor, 80000);
 tm.pausar(130000); assert.strictEqual(tm.tempo(200000), 10000); tm.continuar(200000); assert.strictEqual(tm.tempo(205000), 15000);
 g = tm.parar(210000); assert.strictEqual(g.tempo, 20000); assert.strictEqual(g.como, 'manual');
-assert.strictEqual(tm.entrou('The Red Vale', false, 300000), null);   // parado: não grava de novo ao sair
-tm.entrou('The Grelwood', false, 400000); g = tm.entrou('Clearfell', false, 412000);
+assert.strictEqual(tm.entrou('The Red Vale', false, 300000), null);   // parado: trocar de mapa não liga nem grava
+assert.ok(!tm.rodando()); assert.strictEqual(tm.estado(310000).area, 'The Grelwood');
+tm.continuar(320000);                                                 // ▶: começa do zero no mapa atual
+assert.strictEqual(tm.estado(325000).area, 'The Red Vale'); assert.strictEqual(tm.tempo(325000), 5000);
+tm.zerar(330000);                                                     // ↺: 0:00 e parado
+assert.ok(!tm.rodando()); assert.strictEqual(tm.tempo(400000), 0);
+assert.strictEqual(tm.entrou('The Grelwood', false, 410000), null); assert.ok(!tm.rodando());   // continua parado
+tm.continuar(420000); g = tm.entrou('Clearfell', false, 432000);      // ▶ em Grelwood, 12 s, sai: grava
 assert.strictEqual(tm.recordes['The Grelwood'].melhor, 12000); assert.strictEqual(g.ref, 20000); assert.ok(g.recorde);
-tm.zerar(415000); assert.strictEqual(tm.tempo(416000), 1000);
-assert.strictEqual(tm.entrou('Mud Burrow', false, 417000), null);     // menos de 5 s: não vira recorde
+tm.pausar(433000); assert.strictEqual(tm.entrou('Mud Burrow', false, 440000), null);   // pausado: o mapa novo espera o ▶
+assert.ok(!tm.rodando()); tm.continuar(450000); assert.strictEqual(tm.tempo(452000), 2000);
 
 // builds: todas abrem
 for (const f of fs.readdirSync(path.join(__dirname, '..', 'data', 'builds'))) JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'builds', f), 'utf8'));

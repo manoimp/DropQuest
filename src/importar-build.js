@@ -29,15 +29,18 @@ function converter(arquivos, nomeBase, gemas) {
     const k = String(id || '').split('/').pop(), g = gemas[k] || {};
     return { id: k, nome: g.n || k.replace(/^(SkillGem|SupportGem)/, '').replace(/([a-z])([A-Z])/g, '$1 $2'), icone: g.i || '' };
   };
-  const build = { formato: 'atos', id: '', nome: nomeBase, autor: '', link: '', classe: '', atos: {}, endgame: [] };
+  const build = { formato: 'atos', id: '', nome: nomeBase, autor: '', link: '', classe: '', ascendencia: '', atos: {}, arvore: {}, endgame: [] };
   for (const a of arquivos) {
     let j; try { j = JSON.parse(a.texto); } catch { continue; }
     const titulo = String(j.name || a.nome).replace(/\.build$/i, '');
     build.autor = build.autor || j.author || ''; build.link = build.link || j.link || '';
     build.classe = build.classe || String(j.ascendancy || '').replace(/\d+$/, '');
+    build.ascendencia = build.ascendencia || String(j.ascendancy || '');
+    // árvore de passivas da variante: nome interno de cada passiva e o conjunto de arma (1 ou 2; 0 = as duas)
+    const passivas = (j.passives || []).filter(p => p && p.id).map(p => [String(p.id), +p.weapon_set || 0]);
     const grupos = (j.skills || []).map(s => ({ ...gema(s.id), nivel: s.level_interval || null, suportes: (s.support_skills || []).map(x => gema(x.id)) }));
     const v = variante(titulo);
-    if (v) build.atos[v] = grupos; else build.endgame.push({ titulo: titulo.split(' - ')[0].trim(), grupos });
+    if (v) { build.atos[v] = grupos; build.arvore[v] = passivas; } else build.endgame.push({ titulo: titulo.split(' - ')[0].trim(), grupos, passivas });
     if (!nomeBase) build.nome = titulo.replace(/^[^-]+-\s*/, '');
   }
   build.id = 'importada-' + build.nome.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
@@ -47,9 +50,11 @@ function converter(arquivos, nomeBase, gemas) {
 }
 
 // baixa uma vez os ícones das gemas da build (poe2db), para funcionar sem internet e sem pesar no jogo
-async function baixarIcones(build, pasta) {
+async function baixarIcones(build, pasta, arvore) {
   fs.mkdirSync(pasta, { recursive: true });
   const todos = new Set();
+  // ícones das passivas grandes (notáveis, pedras angulares e ascendência) da campanha
+  if (arvore) for (const lista of Object.values(build.arvore || {})) for (const [id] of lista) { const n = arvore.nos[arvore.ids[id]]; if (n && [1, 2, 6].includes(n[2]) && n[5]) todos.add(n[5]); }
   for (const gs of [...Object.values(build.atos), ...build.endgame.map(e => e.grupos)]) for (const g of gs) { if (g.icone) todos.add(g.icone); g.suportes.forEach(s => s.icone && todos.add(s.icone)); }
   for (const ic of todos) {
     const arq = path.join(pasta, path.basename(ic) + '.webp');
@@ -58,7 +63,7 @@ async function baixarIcones(build, pasta) {
   }
 }
 
-async function importar(caminhos, pastaBuilds, gemas) {
+async function importar(caminhos, pastaBuilds, gemas, arvore) {
   const arquivos = []; let nomeBase = '';
   for (const c of caminhos) {
     const buf = fs.readFileSync(c);
@@ -68,7 +73,7 @@ async function importar(caminhos, pastaBuilds, gemas) {
   if (!arquivos.length) throw new Error('nenhum arquivo .build encontrado');
   const build = converter(arquivos, nomeBase, gemas);
   if (!Object.keys(build.atos).length) throw new Error('a build não tem variantes de campanha (Act 1, Act 2... ou Interlude)');
-  await baixarIcones(build, path.join(pastaBuilds, 'icones'));
+  await baixarIcones(build, path.join(pastaBuilds, 'icones'), arvore);
   fs.mkdirSync(pastaBuilds, { recursive: true });
   fs.writeFileSync(path.join(pastaBuilds, build.id + '.json'), JSON.stringify(build, null, 1));
   return build;
