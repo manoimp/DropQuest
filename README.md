@@ -26,6 +26,7 @@
 - **Builds do canal.** As gemas (habilidade e suportes) das builds dos vídeos, separadas por faixa de nível. O HUD mostra as gemas certas para o nível do seu personagem.
 - **HUD em três posições.** Esquerda, meio (faixa embaixo + mapa grande no centro) ou direita, longe do minimapa e das missões do jogo.
 - **Teclado e controle.** Atalhos no teclado e no controle (PS5, Xbox Series, Switch 2 Pro, 8BitDo e genéricos), com um guia desenhado dentro do app.
+- **Separadores de jogo.** Path of Exile 2 e Diablo IV (em breve) no alto do menu, com os ícones oficiais dos jogos.
 - **Português e inglês.** Troca pelas bandeirinhas, no canto do painel.
 - **Temporizador speedrun.** Liga nos Ajustes: marca o tempo de cada ato e compara com o seu melhor tempo (verde abaixo, vermelho acima). A corrida é apagada no fim de cada campanha; só fica o seu melhor tempo como referência.
 - **Sempre atualizado.** O botão **Atualizar dados** busca a campanha, os mapas, os chefes e os monstros nas fontes. O botão **Atualizar** avisa quando sai uma versão nova do app aqui no GitHub.

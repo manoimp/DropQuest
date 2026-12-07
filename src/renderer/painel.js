@@ -35,12 +35,14 @@ function desenhar(forcar) {
 
   desenharAtualizacao();
   desenharSelo();
+  desenharJogos();
   const c = E.campanha;
-  const chave = JSON.stringify([E.parciais, E.ultimaCorrida, guia === 'ajustes' ? E.vivo.controle : 0, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
+  const chave = JSON.stringify([E.cfg.jogo, E.parciais, E.ultimaCorrida, guia === 'ajustes' ? E.vivo.controle : 0, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
   if (forcar || chave !== chaveAnt) {
     chaveAnt = chave;
     const m = $('#conteudo');
-    m.innerHTML = guia === 'campanha' ? telaCampanha() : guia === 'builds' ? telaBuilds() : telaAjustes();
+    const d4 = E.cfg.jogo === 'd4' && guia !== 'ajustes';
+    m.innerHTML = d4 ? telaEmBreve() : guia === 'campanha' ? telaCampanha() : guia === 'builds' ? telaBuilds() : telaAjustes();
     m.firstElementChild?.classList.add('entra');
     ligar();
   }
@@ -216,6 +218,7 @@ function secaoDados() {
 
 // ---------------- ações ----------------
 function ligar() {
+  document.querySelectorAll('.em-breve [data-jogo]').forEach(b => b.onclick = () => window.imp.jogo(b.dataset.jogo));
   const on = (sel, fn) => document.querySelectorAll(sel).forEach(el => el.onclick = () => fn(el));
   on('.ato', el => { verAto = +el.dataset.ato === E.campanha.ato ? null : +el.dataset.ato; desenhar(true); });
   on('.passo', el => { window.imp.ir(+el.dataset.a, +el.dataset.p); verAto = null; });
@@ -308,4 +311,26 @@ function secaoSobre() {
     <p class="sobre">${t('sobreTxt')}</p>
     <div class="campo"><div>${status}<div class="desc">${t('repoOficial')}: github.com/manoimp/DropQuest · © 2026 Mano Imp</div></div>
       <button class="btn leve" data-link="https://github.com/manoimp/DropQuest">GitHub</button></div></div>`;
+}
+
+// ---------------- jogos: Path of Exile 2 e Diablo IV ----------------
+const JOGOS = [{ id: 'poe2', nome: 'Path of Exile 2', icone: '../../assets/jogos/poe2.png' }, { id: 'd4', nome: 'Diablo IV', icone: '../../assets/jogos/d4.png', breve: true }];
+let chaveJogos = '';
+function desenharJogos() {
+  const atual = E.cfg.jogo || 'poe2', k = atual + window.L; if (k === chaveJogos) return; chaveJogos = k;
+  $('#jogos').innerHTML = JOGOS.map(g => `<button class="jogo ${g.id === atual ? 'on' : ''}" data-jogo="${g.id}" title="${g.nome}">
+    <img src="${g.icone}" alt=""><span>${g.nome}</span>${g.breve ? `<em>${t('emBreve')}</em>` : ''}</button>`).join('');
+  document.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => window.imp.jogo(b.dataset.jogo));
+  $('#jogo-nome').textContent = (JOGOS.find(g => g.id === atual) || JOGOS[0]).nome;
+  document.querySelectorAll('.nav[data-guia="campanha"], .nav[data-guia="builds"]').forEach(n => n.classList.toggle('apagado', atual === 'd4'));
+}
+function telaEmBreve() {
+  return `<section class="em-breve">
+    <img class="eb-icone" src="../../assets/jogos/d4.png" alt="Diablo IV">
+    <div class="rot"><span class="los"></span>${t('emBreveRot')}</div>
+    <div class="eb-tit">${t('emBreveTit')} <b>${t('emBreveBloco')}</b></div>
+    <div class="eb-traco"></div>
+    <p class="eb-txt">${t('emBreveTxt')}</p>
+    <button class="btn" data-jogo="poe2">${t('voltarPoe')}</button>
+  </section>`;
 }

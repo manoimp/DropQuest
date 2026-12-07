@@ -74,7 +74,7 @@ else {
 const ARQ_CFG = () => path.join(app.getPath('userData'), 'config.json');
 const PASTA_BUILDS = () => path.join(app.getPath('userData'), 'builds');
 const PADRAO = {
-  logPath: '', idioma: 'pt', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, speedrun: { ativo: false, ref: null }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', modo: 'campanha', mapa: false },
+  logPath: '', idioma: 'pt', jogo: 'poe2', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, speedrun: { ativo: false, ref: null }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', modo: 'campanha', mapa: false },
   buildAtiva: '', progresso: {}, atalhos: {
     hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', layout: 'Ctrl+F5', posicao: 'Ctrl+F6'
   }
@@ -182,7 +182,7 @@ function origemApp() {
 const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
-    vivo, cfg: { idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun },
+    vivo, cfg: { jogo: cfg.jogo, idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun },
     parciais: campanha.parciais(), ultimaCorrida,
     campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
   };
@@ -395,6 +395,7 @@ ipcMain.handle('ir', (_, a, p) => { campanha.ir(a, p); salvarCfg(); enviar(); })
 ipcMain.handle('avancar', () => { campanha.avancar(); salvarCfg(); enviar(); });
 ipcMain.handle('voltar', () => { campanha.voltar(); salvarCfg(); enviar(); });
 ipcMain.handle('zerar', () => { campanha.zerar(); salvarCfg(); enviar(); });
+ipcMain.handle('jogo', (_, j) => { cfg.jogo = j === 'd4' ? 'd4' : 'poe2'; salvarCfg(); enviar(); });
 ipcMain.handle('idioma', (_, l) => { cfg.idioma = l === 'en' ? 'en' : 'pt'; salvarCfg(); enviar(); montarMenu(); });
 ipcMain.handle('build', (_, id) => { cfg.buildAtiva = id; salvarCfg(); enviar(); });
 ipcMain.handle('hud', (_, mudanca) => {

@@ -14,6 +14,8 @@
 - Ícones de minimapa do jogo (`assets/icones-jogo/`): arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db. São usados só para identificar os pontos do mapa.
 - Path of Exile e Path of Exile 2 são marcas da Grinding Gear Games. Este projeto é feito por um fã, sem fins comerciais, e não é afiliado, patrocinado nem aprovado pela Grinding Gear Games.
 
+- Ícones dos jogos (`assets/jogos/`): ícones oficiais de Path of Exile 2 (© Grinding Gear Games) e Diablo IV (© Blizzard Entertainment), obtidos da Steam e usados só para identificar o jogo no menu. Diablo e Diablo IV são marcas da Blizzard Entertainment; o DropQuest não é afiliado à Blizzard.
+
 ## Fontes tipográficas
 
 - **League Gothic** (The League of Moveable Type): SIL Open Font License 1.1.
