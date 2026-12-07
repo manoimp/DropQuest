@@ -26,11 +26,13 @@ function progressoAto(E) {
     <span class="pa-txt">${imp.length ? `◆ ${feitos}/${imp.length}` : ''}</span></div>`;
 }
 // sinal: a quest importante que acabou de ser concluída (fica 8 s no HUD)
+let sinalVisto = 0;
 function sinalMarco(E) {
   const m = (E.vivo.marcos || [])[0];
   if (!m || E.agora - m.hora > 8000) return '';
   const pr = window.L === 'en' ? (m.premio_en || m.premio) : m.premio;
-  return `<div class="sinal">${iconesPremio(pr, '../../')}<div><b>${window.L === 'en' ? 'Important quest done' : 'Quest importante concluída'}</b><span>${esc(pr)}</span></div></div>`;
+  const ja = sinalVisto === m.hora; sinalVisto = m.hora;          // anima só na primeira vez que aparece
+  return `<div class="sinal${ja ? ' visto' : ''}">${iconesPremio(pr, '../../')}<div><b>${window.L === 'en' ? 'Important quest done' : 'Quest importante concluída'}</b><span>${esc(pr)}</span></div></div>`;
 }
 function campanha(E) {
   const c = E.campanha, p = c.atual, a = E.atos[c.ato], tt = c.temposAto[a.id];
@@ -67,6 +69,7 @@ function build(E) {
       <div class="s">${(g.suportes || []).map(s => esc(s.nome)).join(' · ')}</div></div>`).join('')}` : ''}`;
 }
 
+let vezHud = 0, layoutAnt = '';
 function desenhar(E) {
   window.L = E.cfg.idioma || 'pt';
   caixa.style.setProperty('--op', E.cfg.hud.opacidade);
@@ -76,11 +79,18 @@ function desenhar(E) {
   if (chave !== chaveAnt) {
     chaveAnt = chave;
     const meio = E.cfg.hud.posicao === 'meio' && modo !== 'build';
-    caixa.classList.toggle('em-faixa', meio);
-    caixa.innerHTML = modo === 'build' ? build(E) : meio ? faixa(E) : campanha(E);
-    caixa.classList.remove('troca'); void caixa.offsetWidth; caixa.classList.add('troca');
-    caixa.querySelectorAll('img').forEach(i => { i.onload = window.medir; });
-    window.medir();
+    // Sem piscar: monta o novo conteúdo fora da tela, espera as imagens (mapa, ícones) ficarem prontas
+    // e só então troca de uma vez. A animação de entrada só roda quando muda o modo ou a posição do HUD.
+    const novo = document.createElement('div');
+    novo.innerHTML = modo === 'build' ? build(E) : meio ? faixa(E) : campanha(E);
+    const vez = ++vezHud, layout = modo + '|' + E.cfg.hud.posicao;
+    Promise.all([...novo.querySelectorAll('img')].map(i => i.decode().catch(() => {}))).then(() => {
+      if (vez !== vezHud) return;                     // chegou outra atualização no meio: vale a mais nova
+      caixa.classList.toggle('em-faixa', meio);
+      caixa.replaceChildren(...novo.childNodes);
+      if (layout !== layoutAnt) { layoutAnt = layout; caixa.classList.remove('troca'); void caixa.offsetWidth; caixa.classList.add('troca'); }
+      window.medir();
+    });
   } else {
     const sr = document.getElementById('sr'); if (sr) sr.innerHTML = srConteudo(E);
     const rel = document.getElementById('t'), a = E.atos[E.campanha.ato], tt = E.campanha.temposAto[a.id];

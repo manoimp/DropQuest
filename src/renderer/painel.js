@@ -8,7 +8,7 @@ const tempo = ms => {
   return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0');
 };
 
-let E = null, guia = 'campanha', verAto = null, verBuild = null, chaveAnt = '';
+let E = null, guia = 'campanha', verAto = null, verBuild = null, chaveAnt = '', ctlAnt = '', abaAnt = '';
 
 window.irGuia = g => { guia = g; desenhar(true); };
 document.querySelectorAll('.nav').forEach(b => b.onclick = () => irGuia(b.dataset.guia));
@@ -55,14 +55,24 @@ function desenhar(forcar) {
   if (navC) { let b = navC.querySelector('.sinal-nav'); if (nb && guia !== 'campanha') { if (!b) { b = document.createElement('i'); b.className = 'sinal-nav'; navC.appendChild(b); } b.textContent = nb; } else if (b) b.remove(); }
   if (nb && guia === 'campanha' && document.hasFocus()) window.imp.marcosVistos();
   const c = E.campanha;
-  const chave = JSON.stringify([window.__auto && window.__auto.passo, window.__autoFim, window.__capturando, E.cfg.jogo, E.parciais, E.ultimaCorrida, guia === 'ajustes' ? E.vivo.controle : 0, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
+  // Sem piscar: a tela inteira só é refeita quando o conteúdo muda, e a animação de entrada só roda ao trocar de aba.
+  // Botões do controle (Ajustes) refazem só o cartão do controle. A rolagem fica onde estava.
+  const chave = JSON.stringify([E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
+  const chaveCtl = JSON.stringify([window.__auto && window.__auto.passo, window.__autoFim, window.__capturando, guia === 'ajustes' ? E.vivo.controle : 0]);
+  const m = $('#conteudo');
   if (forcar || chave !== chaveAnt) {
-    chaveAnt = chave;
-    const m = $('#conteudo');
+    chaveAnt = chave; ctlAnt = chaveCtl;
     const d4 = E.cfg.jogo === 'd4' && guia !== 'ajustes';
+    const novaAba = guia + E.cfg.jogo !== abaAnt; abaAnt = guia + E.cfg.jogo;
+    const rol = novaAba ? null : [m.scrollTop, ($('.foco') || {}).scrollTop];
     m.innerHTML = d4 ? telaEmBreve() : guia === 'campanha' ? telaCampanha() : guia === 'builds' ? telaBuilds() : telaAjustes();
-    m.firstElementChild?.classList.add('entra');
+    if (novaAba) m.firstElementChild?.classList.add('entra');
+    else { m.scrollTop = rol[0]; const f = $('.foco'); if (f && rol[1] != null) f.scrollTop = rol[1]; }
     ligar();
+  } else if (chaveCtl !== ctlAnt) {
+    ctlAnt = chaveCtl;
+    const sec = $('#sec-controle');
+    if (sec) { const y = m.scrollTop, tmp = document.createElement('div'); tmp.innerHTML = window.guiaControle(E, t, esc); sec.replaceWith(tmp.firstElementChild); m.scrollTop = y; ligar(); }
   }
   relogios();
   if (!window.__telaOk) { window.__telaOk = true; window.imp.telaOk(); }
