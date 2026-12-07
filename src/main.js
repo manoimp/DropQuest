@@ -1,3 +1,5 @@
+// Identidade visual (nome DropQuest, marca e símbolo de membros do Mano Imp, ícone, paleta, telas e layouts)
+// © 2026 Mano Imp. Não está coberta pela licença MIT do código: ver IDENTIDADE-VISUAL.md.
 // DropQuest (by Mano Imp): processo principal (janelas, bandeja, atalhos, log do jogo e estado).
 const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, dialog, shell, nativeImage, screen } = require('electron');
 const fs = require('fs');
@@ -49,14 +51,14 @@ else {
 const ARQ_CFG = () => path.join(app.getPath('userData'), 'config.json');
 const PASTA_BUILDS = () => path.join(app.getPath('userData'), 'builds');
 const PADRAO = {
-  logPath: '', idioma: 'pt', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', modo: 'campanha', mapa: false },
+  logPath: '', idioma: 'pt', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, speedrun: { ativo: false, ref: null }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', modo: 'campanha', mapa: false },
   buildAtiva: '', progresso: {}, atalhos: {
     hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', layout: 'Ctrl+F5', posicao: 'Ctrl+F6'
   }
 };
 let cfg = PADRAO;
 function lerCfg() {
-  try { const c = JSON.parse(fs.readFileSync(ARQ_CFG(), 'utf8')); cfg = { ...PADRAO, ...c, hud: { ...PADRAO.hud, ...c.hud }, atalhos: { ...PADRAO.atalhos, ...c.atalhos }, controle: { ...PADRAO.controle, ...c.controle } }; }
+  try { const c = JSON.parse(fs.readFileSync(ARQ_CFG(), 'utf8')); cfg = { ...PADRAO, ...c, hud: { ...PADRAO.hud, ...c.hud }, atalhos: { ...PADRAO.atalhos, ...c.atalhos }, controle: { ...PADRAO.controle, ...c.controle }, speedrun: { ...PADRAO.speedrun, ...c.speedrun } }; }
   catch { cfg = JSON.parse(JSON.stringify(PADRAO)); }
 }
 let tSalvar = null;
@@ -110,6 +112,19 @@ function lerBuilds() {
   return lista;
 }
 
+// ---------- speedrun ----------
+// A corrida atual fica só até o fim da campanha. No fim, se for o melhor tempo (ou o primeiro), os tempos de cada ato
+// viram a referência; depois a corrida é apagada. A referência é a única coisa guardada e tem botão para apagar.
+let ultimaCorrida = null; // só na memória: some ao fechar o app
+function fimDaCampanha(hora, completa = true) {
+  const parc = campanha.parciais(hora), total = hora - campanha.inicio;
+  const ref = cfg.speedrun.ref;
+  const recorde = completa && (!ref || total < ref.total);
+  ultimaCorrida = completa ? { total, parciais: parc, recorde, refAntes: ref ? ref.total : null } : null;
+  if (cfg.speedrun.ativo && recorde) cfg.speedrun.ref = { total, atos: parc };
+  campanha.zerar(); salvarCfg(); enviar();
+}
+
 // ---------- estado ao vivo ----------
 const vivo = { jogo: false, controle: null, lendo: false, caminho: '', area: '', nivelArea: null, areaId: '', personagem: '', classe: '', nivel: null };
 const log = new LogWatcher();
@@ -122,16 +137,28 @@ log.on('inicial', u => {
 });
 log.on('evento', e => {
   if (e.tipo === 'gerada' && dados.porId[e.id] && campanha.entrou(dados.porId[e.id], e.hora)) salvarCfg();
-  if (e.tipo === 'area') { vivo.area = e.nome; if (campanha.entrou(e.nome, e.hora)) salvarCfg(); }
+  if (e.tipo === 'area') { vivo.area = e.nome; const r = campanha.entrou(e.nome, e.hora); if (r === 'fim') fimDaCampanha(e.hora); else if (r) salvarCfg(); }
   else if (e.tipo === 'gerada') { vivo.nivelArea = e.nivelArea; vivo.areaId = e.id; }
   else if (e.tipo === 'nivel') { vivo.personagem = e.personagem; vivo.classe = e.classe; vivo.nivel = e.nivel; }
   enviar();
 });
 
+// selo de versão oficial: o app instalado guarda de onde vêm as atualizações (app-update.yml)
+const REPO_OFICIAL = 'manoimp/guia-poe2-mano-imp';
+function origemApp() {
+  if (!app.isPackaged) return { oficial: null, repo: REPO_OFICIAL };
+  try {
+    const y = fs.readFileSync(path.join(process.resourcesPath, 'app-update.yml'), 'utf8');
+    const dono = (/owner:s*(S+)/.exec(y) || [])[1], repo = (/repo:s*(S+)/.exec(y) || [])[1];
+    return { oficial: `${dono}/${repo}` === REPO_OFICIAL, repo: `${dono}/${repo}` };
+  } catch { return { oficial: false, repo: '' }; }
+}
+const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
-    vivo, cfg: { idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle },
-    campanha: campanha.estado(), atualizacao: atual, appAtual, intro, dadosVer, agora: Date.now()
+    vivo, cfg: { idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun },
+    parciais: campanha.parciais(), ultimaCorrida,
+    campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
   };
 }
 // a parte grande (atos, áreas, chefes, builds) só vai para as telas quando muda
@@ -347,6 +374,13 @@ ipcMain.handle('hudAltura', (_, h) => { posicionarHud(Math.max(60, Math.min(980,
 ipcMain.handle('posicao', (_, p) => escolherPosicao(p));
 ipcMain.handle('controleAcao', (_, a) => acaoControle(a));
 ipcMain.handle('controleEstado', (_, e) => { vivo.controle = e; enviar(); });
+ipcMain.handle('speedrun', (_, m) => {
+  if (m.apagarRef) cfg.speedrun.ref = null;
+  if ('ativo' in m) cfg.speedrun.ativo = !!m.ativo;
+  if (m.encerrar && campanha.inicio) fimDaCampanha(Date.now(), campanha.noFim());
+  if (m.apagarUltima) ultimaCorrida = null;
+  salvarCfg(); enviar();
+});
 ipcMain.handle('controleCfg', (_, m) => { Object.assign(cfg.controle, m); salvarCfg(); enviar(); });
 ipcMain.handle('abrirLink', (_, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 

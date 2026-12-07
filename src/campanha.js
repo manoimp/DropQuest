@@ -70,9 +70,21 @@ class Campanha {
 
   bate(passo, nome) { const n = norm(nome); return n === norm(passo.en) || n === norm(passo.pt); }
 
-  // Entrou numa área: avança se for um dos próximos passos. Devolve true se mudou.
+  // fim da campanha: está no último passo do último ato e entrou em Oriath (para onde o guia manda no fim)
+  noFim() { return this.ato === this.atos.length - 1 && this.passo === this.atos[this.ato].passos.length - 1; }
+
+  // tempos acumulados de cada ato desde o início da corrida (para o speedrun)
+  parciais(agora = Date.now()) {
+    if (!this.inicio) return {};
+    const p = {};
+    for (const a of this.atos) { const t = this.temposAto[a.id]; if (t && t.fim) p[a.id] = t.fim - this.inicio; }
+    return p;
+  }
+
+  // Entrou numa área: avança se for um dos próximos passos. Devolve true se mudou, 'fim' se a campanha acabou.
   entrou(nome, hora = Date.now()) {
     const ato = this.atos[this.ato];
+    if (this.inicio && this.noFim() && /^oriath( |$)/i.test(norm(nome))) { const t = this.temposAto[ato.id]; if (t && !t.fim) t.fim = hora; this.fimEm = hora; return 'fim'; }
     // primeira área da corrida (personagem novo): começa o relógio
     if (!this.inicio && this.ato === 0 && this.passo === 0 && this.bate(ato.passos[0], nome)) { this.ir(0, 0, hora); return true; }
     if (this.bate(ato.passos[this.passo], nome)) return false;   // voltou à mesma área

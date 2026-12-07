@@ -29,6 +29,12 @@ assert.ok(c.temposAto.a1.fim && c.temposAto.a2.ini);
 c.voltar(); assert.strictEqual(c.ato, 0); assert.strictEqual(c.passo, 14);
 assert.strictEqual(c.feitos.size, 14);
 
+// fim da campanha: no último passo, entrar em Oriath encerra a corrida
+const cf = new Campanha(dados); cf.entrou('Clearfell', 1000);
+const ua = dados.atos.length - 1; cf.ir(ua, dados.atos[ua].passos.length - 1, 5000);
+assert.strictEqual(cf.entrou('Oriath', 9000), 'fim');
+assert.ok(cf.parciais()[dados.atos[ua].id] === 8000);
+
 // builds: todas abrem
 for (const f of fs.readdirSync(path.join(__dirname, '..', 'data', 'builds'))) JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'builds', f), 'utf8'));
 

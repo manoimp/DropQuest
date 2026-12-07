@@ -33,8 +33,9 @@ function desenhar(forcar) {
     : `<span class="ponto"></span>${t('semLog')}<small>${t('semLogDica')}</small>`;
 
   desenharAtualizacao();
+  desenharSelo();
   const c = E.campanha;
-  const chave = JSON.stringify([guia === 'ajustes' ? E.vivo.controle : 0, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
+  const chave = JSON.stringify([E.parciais, E.ultimaCorrida, guia === 'ajustes' ? E.vivo.controle : 0, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
   if (forcar || chave !== chaveAnt) {
     chaveAnt = chave;
     const m = $('#conteudo');
@@ -48,7 +49,11 @@ function desenhar(forcar) {
 function relogios() {
   const c = E.campanha, a = E.atos[c.ato], tt = c.temposAto[a.id];
   const r = $('#rel-corrida'), ra = $('#rel-ato');
-  if (r) r.textContent = c.inicio ? tempo(E.agora - c.inicio) : '—';
+  if (r) {
+    r.textContent = c.inicio ? tempo(E.agora - c.inicio) : '—';
+    const ref = E.cfg.speedrun && E.cfg.speedrun.ativo ? refAtual(E) : null, tot = c.inicio ? E.agora - c.inicio : null;
+    r.className = 'val' + (ref != null && tot != null ? (tot <= ref ? ' sr-verde' : ' sr-vermelho') : '');
+  }
   if (ra) ra.textContent = tt ? tempo((tt.fim || E.agora) - tt.ini) : '—';
 }
 
@@ -78,6 +83,7 @@ function telaCampanha() {
       <div><div class="rot">${t('tempoAto')}</div><div class="val" id="rel-ato">—</div></div>
       <div><div class="rot">${t('corrida')} · ${Math.round(c.feitos.length / nPassos * 100)}%</div><div class="val" id="rel-corrida">—</div></div>
     </div>
+    ${tabelaSR()}
     <div class="atos">${E.atos.map((a, i) => `<button class="ato ${i === ia ? 'ver' : ''} ${i === c.ato ? 'aqui' : ''} ${i < c.ato ? 'completo' : ''}" data-ato="${i}">${esc(rotA(a))}</button>`).join('')}</div>
     <div class="grade">
       <ol class="passos">${passos}</ol>
@@ -181,11 +187,13 @@ function telaAjustes() {
       <div class="campo"><div>${t('hudBuild')}<div class="desc">${t('hudBuildDica')}</div></div>${chave('h-modo', h.modo === 'build')}</div>
       <div class="campo"><div>${t('mapaHud')}<div class="desc">${esc(at.layout || 'Ctrl+F5')}</div></div>${chave('h-mapa', h.mapa)}</div>
       <div class="campo"><div>${t('opacidade')}</div><input type="range" id="h-op" min="0.5" max="1" step="0.02" value="${h.opacidade}"></div></div>
+    ${secaoSR()}
     ${window.guiaControle(E, t, esc)}
     <div class="secao cartao"><h2>${t('atalhos')}</h2>
       ${Object.entries(nomes).map(([k, n]) => `<div class="campo"><div>${n}</div><kbd>${esc(at[k])}</kbd></div>`).join('')}</div>
     <div class="secao cartao"><h2>${t('zerarTit')}</h2>
       <div class="campo"><div>${t('zerarRot')}<div class="desc">${t('zerarDica')}</div></div><button class="btn" id="zerar">${t('zerar')}</button></div></div>
+    ${secaoSobre()}
     <p class="dica">${t('fonte')}: ${esc(fonte)}. ${t('ggg')}</p>
   </section>`;
 }
@@ -226,6 +234,9 @@ function ligar() {
   on('#c-ativo', () => window.imp.controleCfg({ ativo: !(E.cfg.controle && E.cfg.controle.ativo !== false) }));
   on('[data-pos]', el => window.imp.posicao(el.dataset.pos));
   on('#h-mapa', () => window.imp.hud({ mapa: !E.cfg.hud.mapa }));
+  on('#sr-ativo', () => window.imp.speedrun({ ativo: !(E.cfg.speedrun && E.cfg.speedrun.ativo) }));
+  on('#sr-apagar', () => { if (confirm(t('srConfApagar'))) window.imp.speedrun({ apagarRef: true }); });
+  on('#sr-encerrar', () => { if (confirm(t('srConfEncerrar'))) window.imp.speedrun({ encerrar: true }); });
   on('#atualizar', () => window.imp.atualizar());
   on('#auto-atual', () => window.imp.atualizarSozinho(!E.cfg.atualizarSozinho));
   on('#zerar',() => { if (confirm(t('zerarConf'))) window.imp.zerar(); });
@@ -253,4 +264,46 @@ function desenharAtualizacao() {
   const av = $('#aviso-app');
   av.hidden = !pode;
   if (pode) av.innerHTML = `<span class="los"></span>${esc(t('appAviso', a.versao))}`;
+}
+
+// ---------------- speedrun ----------------
+function tabelaSR() {
+  const s = E.cfg.speedrun || {};
+  if (!s.ativo) return '';
+  const ref = s.ref, parc = E.parciais || {}, u = E.ultimaCorrida;
+  const linhas = E.atos.map(a => {
+    const tmp = parc[a.id], r = ref ? ref.atos[a.id] : null;
+    const cls = tmp != null && r != null ? (tmp <= r ? 'sr-verde' : 'sr-vermelho') : '';
+    return `<div class="sr-l"><span>${esc(rotA(a))}</span><b>${tmp != null ? tempo(tmp) : '—'}</b><span class="en">${r != null ? tempo(r) : '—'}</span><b class="${cls}">${tmp != null && r != null ? difSR(tmp - r) : ''}</b></div>`;
+  }).join('');
+  const fim = u ? `<div class="sr-fim ${u.recorde ? 'sr-verde' : ''}">${t('srUltima')}: <b>${tempo(u.total)}</b>${u.recorde ? ' · ' + t('srRecorde') : u.refAntes ? ' · ' + difSR(u.total - u.refAntes) : ''}</div>` : '';
+  return `<div class="cartao sr-tab"><div class="rot">${t('srParciais')}</div>
+    <div class="sr-l sr-cab"><span>${t('srAto')}</span><span>${t('srTempo')}</span><span>${t('srRef')}</span><span>${t('srDif')}</span></div>${linhas}${fim}</div>`;
+}
+function secaoSR() {
+  const s = E.cfg.speedrun || {};
+  return `<div class="secao cartao"><h2>${t('srTit')}</h2>
+    <div class="campo"><div>${t('srUsar')}<div class="desc">${t('srDica')}</div></div><button class="chave ${s.ativo ? 'on' : ''}" id="sr-ativo"></button></div>
+    <div class="campo"><div>${t('srRef')}<div class="desc">${s.ref ? tempo(s.ref.total) : t('srSemRef')}</div></div><button class="btn" id="sr-apagar" ${s.ref ? '' : 'disabled'}>${t('srApagar')}</button></div>
+    <div class="campo"><div>${t('srEncerrar')}<div class="desc">${t('srEncerrarDica')}</div></div><button class="btn" id="sr-encerrar" ${E.campanha.inicio ? '' : 'disabled'}>${t('srEncerrar')}</button></div></div>`;
+}
+
+// ---------------- identidade: selo e "Sobre" ----------------
+// Escudo com o losango do canal: marca de que o visual é do Mano Imp e de que a versão é a oficial.
+const ESCUDO = '<svg viewBox="0 0 24 28" class="escudo"><path d="M12 1 22 5v8c0 7-4.6 11.6-10 14C6.6 24.6 2 20 2 13V5z" fill="none" stroke="#FF0037" stroke-width="2"/><path d="M12 9l4 4-4 4-4-4z" fill="#FF0037"/></svg>';
+let chaveSelo = '';
+function desenharSelo() {
+  const k = JSON.stringify([E.origem, window.L]); if (k === chaveSelo) return; chaveSelo = k;
+  const o = E.origem || {};
+  $('#selo-id').innerHTML = `${ESCUDO}<div><b>DROP<i>QUEST</i> © MANO IMP</b><small>${t('seloTxt')}</small></div>`;
+  $('#selo-id').classList.toggle('nao-oficial', o.oficial === false);
+}
+function secaoSobre() {
+  const o = E.origem || {};
+  const status = o.oficial === true ? `<span class="oficial">${ESCUDO} ${t('oficialSim')}</span>`
+    : o.oficial === false ? `<span class="nao">${t('oficialNao')} <b>github.com/manoimp/guia-poe2-mano-imp</b></span>` : `<span>${t('oficialDev')}</span>`;
+  return `<div class="secao cartao" id="sec-sobre"><h2>${t('sobreTit')}</h2>
+    <p class="sobre">${t('sobreTxt')}</p>
+    <div class="campo"><div>${status}<div class="desc">${t('repoOficial')}: github.com/manoimp/guia-poe2-mano-imp · © 2026 Mano Imp</div></div>
+      <button class="btn leve" data-link="https://github.com/manoimp/guia-poe2-mano-imp">GitHub</button></div></div>`;
 }

@@ -1,3 +1,5 @@
+/* Identidade visual (nome DropQuest, marca e símbolo de membros do Mano Imp, ícone, paleta, telas e layouts)
+   © 2026 Mano Imp. Não está coberta pela licença MIT do código: ver IDENTIDADE-VISUAL.md. */
 html,body{height:100%;background:var(--bg);overflow:hidden}
 .barra{height:38px;display:flex;align-items:center;gap:10px;padding:0 18px;-webkit-app-region:drag;
   font-size:12px;letter-spacing:.12em;color:var(--texto2);border-bottom:1px solid var(--linha)}
@@ -222,3 +224,24 @@ main{overflow-anchor:none}
 .app-atual small.tem{color:var(--gelo)}
 .app-atual + .status{margin-top:8px}
 .barra b i{font-style:normal;background:var(--acento);color:var(--tinta);padding:1px 5px 0;margin-left:2px}
+/* speedrun */
+.sr-tab{margin:-8px 0 22px}
+.sr-tab .rot{margin-bottom:8px}
+.sr-l{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--linha);font-size:13px;font-variant-numeric:tabular-nums}
+.sr-l:last-of-type{border-bottom:0}
+.sr-l b{font-weight:600;color:var(--gelo)}
+.sr-cab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--texto3)}
+.sr-fim{margin-top:10px;font-size:13px;color:var(--texto2)}
+.sr-fim b{color:var(--gelo)}
+/* selo de identidade (patrimônio do Mano Imp) */
+.selo-id{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px dashed var(--linha2);border-radius:3px;margin-bottom:8px}
+.selo-id .escudo{width:20px;height:24px;flex:none}
+.selo-id b{display:block;font-family:var(--titulo);font-weight:400;font-size:15px;letter-spacing:.06em;color:var(--gelo);line-height:1.1}
+.selo-id b i{font-style:normal;background:var(--acento);color:var(--tinta);padding:0 3px;margin-left:1px}
+.selo-id small{display:block;font-size:10px;color:var(--texto3);line-height:1.35;margin-top:2px}
+.selo-id.nao-oficial{border-color:var(--acento)}
+.app-atual{margin-top:0}
+.sobre{color:var(--texto2);font-size:13px;margin-top:4px}
+.oficial{display:inline-flex;align-items:center;gap:8px;color:var(--gelo);font-weight:600}
+.oficial .escudo{width:16px;height:19px}
+.nao{color:var(--vermelho);font-weight:600}

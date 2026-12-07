@@ -1,4 +1,6 @@
-﻿/* Mano Imp PoE2 · paleta de software da Identidade 2027 do canal.
+﻿/* Identidade visual (nome DropQuest, marca e símbolo de membros do Mano Imp, ícone, paleta, telas e layouts)
+   © 2026 Mano Imp. Não está coberta pela licença MIT do código: ver IDENTIDADE-VISUAL.md. */
+/* DropQuest · paleta de software da Identidade 2027 do canal.
    As 6 cores do canal (Vermelho #FF0037, Tinta #050403, Fundo #0B0807, Painel #191312, Gelo #F2F2F2, Apoio #BDB6B0)
    e 3 tons tirados delas. Sem preto nem branco puros no que se lê: texto é o Gelo suave (#E8E3E0).
    O vermelho só marca o que importa (onde você está, a fraqueza do chefe, o botão principal).
@@ -13,7 +15,7 @@
   --texto:#E8E3E0; --texto2:#BDB6B0; --texto3:#8A817D;
   --acento:#FF0037; --acento-suave:rgba(255,0,55,.08);
   --ouro:#F2F2F2; --ok:#BDB6B0; --aviso:#FF0037;
-  --raio:4px; --ease:cubic-bezier(.2,.8,.2,1);
+  --verde:#3DD68C; --raio:4px; --ease:cubic-bezier(.2,.8,.2,1);
   --titulo:"League Gothic","Arial Narrow",sans-serif;
   font-family:Poppins,"Segoe UI",system-ui,sans-serif;
   font-size:13.5px; line-height:1.55; color:var(--texto);
@@ -43,3 +45,5 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .entra{animation:entra .28s var(--ease) both}
 @media (prefers-reduced-motion:reduce){.entra{animation:none}}
+.sr-verde{color:var(--verde)!important}
+.sr-vermelho{color:var(--vermelho)!important}

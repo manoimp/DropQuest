@@ -6,6 +6,8 @@
 <title>DropQuest</title>
 <link rel="stylesheet" href="base.css">
 <style>
+/* Identidade visual (nome DropQuest, marca e símbolo de membros do Mano Imp, ícone, paleta, telas e layouts)
+   © 2026 Mano Imp. Não está coberta pela licença MIT do código: ver IDENTIDADE-VISUAL.md. */
 /* Tela de introdução do DropQuest no sistema Review (Identidade 2027): fundo Fundo, riscos -60°,
    rótulo com losango, título com a palavra-chave em bloco vermelho chapado e texto Tinta, traço 180x7. */
 html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;-webkit-app-region:drag;user-select:none}
@@ -47,6 +49,9 @@ html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;-webkit-app-
 @keyframes sobe{to{opacity:1;transform:none}}
 @keyframes estica{to{width:180px}}
 @keyframes aparece{to{opacity:1}}
+.marca{position:absolute;right:56px;top:22px;display:flex;align-items:center;gap:8px;font-size:10px;font-weight:600;letter-spacing:.16em;color:var(--texto3);opacity:0}
+.marca svg{width:12px;height:14px}
+.vai .marca{animation:aparece .5s var(--ease) 1s forwards}
 .sai{animation:some .38s var(--ease) forwards}
 @keyframes some{to{opacity:0;transform:scale(.985)}}
 </style>
@@ -54,6 +59,7 @@ html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;-webkit-app-
 <body>
 <div class="cena" id="cena">
   <div class="riscos"></div><div class="riscos b"></div>
+  <div class="marca"><svg viewBox="0 0 24 28"><path d="M12 1 22 5v8c0 7-4.6 11.6-10 14C6.6 24.6 2 20 2 13V5z" fill="none" stroke="#FF0037" stroke-width="2.4"/><path d="M12 9l4 4-4 4-4-4z" fill="#FF0037"/></svg>© 2026 MANO IMP · IDENTIDADE VISUAL PROTEGIDA</div>
   <img class="simbolo" src="../../assets/simbolo-membros.png" alt="">
   <div class="texto">
     <div class="rot"><i class="los"></i>BY MANO IMP <span>· PATH OF EXILE 2</span></div>

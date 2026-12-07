@@ -9,9 +9,18 @@ const caixa = document.getElementById('hud');
 let chaveAnt = '';
 window.medir = () => window.imp.hudAltura(Math.ceil(caixa.getBoundingClientRect().height) + 14);
 
+// speedrun: tempo total da corrida comparado com a referência do ato atual (verde abaixo, vermelho acima)
+function srConteudo(E) {
+  const c = E.campanha, total = c.inicio ? E.agora - c.inicio : null, ref = refAtual(E);
+  const cls = total != null && ref != null ? (total <= ref ? 'sr-verde' : 'sr-vermelho') : '';
+  return `<b class="sr-t ${cls}">${tempoSR(total)}</b>${ref != null && total != null ? `<span class="sr-d ${cls}">${difSR(total - ref)}</span><span class="sr-r">ref ${tempoSR(ref)}</span>` : ''}`;
+}
+const srLinha = E => E.cfg.speedrun && E.cfg.speedrun.ativo ? `<div class="sr" id="sr">${srConteudo(E)}</div>` : '';
+
 function campanha(E) {
   const c = E.campanha, p = c.atual, a = E.atos[c.ato], tt = c.temposAto[a.id];
   return `<div class="topo"><span class="los"></span>${esc(rotA(a))} · ${c.passo + 1}/${c.total}<span class="t" id="t">${tt ? tempo((tt.fim || E.agora) - tt.ini) : ''}</span></div>
+    ${srLinha(E)}
     <div class="area">${esc(nomeP(p))}</div>
     ${E.cfg.hud.mapa && E.cfg.hud.posicao !== 'meio' && mapaP(p, E) ? '' : etapasP(p).length ? `<ol class="et">${etapasP(p).slice(0, 6).map(x => `<li>${marcar(x)}</li>`).join('')}</ol>` : `<div class="txt">${esc(textoP(p))}</div>`}
     ${p.chefe ? p.chefe.split(' · ').map(n => { const ch = (E.chefes || {})[n]; return `<div class="mini chefe">${t('chefe')} · <b>${esc(n)}</b>${ch && ch.fraco.length ? ` ${ch.fraco.map(k => `<span class="fraca">${esc(t('fracoA') + ' ' + el(k))}</span>`).join(' ')}` : ''}${ch && ch.forte.length ? ` · ${t('forteEm').toLowerCase()} ${ch.forte.map(k => esc(el(k))).join(', ')}` : ''}</div>`; }).join('') : ''}
@@ -27,7 +36,7 @@ function faixa(E) {
   const ch = p.chefe ? p.chefe.split(' · ')[0] : '', info = ch && (E.chefes || {})[ch];
   return `<div class="faixa"><span class="los"></span><span class="fn">${esc(nomeP(p))}</span><span class="sep">·</span><span class="fe">${et}</span>
     ${ch ? `<span class="sep">·</span><b>${esc(ch)}</b>${info && info.fraco.length ? ` <span class="fraca">${esc(t('fracoA') + ' ' + el(info.fraco[0]))}</span>` : ''}` : ''}
-    <span class="sep">·</span><span class="ft" id="t">${c.passo + 1}/${c.total}${tt ? ' · ' + tempo((tt.fim || E.agora) - tt.ini) : ''}</span></div>`;
+    ${E.cfg.speedrun && E.cfg.speedrun.ativo ? `<span class="sep">·</span><span class="sr sr-faixa" id="sr">${srConteudo(E)}</span>` : ''}<span class="sep">·</span><span class="ft" id="t">${c.passo + 1}/${c.total}${tt ? ' · ' + tempo((tt.fim || E.agora) - tt.ini) : ''}</span></div>`;
 }
 
 function build(E) {
@@ -45,7 +54,7 @@ function desenhar(E) {
   window.L = E.cfg.idioma || 'pt';
   caixa.style.setProperty('--op', E.cfg.hud.opacidade);
   const modo = E.cfg.hud.modo;
-  const chave = JSON.stringify([E.ver, E.cfg.hud.posicao, window.L, modo, E.campanha.ato, E.campanha.passo, E.cfg.buildAtiva, E.vivo.nivel, E.cfg.hud.opacidade, E.cfg.hud.mapa]);
+  const chave = JSON.stringify([E.cfg.speedrun && E.cfg.speedrun.ativo, E.cfg.speedrun && E.cfg.speedrun.ref, E.ver, E.cfg.hud.posicao, window.L, modo, E.campanha.ato, E.campanha.passo, E.cfg.buildAtiva, E.vivo.nivel, E.cfg.hud.opacidade, E.cfg.hud.mapa]);
   if (chave !== chaveAnt) {
     chaveAnt = chave;
     const meio = E.cfg.hud.posicao === 'meio' && modo !== 'build';
@@ -55,6 +64,7 @@ function desenhar(E) {
     caixa.querySelectorAll('img').forEach(i => { i.onload = window.medir; });
     window.medir();
   } else {
+    const sr = document.getElementById('sr'); if (sr) sr.innerHTML = srConteudo(E);
     const rel = document.getElementById('t'), a = E.atos[E.campanha.ato], tt = E.campanha.temposAto[a.id];
     if (rel && tt) rel.textContent = rel.classList.contains('ft') ? `${E.campanha.passo + 1}/${E.campanha.total} · ${tempo((tt.fim || E.agora) - tt.ini)}` : tempo((tt.fim || E.agora) - tt.ini);
   }

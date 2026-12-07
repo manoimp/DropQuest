@@ -25,6 +25,7 @@
 - **HUD em três posições.** Esquerda, meio (faixa embaixo + mapa grande no centro) ou direita, longe do minimapa e das missões do jogo.
 - **Teclado e controle.** Atalhos no teclado e no controle (PS5, Xbox Series, Switch 2 Pro, 8BitDo e genéricos), com um guia desenhado dentro do app.
 - **Português e inglês.** Troca pelas bandeirinhas, no canto do painel.
+- **Temporizador speedrun.** Liga nos Ajustes: marca o tempo de cada ato e compara com o seu melhor tempo (verde abaixo, vermelho acima). A corrida é apagada no fim de cada campanha; só fica o seu melhor tempo como referência.
 - **Sempre atualizado.** O botão **Atualizar dados** busca a campanha, os mapas, os chefes e os monstros nas fontes. O botão **Atualizar** avisa quando sai uma versão nova do app aqui no GitHub.
 
 | HUD à esquerda | HUD no meio | HUD à direita |
@@ -86,6 +87,12 @@ npm run dist       # gera o instalador em release/
 
 Uma versão nova é publicada sozinha: ao subir para a `main` um `package.json` com o número de versão novo, o GitHub Actions gera o instalador e cria a Release. O botão **Atualizar** dos apps instalados passa a avisar.
 
+## Identidade visual: patrimônio do Mano Imp
+
+O código é aberto, mas **o visual não é**. O nome **DropQuest**, a marca e o símbolo de membros do **Mano Imp**, o ícone, a paleta, as telas e todo o visual do app são **patrimônio do Mano Imp** e não estão liberados pela licença MIT. Se você fizer um fork, troque nome, marca e visual antes de publicar. Detalhes em **[IDENTIDADE-VISUAL.md](IDENTIDADE-VISUAL.md)**.
+
+A única versão oficial é a deste repositório. O app mostra em *Ajustes → Sobre* se a cópia instalada é a oficial.
+
 ## Licença
 
-Código sob licença **MIT** ([LICENSE](LICENSE)). Fontes, ícones do jogo e dados das fontes têm as licenças e os donos listados em [NOTICE.md](NOTICE.md).
+**Código** sob licença **MIT** ([LICENSE](LICENSE)). **Identidade visual** © Mano Imp, todos os direitos reservados ([IDENTIDADE-VISUAL.md](IDENTIDADE-VISUAL.md)). Fontes, ícones do jogo e dados das fontes têm as licenças e os donos listados em [NOTICE.md](NOTICE.md).
