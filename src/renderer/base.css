@@ -47,3 +47,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.entra{animation:none}}
 .sr-verde{color:var(--verde)!important}
 .sr-vermelho{color:var(--vermelho)!important}
+/* ícones dos prêmios */
+.ip{display:inline-block;width:20px;height:20px;object-fit:contain;vertical-align:-5px;margin-right:6px}
+.ip-glifo{font-style:normal;color:var(--vermelho);font-size:13px;width:auto;margin-right:6px}
+.premio.imp{color:var(--gelo)}

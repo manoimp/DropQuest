@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('imp', {
   avancar: () => ipcRenderer.invoke('avancar'),
   voltar: () => ipcRenderer.invoke('voltar'),
   zerar: () => ipcRenderer.invoke('zerar'),
+  marcosVistos: () => ipcRenderer.invoke('marcosVistos'),
   jogo: j => ipcRenderer.invoke('jogo', j),
   idioma: l => ipcRenderer.invoke('idioma', l),
   build: id => ipcRenderer.invoke('build', id),

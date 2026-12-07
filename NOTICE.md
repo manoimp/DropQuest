@@ -16,6 +16,9 @@
 
 - Ícones dos jogos (`assets/jogos/`): ícones oficiais de Path of Exile 2 (© Grinding Gear Games) e Diablo IV (© Blizzard Entertainment), obtidos da Steam e usados só para identificar o jogo no menu. Diablo e Diablo IV são marcas da Blizzard Entertainment; o DropQuest não é afiliado à Blizzard.
 
+- Ícones dos prêmios (`assets/premios/`): arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db.
+- Bibliotecas nativas: uiohook-napi (MIT) para ouvir o ESC sem bloquear a tecla, e koffi (MIT) para saber qual programa está na frente.
+
 ## Fontes tipográficas
 
 - **League Gothic** (The League of Moveable Type): SIL Open Font License 1.1.

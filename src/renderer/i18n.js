@@ -47,10 +47,11 @@ const TEXTOS = {
   }
 };
 Object.assign(TEXTOS.pt, {
+  escSegurar: 'Segure ESC no jogo', escDica: 'Abre o DropQuest por cima do jogo, sem pausar. Um toque rápido no ESC continua indo para o jogo; clicar de volta no jogo esconde o painel.',
   emBreve: 'Em breve', emBreveRot: 'Diablo IV · próximo jogo do DropQuest', emBreveTit: 'EM', emBreveBloco: 'BREVE...', emBreveTxt: 'O DropQuest vai ganhar guia de campanha, builds do canal e temporadas do Diablo IV. Fica de olho: quando sair, o botão Atualizar avisa.', voltarPoe: 'Voltar para o Path of Exile 2',
   seloTxt: 'Identidade visual · patrimônio do Mano Imp', sobreTit: 'Sobre o DropQuest', sobreTxt: 'O DropQuest é desenvolvido pelo Mano Imp. O código é aberto (licença MIT), mas o nome DropQuest, a marca e o símbolo de membros do Mano Imp, o ícone, a paleta, as telas e todo o visual do app são patrimônio do Mano Imp e não estão liberados para cópia.', oficialSim: 'Versão oficial do Mano Imp', oficialNao: 'Versão não oficial. Baixe a oficial em', oficialDev: 'Modo de desenvolvimento', repoOficial: 'Repositório oficial',
   srTit: 'Temporizador speedrun', srUsar: 'Ligar o temporizador', srDica: 'Marca o tempo de cada ato. Abaixo do seu tempo de referência fica verde; acima, vermelho. A corrida é apagada no fim de cada campanha; só fica guardado o seu melhor tempo, como referência.', srRef: 'Tempo de referência', srSemRef: 'Ainda não tem: a primeira campanha completa vira a referência.', srApagar: 'Apagar referência', srEncerrar: 'Encerrar corrida agora', srEncerrarDica: 'Apaga a corrida atual. Só vira referência se você estiver no fim da campanha.', srUltima: 'Última corrida', srRecorde: 'Novo recorde!', srParciais: 'Tempos por ato', srAto: 'Ato', srTempo: 'Tempo', srDif: 'Diferença', srConfApagar: 'Apagar o tempo de referência?', srConfEncerrar: 'Encerrar e apagar a corrida atual?',
-  soJogo: 'HUD só com o jogo aberto', soJogoDica: 'O HUD aparece quando o Path of Exile 2 abre e some quando ele fecha.',
+  soJogo: 'Só dentro do jogo', soJogoDica: 'O HUD e os atalhos só funcionam com o jogo na frente. Ao trocar de programa, o DropQuest some; ao voltar para o jogo, ele volta.',
   appBtn: 'Atualizar', appVersao: v => `Versão ${v}`, appSem: 'Você está na versão mais nova.', appVerif: 'Procurando atualização…', appDisp: v => `Nova versão ${v} disponível.`, appBaixando: p => `Baixando… ${p}%`, appInst: 'Instalando e reabrindo…', appErro: 'Não deu para baixar. Tente de novo.', appDev: 'Modo de desenvolvimento: sem atualização.', appAviso: v => `Tem atualização: versão ${v}. Clique em Atualizar, no menu ao lado.`,
   cTit: 'Controle', cUsar: 'Usar o controle', cUsarDica: 'O app só lê os botões; nada é enviado ao jogo. Funciona com o jogo em primeiro plano.', cConectado: 'Controle conectado', cNenhum: 'Nenhum controle encontrado', cNenhumDica: 'Ligue o controle e aperte qualquer botão.', cAuto: 'Automático', cSegure: 'Segure', cAvancar: 'Avançar um passo', cVoltar: 'Voltar um passo', cMapa: 'Ligar ou desligar o mapa', cHud: 'Mostrar ou esconder o HUD', cPosProx: 'Próxima posição do HUD', cPosAnt: 'Posição anterior do HUD', cModo: 'Campanha ou build no HUD', cDica: 'Os botões valem pela posição: o de baixo, o da direita, etc. Teste aqui: os botões apertados acendem em branco no desenho.',
   posTit: 'Posição do HUD', posDica: 'Esquerda e direita ficam longe do minimapa e das missões do jogo. No meio: uma faixa embaixo e o mapa grande no centro.', pos_esquerda: 'Esquerda', pos_meio: 'Meio', pos_direita: 'Direita', aPosicao: 'Trocar a posição do HUD', manual: 'Você arrastou o HUD; escolha uma posição para voltar ao lugar padrão.',
@@ -66,10 +67,11 @@ Object.assign(TEXTOS.pt, {
   pronto: 'Dados atualizados.', erroAtual: 'Não deu para atualizar. Os dados antigos continuam valendo.', falhas: n => `${n} páginas não vieram; o resto foi atualizado.`
 });
 Object.assign(TEXTOS.en, {
+  escSegurar: 'Hold ESC in game', escDica: 'Opens DropQuest over the game without pausing. A quick ESC tap still goes to the game; clicking back into the game hides the panel.',
   emBreve: 'Coming soon', emBreveRot: 'Diablo IV · DropQuest\u2019s next game', emBreveTit: 'COMING', emBreveBloco: 'SOON...', emBreveTxt: 'DropQuest will get a campaign guide, channel builds and seasons for Diablo IV. Stay tuned: when it ships, the Update button lets you know.', voltarPoe: 'Back to Path of Exile 2',
   seloTxt: 'Visual identity · property of Mano Imp', sobreTit: 'About DropQuest', sobreTxt: 'DropQuest is developed by Mano Imp. The code is open (MIT license), but the DropQuest name, the Mano Imp brand and members symbol, the icon, the palette, the screens and the whole look of the app belong to Mano Imp and are not free to copy.', oficialSim: 'Official Mano Imp build', oficialNao: 'Unofficial build. Get the official one at', oficialDev: 'Development mode', repoOficial: 'Official repository',
   srTit: 'Speedrun timer', srUsar: 'Turn the timer on', srDica: 'Times each act. Below your reference time it turns green; above, red. The run is erased at the end of each campaign; only your best time is kept, as the reference.', srRef: 'Reference time', srSemRef: 'None yet: your first full campaign becomes the reference.', srApagar: 'Erase reference', srEncerrar: 'End run now', srEncerrarDica: 'Erases the current run. It only becomes the reference if you are at the end of the campaign.', srUltima: 'Last run', srRecorde: 'New record!', srParciais: 'Times per act', srAto: 'Act', srTempo: 'Time', srDif: 'Difference', srConfApagar: 'Erase the reference time?', srConfEncerrar: 'End and erase the current run?',
-  soJogo: 'HUD only with the game open', soJogoDica: 'The HUD shows up when Path of Exile 2 opens and hides when it closes.',
+  soJogo: 'Only inside the game', soJogoDica: 'The HUD and shortcuts only work with the game in front. Switch programs and DropQuest hides; go back to the game and it returns.',
   appBtn: 'Update', appVersao: v => `Version ${v}`, appSem: 'You have the latest version.', appVerif: 'Checking for updates…', appDisp: v => `New version ${v} available.`, appBaixando: p => `Downloading… ${p}%`, appInst: 'Installing and reopening…', appErro: 'Download failed. Try again.', appDev: 'Development mode: no updates.', appAviso: v => `Update available: version ${v}. Click Update in the side menu.`,
   cTit: 'Controller', cUsar: 'Use the controller', cUsarDica: 'The app only reads the buttons; nothing is sent to the game. Works with the game in front.', cConectado: 'Controller connected', cNenhum: 'No controller found', cNenhumDica: 'Turn the controller on and press any button.', cAuto: 'Automatic', cSegure: 'Hold', cAvancar: 'Next step', cVoltar: 'Previous step', cMapa: 'Turn the map on or off', cHud: 'Show or hide the HUD', cPosProx: 'Next HUD position', cPosAnt: 'Previous HUD position', cModo: 'Campaign or build on the HUD', cDica: 'Buttons count by position: the bottom one, the right one, etc. Test it here: pressed buttons light up white in the drawing.',
   posTit: 'HUD position', posDica: 'Left and right stay away from the game minimap and quests. Middle: a strip at the bottom and the big map in the center.', pos_esquerda: 'Left', pos_meio: 'Middle', pos_direita: 'Right', aPosicao: 'Change HUD position', manual: 'You dragged the HUD; pick a position to put it back in place.',
@@ -105,3 +107,22 @@ window.textoP = p => window.L === 'en' ? (p.texto_en || p.texto) : p.texto;
 window.premioP = p => window.L === 'en' ? (p.premio_en ?? p.premio) : p.premio;
 window.rotA = a => window.L === 'en' ? (a.rotulo_en || a.rotulo) : a.rotulo;
 window.descS = s => window.L === 'en' ? (s.desc_en || s.desc) : s.desc;
+
+// ícones oficiais dos prêmios (arte do Path of Exile 2 via poe2db), escolhidos pelo texto do prêmio
+const PREMIOS = [
+  { k: 'passiva', re: /ponto[s]? de (habilidade )?passiva|passive skill point/i, imp: true },
+  { k: 'espirito', re: /esp[ií]rito|spirit/i, imp: true },
+  { k: 'fogo', re: /resist[eê]ncia a fogo|fire resistance/i, imp: true },
+  { k: 'gelo', re: /resist[eê]ncia a gelo|cold resistance/i, imp: true },
+  { k: 'raio', re: /resist[eê]ncia a raio|lightning resistance/i, imp: true },
+  { k: 'vida', re: /vida m[aá]xima|maximum life/i, imp: true, glifo: '♥' },
+  { k: 'mana', re: /mana m[aá]xima|maximum mana|recupera[cç][aã]o.*frasco|flask.*recovery/i, imp: true, glifo: '◆' },
+  { k: 'gema', re: /gema de habilidade|skill gem/i },
+  { k: 'suporte', re: /gema de refor[cç]o|support gem/i },
+  { k: 'runa', re: /runa|rune/i },
+  { k: 'ascendencia', re: /barya|ascend/i }
+];
+window.premiosDe = txt => PREMIOS.filter(p => p.re.test(txt || ''));
+window.premioImportante = txt => PREMIOS.some(p => p.imp && p.re.test(txt || ''));
+window.iconesPremio = (txt, base) => window.premiosDe(txt).filter((p, n, a) => a.findIndex(x => x.k === p.k) === n).slice(0, 3)
+  .map(p => p.glifo ? `<i class="ip ip-glifo">${p.glifo}</i>` : `<img class="ip" src="${base}assets/premios/${p.k}.webp" alt="">`).join('');

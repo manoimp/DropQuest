@@ -36,6 +36,9 @@ function desenhar(forcar) {
   desenharAtualizacao();
   desenharSelo();
   desenharJogos();
+  const nb = E.vivo.marcosNovos || 0, navC = document.querySelector('.nav[data-guia="campanha"]');
+  if (navC) { let b = navC.querySelector('.sinal-nav'); if (nb && guia !== 'campanha') { if (!b) { b = document.createElement('i'); b.className = 'sinal-nav'; navC.appendChild(b); } b.textContent = nb; } else if (b) b.remove(); }
+  if (nb && guia === 'campanha' && document.hasFocus()) window.imp.marcosVistos();
   const c = E.campanha;
   const chave = JSON.stringify([E.cfg.jogo, E.parciais, E.ultimaCorrida, guia === 'ajustes' ? E.vivo.controle : 0, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
   if (forcar || chave !== chaveAnt) {
@@ -76,7 +79,7 @@ function telaCampanha() {
     const pr = premioP(p);
     return `<li class="passo ${cls}" data-a="${ia}" data-p="${j}"><span class="marca"></span><div>
       <div class="nome">${nome2(p)}</div>
-      <div class="txt">${esc(textoP(p))}</div>${pr ? `<div class="pr premio">${esc(pr)}</div>` : ''}</div></li>`;
+      <div class="txt">${esc(textoP(p))}</div>${pr ? `<div class="pr premio ${premioImportante(pr) ? 'imp' : ''}">${iconesPremio(pr, '../../')}${esc(pr)}</div>` : ''}</div></li>`;
   }).join('');
   const atual = c.atual, prox = c.proximo, prA = premioP(atual), outro = outroP(atual);
   return `<section>
@@ -95,7 +98,7 @@ function telaCampanha() {
         <div class="rot"><span class="los" style="width:6px;height:6px;margin-right:8px"></span>${esc(rotA(E.atos[c.ato]))} · ${t('passoDe', c.passo + 1, c.total)}</div>
         <div class="area">${esc(nomeP(atual))}</div>${outro ? `<div class="en">${esc(outro)}</div>` : ''}
         ${etapasP(atual).length ? `<ol class="etapas">${etapasP(atual).map(x => `<li>${marcar(x)}</li>`).join('')}</ol>` : `<p class="txt">${esc(textoP(atual))}</p>`}
-        ${prA ? `<dl><dt>${t('premio')}</dt><dd class="premio">${esc(prA)}</dd></dl>` : ''}
+        ${prA ? `<dl><dt>${t('premio')}</dt><dd class="premio">${iconesPremio(prA, '../../')}${esc(prA)}</dd></dl>` : ''}
         ${mapaP(atual, E) ? `<div class="bloco"><div class="rot">${t('mapa')}</div><img class="mini-mapa ${mapaP(atual, E).pronto ? '' : 'neutro'}" src="${esc(mapaP(atual, E).src)}" alt="${esc(atual.en)}" loading="lazy"><div class="legenda">${[['Waypoint', t('icMarco')], ['Entrance', t('icSaida')]].map(([k, n]) => `<span><img class="ic" src="../../assets/icones-jogo/${k}.webp" alt="">${n}</span>`).join('')}<span><b class="ic-x">✕</b>${t('icEntrada')}</span></div><div class="desc">${t('mapaDica')}</div></div>` : ''}
         ${fichaChefes(atual)}
         ${fichaArea(atual)}
@@ -194,6 +197,7 @@ function telaAjustes() {
     ${secaoSR()}
     ${window.guiaControle(E, t, esc)}
     <div class="secao cartao"><h2>${t('atalhos')}</h2>
+      <div class="campo"><div>${t('escSegurar')}<div class="desc">${t('escDica')}</div></div><kbd>ESC</kbd></div>
       ${Object.entries(nomes).map(([k, n]) => `<div class="campo"><div>${n}</div><kbd>${esc(at[k])}</kbd></div>`).join('')}</div>
     <div class="secao cartao"><h2>${t('zerarTit')}</h2>
       <div class="campo"><div>${t('zerarRot')}<div class="desc">${t('zerarDica')}</div></div><button class="btn" id="zerar">${t('zerar')}</button></div></div>

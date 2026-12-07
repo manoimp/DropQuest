@@ -264,3 +264,4 @@ main{overflow-anchor:none}
 .eb-tit b{font-weight:400;background:var(--acento);color:var(--tinta);padding:.04em .12em 0}
 .eb-traco{width:180px;height:7px;background:var(--acento);margin:22px 0 18px}
 .eb-txt{color:var(--texto2);font-size:15px;margin-bottom:22px}
+.sinal-nav{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;min-width:20px;height:20px;display:grid;place-items:center;background:var(--acento);color:var(--tinta);transform:rotate(0)}

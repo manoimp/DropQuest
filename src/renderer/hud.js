@@ -17,14 +17,31 @@ function srConteudo(E) {
 }
 const srLinha = E => E.cfg.speedrun && E.cfg.speedrun.ativo ? `<div class="sr" id="sr">${srConteudo(E)}</div>` : '';
 
+// progresso do ato e prêmios importantes já feitos no ato
+function progressoAto(E) {
+  const c = E.campanha, a = E.atos[c.ato];
+  const imp = a.passos.map((p, j) => ({ j, imp: premioImportante(p.premio || p.premio_en) })).filter(x => x.imp);
+  const feitos = imp.filter(x => x.j < c.passo).length;
+  return `<div class="prog-ato"><div class="pa-barra"><i style="width:${Math.round((c.passo + 1) / c.total * 100)}%"></i>${imp.map(x => `<b class="${x.j < c.passo ? 'ok' : ''}" style="left:${(x.j + 0.5) / c.total * 100}%"></b>`).join('')}</div>
+    <span class="pa-txt">${imp.length ? `◆ ${feitos}/${imp.length}` : ''}</span></div>`;
+}
+// sinal: a quest importante que acabou de ser concluída (fica 8 s no HUD)
+function sinalMarco(E) {
+  const m = (E.vivo.marcos || [])[0];
+  if (!m || E.agora - m.hora > 8000) return '';
+  const pr = window.L === 'en' ? (m.premio_en || m.premio) : m.premio;
+  return `<div class="sinal">${iconesPremio(pr, '../../')}<div><b>${window.L === 'en' ? 'Important quest done' : 'Quest importante concluída'}</b><span>${esc(pr)}</span></div></div>`;
+}
 function campanha(E) {
   const c = E.campanha, p = c.atual, a = E.atos[c.ato], tt = c.temposAto[a.id];
   return `<div class="topo"><span class="los"></span>${esc(rotA(a))} · ${c.passo + 1}/${c.total}<span class="t" id="t">${tt ? tempo((tt.fim || E.agora) - tt.ini) : ''}</span></div>
+    ${sinalMarco(E)}
     ${srLinha(E)}
     <div class="area">${esc(nomeP(p))}</div>
+    ${progressoAto(E)}
     ${E.cfg.hud.mapa && E.cfg.hud.posicao !== 'meio' && mapaP(p, E) ? '' : etapasP(p).length ? `<ol class="et">${etapasP(p).slice(0, 6).map(x => `<li>${marcar(x)}</li>`).join('')}</ol>` : `<div class="txt">${esc(textoP(p))}</div>`}
     ${p.chefe ? p.chefe.split(' · ').map(n => { const ch = (E.chefes || {})[n]; return `<div class="mini chefe">${t('chefe')} · <b>${esc(n)}</b>${ch && ch.fraco.length ? ` ${ch.fraco.map(k => `<span class="fraca">${esc(t('fracoA') + ' ' + el(k))}</span>`).join(' ')}` : ''}${ch && ch.forte.length ? ` · ${t('forteEm').toLowerCase()} ${ch.forte.map(k => esc(el(k))).join(', ')}` : ''}</div>`; }).join('') : ''}
-    ${premioP(p) ? `<div class="mini premio">${esc(premioP(p))}</div>` : ''}
+    ${premioP(p) ? `<div class="mini premio">${iconesPremio(premioP(p), '../../')}${esc(premioP(p))}</div>` : ''}
     ${E.cfg.hud.mapa && E.cfg.hud.posicao !== 'meio' && mapaP(p, E) ? `<img class="mapa ${mapaP(p, E).pronto ? '' : 'neutro'}" src="${esc(mapaP(p, E).src)}" alt="">` : ''}
     ${c.proximo ? `<div class="dep">${t('depois')} · ${esc(nomeP(c.proximo))}</div>` : ''}`;
 }
@@ -54,7 +71,8 @@ function desenhar(E) {
   window.L = E.cfg.idioma || 'pt';
   caixa.style.setProperty('--op', E.cfg.hud.opacidade);
   const modo = E.cfg.hud.modo;
-  const chave = JSON.stringify([E.cfg.speedrun && E.cfg.speedrun.ativo, E.cfg.speedrun && E.cfg.speedrun.ref, E.ver, E.cfg.hud.posicao, window.L, modo, E.campanha.ato, E.campanha.passo, E.cfg.buildAtiva, E.vivo.nivel, E.cfg.hud.opacidade, E.cfg.hud.mapa]);
+  const m0 = (E.vivo.marcos || [])[0];
+  const chave = JSON.stringify([m0 && E.agora - m0.hora <= 8000 ? m0.hora : 0, E.cfg.speedrun && E.cfg.speedrun.ativo, E.cfg.speedrun && E.cfg.speedrun.ref, E.ver, E.cfg.hud.posicao, window.L, modo, E.campanha.ato, E.campanha.passo, E.cfg.buildAtiva, E.vivo.nivel, E.cfg.hud.opacidade, E.cfg.hud.mapa]);
   if (chave !== chaveAnt) {
     chaveAnt = chave;
     const meio = E.cfg.hud.posicao === 'meio' && modo !== 'build';

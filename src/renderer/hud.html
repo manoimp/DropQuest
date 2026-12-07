@@ -38,6 +38,16 @@ html,body{background:transparent;overflow:hidden;user-select:none}
 .sr .sr-d{font-weight:700;font-size:14px}
 .sr .sr-r{font-size:11px;color:var(--texto3)}
 .sr.sr-faixa{margin:0}.sr.sr-faixa .sr-t{font-size:22px}
+.prog-ato{display:flex;align-items:center;gap:8px;margin-top:8px}
+.pa-barra{position:relative;flex:1;height:4px;background:var(--linha)}
+.pa-barra i{position:absolute;left:0;top:0;bottom:0;background:var(--vermelho);transition:width .5s var(--ease)}
+.pa-barra b{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;transform:rotate(45deg);background:var(--sup2);border:1px solid var(--texto3)}
+.pa-barra b.ok{background:var(--gelo);border-color:var(--gelo)}
+.pa-txt{font-size:11px;font-weight:700;color:var(--texto2);font-variant-numeric:tabular-nums}
+.sinal{display:flex;align-items:center;gap:10px;margin:2px 0 8px;padding:8px 10px;border:2px solid var(--vermelho);background:rgba(255,0,55,.12);animation:entra .35s var(--ease) both}
+.sinal b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--vermelho)}
+.sinal span{font-size:13px;color:var(--gelo);font-weight:600}
+.sinal .ip{width:28px;height:28px;margin:0}
 .troca{animation:entra .3s var(--ease) both}
 </style>
 </head>
