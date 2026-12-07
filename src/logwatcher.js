@@ -10,14 +10,33 @@ const CANDIDATOS = [
   'C:\\Program Files\\Grinding Gear Games\\Path of Exile 2\\logs\\Client.txt',
   'C:\\Program Files\\Epic Games\\PathOfExile2\\logs\\Client.txt'
 ];
-for (const d of 'DEFGH') {
+for (const d of 'CDEFGH') {
+  CANDIDATOS.push(`${d}:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt`);
+  CANDIDATOS.push(`${d}:\\Games\\Path of Exile 2\\logs\\Client.txt`);
+  CANDIDATOS.push(`${d}:\\Jogos\\Path of Exile 2\\logs\\Client.txt`);
+  CANDIDATOS.push(`${d}:\\Grinding Gear Games\\Path of Exile 2\\logs\\Client.txt`);
   CANDIDATOS.push(`${d}:\\SteamLibrary\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt`);
   CANDIDATOS.push(`${d}:\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt`);
   CANDIDATOS.push(`${d}:\\Path of Exile 2\\logs\\Client.txt`);
 }
 
+// Na pasta logs do jogo, o arquivo de log mexido por último (Client.txt ou outro nome que o jogo use, ex.:
+// LatestClient.txt). Com mais de uma instalação (Steam e a da GGG, por exemplo), fica o mexido por último.
+function logDaPasta(pasta) {
+  let melhor = '', quando = 0;
+  try {
+    for (const f of fs.readdirSync(pasta)) {
+      if (!/client.*\.txt$/i.test(f)) continue;
+      const p = path.join(pasta, f), st = fs.statSync(p);
+      if (st.isFile() && st.mtimeMs > quando) { quando = st.mtimeMs; melhor = p; }
+    }
+  } catch {}
+  return { arquivo: melhor, quando };
+}
 function acharLog() {
-  return CANDIDATOS.find(p => { try { return fs.statSync(p).isFile(); } catch { return false; } }) || '';
+  let melhor = '', quando = 0;
+  for (const pasta of new Set(CANDIDATOS.map(p => path.dirname(p)))) { const r = logDaPasta(pasta); if (r.arquivo && r.quando > quando) { quando = r.quando; melhor = r.arquivo; } }
+  return melhor;
 }
 
 // Linhas que interessam (exemplos reais do log):
@@ -56,7 +75,7 @@ class LogWatcher extends EventEmitter {
     this.parar();
     this.caminho = caminho;
     if (!caminho || !fs.existsSync(caminho)) { this.emit('status', { lendo: false, caminho }); return; }
-    const tam = fs.statSync(caminho).size;
+    const tam = this._tamanho();
     // estado atual: últimas ~1 MB do log, sem avançar a campanha
     const ini = Math.max(0, tam - 1024 * 1024);
     const ultimo = { area: null, gerada: null, nivel: null };
@@ -82,9 +101,16 @@ class LogWatcher extends EventEmitter {
     } finally { fs.closeSync(fd); }
   }
 
+  // Tamanho real do arquivo, perguntado ao próprio arquivo aberto. Com o jogo escrevendo no log, o tamanho que o
+  // Windows mostra na pasta pode ficar parado por muito tempo; o do arquivo aberto está sempre certo.
+  _tamanho() {
+    const fd = fs.openSync(this.caminho, 'r');
+    try { return fs.fstatSync(fd).size; } finally { fs.closeSync(fd); }
+  }
+
   _tick() {
     let tam;
-    try { tam = fs.statSync(this.caminho).size; } catch { return; }
+    try { tam = this._tamanho(); } catch { return; }
     if (tam < this.pos) this.pos = 0; // o jogo recriou o log
     if (tam === this.pos) return;
     const texto = this.resto + this._ler(this.pos, tam);
@@ -95,4 +121,4 @@ class LogWatcher extends EventEmitter {
   }
 }
 
-module.exports = { LogWatcher, acharLog, lerLinha, CANDIDATOS };
+module.exports = { LogWatcher, acharLog, logDaPasta, lerLinha, CANDIDATOS };

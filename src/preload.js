@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('imp', {
   atualizarSozinho: v => ipcRenderer.invoke('atualizarSozinho', v),
   aoSair: fn => ipcRenderer.on('sair', fn),
   aoMudar: fn => ipcRenderer.on('estado', (_, e) => fn(e)),
+  aoMouse: fn => ipcRenderer.on('mouseSobre', (_, v) => fn(v)),
   ir: (a, p) => ipcRenderer.invoke('ir', a, p),
   avancar: () => ipcRenderer.invoke('avancar'),
   voltar: () => ipcRenderer.invoke('voltar'),

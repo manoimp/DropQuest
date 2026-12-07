@@ -65,6 +65,12 @@
     el.addEventListener('mouseenter', () => { sobreBarra = true; window.imp.janela(QUAL, 'mouse', true); });
     el.addEventListener('mouseleave', () => { sobreBarra = false; window.imp.janela(QUAL, 'mouse', false); });
   }
+  // o app avisa onde está o cursor (0 fora, 1 na janela, 2 na barrinha), mesmo com o clique atravessando para o jogo
+  window.imp.aoMouse(v => {
+    clearTimeout(tSome);
+    if (v > 0 && visivel()) document.body.classList.add('sobre');
+    else tSome = setTimeout(() => document.body.classList.remove('sobre'), 400);
+  });
   barra.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.q === 'voltar') window.imp.voltar();

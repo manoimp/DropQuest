@@ -4,7 +4,7 @@
 const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, dialog, shell, nativeImage, screen } = require('electron');
 const fs = require('fs');
 const path = require('path');
-const { LogWatcher, acharLog } = require('./logwatcher');
+const { LogWatcher, acharLog, logDaPasta } = require('./logwatcher');
 const { Campanha } = require('./campanha');
 const { atualizar, lerDados } = require('./atualizador');
 const { processarMapa, fecharTrabalhador } = require('./mapas');
@@ -294,7 +294,7 @@ function estadoCompleto() {
 // a parte grande (atos, áreas, chefes, builds) só vai para as telas quando muda
 function pacoteDados() {
   const c = dados.campanha;
-  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, contorno: dados.contorno ? 'mapas/' + dados.contorno + '/' : '', nomesMapas: dados.contorno === CONTORNO || dados.contorno === 'contorno-v3' ? dados.nomesMapas : {}, meta: dados.meta, builds: buildsCache, pastaBuilds: PASTA_BUILDS() };
+  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, contorno: dados.contorno ? 'mapas/' + dados.contorno + '/' : '', nomesMapas: dados.contorno === CONTORNO || dados.contorno === 'contorno-v3' ? dados.nomesMapas : {}, meta: dados.meta, builds: buildsCache, pastaBuilds: PASTA_BUILDS(), pastaBuildsUrl: pathToFileURL(PASTA_BUILDS()).href };
 }
 // quest importante concluída (passiva, espírito, resistência, vida, mana): vira um sinal no HUD e no menu
 const PREMIO_IMPORTANTE = /passiva|passive skill point|esp[ií]rito|spirit|resist|vida m[aá]xima|maximum life|mana m[aá]xima|maximum mana/i;
@@ -463,6 +463,11 @@ function vigiarFoco() {
   const mudou = foco !== vivo.foco || (g && g !== vivo.jogoFrente);
   if (g) {
     vivo.jogoFrente = g;
+    // o log certo é o da pasta do jogo que está aberto (Steam, GGG ou outro lugar): se for outro, passa a ler esse
+    if (g === 'poe2' && f.caminho) {
+      const logJogo = logDaPasta(path.join(path.dirname(f.caminho), 'logs')).arquivo;
+      if (logJogo && logJogo.toLowerCase() !== String(cfg.logPath || '').toLowerCase()) { cfg.logPath = logJogo; salvarCfg(); log.iniciar(logJogo); }
+    }
     if (cfg.jogo !== g) { cfg.jogo = g; salvarCfg(); }   // casa o separador com o jogo aberto
   } else if (foco === 'outro') vivo.jogoFrente = null;
   const antes = vivo.foco;
@@ -626,10 +631,28 @@ function aplicarMouse(qual, sobreBarra) {
   const escondido = qual === 'hud' && !cfg.hud.visivel;
   w.setIgnoreMouseEvents(escondido || (fixa(qual) && !sobreBarra), { forward: true });
 }
+// Com o PIN ligado o clique atravessa para o jogo, e aí o Windows nem sempre avisa a janela que o mouse chegou.
+// Então o próprio app olha onde está o cursor (só a posição, nada do jogo): em cima da janela acende a barrinha;
+// em cima da barrinha a janela passa a aceitar o clique, para ◀ ▶ ⚑ e os outros botões funcionarem.
+const BARRA_H = 34, mouseSobre = { hud: -1, mapa: -1 };
+function vigiarMouse() {
+  let p; try { p = screen.getCursorScreenPoint(); } catch { return; }
+  for (const qual of ['hud', 'mapa']) {
+    const w = janelaDe(qual); let est = 0;
+    if (w && !w.isDestroyed() && w.isVisible() && !(qual === 'hud' && !cfg.hud.visivel)) {
+      const b = w.getBounds();
+      if (p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height) est = p.y - b.y < BARRA_H ? 2 : 1;
+    }
+    if (est === mouseSobre[qual]) continue;
+    mouseSobre[qual] = est;
+    if (process.env.MIP_DEPURAR) process.stderr.write(`[mouse] ${qual} ${est} cursor ${p.x},${p.y} janela ${w && !w.isDestroyed() ? JSON.stringify(w.getBounds()) + ' vis ' + w.isVisible() : '-'}` + String.fromCharCode(10));
+    if (w && !w.isDestroyed()) { aplicarMouse(qual, est === 2); w.webContents.send('mouseSobre', est); }
+  }
+}
 let redim = null;
 ipcMain.handle('janela', (_, qual, acao, valor) => {
   const w = janelaDe(qual); if (!w || w.isDestroyed()) return;
-  if (acao === 'mouse') return aplicarMouse(qual, !!valor);
+  if (acao === 'mouse') return aplicarMouse(qual, !!valor || mouseSobre[qual] === 2);
   if (acao === 'pin') {
     if (qual === 'mapa') cfg.mapaCentro.fixo = !fixa('mapa'); else cfg.hud.travado = !cfg.hud.travado;
     aplicarMouse(qual, true);
@@ -743,10 +766,13 @@ app.whenReady().then(async () => {
   carregarDados();
   campanha = new Campanha(dados.campanha, { ...cfg.progresso, cronometro: cfg.speedrun.ativo });
   campanha.ligarCronometro(cfg.speedrun.ativo);   // a corrida e os cronômetros de treino sempre começam zerados ao abrir o app
-  if (!cfg.logPath || !fs.existsSync(cfg.logPath)) cfg.logPath = acharLog();
+  // log: o salvo nos Ajustes, a menos que haja outro log do jogo mexido mais recentemente (outra instalação)
+  { const achado = acharLog(), mt = p => { try { return fs.statSync(p).mtimeMs; } catch { return 0; } };
+    if (achado && (!cfg.logPath || !fs.existsSync(cfg.logPath) || mt(achado) > mt(cfg.logPath) + 60e3)) cfg.logPath = achado; }
   criarPainel(); criarHud(); criarMapaCentro();
   if (!PRINT) criarIntro();
   conferirJogo(); setInterval(conferirJogo, 4000);
+  setInterval(vigiarMouse, 60);
   if (PRINT && process.env.MIP_TECLADO) { setInterval(vigiarFoco, 350); iniciarTeclado(); }
   if (!PRINT) { setInterval(vigiarFoco, 350); iniciarTeclado(); setTimeout(ajustarAtalhos, 600); setTimeout(tarefasPesadas, 5000); }
   tray = new Tray(nativeImage.createFromPath(path.join(RAIZ, 'assets', 'icone-bandeja.png')).resize({ width: 16, height: 16 }));
@@ -785,7 +811,7 @@ async function tirarPrints() {
     app.saindo = true; app.quit(); return;
   }
   // as janelas do teste ficam invisíveis (opacidade zero): nada aparece no monitor e o app fecha no fim
-  for (const w of [painel, hud, mapaCentro]) w.setOpacity(0.01);
+  for (const w of [painel, hud, mapaCentro]) w.setOpacity(process.env.MIP_OPACO ? 1 : 0.01);   // MIP_OPACO: teste de mouse de verdade
   painel.setBounds({ width: 1180, height: 760 }); painel.showInactive(); hud.showInactive();
   await espera(2500);
   painel.webContents.executeJavaScript(`window.irGuia && window.irGuia(${JSON.stringify(guia)})`);
