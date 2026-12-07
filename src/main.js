@@ -79,7 +79,7 @@ const PADRAO = {
   logPath: '', idioma: 'pt', jogo: 'poe2', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, speedrun: { ativo: false, ref: null }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', modo: 'campanha', mapa: false },
   mapaCentro: { fixo: true, opacidade: 1, x: null, y: null, w: null, h: null }, giros: {},
   buildAtiva: '', progresso: {}, atalhos: {
-    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', layout: 'Ctrl+F5', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', girar: 'Ctrl+F8'
+    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', layout: 'Ctrl+F5', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', girar: 'Ctrl+F8', arvore: 'Ctrl+F9'
   }
 };
 let cfg = PADRAO;
@@ -294,7 +294,7 @@ function origemApp() {
 const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
-    vivo, cfg: { jogo: cfg.jogo, idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapaCentro: cfg.mapaCentro, giros: cfg.giros },
+    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, jogo: cfg.jogo, idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapaCentro: cfg.mapaCentro, giros: cfg.giros },
     parciais: campanha.parciais(), ultimaCorrida, treinos, timerMapa: timerMapa ? timerMapa.estado() : null, temposMapa: cfg.temposMapa || {},
     campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
   };
@@ -302,7 +302,7 @@ function estadoCompleto() {
 // a parte grande (atos, áreas, chefes, builds) só vai para as telas quando muda
 function pacoteDados() {
   const c = dados.campanha;
-  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, contorno: dados.contorno ? 'mapas/' + dados.contorno + '/' : '', nomesMapas: dados.contorno === CONTORNO || dados.contorno === 'contorno-v3' ? dados.nomesMapas : {}, meta: dados.meta, builds: buildsCache.filter(b => !(cfg.buildsOcultas || []).includes(b.id)), pastaBuilds: PASTA_BUILDS(), pastaBuildsUrl: pathToFileURL(PASTA_BUILDS()).href };
+  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, contorno: dados.contorno ? 'mapas/' + dados.contorno + '/' : '', nomesMapas: dados.contorno === CONTORNO || dados.contorno === 'contorno-v3' ? dados.nomesMapas : {}, meta: dados.meta, builds: buildsCache.filter(b => !(cfg.buildsOcultas || []).includes(b.id)), ptGemas: lerTraducoes().gemas, ascPt: lerTraducoes().asc, pastaBuilds: PASTA_BUILDS(), pastaBuildsUrl: pathToFileURL(PASTA_BUILDS()).href };
 }
 // quest importante concluída (passiva, espírito, resistência, vida, mana): vira um sinal no HUD e no menu
 const PREMIO_IMPORTANTE = /passiva|passive skill point|esp[ií]rito|spirit|resist|vida m[aá]xima|maximum life|mana m[aá]xima|maximum mana/i;
@@ -326,6 +326,7 @@ function enviar() {
   checarMarcos();
   const e = estadoCompleto();
   for (const w of [painel, hud, mapaCentro, introJan]) if (w && !w.isDestroyed()) w.webContents.send('estado', e);
+  if (arvoreJogo && !arvoreJogo.isDestroyed() && arvoreJogo.isVisible()) arvoreJogo.webContents.send('estado', e);
 }
 
 // ---------- janelas ----------
@@ -590,6 +591,7 @@ function registrarAtalhos() {
     voltar: () => { campanha.voltar(); salvarCfg(); enviar(); },
     marcar: () => { campanha.marcar(); salvarCfg(); enviar(); },
     girar: () => girarMapa('dir'),
+    arvore: () => alternarArvoreJogo(),
     layout: () => { cfg.hud.mapa = !cfg.hud.mapa; atualizarMapaCentro(); salvarCfg(); enviar(); },
     posicao: () => escolherPosicao({ esquerda: 'meio', meio: 'direita', direita: 'esquerda' }[cfg.hud.posicao] || 'esquerda'),
     modo: () => { trocarModo(PROX_MODO[cfg.hud.modo] || 'campanha'); salvarCfg(); enviar(); }
@@ -629,11 +631,57 @@ ipcMain.handle('marcosVistos', () => { vivo.marcosNovos = 0; enviar(); });
 ipcMain.handle('jogo', (_, j) => { cfg.jogo = j === 'd4' ? 'd4' : 'poe2'; salvarCfg(); enviar(); });
 ipcMain.handle('idioma', (_, l) => { cfg.idioma = l === 'en' ? 'en' : 'pt'; salvarCfg(); enviar(); montarMenu(); });
 ipcMain.handle('build', (_, id) => { cfg.buildAtiva = id; salvarCfg(); enviar(); });
+// ---------- árvore da build por cima da árvore de passivas do jogo ----------
+// Uma janela transparente do tamanho da tela desenha só as passivas da build (do ato escolhido) por cima da árvore do
+// jogo. O clique atravessa para o jogo; só a barrinha de cima responde. Para alinhar: "Ajustar" (arrastar e rodinha do
+// mouse com a árvore inteira apagada de guia). Quando você arrasta a árvore no jogo, o desenho acompanha (só lê a
+// posição do cursor e o botão do mouse, nada do jogo). O alinhamento fica guardado.
+let arvoreJogo = null, arvoreAjustando = false, segueArrasto = null;
+function criarArvoreJogo() {
+  const b = screen.getPrimaryDisplay().bounds;
+  arvoreJogo = new BrowserWindow({
+    x: b.x, y: b.y, width: b.width, height: b.height, frame: false, transparent: true, resizable: false, skipTaskbar: true,
+    alwaysOnTop: true, focusable: false, hasShadow: false, show: false,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
+  });
+  arvoreJogo.setAlwaysOnTop(true, 'screen-saver');
+  arvoreJogo.setIgnoreMouseEvents(true, { forward: true });
+  if (PRINT && !process.env.MIP_OPACO) arvoreJogo.setOpacity(0.01);   // teste: quase invisível na tela
+  arvoreJogo.loadFile(path.join(__dirname, 'renderer', 'arvore-jogo.html'));
+  arvoreJogo.on('closed', () => { arvoreJogo = null; });
+}
+function alternarArvoreJogo(mostrar) {
+  if (!arvoreJogo || arvoreJogo.isDestroyed()) criarArvoreJogo();
+  const ver = mostrar ?? !arvoreJogo.isVisible();
+  if (ver) {
+    const mostrarJa = () => { if (arvoreJogo && !arvoreJogo.isDestroyed()) { arvoreJogo.showInactive(); aplicarMouse('arvore', false); enviar(); } };
+    if (arvoreJogo.webContents.isLoading()) arvoreJogo.webContents.once('did-finish-load', mostrarJa); else mostrarJa();
+  } else { arvoreAjustando = false; arvoreJogo.hide(); }
+  vivo.arvoreJogo = ver; enviar();
+}
+// acompanha o arrasto da árvore no jogo: botão esquerdo apertado + cursor andando = a árvore do jogo andando junto
+function seguirArrasto() {
+  if (!arvoreJogo || arvoreJogo.isDestroyed() || !arvoreJogo.isVisible() || arvoreAjustando || !(cfg.arvoreJogo || {}).seguir) { segueArrasto = null; return; }
+  let apertado = false; try { apertado = teclaApertada(0x01); } catch {}
+  const p = screen.getCursorScreenPoint();
+  if (!apertado || mouseSobre.arvore === 2) { segueArrasto = null; return; }
+  if (segueArrasto) { const dx = p.x - segueArrasto.x, dy = p.y - segueArrasto.y; if (dx || dy) arvoreJogo.webContents.send('arrasto', dx, dy); }
+  segueArrasto = p;
+}
+ipcMain.handle('arvoreJogo', (_, acao, valor) => {
+  cfg.arvoreJogo = cfg.arvoreJogo || { seguir: true };
+  if (acao === 'alternar') return alternarArvoreJogo(valor);
+  if (acao === 'ajustar') { arvoreAjustando = valor ?? !arvoreAjustando; aplicarMouse('arvore', false); }
+  if (acao === 'seguir') cfg.arvoreJogo.seguir = !cfg.arvoreJogo.seguir;
+  if (acao === 'ato') cfg.arvoreJogo.ato = valor || null;
+  if (acao === 'cal' && valor) { cfg.arvoreJogo.cal = cfg.arvoreJogo.cal || {}; cfg.arvoreJogo.cal[String(valor.tela)] = { s: +valor.s, ox: +valor.ox, oy: +valor.oy }; }
+  salvarCfg(); enviar();
+});
 // ---------- janelinhas (HUD e mapa central): mouse, PIN, fechar, opacidade e engrenagem ----------
 // PIN ligado: a janela fica travada no lugar e o clique atravessa para o jogo; só a barrinha de cima responde
 // quando o mouse passa nela. PIN desligado: arrasta pela janela e redimensiona pelo canto.
-function janelaDe(qual) { return qual === 'mapa' ? mapaCentro : hud; }
-function fixa(qual) { return qual === 'mapa' ? cfg.mapaCentro.fixo !== false : !!cfg.hud.travado; }
+function janelaDe(qual) { return qual === 'mapa' ? mapaCentro : qual === 'arvore' ? arvoreJogo : hud; }
+function fixa(qual) { if (qual === 'arvore') return !arvoreAjustando; return qual === 'mapa' ? cfg.mapaCentro.fixo !== false : !!cfg.hud.travado; }
 function aplicarMouse(qual, sobreBarra) {
   const w = janelaDe(qual); if (!w || w.isDestroyed()) return;
   const escondido = qual === 'hud' && !cfg.hud.visivel;
@@ -644,16 +692,16 @@ function aplicarMouse(qual, sobreBarra) {
 // Com o PIN ligado o clique atravessa para o jogo, e aí o Windows nem sempre avisa a janela que o mouse chegou.
 // Então o próprio app olha onde está o cursor (só a posição, nada do jogo): em cima da janela acende a barrinha;
 // em cima da barrinha a janela passa a aceitar o clique, para ◀ ▶ ⚑ e os outros botões funcionarem.
-const BARRA_H = 34, mouseSobre = { hud: -1, mapa: -1 }, zonas = { hud: [], mapa: [] };
+const BARRA_H = 34, mouseSobre = { hud: -1, mapa: -1, arvore: -1 }, zonas = { hud: [], mapa: [], arvore: [] };
 function vigiarMouse() {
   let p; try { p = screen.getCursorScreenPoint(); } catch { return; }
-  for (const qual of ['hud', 'mapa']) {
+  for (const qual of ['hud', 'mapa', 'arvore']) {
     const w = janelaDe(qual); let est = 0;
     if (w && !w.isDestroyed() && w.isVisible() && !(qual === 'hud' && !cfg.hud.visivel)) {
       const b = w.getBounds();
       if (p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height) {
         const x = p.x - b.x, y = p.y - b.y;
-        est = y < BARRA_H || zonas[qual].some(z => x >= z[0] && x < z[0] + z[2] && y >= z[1] && y < z[1] + z[3]) ? 2 : 1;
+        est = (qual !== 'arvore' && y < BARRA_H) || zonas[qual].some(z => x >= z[0] && x < z[0] + z[2] && y >= z[1] && y < z[1] + z[3]) ? 2 : 1;
       }
     }
     if (est === mouseSobre[qual]) continue;
@@ -736,8 +784,8 @@ ipcMain.handle('treino', (_, acao, id) => {
 });
 // Modos do HUD: campanha (o passo atual), build (as gemas) e timer (só o tempo da campanha e o de cada ato).
 // O tempo da campanha conta com o speedrun ligado ou no modo Só timer; sair do modo timer não apaga a corrida.
-const PROX_MODO = { campanha: 'build', build: 'timer', timer: 'campanha' };
-function cronometroLigado() { return !!(cfg.speedrun.ativo || cfg.hud.modo === 'timer'); }
+const PROX_MODO = { campanha: 'build', build: 'buildtimer', buildtimer: 'timer', timer: 'campanha' };
+function cronometroLigado() { return !!(cfg.speedrun.ativo || cfg.hud.modo === 'timer' || cfg.hud.modo === 'buildtimer'); }
 function sincronizarCronometro() { if (cronometroLigado() && !campanha.cronometro) campanha.ligarCronometro(true); }
 function trocarModo(m) { cfg.hud.modo = PROX_MODO[m] ? m : 'campanha'; sincronizarCronometro(); }
 // cronômetro do mapa: pausar, continuar, parar (grava agora) e recomeçar; apagar todos os recordes
@@ -782,8 +830,10 @@ ipcMain.handle('apagarBuild', async (_, id) => {
   return { ok: true };
 });
 // árvore de passivas (data/arvore.json): carregada só quando alguém abre a árvore de uma build
-let arvoreCache = null;
-function lerArvore() { if (!arvoreCache) { try { arvoreCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'arvore.json'), 'utf8')); } catch { arvoreCache = null; } } return arvoreCache; }
+let arvoreCache = null, tradCache = null;
+// nomes e bônus em PT-BR (data/traducoes-pt.json, do POE2WAY): gemas, passivas e ascendências
+function lerTraducoes() { if (!tradCache) { try { tradCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'traducoes-pt.json'), 'utf8')); } catch { tradCache = { gemas: {}, asc: {}, nos: {} }; } } return tradCache; }
+function lerArvore() { if (!arvoreCache) { try { arvoreCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'arvore.json'), 'utf8')); const tr = lerTraducoes(); arvoreCache.pt = tr.nos; arvoreCache.ascPt = tr.asc; } catch { arvoreCache = null; } } return arvoreCache; }
 ipcMain.handle('arvore', () => lerArvore());
 // importar build (arquivo .zip ou .build do planejador do jogo, ex.: "Download Build File" do Mobalytics)
 async function importarBuild(caminhos) {
@@ -876,6 +926,7 @@ app.whenReady().then(async () => {
   if (!PRINT) criarIntro();
   conferirJogo(); setInterval(conferirJogo, 4000);
   setInterval(vigiarMouse, 60);
+  setInterval(seguirArrasto, 16);
   if (PRINT && process.env.MIP_TECLADO) { setInterval(vigiarFoco, 350); iniciarTeclado(); }
   if (!PRINT) { setInterval(vigiarFoco, 350); iniciarTeclado(); setTimeout(ajustarAtalhos, 600); setTimeout(tarefasPesadas, 5000); }
   tray = new Tray(nativeImage.createFromPath(path.join(RAIZ, 'assets', 'icone-bandeja.png')).resize({ width: 16, height: 16 }));
@@ -889,7 +940,7 @@ app.whenReady().then(async () => {
   // vigia: se o painel não desenhar em 20 s, entra o resgate
   if (!PRINT) setTimeout(() => { if (!painelOk) modoResgate('o painel não carregou'); }, 20000);
   // relógio da corrida: só precisa de 1 s com o speedrun ligado e a corrida começada
-  let tique = 0; setInterval(() => { if ((cfg.speedrun.ativo && campanha.inicio && !campanha.pausa) || treinos.some(t => t.desde) || (timerMapa && timerMapa.rodando()) || (cfg.hud.modo === 'timer' && campanha.inicio && !campanha.pausa) || ++tique % 5 === 0) enviar(); }, 1000);
+  let tique = 0; setInterval(() => { if ((cfg.speedrun.ativo && campanha.inicio && !campanha.pausa) || treinos.some(t => t.desde) || (timerMapa && timerMapa.rodando()) || ((cfg.hud.modo === 'timer' || cfg.hud.modo === 'buildtimer') && campanha.inicio && !campanha.pausa) || ++tique % 5 === 0) enviar(); }, 1000);
   const m = dados.meta, agora = Date.now();
   if (process.env.MIP_ATUALIZAR) await rodarAtualizacao(process.env.MIP_ATUALIZAR !== 'mapas');
   if (PRINT) await tirarPrints();

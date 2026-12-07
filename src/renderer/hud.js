@@ -43,6 +43,17 @@ function tsDin(E) {
   return `<div class="ts-tot"><b class="tm-t ts-t ${tot.cls}">${c.inicio ? tot.txt : '0:00'}</b><span class="tm-ref">${!c.inicio ? tsT('espera') : c.pausa ? tsT('pausado') : refAtual(E) != null ? tsT('ref') + ' ' + tempo(refAtual(E)) : ''}</span></div>
     <ol class="ts-atos">${linhas}</ol>`;
 }
+// versão compacta para o modo Build + timer: o tempo, os botões e os atos numa linha
+function tsCompacto(E) {
+  const c = E.campanha, agora = c.pausa || E.agora, tot = sinalTs(c.inicio ? agora - c.inicio : null, refAtual(E));
+  const atos = E.atos.map(a => { const tt = c.temposAto[a.id]; return tt ? `<span class="${tt.fim ? '' : 'ts-ag'}">${esc(rotA(a).replace(/^Interlúdio · |^Interlude · /, 'Int. '))} ${tempo((tt.fim || agora) - tt.ini)}</span>` : ''; }).filter(Boolean).join('');
+  return `<div class="tsc-l"><b class="tm-t tsc-t ${tot.cls}">${c.inicio ? tot.txt : '0:00'}</b><span class="tm-ref">${!c.inicio ? tsT('espera') : c.pausa ? tsT('pausado') : ''}</span></div>${atos ? `<div class="tsc-atos">${atos}</div>` : ''}`;
+}
+function timerCompacto(E) {
+  const c = E.campanha, bt = (acao, ico, dica) => `<button class="tm-b clicavel" data-ts="${acao}" title="${dica}">${ico}</button>`;
+  const botoes = (!c.inicio || c.pausa ? bt('corrida-play', '▶', tsT('play')) : bt('corrida-pausar', '❚❚', tsT('pausar'))) + (c.inicio ? bt('corrida-resetar', '↺', tsT('zerar')) : '');
+  return `<div class="tsc"><div class="tsc-din" id="tsc-din">${tsCompacto(E)}</div><span class="tm-bs">${botoes}</span></div>`;
+}
 function timerSo(E) {
   const c = E.campanha, bt = (acao, ico, dica) => `<button class="tm-b clicavel" data-ts="${acao}" title="${dica}">${ico}</button>`;
   const botoes = (!c.inicio || c.pausa ? bt('corrida-play', '▶', tsT('play')) : bt('corrida-pausar', '❚❚', tsT('pausar'))) + (c.inicio ? bt('corrida-resetar', '↺', tsT('zerar')) : '');
@@ -163,14 +174,14 @@ function desenhar(E) {
   caixa.style.setProperty('--op', E.cfg.hud.opacidade);
   const modo = E.cfg.hud.modo;
   const m0 = (E.vivo.marcos || [])[0];
-  const chave = JSON.stringify([m0 && E.agora - m0.hora <= 8000 ? m0.hora : 0, E.cfg.speedrun && E.cfg.speedrun.ativo, E.cfg.speedrun && E.cfg.speedrun.ref, E.ver, E.cfg.hud.posicao, window.L, modo, E.campanha.ato, E.campanha.passo, E.cfg.buildAtiva, E.vivo.nivel, modo === 'timer' && [!!E.campanha.inicio, !!E.campanha.pausa, Object.keys(E.campanha.temposAto || {}).length], E.cfg.hud.opacidade, E.cfg.hud.mapa, E.cfg.giros, (E.treinos || []).map(x => !!x.desde), hudGema, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.zerado, E.timerMapa.naCidade, E.timerMapa.ref, E.timerMapa.ultimo && E.timerMapa.ultimo.hora]]);
+  const chave = JSON.stringify([m0 && E.agora - m0.hora <= 8000 ? m0.hora : 0, E.cfg.speedrun && E.cfg.speedrun.ativo, E.cfg.speedrun && E.cfg.speedrun.ref, E.ver, E.cfg.hud.posicao, window.L, modo, E.campanha.ato, E.campanha.passo, E.cfg.buildAtiva, E.vivo.nivel, (modo === 'timer' || modo === 'buildtimer') && [!!E.campanha.inicio, !!E.campanha.pausa, Object.keys(E.campanha.temposAto || {}).length], E.cfg.hud.opacidade, E.cfg.hud.mapa, E.cfg.giros, (E.treinos || []).map(x => !!x.desde), hudGema, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.zerado, E.timerMapa.naCidade, E.timerMapa.ref, E.timerMapa.ultimo && E.timerMapa.ultimo.hora]]);
   if (chave !== chaveAnt) {
     chaveAnt = chave;
     const meio = E.cfg.hud.posicao === 'meio' && modo === 'campanha';
     // Sem piscar: monta o novo conteúdo fora da tela, espera as imagens (mapa, ícones) ficarem prontas
     // e só então troca de uma vez. A animação de entrada só roda quando muda o modo ou a posição do HUD.
     const novo = document.createElement('div');
-    novo.innerHTML = modo === 'build' ? build(E) : modo === 'timer' ? timerSo(E) : meio ? faixa(E) : campanha(E);
+    novo.innerHTML = modo === 'build' ? build(E) : modo === 'buildtimer' ? timerCompacto(E) + build(E) : modo === 'timer' ? timerSo(E) : meio ? faixa(E) : campanha(E);
     const vez = ++vezHud, layout = modo + '|' + E.cfg.hud.posicao;
     Promise.all([...novo.querySelectorAll('img')].map(i => i.decode().catch(() => {}))).then(() => {
       if (vez !== vezHud) return;                     // chegou outra atualização no meio: vale a mais nova
@@ -184,6 +195,7 @@ function desenhar(E) {
     const th = document.getElementById('treinos-h'); if (th) th.querySelectorAll('[data-treino-h] b').forEach((b, i) => { const x = (E.treinos || [])[i]; if (x) b.textContent = tempo(x.acumulado + (x.desde ? E.agora - x.desde : 0)); });
     tmTique(E); enviarZonas();
     const td = document.getElementById('ts-din'); if (td) { td.innerHTML = tsDin(E); }
+    const tc = document.getElementById('tsc-din'); if (tc) { tc.innerHTML = tsCompacto(E); }
     const rel = document.getElementById('t'), a = E.atos[E.campanha.ato], tt = E.campanha.temposAto[a.id];
     if (rel && tt) rel.textContent = rel.classList.contains('ft') ? `${E.campanha.passo + 1}/${E.campanha.total} · ${tempo((tt.fim || E.campanha.pausa || E.agora) - tt.ini)}` : tempo((tt.fim || E.campanha.pausa || E.agora) - tt.ini);
   }

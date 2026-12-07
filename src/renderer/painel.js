@@ -260,18 +260,20 @@ function telaBuildAtos(b) {
     ${vistaBuild === 'arvore' ? htmlArvore(E, b, ver) : `<div class="cartao">${listaGemas(E, b.atos[ver], gemaAberta && gemaAberta.k === b.id + ver ? gemaAberta.i : -1, 'p')}</div>
     <p class="dica">${t('gemasDica')}</p>`}`;
 }
+// ascendência da build no idioma do app; o código cru do arquivo ("Monk1") não aparece
+const ascTxt = b => !b.ascendencia || /\d$/.test(b.ascendencia) ? '' : window.duploTxt(b.ascendencia, (E.ascPt || {})[b.ascendencia]);
 function telaBuilds() {
   const bs = E.builds, en = window.L === 'en';
   const b = bs.find(x => x.id === verBuild) || bs.find(x => x.id === E.cfg.buildAtiva) || bs[0];
   const lista = bs.map(x => `<button class="item-b ${b && x.id === b.id ? 'ver' : ''}" data-build="${esc(x.id)}">
-      <div>${esc((en && x.nome_en) || x.nome)}</div><div class="cl">${esc([x.classe, x.ascendencia].filter(Boolean).join(' · '))}</div>
+      <div>${esc((en && x.nome_en) || x.nome)}</div><div class="cl">${esc([x.classe, ascTxt(x)].filter(Boolean).join(' · '))}</div>
       ${x.id === E.cfg.buildAtiva ? `<div class="hud">${t('noHud')}</div>` : ''}</button>`).join('');
   let det = `<p class="sub">${t('semBuild')}</p>`;
   if (b) {
     const resumo = (en && b.resumo_en) || b.resumo;
     det = b.erro ? `<p class="sub">${esc(b.erro)}</p>` : `
       <div class="cartao"><h2>${esc((en && b.nome_en) || b.nome)}${b.exemplo ? `<span class="selo">${t('exemplo')}</span>` : ''}</h2>
-        <p class="sub">${esc([b.classe, b.ascendencia].filter(Boolean).join(' · '))}</p>
+        <p class="sub">${esc([b.classe, ascTxt(b)].filter(Boolean).join(' · '))}</p>
         ${resumo ? `<p style="margin-top:10px">${esc(resumo)}</p>` : ''}
         <div class="linha-btn" style="margin-top:14px">
           <button class="btn ${b.id === E.cfg.buildAtiva ? '' : 'prim'}" data-usar="${esc(b.id)}">${b.id === E.cfg.buildAtiva ? t('estaNoHud') : t('usarNoHud')}</button>
@@ -300,7 +302,7 @@ function telaBuilds() {
 function telaAjustes() {
   const h = E.cfg.hud, at = E.cfg.atalhos;
   const chave = (id, on) => `<button class="chave ${on ? 'on' : ''}" id="${id}" aria-pressed="${on}"></button>`;
-  const nomes = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), girar: t('aGirar'), layout: t('aLayout'), posicao: t('aPosicao'), modo: t('aModo') };
+  const nomes = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), girar: t('aGirar'), arvore: t('aArvore'), layout: t('aLayout'), posicao: t('aPosicao'), modo: t('aModo') };
   const fonte = window.L === 'en' ? (E.fonteEn || E.fonte) : E.fonte;
   return `<section><h1>${t('navAjustes')}</h1>
     <div class="secao cartao"><h2>${t('logJogo')}</h2>
@@ -315,7 +317,7 @@ function telaAjustes() {
       <div class="campo"><div>${t('soJogo')}<div class="desc">${t('soJogoDica')}</div></div>${chave('h-sojogo', h.soJogo !== false)}</div>
       <div class="campo"><div>${t('travar')}<div class="desc">${t('travarDica')}</div></div>${chave('h-trava', h.travado)}</div>
       <div class="campo"><div>${t('hudModo')}<div class="desc">${t('hudModoDica')} ${esc(at.modo || 'Ctrl+F4')}</div></div>
-        <div class="modos-h">${['campanha', 'build', 'timer'].map(m => `<button class="${(h.modo || 'campanha') === m ? 'on' : ''}" data-modo-hud="${m}">${t('modo_' + m)}</button>`).join('')}</div></div>
+        <div class="modos-h">${['campanha', 'build', 'buildtimer', 'timer'].map(m => `<button class="${(h.modo || 'campanha') === m ? 'on' : ''}" data-modo-hud="${m}">${t('modo_' + m)}</button>`).join('')}</div></div>
       <div class="campo"><div>${t('mapaHud')}<div class="desc">${esc(at.layout || 'Ctrl+F5')}</div></div>${chave('h-mapa', h.mapa)}</div>
       <div class="campo"><div>${t('opacidade')}</div><input type="range" id="h-op" min="0.5" max="1" step="0.02" value="${h.opacidade}"></div></div>
     ${secaoSR()}
@@ -372,6 +374,7 @@ function ligar() {
     if (r && r.ok) { verBuild = null; atoBuild = null; window.__importMsg = t('apagarBuildOk', b.nome); } else if (r && r.erro) window.__importMsg = r.erro;
     desenhar(true);
   });
+  on('[data-arvore-jogo]', el => { window.imp.build(window.__av.b.id); window.imp.arvoreJogo('ato', el.dataset.arvoreJogo); window.imp.arvoreJogo('alternar', true); });
   on('[data-vista-build]', el => { vistaBuild = el.dataset.vistaBuild; desenhar(true); });
   { const av = document.querySelector('.av'); if (av && window.__av) ligarArvore(av, window.__av.b, window.__av.ver); }
   on('[data-ato-build]', el => { atoBuild = el.dataset.atoBuild; gemaAberta = null; desenhar(true); });

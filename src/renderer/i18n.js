@@ -6,7 +6,7 @@ const TEXTOS = {
     tmIniciar: 'Começar do zero neste mapa', tmZerar: 'Zerar (fica parado até o ▶)',
     tmMapa: 'Mapa', tmMelhor: 'Melhor', tmPrimeira: 'primeira vez', tmParar: 'Parar e gravar o tempo deste mapa', tmTit: 'Tempos por mapa', tmApagar: 'Apagar tempos', tmApagarConf: 'Apagar todos os tempos gravados dos mapas?', tmArea: 'Mapa', tmUltimo: 'Último', tmVezes: 'Vezes',
     tmDica: 'Grava sozinho quando você sai de um mapa (cidade e esconderijo não contam) e na hora quando você aperta ■. Verde com + = no ritmo do seu melhor tempo; vermelho com − = acima dele.',
-    vGemas: 'Gemas', vArvore: 'Árvore de passivas',
+    vGemas: 'Gemas', vArvore: 'Árvore de passivas', aArvore: 'Árvore da build por cima do jogo', arvoreJogoBtn: 'Mostrar por cima do jogo', arvoreJogoDica: 'Abra a árvore de passivas no jogo e aperte',
     apagarBuild: 'Deletar build', apagarBuildDica: 'Tirar esta build do app', apagarBuildConf: n => `Deletar a build "${n}"? O arquivo vai para a Lixeira do Windows (dá para recuperar de lá).`,
     apagarBuildConfApp: n => `Tirar a build "${n}" da lista? Ela vem com o app e volta se você reinstalar.`, apagarBuildOk: n => `Build "${n}" deletada.`,
     apoioNav: 'Me pague um Café', apoioSub: '(Apoie o Projeto)', apoioTit: 'Me pague um Café', apoioIntro: 'O DropQuest é gratuito e feito com carinho pelo Mano Imp. Se ele te ajuda na campanha, um cafezinho ajuda a manter o projeto vivo e cheio de novidades.',
@@ -26,8 +26,8 @@ const TEXTOS = {
     procurar: 'Procurar sozinho', escolher: 'Escolher arquivo',
     hudTitulo: 'HUD por cima do jogo', mostrarHud: 'Mostrar HUD', mostrarHudDica: 'Use o jogo em janela ou tela cheia sem bordas.',
     travar: 'Travar HUD', travarDica: 'Travado, o mouse passa através dele. Destravado, dá para arrastar.',
-    hudBuild: 'Mostrar build no HUD', hudBuildDica: 'Desligado, o HUD mostra a campanha.', hudModo: 'O que o HUD mostra', hudModoDica: 'Só timer: só o tempo da campanha, com o tempo de cada ato registrado embaixo. Troca com',
-    modo_campanha: 'Campanha', modo_build: 'Build', modo_timer: 'Só timer', opacidade: 'Opacidade do fundo',
+    hudBuild: 'Mostrar build no HUD', hudBuildDica: 'Desligado, o HUD mostra a campanha.', hudModo: 'O que o HUD mostra', hudModoDica: 'Build + timer: as gemas com o tempo da campanha em cima. Só timer: só o tempo, com o tempo de cada ato registrado embaixo. Troca com',
+    modo_campanha: 'Campanha', modo_build: 'Build', modo_buildtimer: 'Build + timer', modo_timer: 'Só timer', opacidade: 'Opacidade do fundo',
     atalhos: 'Atalhos', aHud: 'Mostrar ou esconder o HUD', aPainel: 'Abrir ou esconder este painel', aAvancar: 'Avançar um passo',
     aVoltar: 'Voltar um passo', aModo: 'HUD: campanha ou build',
     zerarTit: 'Corrida', zerarRot: 'Começar do zero', zerarDica: 'Volta ao Ato 1 e zera os tempos.', zerar: 'Zerar corrida',
@@ -39,7 +39,7 @@ const TEXTOS = {
     tmIniciar: 'Start from zero on this map', tmZerar: 'Reset (stays stopped until ▶)',
     tmMapa: 'Map', tmMelhor: 'Best', tmPrimeira: 'first time', tmParar: 'Stop and save this map time', tmTit: 'Times per map', tmApagar: 'Clear times', tmApagarConf: 'Clear all saved map times?', tmArea: 'Map', tmUltimo: 'Last', tmVezes: 'Runs',
     tmDica: 'Saved automatically when you leave a map (town and hideout do not count) and right away when you press ■. Green with + = on pace with your best time; red with − = above it.',
-    vGemas: 'Gems', vArvore: 'Passive tree',
+    vGemas: 'Gems', vArvore: 'Passive tree', aArvore: 'Build tree over the game', arvoreJogoBtn: 'Show over the game', arvoreJogoDica: 'Open the passive tree in game and press',
     apagarBuild: 'Delete build', apagarBuildDica: 'Remove this build from the app', apagarBuildConf: n => `Delete the build "${n}"? The file goes to the Windows Recycle Bin (you can restore it from there).`,
     apagarBuildConfApp: n => `Remove the build "${n}" from the list? It comes with the app and returns if you reinstall.`, apagarBuildOk: n => `Build "${n}" deleted.`,
     apoioNav: 'Buy me a Coffee', apoioSub: '(Support the Project)', apoioTit: 'Buy me a Coffee', apoioIntro: 'DropQuest is free and made with care by Mano Imp. If it helps you through the campaign, a coffee helps keep the project alive and full of new features.',
@@ -59,8 +59,8 @@ const TEXTOS = {
     procurar: 'Find it for me', escolher: 'Choose file',
     hudTitulo: 'HUD over the game', mostrarHud: 'Show HUD', mostrarHudDica: 'Play in windowed or borderless fullscreen.',
     travar: 'Lock HUD', travarDica: 'Locked, the mouse goes through it. Unlocked, you can drag it.',
-    hudBuild: 'Show build on HUD', hudBuildDica: 'Off, the HUD shows the campaign.', hudModo: 'What the HUD shows', hudModoDica: 'Timer only: just the campaign time, with each act time recorded below. Switch with',
-    modo_campanha: 'Campaign', modo_build: 'Build', modo_timer: 'Timer only', opacidade: 'Background opacity',
+    hudBuild: 'Show build on HUD', hudBuildDica: 'Off, the HUD shows the campaign.', hudModo: 'What the HUD shows', hudModoDica: 'Build + timer: the gems with the campaign time on top. Timer only: just the time, with each act time recorded below. Switch with',
+    modo_campanha: 'Campaign', modo_build: 'Build', modo_buildtimer: 'Build + timer', modo_timer: 'Timer only', opacidade: 'Background opacity',
     atalhos: 'Shortcuts', aHud: 'Show or hide the HUD', aPainel: 'Open or hide this panel', aAvancar: 'Next step',
     aVoltar: 'Previous step', aModo: 'HUD: campaign or build',
     zerarTit: 'Run', zerarRot: 'Start over', zerarDica: 'Goes back to Act 1 and resets the timers.', zerar: 'Reset run',
@@ -142,12 +142,16 @@ window.marcar = s => String(s ?? '')
 window.ATOS_BUILD = ['a1', 'a2', 'a3', 'a4', 'interludio'];
 window.rotAtoBuild = k => k === 'interludio' ? (window.L === 'en' ? 'Interlude' : 'Interlúdio') : (window.L === 'en' ? 'Act ' : 'Ato ') + k.slice(1);
 window.atoBuildAtual = (E, b) => { const id = (E.atos[E.campanha.ato] || {}).id || 'a1', k = /^i/.test(id) ? 'interludio' : id; return b.atos[k] ? k : window.ATOS_BUILD.find(x => b.atos[x]); };
+// nome no idioma escolhido e o do outro idioma entre parênteses (PT: "Setas de Gelo Perpétuo (Permafrost Bolts)";
+// EN: "Permafrost Bolts (Setas de Gelo Perpétuo)"). Sem tradução, fica só o nome em inglês.
+window.duplo = (en, pt, esc) => { const e = esc || (s => s); if (!pt || pt === en) return e(en); return window.L === 'en' ? `${e(en)} <span class="nome2">(${e(pt)})</span>` : `${e(pt)} <span class="nome2">(${e(en)})</span>`; };
+window.duploTxt = (en, pt) => !pt || pt === en ? en : window.L === 'en' ? `${en} (${pt})` : `${pt} (${en})`;
 window.iconeGema = (E, ic) => ic ? E.pastaBuildsUrl + '/icones/' + ic.split('/').pop() + '.webp' : '';
 window.listaGemas = (E, grupos, aberta, chave) => grupos.map((g, i) => {
   const ab = aberta === i, n = g.suportes.length, esc2 = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   return `<div class="gema ${ab ? 'aberta' : ''}"><button class="g-l" data-gema="${chave}:${i}"><span class="g-ic">${g.icone ? `<img src="${esc2(window.iconeGema(E, g.icone))}" alt="">` : ''}</span>
-    <span class="g-n">${esc2(g.nome)}</span>${n ? `<span class="g-q">${n} ${n === 1 ? (window.L === 'en' ? 'support' : 'suporte') : (window.L === 'en' ? 'supports' : 'suportes')}</span><span class="g-s">${ab ? '⌃' : '⌄'}</span>` : ''}</button>` +
-    (ab && n ? `<ul class="g-sup">${g.suportes.map(s => `<li><span class="s-ic">${s.icone ? `<img src="${esc2(window.iconeGema(E, s.icone))}" alt="">` : ''}</span>${esc2(s.nome)}</li>`).join('')}</ul>` : '') + '</div>';
+    <span class="g-n">${window.duplo(g.nome, (E.ptGemas || {})[g.nome], esc2)}</span>${n ? `<span class="g-q">${n} ${n === 1 ? (window.L === 'en' ? 'support' : 'suporte') : (window.L === 'en' ? 'supports' : 'suportes')}</span><span class="g-s">${ab ? '⌃' : '⌄'}</span>` : ''}</button>` +
+    (ab && n ? `<ul class="g-sup">${g.suportes.map(s => `<li><span class="s-ic">${s.icone ? `<img src="${esc2(window.iconeGema(E, s.icone))}" alt="">` : ''}</span>${window.duplo(s.nome, (E.ptGemas || {})[s.nome], esc2)}</li>`).join('')}</ul>` : '') + '</div>';
 }).join('');
 window.mapaP = (p, E) => p.mapa && E.pastaDadosUrl ? { src: E.pastaDadosUrl + '/' + (E.contorno ? p.mapa.replace(/^mapas\//, E.contorno) : p.mapa), pronto: true, contorno: !!E.contorno } : (p.layouts || [])[0] ? { src: p.layouts[0], pronto: false } : null;
 window.etapasP = p => window.L === 'en' ? (p.etapas_en || []) : (p.etapas || []);

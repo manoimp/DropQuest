@@ -40,5 +40,7 @@ contextBridge.exposeInMainWorld('imp', {
   timerMapa: acao => ipcRenderer.invoke('timerMapa', acao),
   importarBuild: () => ipcRenderer.invoke('importarBuild'),
   arvore: () => ipcRenderer.invoke('arvore'),
-  apagarBuild: id => ipcRenderer.invoke('apagarBuild', id)
+  apagarBuild: id => ipcRenderer.invoke('apagarBuild', id),
+  arvoreJogo: (acao, valor) => ipcRenderer.invoke('arvoreJogo', acao, valor),
+  aoArrasto: fn => ipcRenderer.on('arrasto', (_, dx, dy) => fn(dx, dy))
 });

@@ -73,6 +73,8 @@ async function importar(caminhos, pastaBuilds, gemas, arvore) {
   if (!arquivos.length) throw new Error('nenhum arquivo .build encontrado');
   const build = converter(arquivos, nomeBase, gemas);
   if (!Object.keys(build.atos).length) throw new Error('a build não tem variantes de campanha (Act 1, Act 2... ou Interlude)');
+  // ascendência: o arquivo traz um código (ex.: "Monk1"); o nome de verdade vem da árvore (ex.: "Martial Artist")
+  if (arvore) for (const lista of Object.values(build.arvore)) { const n = lista.map(([id]) => arvore.nos[arvore.ids[id]]).find(n => n && n[6]); if (n) { build.ascendencia = n[6]; break; } }
   await baixarIcones(build, path.join(pastaBuilds, 'icones'), arvore);
   fs.mkdirSync(pastaBuilds, { recursive: true });
   fs.writeFileSync(path.join(pastaBuilds, build.id + '.json'), JSON.stringify(build, null, 1));

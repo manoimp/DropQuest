@@ -25,12 +25,16 @@
     const novos = new Set([...pegos.keys()].filter(h => !antes.has(h)));
     return { pegos, novos, ant };
   }
+  // nome e bônus no idioma do app (PT do POE2WAY; sem tradução, inglês)
+  const ptNo = h => ((A.pt || {})[h] || [])[0] || (A.nos[h][2] === 3 ? 'Encaixe de Joia' : null);
+  const nomeNo = h => window.duplo(A.nos[h][3], ptNo(h), esc);
+  const bonus = h => (window.L !== 'en' && ((A.pt || {})[h] || [])[1]) || A.nos[h][4];
   const icone = (E, ic) => ic ? E.pastaBuildsUrl + '/icones/' + ic.split('/').pop() + '.webp' : '';
   const tipoTxt = t => t === 2 ? tx('pedra') : t === 1 || t === 6 ? tx('notavel') : t === 3 ? tx('joia') : '';
   const cartaoNo = (E, h, novo) => {
     const n = A.nos[h];
     return `<div class="av-n ${novo ? 'novo' : ''}"><span class="av-ic">${n[2] === 3 ? '<i class="av-joia"></i>' : n[5] ? `<img src="${esc(icone(E, n[5]))}" alt="">` : ''}</span>
-      <div><b>${esc(n[3])}</b>${n[2] === 2 ? `<em>${tx('pedra')}</em>` : ''}<small>${n[4].map(esc).join('<br>')}</small></div></div>`;
+      <div><b>${nomeNo(h)}</b>${n[2] === 2 ? `<em>${tx('pedra')}</em>` : ''}<small>${bonus(h).map(esc).join('<br>')}</small></div></div>`;
   };
 
   // HTML da aba "Árvore" de um ato (o desenho é ligado depois, por ligarArvore)
@@ -46,13 +50,14 @@
       <div class="av-palco"><canvas class="av-canvas"></canvas><div class="av-dica">${tx('dica')}</div><div class="av-tip" hidden></div>
         <div class="av-leg"><span><i class="l-pego"></i>${tx('legPego')}</span><span><i class="l-novo"></i>${tx('legNovo')}</span><span><i class="l-a1"></i>${tx('legArma')(1)}</span><span><i class="l-a2"></i>${tx('legArma')(2)}</span></div></div>
       <div class="av-lado">
-        <div class="av-tot"><b>${normais.length}</b> ${tx('pontos')}${ant ? ` <span class="av-mais">+${novosN.length} ${tx('neste')}</span>` : ''}</div>
+        <div class="av-tot"><b>${normais.length}</b> ${tx('pontos')}${ant ? ` <span class="av-mais">+${novosN.length} ${tx('neste')}</span>` : ''}
+          <button class="btn prim av-jogo" data-arvore-jogo="${esc(ato)}" title="${esc(t('arvoreJogoDica') + ' ' + (E.cfg.atalhos.arvore || 'Ctrl+F9'))}">${t('arvoreJogoBtn')} · ${esc(E.cfg.atalhos.arvore || 'Ctrl+F9')}</button></div>
         <div class="rot">${tx('novos')}</div>
         ${novosG.length ? novosG.map(h => cartaoNo(E, h, true)).join('') : novosP ? '' : `<p class="desc">${tx('nenhumNovo')}</p>`}
         ${novosP ? `<p class="av-peq">${tx('pequenas')(novosP)}</p>` : ''}
-        ${ascG.length ? `<div class="rot" style="margin-top:14px">${tx('asc')} · ${esc(nomeAsc)} <span class="av-q">${asc.filter(h => A.nos[h][2] !== 7).length} ${tx('pontos')}</span></div>${ascG.map(h => cartaoNo(E, h, novos.has(h))).join('')}` : ''}
+        ${ascG.length ? `<div class="rot" style="margin-top:14px">${tx('asc')} · ${window.duplo(nomeAsc, (A.ascPt || {})[nomeAsc], esc)} <span class="av-q">${asc.filter(h => A.nos[h][2] !== 7).length} ${tx('pontos')}</span></div>${ascG.map(h => cartaoNo(E, h, novos.has(h))).join('')}` : ''}
         <div class="rot" style="margin-top:14px">${tx('notaveis')}</div>
-        <div class="av-chips">${grandes(normais).filter(h => !novos.has(h)).map(h => `<span title="${esc(A.nos[h][4].join(' · '))}">${esc(A.nos[h][3])}</span>`).join('') || '—'}</div>
+        <div class="av-chips">${grandes(normais).filter(h => !novos.has(h)).map(h => `<span title="${esc(bonus(h).join(' · '))}">${nomeNo(h)}</span>`).join('') || '—'}</div>
         <p class="av-fonte">${tx('fonte')}</p>
       </div></div>`;
   };
@@ -131,7 +136,7 @@
       for (const h of normais) { const n = nos[h], [x, y] = tela(n[0], n[1]), d = (x - px) ** 2 + (y - py) ** 2; if (d < dm) { dm = d; melhor = h; } }
       if (!melhor) { tip.hidden = true; return; }
       const n = nos[melhor], pego = pegos.has(+melhor);
-      tip.innerHTML = `<b>${esc(n[3])}</b>${tipoTxt(n[2]) ? `<em>${tipoTxt(n[2])}</em>` : ''}${n[4].length ? `<small>${n[4].map(esc).join('<br>')}</small>` : ''}${pego ? `<i>${novos.has(+melhor) ? tx('legNovo') : tx('legPego')}${pegos.get(+melhor) ? ' · ' + tx('legArma')(pegos.get(+melhor)) : ''}</i>` : ''}`;
+      tip.innerHTML = `<b>${nomeNo(melhor)}</b>${tipoTxt(n[2]) ? `<em>${tipoTxt(n[2])}</em>` : ''}${n[4].length ? `<small>${bonus(melhor).map(esc).join('<br>')}</small>` : ''}${pego ? `<i>${novos.has(+melhor) ? tx('legNovo') : tx('legPego')}${pegos.get(+melhor) ? ' · ' + tx('legArma')(pegos.get(+melhor)) : ''}</i>` : ''}`;
       tip.hidden = false;
       const tw = tip.offsetWidth, th = tip.offsetHeight;
       tip.style.left = Math.min(W - tw - 8, px + 16) + 'px'; tip.style.top = Math.min(H - th - 8, py + 16) + 'px';

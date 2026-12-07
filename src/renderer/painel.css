@@ -420,3 +420,5 @@ main{padding-bottom:110px}
 .av-joia{width:14px;height:14px;transform:rotate(45deg);border:2px solid var(--gelo);background:rgba(255,0,55,.35)}
 .apagar-b{margin-left:auto}.apagar-b:hover{background:var(--vermelho);border-color:var(--vermelho);color:var(--tinta)}
 .modos-h{display:inline-flex;border:1px solid var(--linha2);flex:none}.modos-h button{padding:6px 14px;font:500 13px Poppins,sans-serif;color:var(--texto2);background:none;cursor:pointer}.modos-h button.on{background:var(--vermelho);color:var(--tinta);font-weight:600}
+.av-tot{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px}.av-jogo{margin-left:auto;align-self:center}
+.nome2{font-weight:400;color:var(--texto3);font-size:.86em}
