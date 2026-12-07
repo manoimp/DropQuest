@@ -1,6 +1,6 @@
 # Créditos e avisos
 
-**Mano Imp PoE2** foi desenvolvido pelo **Mano Imp**, usando referências da internet como base e bancos de dados públicos para alimentar o programa.
+**DropQuest** foi desenvolvido pelo **Mano Imp**, usando referências da internet como base e bancos de dados públicos para alimentar o programa.
 
 ## Dados
 
@@ -8,6 +8,8 @@
 - **poe2db** (https://poe2db.tw): áreas, monstros, chefes e os ícones de minimapa usados nos mapas. Conteúdo do site sob CC BY-NC-SA 3.0, salvo indicação em contrário.
 
 ## Arte e marcas
+
+- Símbolo de membros do canal Mano Imp (`assets/simbolo-membros.png`): marca do canal Mano Imp, usada só na tela de introdução.
 
 - Ícones de minimapa do jogo (`assets/icones-jogo/`): arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db. São usados só para identificar os pontos do mapa.
 - Path of Exile e Path of Exile 2 são marcas da Grinding Gear Games. Este projeto é feito por um fã, sem fins comerciais, e não é afiliado, patrocinado nem aprovado pela Grinding Gear Games.

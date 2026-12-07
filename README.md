@@ -1,12 +1,22 @@
-# Mano Imp PoE2 · Guia de campanha e builds para Path of Exile 2
+# DropQuest · by Mano Imp
 
-> 🇧🇷 Companheiro gratuito para **Path of Exile 2**, feito pelo **[Mano Imp](https://www.youtube.com/@ManoImp)**: o guia da campanha que avança sozinho, os mapas das áreas, as fraquezas dos chefes e as builds do canal, tudo num HUD discreto por cima do jogo.
+**Guia de campanha e builds para Path of Exile 2**
+
+![DropQuest](docs/imagens/intro.png)
+
+> 🇧🇷 O **DropQuest** é um companheiro gratuito para **Path of Exile 2**, feito pelo **[Mano Imp](https://www.youtube.com/@ManoImp)**: o guia da campanha que avança sozinho, os mapas das áreas, as fraquezas dos chefes e as builds do canal, tudo num HUD discreto por cima do jogo.
 >
-> 🇺🇸 Free companion app for **Path of Exile 2** by **Mano Imp**: a campaign guide that follows you through the acts, area maps, boss weaknesses and the channel's builds, in a small overlay on top of the game. The app is in Portuguese and English.
+> 🇺🇸 **DropQuest** is a free companion app for **Path of Exile 2** by **Mano Imp**: a campaign guide that follows you through the acts, area maps, boss weaknesses and the channel's builds, in a small overlay on top of the game. The app is in Portuguese and English.
 
 ![Painel da campanha](docs/imagens/painel-campanha.png)
 
+## O nome
+
+**Drop** é o loot, a recompensa de cada área. **Quest** é a missão, o caminho da campanha. O DropQuest junta os dois: te leva pela campanha mostrando o que fazer, onde ir e o que você ganha em cada passo.
+
 ## O que o app faz
+
+- **Abre sem atrapalhar.** Uma tela de introdução lê o log do jogo numa barrinha e termina com um check. Depois o app fica só na bandeja, e o HUD aparece sozinho quando o Path of Exile 2 abre.
 
 - **Campanha que anda sozinha.** Os atos 1 a 4 e os três interlúdios, passo a passo. O app lê o arquivo de log do jogo e, quando você entra na próxima área, o passo muda sozinho. Mostra o que fazer, o prêmio permanente, as dicas, o tempo do ato e o tempo total da corrida.
 - **Mapa de cada área.** O layout da área com os ícones oficiais de minimapa do jogo (marco e saída), nos tons do canal.
@@ -25,9 +35,9 @@
 
 ## Como instalar
 
-1. Abra a página de **[Releases](https://github.com/manoimp/guia-poe2-mano-imp/releases/latest)** e baixe `Mano-Imp-PoE2-Setup-<versão>.exe`.
+1. Abra a página de **[Releases](https://github.com/manoimp/guia-poe2-mano-imp/releases/latest)** e baixe `DropQuest-Setup-<versão>.exe`.
 2. Rode o instalador. O Windows pode mostrar "O Windows protegeu o computador" porque o app é novo e não tem assinatura paga: clique em **Mais informações → Executar assim mesmo**.
-3. O app abre e fica na bandeja do Windows, perto do relógio. Ele acha sozinho o log do jogo na Steam (ou escolha o `Client.txt` em **Ajustes**).
+3. O DropQuest abre com a tela de introdução e fica na bandeja do Windows, perto do relógio. Ele acha sozinho o log do jogo na Steam (ou escolha o `Client.txt` em **Ajustes**).
 4. Jogue em **janela** ou **tela cheia sem bordas**, para o HUD aparecer por cima do jogo.
 
 Quando sair uma versão nova, o app avisa e o botão **Atualizar** (no menu ao lado) acende. Sem versão nova, ele fica travado.
@@ -49,7 +59,7 @@ O app **só lê**: o arquivo de log do jogo (`Client.txt`) e os botões do contr
 
 ## Créditos e fontes
 
-Este app foi **desenvolvido pelo Mano Imp**, usando referências da internet como base e bancos de dados públicos para alimentar o programa:
+O DropQuest foi **desenvolvido pelo Mano Imp**, usando referências da internet como base e bancos de dados públicos para alimentar o programa:
 
 - **[POE2WAY](https://www.poe2way.com)**: guia dos atos (passos, prêmios, dicas e mapas das áreas), em português e inglês.
 - **[poe2db](https://poe2db.tw)**: áreas, monstros, chefes e os ícones oficiais de minimapa do jogo.

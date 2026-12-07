@@ -221,3 +221,4 @@ main{overflow-anchor:none}
 .app-atual small{font-size:11px;color:var(--texto3)}
 .app-atual small.tem{color:var(--gelo)}
 .app-atual + .status{margin-top:8px}
+.barra b i{font-style:normal;background:var(--acento);color:var(--tinta);padding:1px 5px 0;margin-left:2px}

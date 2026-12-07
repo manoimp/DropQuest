@@ -1,4 +1,4 @@
-// Mano Imp PoE2: processo principal (janelas, bandeja, atalhos, log do jogo e estado).
+// DropQuest (by Mano Imp): processo principal (janelas, bandeja, atalhos, log do jogo e estado).
 const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, dialog, shell, nativeImage, screen } = require('electron');
 const fs = require('fs');
 const path = require('path');
@@ -22,7 +22,7 @@ function iniciarAtualizador() {
   updater.on('checking-for-update', () => { if (appAtual.estado !== 'disponivel') muda({ estado: 'verificando' }); });
   updater.on('update-available', i => {
     muda({ estado: 'disponivel', versao: i.version, erro: '' });
-    if (tray) tray.displayBalloon({ title: 'Mano Imp PoE2', content: (cfg.idioma === 'en' ? 'New version available: ' : 'Atualização disponível: ') + 'v' + i.version });
+    if (tray) tray.displayBalloon({ title: 'DropQuest', content: (cfg.idioma === 'en' ? 'New version available: ' : 'Atualização disponível: ') + 'v' + i.version });
   });
   updater.on('update-not-available', () => muda({ estado: 'nada', erro: '' }));
   updater.on('download-progress', p => muda({ estado: 'baixando', pct: Math.round(p.percent || 0) }));
@@ -34,17 +34,22 @@ function iniciarAtualizador() {
 }
 
 const RAIZ = path.join(__dirname, '..');
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 const PRINT = process.env.MIP_PRINT || '';   // pasta para prints de conferência (teste)
 // no modo de prints usa dados à parte e não esbarra no app que já está aberto
 if (PRINT) { app.setPath('userData', path.join(PRINT, 'dados-teste')); app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion'); app.commandLine.appendSwitch('disable-renderer-backgrounding'); }
 else if (process.env.MIP_MAPAS) app.setPath('userData', path.join(process.env.MIP_MAPAS, 'dados-teste'));
-else if (!app.requestSingleInstanceLock()) { app.quit(); }
+else {
+  // o app se chamava "Mano Imp PoE2": a pasta de dados continua a mesma (config, progresso e mapas)
+  app.setPath('userData', path.join(app.getPath('appData'), 'Mano Imp PoE2'));
+  if (!app.requestSingleInstanceLock()) app.quit();
+}
 
 // ---------- configuração guardada ----------
 const ARQ_CFG = () => path.join(app.getPath('userData'), 'config.json');
 const PASTA_BUILDS = () => path.join(app.getPath('userData'), 'builds');
 const PADRAO = {
-  logPath: '', idioma: 'pt', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, posicao: 'esquerda', modo: 'campanha', mapa: false },
+  logPath: '', idioma: 'pt', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', modo: 'campanha', mapa: false },
   buildAtiva: '', progresso: {}, atalhos: {
     hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', layout: 'Ctrl+F5', posicao: 'Ctrl+F6'
   }
@@ -106,7 +111,7 @@ function lerBuilds() {
 }
 
 // ---------- estado ao vivo ----------
-const vivo = { controle: null, lendo: false, caminho: '', area: '', nivelArea: null, areaId: '', personagem: '', classe: '', nivel: null };
+const vivo = { jogo: false, controle: null, lendo: false, caminho: '', area: '', nivelArea: null, areaId: '', personagem: '', classe: '', nivel: null };
 const log = new LogWatcher();
 log.on('status', s => { vivo.lendo = s.lendo; vivo.caminho = s.caminho; enviar(); });
 log.on('inicial', u => {
@@ -126,7 +131,7 @@ log.on('evento', e => {
 function estadoCompleto() {
   return {
     vivo, cfg: { idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle },
-    campanha: campanha.estado(), atualizacao: atual, appAtual, dadosVer, agora: Date.now()
+    campanha: campanha.estado(), atualizacao: atual, appAtual, intro, dadosVer, agora: Date.now()
   };
 }
 // a parte grande (atos, áreas, chefes, builds) só vai para as telas quando muda
@@ -136,7 +141,7 @@ function pacoteDados() {
 }
 function enviar() {
   const e = estadoCompleto();
-  for (const w of [painel, hud, mapaCentro, controleJan]) if (w && !w.isDestroyed()) w.webContents.send('estado', e);
+  for (const w of [painel, hud, mapaCentro, introJan]) if (w && !w.isDestroyed()) w.webContents.send('estado', e);
 }
 
 // ---------- janelas ----------
@@ -147,12 +152,12 @@ function criarPainel() {
   if (painel && !painel.isDestroyed()) { painel.show(); painel.focus(); return; }
   painel = new BrowserWindow({
     width: 1180, height: 760, minWidth: 900, minHeight: 600, show: false, backgroundColor: COR.fundo,
-    title: 'Mano Imp PoE2', icon: path.join(RAIZ, 'assets', 'icone.png'),
+    title: 'DropQuest', icon: path.join(RAIZ, 'assets', 'icone.png'),
     titleBarStyle: 'hidden', titleBarOverlay: { color: COR.fundo, symbolColor: COR.simbolo, height: 38 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
   painel.loadFile(path.join(__dirname, 'renderer', 'painel.html'));
-  painel.once('ready-to-show', () => { if (!PRINT) painel.show(); });
+  // o painel não abre sozinho: só pela bandeja ou Ctrl+F2 (ou se o log do jogo não for achado)
   painel.on('focus', () => { const b = lerBuilds(); if (JSON.stringify(b) !== JSON.stringify(buildsCache)) { buildsCache = b; dadosVer++; enviar(); } });
   painel.on('close', e => { if (!app.saindo) { e.preventDefault(); painel.hide(); } });
 }
@@ -161,14 +166,30 @@ function criarPainel() {
 // esquerda e direita ficam longe do minimapa e das missões do jogo; no meio, uma faixa embaixo
 // e o mapa grande no centro (janela própria, transparente, que o mouse atravessa)
 const LARG = { esquerda: 360, direita: 300 };
-let mapaCentro = null, controleJan = null, movendoPorCodigo = false;
-// janela invisível de 1 px que lê o controle mesmo com o jogo em primeiro plano
-function criarControle() {
-  controleJan = new BrowserWindow({ width: 1, height: 1, x: 0, y: 0, frame: false, transparent: true, resizable: false, skipTaskbar: true, focusable: false, hasShadow: false, show: false,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
-  controleJan.setIgnoreMouseEvents(true);
-  controleJan.loadFile(path.join(__dirname, 'renderer', 'controle.html'));
-  controleJan.once('ready-to-show', () => controleJan.showInactive());
+let mapaCentro = null, introJan = null, movendoPorCodigo = false;
+// ---------- tela de introdução: barra de leitura do log que termina com o check ----------
+const intro = { pct: 0, etapa: 'inicio', ok: false, erro: false, personagem: '', nivel: null };
+function criarIntro() {
+  introJan = new BrowserWindow({ width: 760, height: 430, frame: false, resizable: false, show: false, center: true, skipTaskbar: false,
+    backgroundColor: '#0B0807', title: 'DropQuest', icon: path.join(RAIZ, 'assets', 'icone.png'),
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
+  introJan.loadFile(path.join(__dirname, 'renderer', 'intro.html'));
+  introJan.once('ready-to-show', () => introJan.show());
+  introJan.on('closed', () => { introJan = null; });
+}
+function passoIntro(m) { Object.assign(intro, m); enviar(); }
+async function rodarIntro() {
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  const t0 = Date.now();
+  passoIntro({ etapa: 'log', pct: 12 }); await espera(500);
+  passoIntro({ pct: 38 }); await espera(450);
+  if (vivo.lendo) passoIntro({ etapa: 'personagem', pct: 64, personagem: vivo.personagem, nivel: vivo.nivel });
+  else passoIntro({ etapa: 'semlog', pct: 100, erro: true });
+  await espera(450);
+  if (!intro.erro) { passoIntro({ etapa: 'dados', pct: 86 }); await espera(450); passoIntro({ etapa: 'pronto', pct: 100, ok: true }); }
+  await espera(Math.max(900, 2800 - (Date.now() - t0)));
+  if (introJan) { introJan.webContents.send('sair'); await espera(420); if (introJan) introJan.close(); }
+  if (intro.erro) { criarPainel(); painel.webContents.executeJavaScript("window.irGuia && window.irGuia('ajustes')"); }
 }
 const ORDEM_POS = ['esquerda', 'meio', 'direita'];
 function acaoControle(a) {
@@ -205,12 +226,12 @@ function criarHud() {
     width: l.w, height: 300, x: l.x, y: l.y,
     frame: false, transparent: true, resizable: false, skipTaskbar: true, alwaysOnTop: true, focusable: false,
     hasShadow: false, show: false,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
   });
   hud.setAlwaysOnTop(true, 'screen-saver');
   hud.setVisibleOnAllWorkspaces(true);
   hud.loadFile(path.join(__dirname, 'renderer', 'hud.html'));
-  hud.once('ready-to-show', () => { if (cfg.hud.visivel && !PRINT) hud.showInactive(); aplicarTrava(); });
+  hud.once('ready-to-show', () => { aplicarVisibilidade(); aplicarTrava(); });
   // arrastar o HUD com a mão guarda o lugar; escolher uma posição nos Ajustes volta para ela
   hud.on('moved', () => { if (movendoPorCodigo) return; const [x, y] = hud.getPosition(); Object.assign(cfg.hud, { x, y, manual: true }); salvarCfg(); });
 }
@@ -226,9 +247,32 @@ function criarMapaCentro() {
   mapaCentro.setIgnoreMouseEvents(true);
   mapaCentro.loadFile(path.join(__dirname, 'renderer', 'mapa-centro.html'));
 }
+// o HUD só aparece com o Path of Exile 2 aberto (ou sempre, se o Imp desligar essa opção nos Ajustes)
+function hudLiberado() { return cfg.hud.visivel && (vivo.jogo || !cfg.hud.soJogo); }
+function aplicarVisibilidade() {
+  if (hud && !hud.isDestroyed() && !PRINT) {
+    const jogo = vivo.jogo || !cfg.hud.soJogo;
+    if (!jogo) { if (hud.isVisible()) hud.hide(); }
+    else {
+      if (!hud.isVisible()) hud.showInactive();
+      // escondido pelo atalho: fica transparente e o mouse atravessa (o controle ainda consegue mostrar de novo)
+      hud.setOpacity(cfg.hud.visivel ? 1 : 0);
+      hud.setIgnoreMouseEvents(!cfg.hud.visivel || !!cfg.hud.travado, { forward: true });
+    }
+  }
+  atualizarMapaCentro();
+}
+const { execFile } = require('child_process');
+function conferirJogo() {
+  execFile('tasklist', ['/FO', 'CSV', '/NH'], { windowsHide: true }, (err, out) => {
+    if (err) return;
+    const aberto = /"pathofexile[^"]*.exe"/i.test(out);
+    if (aberto !== vivo.jogo) { vivo.jogo = aberto; aplicarVisibilidade(); enviar(); }
+  });
+}
 function atualizarMapaCentro() {
   if (!mapaCentro || mapaCentro.isDestroyed()) return;
-  const ver = cfg.hud.visivel && cfg.hud.mapa && cfg.hud.posicao === 'meio';
+  const ver = hudLiberado() && cfg.hud.mapa && cfg.hud.posicao === 'meio';
   if (ver && !PRINT) mapaCentro.showInactive(); else mapaCentro.hide();
 }
 function escolherPosicao(p) {
@@ -236,11 +280,10 @@ function escolherPosicao(p) {
   cfg.hud.manual = false; cfg.hud.x = null; cfg.hud.y = null;
   salvarCfg(); enviar(); posicionarHud();
 }
-function aplicarTrava() { if (hud) hud.setIgnoreMouseEvents(!!cfg.hud.travado, { forward: true }); }
+function aplicarTrava() { if (hud) hud.setIgnoreMouseEvents(!cfg.hud.visivel || !!cfg.hud.travado, { forward: true }); }
 function alternarHud(v) {
   cfg.hud.visivel = v ?? !cfg.hud.visivel;
-  if (cfg.hud.visivel) hud.showInactive(); else hud.hide();
-  atualizarMapaCentro();
+  aplicarVisibilidade();
   salvarCfg(); enviar(); montarMenu();
 }
 
@@ -289,7 +332,7 @@ ipcMain.handle('idioma', (_, l) => { cfg.idioma = l === 'en' ? 'en' : 'pt'; salv
 ipcMain.handle('build', (_, id) => { cfg.buildAtiva = id; salvarCfg(); enviar(); });
 ipcMain.handle('hud', (_, mudanca) => {
   Object.assign(cfg.hud, mudanca);
-  if ('mapa' in mudanca) atualizarMapaCentro();
+  if ('mapa' in mudanca || 'soJogo' in mudanca) aplicarVisibilidade();
   if ('visivel' in mudanca) alternarHud(mudanca.visivel);
   aplicarTrava(); salvarCfg(); enviar(); montarMenu();
 });
@@ -328,13 +371,15 @@ app.whenReady().then(async () => {
   campanha = new Campanha(dados.campanha, cfg.progresso);
   if (!cfg.logPath || !fs.existsSync(cfg.logPath)) cfg.logPath = acharLog();
   criarPainel(); criarHud(); criarMapaCentro();
-  if (!PRINT) criarControle();
+  if (!PRINT) criarIntro();
+  conferirJogo(); setInterval(conferirJogo, 4000);
   iniciarAtualizador();
   tray = new Tray(nativeImage.createFromPath(path.join(RAIZ, 'assets', 'icone.png')).resize({ width: 16, height: 16 }));
-  tray.setToolTip('Mano Imp PoE2');
+  tray.setToolTip('DropQuest · by Mano Imp');
   tray.on('click', criarPainel);
   montarMenu(); registrarAtalhos();
   log.iniciar(cfg.logPath);
+  if (!PRINT) rodarIntro();
   salvarCfg();
   setInterval(enviar, 1000); // relógio da corrida
   const m = dados.meta, agora = Date.now();
@@ -352,6 +397,14 @@ async function tirarPrints() {
   fs.mkdirSync(PRINT, { recursive: true });
   for (const w of [painel, hud]) w.webContents.on('console-message', (_e, nivel, msg, linha) => process.stderr.write(`[tela] ${msg} (linha ${linha})\n`));
   const guia = process.env.MIP_GUIA || 'campanha';
+  if (guia === 'intro') {
+    criarIntro(); introJan.setOpacity(0.01); await espera(1800);
+    passoIntro({ etapa: 'log', pct: 38 }); await espera(900);
+    fs.writeFileSync(path.join(PRINT, 'intro-lendo.png'), (await introJan.webContents.capturePage()).toPNG());
+    passoIntro({ etapa: 'pronto', pct: 100, ok: true, personagem: vivo.personagem, nivel: vivo.nivel }); await espera(1400);
+    fs.writeFileSync(path.join(PRINT, 'intro-pronto.png'), (await introJan.webContents.capturePage()).toPNG());
+    app.saindo = true; app.quit(); return;
+  }
   // as janelas do teste ficam invisíveis (opacidade zero): nada aparece no monitor e o app fecha no fim
   for (const w of [painel, hud, mapaCentro]) w.setOpacity(0.01);
   painel.setBounds({ width: 1180, height: 760 }); painel.showInactive(); hud.showInactive();

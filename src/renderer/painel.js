@@ -176,6 +176,7 @@ function telaAjustes() {
       <div class="campo pos-campo"><div>${t('posTit')}<div class="desc">${t('posDica')}${h.manual ? ' ' + t('manual') : ''}</div></div>
         <div class="posicoes">${['esquerda', 'meio', 'direita'].map(p => `<button class="pos ${h.posicao === p && !h.manual ? 'on' : ''}" data-pos="${p}"><span class="tela ${p}"><i></i><b></b></span>${t('pos_' + p)}</button>`).join('')}</div></div>
       <div class="campo"><div>${t('mostrarHud')}<div class="desc">${t('mostrarHudDica')}</div></div>${chave('h-vis', h.visivel)}</div>
+      <div class="campo"><div>${t('soJogo')}<div class="desc">${t('soJogoDica')}</div></div>${chave('h-sojogo', h.soJogo !== false)}</div>
       <div class="campo"><div>${t('travar')}<div class="desc">${t('travarDica')}</div></div>${chave('h-trava', h.travado)}</div>
       <div class="campo"><div>${t('hudBuild')}<div class="desc">${t('hudBuildDica')}</div></div>${chave('h-modo', h.modo === 'build')}</div>
       <div class="campo"><div>${t('mapaHud')}<div class="desc">${esc(at.layout || 'Ctrl+F5')}</div></div>${chave('h-mapa', h.mapa)}</div>
@@ -217,6 +218,7 @@ function ligar() {
   on('#achar', () => window.imp.acharLog());
   on('#escolher', () => window.imp.escolherLog());
   on('#h-vis', () => window.imp.hud({ visivel: !E.cfg.hud.visivel }));
+  on('#h-sojogo', () => window.imp.hud({ soJogo: !(E.cfg.hud.soJogo !== false) }));
   on('#h-trava', () => window.imp.hud({ travado: !E.cfg.hud.travado }));
   on('#h-modo', () => window.imp.hud({ modo: E.cfg.hud.modo === 'build' ? 'campanha' : 'build' }));
   on('.mini-mapa', el => { const z = $('#zoom'); z.querySelector('img').src = el.src; z.hidden = false; });

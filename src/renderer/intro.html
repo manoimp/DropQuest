@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'">
+<title>DropQuest</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* Tela de introdução do DropQuest no sistema Review (Identidade 2027): fundo Fundo, riscos -60°,
+   rótulo com losango, título com a palavra-chave em bloco vermelho chapado e texto Tinta, traço 180x7. */
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;-webkit-app-region:drag;user-select:none}
+.cena{position:relative;height:100%;display:grid;grid-template-columns:300px 1fr;align-items:center;padding:0 56px 62px 36px}
+.riscos{position:absolute;right:-40px;top:-30px;width:46%;height:60%;opacity:.12;
+  background:repeating-linear-gradient(-60deg,var(--vermelho) 0 3px,transparent 3px 18px);
+  -webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 30%,transparent 100%)}
+.riscos.b{left:-60px;right:auto;top:auto;bottom:-40px;width:36%;height:44%;opacity:.07}
+.simbolo{position:relative;justify-self:center;height:268px;filter:drop-shadow(0 0 26px rgba(255,0,55,.28));opacity:0;transform:scale(.86)}
+.texto{position:relative}
+.rot{display:flex;align-items:center;gap:12px;font-weight:700;font-size:13px;letter-spacing:.26em;color:var(--vermelho);opacity:0;transform:translateX(-14px)}
+.rot .los{width:11px;height:11px}
+.rot span{color:var(--gelo);opacity:.7}
+.tit{font-family:var(--titulo);font-size:112px;line-height:.92;color:var(--gelo);margin-top:14px;white-space:nowrap;opacity:0;transform:translateY(16px)}
+.tit b{font-weight:400;display:inline-block;background:var(--vermelho);color:var(--tinta);padding:.06em .12em 0;margin-left:.04em}
+.traco{width:0;height:7px;background:var(--vermelho);margin-top:22px}
+.sub{margin-top:14px;font-size:14px;color:var(--texto2);opacity:0}
+/* barra de leitura do log */
+.carga{position:absolute;left:36px;right:56px;bottom:30px;opacity:0}
+.linha{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--texto2);margin-bottom:8px}
+.linha .msg b{color:var(--gelo)}
+.pista{height:4px;background:var(--linha);overflow:hidden}
+.pista i{display:block;height:100%;width:0;background:var(--vermelho);transition:width .45s var(--ease)}
+.check{width:20px;height:20px;display:grid;place-items:center;border:2px solid var(--linha2);transition:all .3s var(--ease);flex:none}
+.check svg{width:12px;height:12px;stroke:var(--tinta);stroke-width:3;fill:none;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .35s .1s var(--ease)}
+.ok .check{background:var(--vermelho);border-color:var(--vermelho)}
+.ok .check svg{stroke-dashoffset:0}
+.erro .check{border-color:var(--vermelho)}
+.erro .pista i{background:var(--texto3)}
+/* entrada: símbolo, rótulo, título, traço, subtítulo e barra em cascata */
+.vai .simbolo{animation:surge .7s var(--ease) .05s forwards}
+.vai .rot{animation:desliza .5s var(--ease) .35s forwards}
+.vai .tit{animation:sobe .55s var(--ease) .45s forwards}
+.vai .traco{animation:estica .5s var(--ease) .7s forwards}
+.vai .sub{animation:aparece .5s var(--ease) .8s forwards}
+.vai .carga{animation:aparece .4s var(--ease) .9s forwards}
+@keyframes surge{to{opacity:1;transform:none}}
+@keyframes desliza{to{opacity:1;transform:none}}
+@keyframes sobe{to{opacity:1;transform:none}}
+@keyframes estica{to{width:180px}}
+@keyframes aparece{to{opacity:1}}
+.sai{animation:some .38s var(--ease) forwards}
+@keyframes some{to{opacity:0;transform:scale(.985)}}
+</style>
+</head>
+<body>
+<div class="cena" id="cena">
+  <div class="riscos"></div><div class="riscos b"></div>
+  <img class="simbolo" src="../../assets/simbolo-membros.png" alt="">
+  <div class="texto">
+    <div class="rot"><i class="los"></i>BY MANO IMP <span>· PATH OF EXILE 2</span></div>
+    <div class="tit">DROP<b>QUEST</b></div>
+    <div class="traco"></div>
+    <div class="sub" id="sub"></div>
+  </div>
+  <div class="carga" id="carga">
+    <div class="linha"><span class="msg" id="msg"></span><span class="check"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9.2 10 3"/></svg></span></div>
+    <div class="pista"><i id="barra"></i></div>
+  </div>
+</div>
+<script src="i18n.js"></script>
+<script src="intro.js"></script>
+</body>
+</html>
