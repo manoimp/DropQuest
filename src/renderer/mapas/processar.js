@@ -265,15 +265,16 @@
     // contorno do piso (sem os nomes e seletinhos)
     const s1 = soma(piso0, W, H, 2, 2), piso = new Uint8Array(N);
     for (let i = 0; i < N; i++) piso[i] = s1[i] >= 13 ? 1 : 0;
-    const s2 = soma(piso, W, H, 2, 2), borda = new Uint8Array(N);
-    for (let i = 0; i < N; i++) borda[i] = piso[i] && s2[i] < 25 && !bloq[i] ? 1 : 0;
+    // neon fino (aprovado): linha de 1 px na borda do piso
+    const s2 = soma(piso, W, H, 1, 1), borda = new Uint8Array(N);
+    for (let i = 0; i < N; i++) borda[i] = piso[i] && s2[i] < 9 && !bloq[i] ? 1 : 0;
     const cl = document.createElement('canvas'); cl.width = W; cl.height = H;
     const xl = cl.getContext('2d'), dl = xl.createImageData(W, H), q = dl.data;
     for (let i = 0; i < N; i++) if (borda[i]) { q[i * 4] = 255; q[i * 4 + 1] = 0; q[i * 4 + 2] = 55; q[i * 4 + 3] = 255; }
     xl.putImageData(dl, 0, 0);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d');
-    x.filter = 'blur(6px)'; x.globalAlpha = 0.9; x.drawImage(cl, 0, 0); x.drawImage(cl, 0, 0);
+    x.filter = 'blur(2.5px)'; x.globalAlpha = 0.5; x.drawImage(cl, 0, 0);   // brilho leve e curto
     x.filter = 'none'; x.globalAlpha = 1; x.drawImage(cl, 0, 0);
     const fim = x.getImageData(0, 0, W, H), f = fim.data;
     for (let i = 0; i < N; i++) {

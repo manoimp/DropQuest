@@ -120,12 +120,12 @@ function carregarDados() {
   for (const [nome, a] of Object.entries(dados.areas)) dados.porId[a.id] = nome;
   buildsCache = lerBuilds(); dadosVer++;
   // mapas neon: a versão mais nova que já está pronta (a anterior continua valendo enquanto a nova é feita)
-  dados.contorno = [CONTORNO, 'contorno-v2', 'contorno-v1'].find(v => fs.existsSync(path.join(PASTA_DADOS(), 'mapas', v, 'pronto'))) || '';
+  dados.contorno = [CONTORNO, 'contorno-v3', 'contorno-v2', 'contorno-v1'].find(v => fs.existsSync(path.join(PASTA_DADOS(), 'mapas', v, 'pronto'))) || '';
   carregarNomes();
 }
 // mapas no estilo "só contorno" (linha neon, fundo transparente): feitos a partir dos mapas já processados,
 // uma vez só, numa pasta própria. Enquanto não terminam, o app mostra os mapas normais.
-const CONTORNO = 'contorno-v3';      // v3: base sem os nomes; os nomes viram blocos por cima, desenhados pela janela
+const CONTORNO = 'contorno-v4';      // v4: neon fino e sutil; base sem os nomes (os nomes viram blocos por cima)
 let fazendoContorno = false;
 async function prepararContornos() {
   if (fazendoContorno || PRINT && !process.env.MIP_CONTORNO) return;
@@ -201,14 +201,14 @@ async function prepararContornos() {
     fs.writeFileSync(path.join(pc, 'pronto'), String(Date.now()));
     fs.rmSync(tmp, { recursive: true, force: true });
     fecharTrabalhador();
-    for (const velho of ['contorno-v1', 'contorno-v2']) fs.rmSync(path.join(pm, velho), { recursive: true, force: true });   // só agora: a nova está pronta
-    carregarNomes(); dados.contorno = CONTORNO; dadosVer++; enviar();
+    for (const velho of ['contorno-v1', 'contorno-v2', 'contorno-v3']) fs.rmSync(path.join(pm, velho), { recursive: true, force: true });   // só agora: a nova está pronta
+    dados.contorno = CONTORNO; carregarNomes(); dadosVer++; enviar();
   } catch (e) { process.stderr.write('contorno: ' + e.message + String.fromCharCode(10)); if (String(e.message).includes('jogo aberto')) pesadaPendente = true; }
   fazendoContorno = false;
 }
 // nomes (blocos) de cada mapa, para as janelas desenharem por cima
 function carregarNomes() {
-  try { dados.nomesMapas = JSON.parse(fs.readFileSync(path.join(PASTA_DADOS(), 'mapas', CONTORNO, 'nomes.json'), 'utf8')); } catch { dados.nomesMapas = {}; }
+  try { dados.nomesMapas = JSON.parse(fs.readFileSync(path.join(PASTA_DADOS(), 'mapas', dados.contorno || CONTORNO, 'nomes.json'), 'utf8')); } catch { dados.nomesMapas = {}; }
 }
 const atual = { rodando: false, etapa: '', feito: 0, total: 0, nome: '', erro: '' };
 async function rodarAtualizacao(poe2db) {
@@ -294,7 +294,7 @@ function estadoCompleto() {
 // a parte grande (atos, áreas, chefes, builds) só vai para as telas quando muda
 function pacoteDados() {
   const c = dados.campanha;
-  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, contorno: dados.contorno ? 'mapas/' + dados.contorno + '/' : '', nomesMapas: dados.contorno === CONTORNO ? dados.nomesMapas : {}, meta: dados.meta, builds: buildsCache, pastaBuilds: PASTA_BUILDS() };
+  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, contorno: dados.contorno ? 'mapas/' + dados.contorno + '/' : '', nomesMapas: dados.contorno === CONTORNO || dados.contorno === 'contorno-v3' ? dados.nomesMapas : {}, meta: dados.meta, builds: buildsCache, pastaBuilds: PASTA_BUILDS() };
 }
 // quest importante concluída (passiva, espírito, resistência, vida, mana): vira um sinal no HUD e no menu
 const PREMIO_IMPORTANTE = /passiva|passive skill point|esp[ií]rito|spirit|resist|vida m[aá]xima|maximum life|mana m[aá]xima|maximum mana/i;
