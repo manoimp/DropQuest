@@ -1,0 +1,66 @@
+// HUD por cima do jogo: o passo atual da campanha ou as gemas da build para o nível do personagem.
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tempo = ms => {
+  if (ms == null || ms < 0) return '—';
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0');
+};
+const caixa = document.getElementById('hud');
+let chaveAnt = '';
+window.medir = () => window.imp.hudAltura(Math.ceil(caixa.getBoundingClientRect().height) + 14);
+
+function campanha(E) {
+  const c = E.campanha, p = c.atual, a = E.atos[c.ato], tt = c.temposAto[a.id];
+  return `<div class="topo"><span class="los"></span>${esc(rotA(a))} · ${c.passo + 1}/${c.total}<span class="t" id="t">${tt ? tempo((tt.fim || E.agora) - tt.ini) : ''}</span></div>
+    <div class="area">${esc(nomeP(p))}</div>
+    ${E.cfg.hud.mapa && E.cfg.hud.posicao !== 'meio' && mapaP(p, E) ? '' : etapasP(p).length ? `<ol class="et">${etapasP(p).slice(0, 6).map(x => `<li>${marcar(x)}</li>`).join('')}</ol>` : `<div class="txt">${esc(textoP(p))}</div>`}
+    ${p.chefe ? p.chefe.split(' · ').map(n => { const ch = (E.chefes || {})[n]; return `<div class="mini chefe">${t('chefe')} · <b>${esc(n)}</b>${ch && ch.fraco.length ? ` ${ch.fraco.map(k => `<span class="fraca">${esc(t('fracoA') + ' ' + el(k))}</span>`).join(' ')}` : ''}${ch && ch.forte.length ? ` · ${t('forteEm').toLowerCase()} ${ch.forte.map(k => esc(el(k))).join(', ')}` : ''}</div>`; }).join('') : ''}
+    ${premioP(p) ? `<div class="mini premio">${esc(premioP(p))}</div>` : ''}
+    ${E.cfg.hud.mapa && E.cfg.hud.posicao !== 'meio' && mapaP(p, E) ? `<img class="mapa ${mapaP(p, E).pronto ? '' : 'neutro'}" src="${esc(mapaP(p, E).src)}" alt="">` : ''}
+    ${c.proximo ? `<div class="dep">${t('depois')} · ${esc(nomeP(c.proximo))}</div>` : ''}`;
+}
+
+// posição Meio: uma faixa só, embaixo da tela (o mapa vai para a janela do centro)
+function faixa(E) {
+  const c = E.campanha, p = c.atual, a = E.atos[c.ato], tt = c.temposAto[a.id];
+  const et = etapasP(p).slice(0, 2).map(x => marcar(x)).join(' <span class="sep">›</span> ') || esc(textoP(p));
+  const ch = p.chefe ? p.chefe.split(' · ')[0] : '', info = ch && (E.chefes || {})[ch];
+  return `<div class="faixa"><span class="los"></span><span class="fn">${esc(nomeP(p))}</span><span class="sep">·</span><span class="fe">${et}</span>
+    ${ch ? `<span class="sep">·</span><b>${esc(ch)}</b>${info && info.fraco.length ? ` <span class="fraca">${esc(t('fracoA') + ' ' + el(info.fraco[0]))}</span>` : ''}` : ''}
+    <span class="sep">·</span><span class="ft" id="t">${c.passo + 1}/${c.total}${tt ? ' · ' + tempo((tt.fim || E.agora) - tt.ini) : ''}</span></div>`;
+}
+
+function build(E) {
+  const b = E.builds.find(x => x.id === E.cfg.buildAtiva) || E.builds[0];
+  if (!b) return `<div class="topo"><span class="los"></span>Build</div><div class="txt">${t('hudEscolha')}</div>`;
+  const nv = E.vivo.nivel || 1;
+  const f = (b.fases || []).find(f => nv >= f.de && nv <= f.ate) || (b.fases || [])[0];
+  return `<div class="topo"><span class="los"></span>${esc((window.L === 'en' && b.nome_en) || b.nome)}<span class="t">${t('nv')} ${E.vivo.nivel ?? '?'}</span></div>
+    ${f ? `<div class="mini" style="color:var(--texto3)">${t('faixa', f.de, f.ate)} · ${esc((window.L === 'en' && f.titulo_en) || f.titulo || '')}</div>
+    ${(f.gemas || []).map(g => `<div class="g"><div class="h"><span class="los" style="width:6px;height:6px"></span>${esc(g.habilidade)}</div>
+      <div class="s">${(g.suportes || []).map(s => esc(s.nome)).join(' · ')}</div></div>`).join('')}` : ''}`;
+}
+
+function desenhar(E) {
+  window.L = E.cfg.idioma || 'pt';
+  caixa.style.setProperty('--op', E.cfg.hud.opacidade);
+  const modo = E.cfg.hud.modo;
+  const chave = JSON.stringify([E.ver, E.cfg.hud.posicao, window.L, modo, E.campanha.ato, E.campanha.passo, E.cfg.buildAtiva, E.vivo.nivel, E.cfg.hud.opacidade, E.cfg.hud.mapa]);
+  if (chave !== chaveAnt) {
+    chaveAnt = chave;
+    const meio = E.cfg.hud.posicao === 'meio' && modo !== 'build';
+    caixa.classList.toggle('em-faixa', meio);
+    caixa.innerHTML = modo === 'build' ? build(E) : meio ? faixa(E) : campanha(E);
+    caixa.classList.remove('troca'); void caixa.offsetWidth; caixa.classList.add('troca');
+    caixa.querySelectorAll('img').forEach(i => { i.onload = window.medir; });
+    window.medir();
+  } else {
+    const rel = document.getElementById('t'), a = E.atos[E.campanha.ato], tt = E.campanha.temposAto[a.id];
+    if (rel && tt) rel.textContent = rel.classList.contains('ft') ? `${E.campanha.passo + 1}/${E.campanha.total} · ${tempo((tt.fim || E.agora) - tt.ini)}` : tempo((tt.fim || E.agora) - tt.ini);
+  }
+}
+
+let D = null;
+async function receber(e) { if (!D || D.ver !== e.dadosVer) D = await window.imp.dados(); desenhar({ ...e, ...D }); }
+window.imp.aoMudar(receber);
+window.imp.estado().then(receber);

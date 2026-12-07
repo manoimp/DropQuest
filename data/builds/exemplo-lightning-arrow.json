@@ -1,0 +1,58 @@
+{
+  "id": "exemplo-lightning-arrow",
+  "exemplo": true,
+  "nome": "Lightning Arrow (exemplo)",
+  "classe": "A definir",
+  "ascendencia": "",
+  "resumo": "Build de exemplo para mostrar o formato. Os suportes vêm do layout de build já aprovado no canal; troque pelas builds reais dos vídeos.",
+  "video": {
+    "titulo": "",
+    "url": ""
+  },
+  "fonte": "Nomes: POE2WAY 0.5.5g · números: poe2db.tw",
+  "fases": [
+    {
+      "de": 1,
+      "ate": 100,
+      "titulo": "Setup principal",
+      "gemas": [
+        {
+          "habilidade": "Lightning Arrow",
+          "suportes": [
+            {
+              "nome": "Lightning Penetration",
+              "desc": "Ignora 30% da resist. elétrica",
+              "desc_en": "Ignores 30% of Lightning Resistance"
+            },
+            {
+              "nome": "Lightning Mastery",
+              "desc": "+1 nível da habilidade",
+              "desc_en": "+1 skill level"
+            },
+            {
+              "nome": "Multishot II",
+              "desc": "+2 projéteis, −25% de dano",
+              "desc_en": "+2 projectiles, 25% less damage"
+            },
+            {
+              "nome": "Rapid Attacks II",
+              "desc": "Ataques 25% mais rápidos",
+              "desc_en": "25% faster attacks"
+            },
+            {
+              "nome": "Shock Conduction",
+              "desc": "Eletrifica quem está perto",
+              "desc_en": "Shocks nearby enemies"
+            }
+          ],
+          "nota": ""
+        }
+      ],
+      "passivas": "",
+      "dicas": [],
+      "titulo_en": "Main setup"
+    }
+  ],
+  "nome_en": "Lightning Arrow (example)",
+  "resumo_en": "Example build to show the format. The supports come from the build layout already approved on the channel; replace it with the real builds from the videos."
+}

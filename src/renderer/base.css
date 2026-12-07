@@ -1,0 +1,45 @@
+﻿/* Mano Imp PoE2 · paleta de software da Identidade 2027 do canal.
+   As 6 cores do canal (Vermelho #FF0037, Tinta #050403, Fundo #0B0807, Painel #191312, Gelo #F2F2F2, Apoio #BDB6B0)
+   e 3 tons tirados delas. Sem preto nem branco puros no que se lê: texto é o Gelo suave (#E8E3E0).
+   O vermelho só marca o que importa (onde você está, a fraqueza do chefe, o botão principal).
+   Nada de outras cores, degradê ou brilho. Títulos em League Gothic, texto em Poppins. */
+@font-face{font-family:"League Gothic";src:url(../../assets/fontes/LeagueGothic.ttf)}
+@font-face{font-family:Poppins;src:url(../../assets/fontes/Poppins-Regular.ttf);font-weight:400}
+@font-face{font-family:Poppins;src:url(../../assets/fontes/Poppins-SemiBold.ttf);font-weight:500 600}
+@font-face{font-family:Poppins;src:url(../../assets/fontes/Poppins-Bold.ttf);font-weight:700}
+:root{
+  --vermelho:#FF0037; --tinta:#050403; --gelo:#F2F2F2;
+  --bg:#0B0807; --sup:#191312; --sup2:#221A18; --linha:#2E2523; --linha2:#3D322F;
+  --texto:#E8E3E0; --texto2:#BDB6B0; --texto3:#8A817D;
+  --acento:#FF0037; --acento-suave:rgba(255,0,55,.08);
+  --ouro:#F2F2F2; --ok:#BDB6B0; --aviso:#FF0037;
+  --raio:4px; --ease:cubic-bezier(.2,.8,.2,1);
+  --titulo:"League Gothic","Arial Narrow",sans-serif;
+  font-family:Poppins,"Segoe UI",system-ui,sans-serif;
+  font-size:13.5px; line-height:1.55; color:var(--texto);
+  -webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:rgba(255,0,55,.25)}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-thumb{background:var(--linha);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--linha2);background-clip:padding-box;border:3px solid transparent}
+.los{display:inline-block;width:8px;height:8px;background:var(--acento);transform:rotate(45deg);flex:none}
+.rot{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--texto3)}
+.en{color:var(--texto3);font-size:12px}
+.premio{color:var(--gelo);font-weight:600}
+.chefe{color:var(--texto2)}
+/* marcas do guia: sem cor, só peso e tom */
+.m-red{color:var(--gelo);font-weight:600}
+.m-green{color:var(--gelo);font-weight:600}
+.m-purple{color:var(--texto);font-style:italic}
+.m-blue{color:var(--texto2)}
+.m-yellow{color:var(--gelo);font-weight:600}
+/* elementos: só o nome; a fraqueza ganha a etiqueta vermelha (.fraca) */
+.el{white-space:nowrap}
+.fraca{display:inline-block;border:2px solid var(--vermelho);color:var(--gelo);font-weight:600;font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;padding:0 6px;line-height:1.6;white-space:nowrap}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.entra{animation:entra .28s var(--ease) both}
+@media (prefers-reduced-motion:reduce){.entra{animation:none}}

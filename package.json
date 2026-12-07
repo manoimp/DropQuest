@@ -1,0 +1,73 @@
+{
+  "name": "guia-poe2-mano-imp",
+  "productName": "Mano Imp PoE2",
+  "version": "0.1.0",
+  "description": "Guia de campanha e builds do canal Mano Imp para Path of Exile 2: HUD por cima do jogo, mapas das áreas, chefes e monstros, com dados do POE2WAY e do poe2db.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "check": "node scripts/check.js",
+    "dist": "electron-builder --win --publish never",
+    "release": "electron-builder --win --publish always"
+  },
+  "author": "Mano Imp",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/manoimp/guia-poe2-mano-imp.git"
+  },
+  "homepage": "https://github.com/manoimp/guia-poe2-mano-imp",
+  "build": {
+    "appId": "br.manoimp.guiapoe2",
+    "productName": "Mano Imp PoE2",
+    "copyright": "Mano Imp",
+    "files": [
+      "src/**/*",
+      "data/**/*",
+      "assets/**/*",
+      "package.json",
+      "LICENSE",
+      "NOTICE.md"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icone.png",
+      "artifactName": "Mano-Imp-PoE2-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Mano Imp PoE2"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "manoimp",
+        "repo": "guia-poe2-mano-imp",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

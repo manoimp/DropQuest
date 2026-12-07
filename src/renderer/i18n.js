@@ -1,0 +1,94 @@
+// Textos das telas em PT-BR e EN. O idioma fica salvo nos ajustes (cfg.idioma).
+window.L = 'pt';
+const TEXTOS = {
+  pt: {
+    navCampanha: 'Campanha', navBuilds: 'Builds do canal', navAjustes: 'Ajustes',
+    lendo: 'Lendo o log do jogo', esperando: 'Esperando o jogo', nivel: 'nível',
+    semLog: 'Log do jogo não encontrado', semLogDica: 'Abra Ajustes para escolher o Client.txt',
+    campSub: 'O passo avança sozinho quando você entra na próxima área.', liga: 'Liga',
+    areaAgora: 'Área agora', personagem: 'Personagem', tempoAto: 'Tempo do ato', corrida: 'Corrida',
+    passoDe: (a, b) => `passo ${a} de ${b}`, chefe: 'Chefe', premio: 'Prêmio', depois: 'Depois',
+    voltar: 'Voltar', avancar: 'Avançar passo', dicaPasso: 'Clique num passo da lista para marcar onde você está.',
+    buildsSub: k => `As gemas da build aparecem no HUD conforme o nível do personagem (<kbd>${k}</kbd> troca o HUD entre campanha e build).`,
+    semBuild: 'Nenhuma build ainda.', exemplo: 'exemplo', noHud: 'NO HUD', estaNoHud: 'Está no HUD', usarNoHud: 'Usar no HUD',
+    verVideo: 'Ver o vídeo', pastaBuilds: 'Abrir pasta de builds', faixa: (a, b) => `Nível ${a}–${b}`, passivas: 'Passivas',
+    logJogo: 'Log do jogo', naoEncontrado: 'Não encontrado', logSeguro: 'O app só lê este arquivo. Não mexe no jogo nem na memória dele.',
+    procurar: 'Procurar sozinho', escolher: 'Escolher arquivo',
+    hudTitulo: 'HUD por cima do jogo', mostrarHud: 'Mostrar HUD', mostrarHudDica: 'Use o jogo em janela ou tela cheia sem bordas.',
+    travar: 'Travar HUD', travarDica: 'Travado, o mouse passa através dele. Destravado, dá para arrastar.',
+    hudBuild: 'Mostrar build no HUD', hudBuildDica: 'Desligado, o HUD mostra a campanha.', opacidade: 'Opacidade do fundo',
+    atalhos: 'Atalhos', aHud: 'Mostrar ou esconder o HUD', aPainel: 'Abrir ou esconder este painel', aAvancar: 'Avançar um passo',
+    aVoltar: 'Voltar um passo', aModo: 'HUD: campanha ou build',
+    zerarTit: 'Corrida', zerarRot: 'Começar do zero', zerarDica: 'Volta ao Ato 1 e zera os tempos.', zerar: 'Zerar corrida',
+    zerarConf: 'Zerar a corrida e voltar ao Ato 1?', fonte: 'Campanha', ggg: 'Path of Exile é marca da Grinding Gear Games; este app não é afiliado à GGG.',
+    idioma: 'Idioma', hudEscolha: 'Escolha uma build no painel.', nv: 'Nv'
+  },
+  en: {
+    navCampanha: 'Campaign', navBuilds: 'Channel builds', navAjustes: 'Settings',
+    lendo: 'Reading the game log', esperando: 'Waiting for the game', nivel: 'level',
+    semLog: 'Game log not found', semLogDica: 'Open Settings to pick Client.txt',
+    campSub: 'The step moves on by itself when you enter the next area.', liga: 'League',
+    areaAgora: 'Current area', personagem: 'Character', tempoAto: 'Act time', corrida: 'Run',
+    passoDe: (a, b) => `step ${a} of ${b}`, chefe: 'Boss', premio: 'Reward', depois: 'Next',
+    voltar: 'Back', avancar: 'Next step', dicaPasso: 'Click a step in the list to mark where you are.',
+    buildsSub: k => `The build's gems show on the HUD for your character level (<kbd>${k}</kbd> switches the HUD between campaign and build).`,
+    semBuild: 'No builds yet.', exemplo: 'example', noHud: 'ON HUD', estaNoHud: 'On the HUD', usarNoHud: 'Use on HUD',
+    verVideo: 'Watch the video', pastaBuilds: 'Open builds folder', faixa: (a, b) => `Level ${a}–${b}`, passivas: 'Passives',
+    logJogo: 'Game log', naoEncontrado: 'Not found', logSeguro: 'The app only reads this file. It never touches the game or its memory.',
+    procurar: 'Find it for me', escolher: 'Choose file',
+    hudTitulo: 'HUD over the game', mostrarHud: 'Show HUD', mostrarHudDica: 'Play in windowed or borderless fullscreen.',
+    travar: 'Lock HUD', travarDica: 'Locked, the mouse goes through it. Unlocked, you can drag it.',
+    hudBuild: 'Show build on HUD', hudBuildDica: 'Off, the HUD shows the campaign.', opacidade: 'Background opacity',
+    atalhos: 'Shortcuts', aHud: 'Show or hide the HUD', aPainel: 'Open or hide this panel', aAvancar: 'Next step',
+    aVoltar: 'Previous step', aModo: 'HUD: campaign or build',
+    zerarTit: 'Run', zerarRot: 'Start over', zerarDica: 'Goes back to Act 1 and resets the timers.', zerar: 'Reset run',
+    zerarConf: 'Reset the run and go back to Act 1?', fonte: 'Campaign', ggg: 'Path of Exile is a trademark of Grinding Gear Games; this app is not affiliated with GGG.',
+    idioma: 'Language', hudEscolha: 'Pick a build in the panel.', nv: 'Lv'
+  }
+};
+Object.assign(TEXTOS.pt, {
+  appBtn: 'Atualizar', appVersao: v => `Versão ${v}`, appSem: 'Você está na versão mais nova.', appVerif: 'Procurando atualização…', appDisp: v => `Nova versão ${v} disponível.`, appBaixando: p => `Baixando… ${p}%`, appInst: 'Instalando e reabrindo…', appErro: 'Não deu para baixar. Tente de novo.', appDev: 'Modo de desenvolvimento: sem atualização.', appAviso: v => `Tem atualização: versão ${v}. Clique em Atualizar, no menu ao lado.`,
+  cTit: 'Controle', cUsar: 'Usar o controle', cUsarDica: 'O app só lê os botões; nada é enviado ao jogo. Funciona com o jogo em primeiro plano.', cConectado: 'Controle conectado', cNenhum: 'Nenhum controle encontrado', cNenhumDica: 'Ligue o controle e aperte qualquer botão.', cAuto: 'Automático', cSegure: 'Segure', cAvancar: 'Avançar um passo', cVoltar: 'Voltar um passo', cMapa: 'Ligar ou desligar o mapa', cHud: 'Mostrar ou esconder o HUD', cPosProx: 'Próxima posição do HUD', cPosAnt: 'Posição anterior do HUD', cModo: 'Campanha ou build no HUD', cDica: 'Os botões valem pela posição: o de baixo, o da direita, etc. Teste aqui: os botões apertados acendem em branco no desenho.',
+  posTit: 'Posição do HUD', posDica: 'Esquerda e direita ficam longe do minimapa e das missões do jogo. No meio: uma faixa embaixo e o mapa grande no centro.', pos_esquerda: 'Esquerda', pos_meio: 'Meio', pos_direita: 'Direita', aPosicao: 'Trocar a posição do HUD', manual: 'Você arrastou o HUD; escolha uma posição para voltar ao lugar padrão.',
+  mapa: 'Mapa da área', etapa_mapas: 'Mapas das áreas', icEntrada: 'Entrada', icMarco: 'Marco', icSaida: 'Saída', aLayout: 'Mapa da área no HUD', mapaHud: 'Mostrar o mapa da área no HUD', mapaDica: 'Clique para ampliar. Mapa: POE2WAY.', semMapa: 'Sem mapa para esta área.',
+  dicas: 'Dicas', fracoA: 'Fraco a', forteEm: 'Forte contra', dano: 'Dano', monstros: 'Monstros da área', nivelArea: 'nível da área',
+  resiste: 'resiste', fraco: 'fraco', semRes: 'sem resistência', unico: 'único',
+  el: { fogo: 'Fogo', gelo: 'Gelo', raio: 'Raio', caos: 'Caos', fisico: 'Físico' },
+  dadosTit: 'Dados do jogo', ultima: 'Última atualização', nunca: 'Ainda não atualizado: usando os dados que vêm com o app.',
+  atualizarBtn: 'Atualizar dados', atualizando: 'Atualizando…', autoAtual: 'Atualizar sozinho',
+  autoAtualDica: 'Confere ao abrir o app: POE2WAY uma vez por dia, poe2db uma vez por semana.',
+  fontesDados: 'Fontes: POE2WAY (passos, prêmios e dicas) e poe2db (áreas, monstros e chefes).',
+  etapa_poe2way: 'Lendo o guia dos atos no POE2WAY', etapa_areas: 'Áreas e monstros no poe2db', etapa_chefes: 'Chefes no poe2db',
+  pronto: 'Dados atualizados.', erroAtual: 'Não deu para atualizar. Os dados antigos continuam valendo.', falhas: n => `${n} páginas não vieram; o resto foi atualizado.`
+});
+Object.assign(TEXTOS.en, {
+  appBtn: 'Update', appVersao: v => `Version ${v}`, appSem: 'You have the latest version.', appVerif: 'Checking for updates…', appDisp: v => `New version ${v} available.`, appBaixando: p => `Downloading… ${p}%`, appInst: 'Installing and reopening…', appErro: 'Download failed. Try again.', appDev: 'Development mode: no updates.', appAviso: v => `Update available: version ${v}. Click Update in the side menu.`,
+  cTit: 'Controller', cUsar: 'Use the controller', cUsarDica: 'The app only reads the buttons; nothing is sent to the game. Works with the game in front.', cConectado: 'Controller connected', cNenhum: 'No controller found', cNenhumDica: 'Turn the controller on and press any button.', cAuto: 'Automatic', cSegure: 'Hold', cAvancar: 'Next step', cVoltar: 'Previous step', cMapa: 'Turn the map on or off', cHud: 'Show or hide the HUD', cPosProx: 'Next HUD position', cPosAnt: 'Previous HUD position', cModo: 'Campaign or build on the HUD', cDica: 'Buttons count by position: the bottom one, the right one, etc. Test it here: pressed buttons light up white in the drawing.',
+  posTit: 'HUD position', posDica: 'Left and right stay away from the game minimap and quests. Middle: a strip at the bottom and the big map in the center.', pos_esquerda: 'Left', pos_meio: 'Middle', pos_direita: 'Right', aPosicao: 'Change HUD position', manual: 'You dragged the HUD; pick a position to put it back in place.',
+  mapa: 'Area map', etapa_mapas: 'Area maps', icEntrada: 'Entrance', icMarco: 'Waypoint', icSaida: 'Exit', aLayout: 'Area map on HUD', mapaHud: 'Show the area map on the HUD', mapaDica: 'Click to enlarge. Map: POE2WAY.', semMapa: 'No map for this area.',
+  dicas: 'Tips', fracoA: 'Weak to', forteEm: 'Strong against', dano: 'Damage', monstros: 'Monsters in the area', nivelArea: 'area level',
+  resiste: 'resists', fraco: 'weak', semRes: 'no resistances', unico: 'unique',
+  el: { fogo: 'Fire', gelo: 'Cold', raio: 'Lightning', caos: 'Chaos', fisico: 'Physical' },
+  dadosTit: 'Game data', ultima: 'Last update', nunca: 'Not updated yet: using the data bundled with the app.',
+  atualizarBtn: 'Update data', atualizando: 'Updating…', autoAtual: 'Update by itself',
+  autoAtualDica: 'Checks when the app opens: POE2WAY once a day, poe2db once a week.',
+  fontesDados: 'Sources: POE2WAY (steps, rewards and tips) and poe2db (areas, monsters and bosses).',
+  etapa_poe2way: 'Reading the act guide on POE2WAY', etapa_areas: 'Areas and monsters on poe2db', etapa_chefes: 'Bosses on poe2db',
+  pronto: 'Data updated.', erroAtual: 'Could not update. The old data is still in use.', falhas: n => `${n} pages did not come; the rest was updated.`
+});
+window.el = k => (TEXTOS[window.L] || TEXTOS.pt).el[k] || k;
+// marcas do POE2WAY: {@red.X} / {#id.X} chefe, {@green.X} prêmio, {@purple.X} item, {@blue.X} caminho, {@yellow.X} próxima área
+window.marcar = s => String(s ?? '')
+  .replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+  .replace(/\{([@#])([\w-]+)\.([^}]*)\}/g, (_, t, cor, txt) => `<span class="m-${t === '#' ? 'red' : cor}">${txt}</span>`);
+// endereço do mapa: o processado pelo app (ícones do canal) ou, se ainda não houver, o original em tons neutros
+window.mapaP = (p, E) => p.mapa && E.pastaDadosUrl ? { src: E.pastaDadosUrl + '/' + p.mapa, pronto: true } : (p.layouts || [])[0] ? { src: p.layouts[0], pronto: false } : null;
+window.etapasP = p => window.L === 'en' ? (p.etapas_en || []) : (p.etapas || []);
+window.notasP = p => window.L === 'en' ? (p.notas_en || []) : (p.notas || []);
+window.t = (k, ...a) => { const v = (TEXTOS[window.L] || TEXTOS.pt)[k]; return typeof v === 'function' ? v(...a) : v ?? k; };
+window.nomeP = p => window.L === 'en' ? p.en : p.pt;
+window.outroP = p => { const o = window.L === 'en' ? p.pt : p.en; return o !== window.nomeP(p) ? o : ''; };
+window.textoP = p => window.L === 'en' ? (p.texto_en || p.texto) : p.texto;
+window.premioP = p => window.L === 'en' ? (p.premio_en ?? p.premio) : p.premio;
+window.rotA = a => window.L === 'en' ? (a.rotulo_en || a.rotulo) : a.rotulo;
+window.descS = s => window.L === 'en' ? (s.desc_en || s.desc) : s.desc;

@@ -1,0 +1,98 @@
+// Lê o Client.txt do Path of Exile 2 por cima, sem tocar no jogo: só os bytes novos do arquivo de log.
+const fs = require('fs');
+const path = require('path');
+const { EventEmitter } = require('events');
+
+const CANDIDATOS = [
+  'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt',
+  'C:\\Program Files\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt',
+  'C:\\Program Files (x86)\\Grinding Gear Games\\Path of Exile 2\\logs\\Client.txt',
+  'C:\\Program Files\\Grinding Gear Games\\Path of Exile 2\\logs\\Client.txt',
+  'C:\\Program Files\\Epic Games\\PathOfExile2\\logs\\Client.txt'
+];
+for (const d of 'DEFGH') {
+  CANDIDATOS.push(`${d}:\\SteamLibrary\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt`);
+  CANDIDATOS.push(`${d}:\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt`);
+  CANDIDATOS.push(`${d}:\\Path of Exile 2\\logs\\Client.txt`);
+}
+
+function acharLog() {
+  return CANDIDATOS.find(p => { try { return fs.statSync(p).isFile(); } catch { return false; } }) || '';
+}
+
+// Linhas que interessam (exemplos reais do log):
+// 2026/06/13 12:18:41 ... [INFO Client 3688] [SCENE] Set Source [Red Queen's Chambers Hideout]
+// 2026/06/13 12:18:40 ... [DEBUG Client 3688] Generating level 65 area "HideoutArenaIncursion" with seed 1
+// 2026/06/13 12:00:00 ... : Fulano (Mercenary) is now level 12
+const RE_HORA = /^(\d{4})\/(\d\d)\/(\d\d) (\d\d):(\d\d):(\d\d)/;
+const RE_CENA = /\[SCENE\] Set Source \[(.+?)\]\s*$/;
+const RE_GERA = /Generating level (\d+) area "([^"]+)"/;
+const RE_NIVEL = /\] : (.+?) \(([^)]+)\) is now level (\d+)/;
+const RE_ENTROU = /\] : You have entered (.+?)\.\s*$/;
+
+function horaDaLinha(l) {
+  const m = RE_HORA.exec(l);
+  if (!m) return Date.now();
+  return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime();
+}
+
+function lerLinha(l) {
+  let m;
+  if ((m = RE_CENA.exec(l))) {
+    const nome = m[1].trim();
+    if (!nome || nome === '(unknown)' || nome === '(null)') return null;
+    return { tipo: 'area', nome, hora: horaDaLinha(l) };
+  }
+  if ((m = RE_ENTROU.exec(l))) return { tipo: 'area', nome: m[1].trim(), hora: horaDaLinha(l) };
+  if ((m = RE_GERA.exec(l))) return { tipo: 'gerada', nivelArea: +m[1], id: m[2], hora: horaDaLinha(l) };
+  if ((m = RE_NIVEL.exec(l))) return { tipo: 'nivel', personagem: m[1], classe: m[2], nivel: +m[3], hora: horaDaLinha(l) };
+  return null;
+}
+
+class LogWatcher extends EventEmitter {
+  constructor() { super(); this.caminho = ''; this.pos = 0; this.timer = null; this.resto = ''; }
+
+  iniciar(caminho) {
+    this.parar();
+    this.caminho = caminho;
+    if (!caminho || !fs.existsSync(caminho)) { this.emit('status', { lendo: false, caminho }); return; }
+    const tam = fs.statSync(caminho).size;
+    // estado atual: últimas ~1 MB do log, sem avançar a campanha
+    const ini = Math.max(0, tam - 1024 * 1024);
+    const ultimo = { area: null, gerada: null, nivel: null };
+    for (const l of this._ler(ini, tam).split(/\r?\n/)) {
+      const e = lerLinha(l);
+      if (e) ultimo[e.tipo] = e;
+    }
+    this.emit('inicial', ultimo);
+    this.pos = tam;
+    this.timer = setInterval(() => this._tick(), 600);
+    this.emit('status', { lendo: true, caminho });
+  }
+
+  parar() { if (this.timer) clearInterval(this.timer); this.timer = null; }
+
+  _ler(de, ate) {
+    if (ate <= de) return '';
+    const fd = fs.openSync(this.caminho, 'r');
+    try {
+      const buf = Buffer.alloc(ate - de);
+      fs.readSync(fd, buf, 0, buf.length, de);
+      return buf.toString('utf8');
+    } finally { fs.closeSync(fd); }
+  }
+
+  _tick() {
+    let tam;
+    try { tam = fs.statSync(this.caminho).size; } catch { return; }
+    if (tam < this.pos) this.pos = 0; // o jogo recriou o log
+    if (tam === this.pos) return;
+    const texto = this.resto + this._ler(this.pos, tam);
+    this.pos = tam;
+    const linhas = texto.split(/\r?\n/);
+    this.resto = linhas.pop();
+    for (const l of linhas) { const e = lerLinha(l); if (e) this.emit('evento', e); }
+  }
+}
+
+module.exports = { LogWatcher, acharLog, lerLinha, CANDIDATOS };

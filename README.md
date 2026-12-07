@@ -1,0 +1,81 @@
+# Mano Imp PoE2 · Guia de campanha e builds para Path of Exile 2
+
+> 🇧🇷 Companheiro gratuito para **Path of Exile 2**, feito pelo **[Mano Imp](https://www.youtube.com/@ManoImp)**: o guia da campanha que avança sozinho, os mapas das áreas, as fraquezas dos chefes e as builds do canal, tudo num HUD discreto por cima do jogo.
+>
+> 🇺🇸 Free companion app for **Path of Exile 2** by **Mano Imp**: a campaign guide that follows you through the acts, area maps, boss weaknesses and the channel's builds, in a small overlay on top of the game. The app is in Portuguese and English.
+
+![Painel da campanha](docs/imagens/painel-campanha.png)
+
+## O que o app faz
+
+- **Campanha que anda sozinha.** Os atos 1 a 4 e os três interlúdios, passo a passo. O app lê o arquivo de log do jogo e, quando você entra na próxima área, o passo muda sozinho. Mostra o que fazer, o prêmio permanente, as dicas, o tempo do ato e o tempo total da corrida.
+- **Mapa de cada área.** O layout da área com os ícones oficiais de minimapa do jogo (marco e saída), nos tons do canal.
+- **Chefes e monstros.** Fraquezas, resistências e tipo de dano de cada chefe, e os monstros da área com o que cada um resiste.
+- **Builds do canal.** As gemas (habilidade e suportes) das builds dos vídeos, separadas por faixa de nível. O HUD mostra as gemas certas para o nível do seu personagem.
+- **HUD em três posições.** Esquerda, meio (faixa embaixo + mapa grande no centro) ou direita, longe do minimapa e das missões do jogo.
+- **Teclado e controle.** Atalhos no teclado e no controle (PS5, Xbox Series, Switch 2 Pro, 8BitDo e genéricos), com um guia desenhado dentro do app.
+- **Português e inglês.** Troca pelas bandeirinhas, no canto do painel.
+- **Sempre atualizado.** O botão **Atualizar dados** busca a campanha, os mapas, os chefes e os monstros nas fontes. O botão **Atualizar** avisa quando sai uma versão nova do app aqui no GitHub.
+
+| HUD à esquerda | HUD no meio | HUD à direita |
+|---|---|---|
+| ![Esquerda](docs/imagens/posicao-esquerda.jpg) | ![Meio](docs/imagens/posicao-meio.jpg) | ![Direita](docs/imagens/posicao-direita.jpg) |
+
+![Guia do controle](docs/imagens/controle.png)
+
+## Como instalar
+
+1. Abra a página de **[Releases](https://github.com/manoimp/guia-poe2-mano-imp/releases/latest)** e baixe `Mano-Imp-PoE2-Setup-<versão>.exe`.
+2. Rode o instalador. O Windows pode mostrar "O Windows protegeu o computador" porque o app é novo e não tem assinatura paga: clique em **Mais informações → Executar assim mesmo**.
+3. O app abre e fica na bandeja do Windows, perto do relógio. Ele acha sozinho o log do jogo na Steam (ou escolha o `Client.txt` em **Ajustes**).
+4. Jogue em **janela** ou **tela cheia sem bordas**, para o HUD aparecer por cima do jogo.
+
+Quando sair uma versão nova, o app avisa e o botão **Atualizar** (no menu ao lado) acende. Sem versão nova, ele fica travado.
+
+## Atalhos
+
+| Teclado | Controle (segure View / Create / − / Select +) | O que faz |
+|---|---|---|
+| `Ctrl+F1` | ↓ | Mostra ou esconde o HUD |
+| `Ctrl+F2` | | Abre ou esconde o painel |
+| `Ctrl+F3` / `Ctrl+Shift+F3` | → / ← | Avança / volta um passo |
+| `Ctrl+F4` | botão de cima (Y / △ / X) | HUD com a campanha ou com a build |
+| `Ctrl+F5` | ↑ | Liga ou desliga o mapa da área |
+| `Ctrl+F6` | RB / LB | Troca a posição do HUD |
+
+## Segurança
+
+O app **só lê**: o arquivo de log do jogo (`Client.txt`) e os botões do controle. Ele não lê a memória do jogo, não lê a tela, não aperta teclas e não automatiza nada no jogo. Não coleta dados de ninguém; só baixa as páginas públicas das fontes abaixo quando você atualiza os dados.
+
+## Créditos e fontes
+
+Este app foi **desenvolvido pelo Mano Imp**, usando referências da internet como base e bancos de dados públicos para alimentar o programa:
+
+- **[POE2WAY](https://www.poe2way.com)**: guia dos atos (passos, prêmios, dicas e mapas das áreas), em português e inglês.
+- **[poe2db](https://poe2db.tw)**: áreas, monstros, chefes e os ícones oficiais de minimapa do jogo.
+- **Ideias de referência:** [Exile-UI](https://github.com/Lailloken/Exile-UI) e [Guia do Exilado](https://github.com/zahduk/guia-do-exilado). Nenhum código deles foi copiado.
+
+Os dados das fontes pertencem aos seus autores; o app só os lê e mostra, sempre com crédito. Mais detalhes em [NOTICE.md](NOTICE.md).
+
+*Path of Exile e Path of Exile 2 são marcas da Grinding Gear Games. Este projeto é feito por um fã e não é afiliado, patrocinado nem aprovado pela Grinding Gear Games.*
+
+## Para quem quer mexer no código
+
+```
+npm install
+npm start          # abre o app em modo de desenvolvimento
+npm run check      # testa o leitor do log e a campanha
+npm run dist       # gera o instalador em release/
+```
+
+- `src/main.js`: janelas, bandeja, atalhos, controle e atualização do app
+- `src/logwatcher.js` e `src/campanha.js`: leitura do log e regras dos passos
+- `src/atualizador.js` e `src/renderer/mapas/`: botão Atualizar dados (POE2WAY, poe2db e mapas)
+- `src/renderer/`: painel, HUD, mapa central e guia do controle
+- `data/`: a campanha que vem junto com o app e as builds
+
+Uma versão nova é publicada sozinha: ao subir para a `main` um `package.json` com o número de versão novo, o GitHub Actions gera o instalador e cria a Release. O botão **Atualizar** dos apps instalados passa a avisar.
+
+## Licença
+
+Código sob licença **MIT** ([LICENSE](LICENSE)). Fontes, ícones do jogo e dados das fontes têm as licenças e os donos listados em [NOTICE.md](NOTICE.md).

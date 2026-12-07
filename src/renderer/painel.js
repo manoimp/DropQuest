@@ -1,0 +1,254 @@
+// Painel principal: Campanha, Builds do canal e Ajustes (PT-BR / EN pelas bandeirinhas).
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tempo = ms => {
+  if (ms == null || ms < 0) return '—';
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0');
+};
+
+let E = null, guia = 'campanha', verAto = null, verBuild = null, chaveAnt = '';
+
+window.irGuia = g => { guia = g; desenhar(true); };
+document.querySelectorAll('.nav').forEach(b => b.onclick = () => irGuia(b.dataset.guia));
+document.querySelectorAll('.bandeira').forEach(b => b.onclick = () => window.imp.idioma(b.dataset.lang));
+
+// estado muda a cada segundo; os dados grandes só são pedidos de novo quando a versão deles muda
+let D = null;
+async function receber(e, forcar) { if (!D || D.ver !== e.dadosVer) { D = await window.imp.dados(); forcar = true; } E = { ...e, ...D }; desenhar(forcar); }
+window.imp.aoMudar(e => receber(e));
+window.imp.estado().then(e => receber(e, true));
+
+function desenhar(forcar) {
+  if (!E) return;
+  window.L = E.cfg.idioma || 'pt';
+  document.documentElement.lang = window.L === 'en' ? 'en' : 'pt-BR';
+  document.querySelectorAll('.bandeira').forEach(b => { const on = b.dataset.lang === window.L; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), ajustes: t('navAjustes') };
+  document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia); b.lastChild.textContent = nomesNav[b.dataset.guia]; });
+  const st = $('#status');
+  st.className = 'status ' + (E.vivo.lendo ? 'ok' : 'falta');
+  st.innerHTML = E.vivo.lendo
+    ? `<span class="ponto"></span>${t('lendo')}<small>${esc(E.vivo.personagem ? E.vivo.personagem + ' · ' + t('nivel') + ' ' + (E.vivo.nivel ?? '?') : t('esperando'))}</small>`
+    : `<span class="ponto"></span>${t('semLog')}<small>${t('semLogDica')}</small>`;
+
+  desenharAtualizacao();
+  const c = E.campanha;
+  const chave = JSON.stringify([guia === 'ajustes' ? E.vivo.controle : 0, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
+  if (forcar || chave !== chaveAnt) {
+    chaveAnt = chave;
+    const m = $('#conteudo');
+    m.innerHTML = guia === 'campanha' ? telaCampanha() : guia === 'builds' ? telaBuilds() : telaAjustes();
+    m.firstElementChild?.classList.add('entra');
+    ligar();
+  }
+  relogios();
+}
+
+function relogios() {
+  const c = E.campanha, a = E.atos[c.ato], tt = c.temposAto[a.id];
+  const r = $('#rel-corrida'), ra = $('#rel-ato');
+  if (r) r.textContent = c.inicio ? tempo(E.agora - c.inicio) : '—';
+  if (ra) ra.textContent = tt ? tempo((tt.fim || E.agora) - tt.ini) : '—';
+}
+
+const nome2 = p => { const o = outroP(p); return esc(nomeP(p)) + (o ? ` <span class="en">${esc(o)}</span>` : ''); };
+
+// ---------------- Campanha ----------------
+function telaCampanha() {
+  const c = E.campanha;
+  const ia = verAto ?? c.ato;
+  const ato = E.atos[ia];
+  const nPassos = E.atos.reduce((n, a) => n + a.passos.length, 0);
+  const v = E.vivo;
+  const passos = ato.passos.map((p, j) => {
+    const k = `${ato.id}:${j}`, atual = ia === c.ato && j === c.passo;
+    const cls = atual ? 'atual' : c.feitos.includes(k) ? 'feito' : '';
+    const pr = premioP(p);
+    return `<li class="passo ${cls}" data-a="${ia}" data-p="${j}"><span class="marca"></span><div>
+      <div class="nome">${nome2(p)}</div>
+      <div class="txt">${esc(textoP(p))}</div>${pr ? `<div class="pr premio">${esc(pr)}</div>` : ''}</div></li>`;
+  }).join('');
+  const atual = c.atual, prox = c.proximo, prA = premioP(atual), outro = outroP(atual);
+  return `<section>
+    <h1>${t('navCampanha')}</h1><p class="sub">${t('campSub')} ${t('liga')} ${esc(String(E.versao).replace(/^\D+/, ''))}.</p>
+    <div class="agora">
+      <div><div class="rot">${t('areaAgora')}</div><div class="val peq">${esc(v.area || '—')}${v.nivelArea ? ` <span class="en">${t('nivel')} ${v.nivelArea}</span>` : ''}</div></div>
+      <div><div class="rot">${t('personagem')}</div><div class="val">${v.nivel ? t('nv') + ' ' + v.nivel : '—'}</div></div>
+      <div><div class="rot">${t('tempoAto')}</div><div class="val" id="rel-ato">—</div></div>
+      <div><div class="rot">${t('corrida')} · ${Math.round(c.feitos.length / nPassos * 100)}%</div><div class="val" id="rel-corrida">—</div></div>
+    </div>
+    <div class="atos">${E.atos.map((a, i) => `<button class="ato ${i === ia ? 'ver' : ''} ${i === c.ato ? 'aqui' : ''} ${i < c.ato ? 'completo' : ''}" data-ato="${i}">${esc(rotA(a))}</button>`).join('')}</div>
+    <div class="grade">
+      <ol class="passos">${passos}</ol>
+      <aside class="foco cartao">
+        <div class="rot"><span class="los" style="width:6px;height:6px;margin-right:8px"></span>${esc(rotA(E.atos[c.ato]))} · ${t('passoDe', c.passo + 1, c.total)}</div>
+        <div class="area">${esc(nomeP(atual))}</div>${outro ? `<div class="en">${esc(outro)}</div>` : ''}
+        ${etapasP(atual).length ? `<ol class="etapas">${etapasP(atual).map(x => `<li>${marcar(x)}</li>`).join('')}</ol>` : `<p class="txt">${esc(textoP(atual))}</p>`}
+        ${prA ? `<dl><dt>${t('premio')}</dt><dd class="premio">${esc(prA)}</dd></dl>` : ''}
+        ${mapaP(atual, E) ? `<div class="bloco"><div class="rot">${t('mapa')}</div><img class="mini-mapa ${mapaP(atual, E).pronto ? '' : 'neutro'}" src="${esc(mapaP(atual, E).src)}" alt="${esc(atual.en)}" loading="lazy"><div class="legenda">${[['Waypoint', t('icMarco')], ['Entrance', t('icSaida')]].map(([k, n]) => `<span><img class="ic" src="../../assets/icones-jogo/${k}.webp" alt="">${n}</span>`).join('')}<span><b class="ic-x">✕</b>${t('icEntrada')}</span></div><div class="desc">${t('mapaDica')}</div></div>` : ''}
+        ${fichaChefes(atual)}
+        ${fichaArea(atual)}
+        ${notasP(atual).length ? `<div class="bloco"><div class="rot">${t('dicas')}</div><ul class="notas">${notasP(atual).map(x => `<li>${marcar(x)}</li>`).join('')}</ul></div>` : ''}
+        ${prox ? `<div class="depois"><span class="rot">${t('depois')}</span><br>${esc(nomeP(prox))}</div>` : ''}
+        <div class="linha-btn"><button class="btn" id="voltar">${t('voltar')}</button><button class="btn prim" id="avancar">${t('avancar')}</button></div>
+        <p class="dica">${t('dicaPasso')}</p>
+      </aside>
+    </div></section>`;
+}
+
+// ficha dos chefes do passo (poe2db): fraquezas, resistências e tipo de dano
+const lista = ks => ks.map(k => `<span class="el">${esc(el(k))}</span>`).join(', ');
+const fracas = ks => ks.map(k => `<span class="fraca">${esc(el(k))}</span>`).join(' ');
+function fichaChefes(p) {
+  if (!p.chefe) return '';
+  const nomes = p.chefe.split(' · ');
+  return `<div class="bloco"><div class="rot">${t('chefe')}</div>${nomes.map(n => {
+    const c = (E.chefes || {})[n];
+    return `<div class="chefe-f"><div class="cn">${esc(n)}</div>${c ? `<div class="ci">
+      ${c.fraco.length ? `<span><em>${t('fracoA')}</em> ${fracas(c.fraco)}</span>` : ''}
+      ${c.forte.length ? `<span><em>${t('forteEm')}</em> ${lista(c.forte)}</span>` : ''}
+      ${c.dano.length ? `<span><em>${t('dano')}</em> ${lista(c.dano)}</span>` : ''}</div>` : ''}</div>`;
+  }).join('')}</div>`;
+}
+// monstros da área (poe2db): o que cada um resiste ou não
+function resumoRes(r) {
+  const fortes = Object.keys(r).filter(k => r[k] >= 25), fracos = Object.keys(r).filter(k => r[k] < 0);
+  if (!fortes.length && !fracos.length) return `<span class="en">${t('semRes')}</span>`;
+  return [fortes.length ? `<span><em>${t('resiste')}</em> ${lista(fortes)}</span>` : '', fracos.length ? `<span><em>${t('fraco')}</em> ${lista(fracos)}</span>` : ''].join(' ');
+}
+function fichaArea(p) {
+  const a = (E.areas || {})[p.en];
+  if (!a || !a.monstros.length) return '';
+  const chefes = new Set((p.chefe || '').split(' · '));
+  const ms = a.monstros.filter(m => !chefes.has(m.nome));
+  if (!ms.length) return '';
+  return `<details class="bloco mons"><summary><span class="rot">${t('monstros')} · ${ms.length}</span><span class="en">${t('nivelArea')} ${a.nivel ?? '?'}</span></summary>
+    ${ms.map(m => `<div class="mon"><span>${esc(m.nome)}${m.unico ? ` <span class="en">· ${t('unico')}</span>` : ''}</span><span class="mr">${resumoRes(m.res)}</span></div>`).join('')}</details>`;
+}
+
+// ---------------- Builds ----------------
+function telaBuilds() {
+  const bs = E.builds, en = window.L === 'en';
+  const b = bs.find(x => x.id === verBuild) || bs.find(x => x.id === E.cfg.buildAtiva) || bs[0];
+  const lista = bs.map(x => `<button class="item-b ${b && x.id === b.id ? 'ver' : ''}" data-build="${esc(x.id)}">
+      <div>${esc((en && x.nome_en) || x.nome)}</div><div class="cl">${esc([x.classe, x.ascendencia].filter(Boolean).join(' · '))}</div>
+      ${x.id === E.cfg.buildAtiva ? `<div class="hud">${t('noHud')}</div>` : ''}</button>`).join('');
+  let det = `<p class="sub">${t('semBuild')}</p>`;
+  if (b) {
+    const resumo = (en && b.resumo_en) || b.resumo;
+    det = b.erro ? `<p class="sub">${esc(b.erro)}</p>` : `
+      <div class="cartao"><h2>${esc((en && b.nome_en) || b.nome)}${b.exemplo ? `<span class="selo">${t('exemplo')}</span>` : ''}</h2>
+        <p class="sub">${esc([b.classe, b.ascendencia].filter(Boolean).join(' · '))}</p>
+        ${resumo ? `<p style="margin-top:10px">${esc(resumo)}</p>` : ''}
+        <div class="linha-btn" style="margin-top:14px">
+          <button class="btn ${b.id === E.cfg.buildAtiva ? '' : 'prim'}" data-usar="${esc(b.id)}">${b.id === E.cfg.buildAtiva ? t('estaNoHud') : t('usarNoHud')}</button>
+          ${b.video?.url ? `<button class="btn leve" data-link="${esc(b.video.url)}">${t('verVideo')}</button>` : ''}
+        </div></div>
+      ${(b.fases || []).map(f => `<div class="fase"><div class="rot">${t('faixa', f.de, f.ate)} · ${esc((en && f.titulo_en) || f.titulo || '')}</div>
+        ${(f.gemas || []).map(g => `<div class="grupo"><div class="hab"><span class="los"></span>${esc(g.habilidade)}</div>
+          <div class="sups">${(g.suportes || []).map(s => `<div class="sup"><b>${esc(s.nome)}</b><span>${esc(descS(s) || '')}</span></div>`).join('')}</div>
+          ${g.nota ? `<p class="dica">${esc((en && g.nota_en) || g.nota)}</p>` : ''}</div>`).join('')}
+        ${f.passivas ? `<p class="sub"><b>${t('passivas')}:</b> ${esc((en && f.passivas_en) || f.passivas)}</p>` : ''}
+        ${((en && f.dicas_en) || f.dicas || []).map(d => `<p class="sub">· ${esc(d)}</p>`).join('')}</div>`).join('')}
+      ${b.fonte ? `<p class="dica">${esc(b.fonte)}</p>` : ''}`;
+  }
+  return `<section><h1>${t('navBuilds')}</h1>
+    <p class="sub">${t('buildsSub', esc(E.cfg.atalhos.modo))}</p>
+    <div class="builds"><div class="lista-b">${lista}
+      <button class="btn leve" id="pasta-builds" style="margin-top:8px">${t('pastaBuilds')}</button></div>
+      <div>${det}</div></div></section>`;
+}
+
+// ---------------- Ajustes ----------------
+function telaAjustes() {
+  const h = E.cfg.hud, at = E.cfg.atalhos;
+  const chave = (id, on) => `<button class="chave ${on ? 'on' : ''}" id="${id}" aria-pressed="${on}"></button>`;
+  const nomes = { posicao: t('aPosicao'), layout: t('aLayout'), hud: t('aHud'), painel: t('aPainel'), avancar: t('aAvancar'), voltar: t('aVoltar'), modo: t('aModo') };
+  const fonte = window.L === 'en' ? (E.fonteEn || E.fonte) : E.fonte;
+  return `<section><h1>${t('navAjustes')}</h1>
+    <div class="secao cartao"><h2>${t('logJogo')}</h2>
+      <div class="campo"><div><div class="cam">${esc(E.cfg.logPath || t('naoEncontrado'))}</div>
+        <div class="desc">${t('logSeguro')}</div></div>
+        <div class="linha-btn"><button class="btn" id="achar">${t('procurar')}</button><button class="btn" id="escolher">${t('escolher')}</button></div></div></div>
+    ${secaoDados()}
+    <div class="secao cartao"><h2>${t('hudTitulo')}</h2>
+      <div class="campo pos-campo"><div>${t('posTit')}<div class="desc">${t('posDica')}${h.manual ? ' ' + t('manual') : ''}</div></div>
+        <div class="posicoes">${['esquerda', 'meio', 'direita'].map(p => `<button class="pos ${h.posicao === p && !h.manual ? 'on' : ''}" data-pos="${p}"><span class="tela ${p}"><i></i><b></b></span>${t('pos_' + p)}</button>`).join('')}</div></div>
+      <div class="campo"><div>${t('mostrarHud')}<div class="desc">${t('mostrarHudDica')}</div></div>${chave('h-vis', h.visivel)}</div>
+      <div class="campo"><div>${t('travar')}<div class="desc">${t('travarDica')}</div></div>${chave('h-trava', h.travado)}</div>
+      <div class="campo"><div>${t('hudBuild')}<div class="desc">${t('hudBuildDica')}</div></div>${chave('h-modo', h.modo === 'build')}</div>
+      <div class="campo"><div>${t('mapaHud')}<div class="desc">${esc(at.layout || 'Ctrl+F5')}</div></div>${chave('h-mapa', h.mapa)}</div>
+      <div class="campo"><div>${t('opacidade')}</div><input type="range" id="h-op" min="0.5" max="1" step="0.02" value="${h.opacidade}"></div></div>
+    ${window.guiaControle(E, t, esc)}
+    <div class="secao cartao"><h2>${t('atalhos')}</h2>
+      ${Object.entries(nomes).map(([k, n]) => `<div class="campo"><div>${n}</div><kbd>${esc(at[k])}</kbd></div>`).join('')}</div>
+    <div class="secao cartao"><h2>${t('zerarTit')}</h2>
+      <div class="campo"><div>${t('zerarRot')}<div class="desc">${t('zerarDica')}</div></div><button class="btn" id="zerar">${t('zerar')}</button></div></div>
+    <p class="dica">${t('fonte')}: ${esc(fonte)}. ${t('ggg')}</p>
+  </section>`;
+}
+
+function secaoDados() {
+  const u = E.atualizacao, m = E.meta;
+  const quando = m ? new Date(m.quando).toLocaleString(window.L === 'en' ? 'en-US' : 'pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+  const pct = u.total ? Math.round(u.feito / u.total * 100) : 0;
+  let st = '';
+  if (u.rodando) st = `<div class="prog"><div class="pb"><i style="width:${pct}%"></i></div><div class="desc">${t('etapa_' + u.etapa) || ''}${u.nome ? ' · ' + esc(u.nome) : ''} · ${u.feito}/${u.total}</div></div>`;
+  else if (u.etapa === 'erro') st = `<div class="desc aviso">${t('erroAtual')} <span class="en">(${esc(u.erro)})</span></div>`;
+  else if (u.etapa === 'pronto') st = `<div class="desc ok">${t('pronto')}${m && m.erros && m.erros.length ? ' ' + t('falhas', m.erros.length) : ''}</div>`;
+  return `<div class="secao cartao"><h2>${t('dadosTit')}</h2>
+    <div class="campo"><div><div>${m ? `${t('ultima')}: ${quando}` : t('nunca')}</div><div class="desc">${t('fontesDados')}</div>${st}</div>
+      <button class="btn prim" id="atualizar" ${u.rodando ? 'disabled' : ''}>${u.rodando ? t('atualizando') : t('atualizarBtn')}</button></div>
+    <div class="campo"><div>${t('autoAtual')}<div class="desc">${t('autoAtualDica')}</div></div><button class="chave ${E.cfg.atualizarSozinho ? 'on' : ''}" id="auto-atual"></button></div></div>`;
+}
+
+// ---------------- ações ----------------
+function ligar() {
+  const on = (sel, fn) => document.querySelectorAll(sel).forEach(el => el.onclick = () => fn(el));
+  on('.ato', el => { verAto = +el.dataset.ato === E.campanha.ato ? null : +el.dataset.ato; desenhar(true); });
+  on('.passo', el => { window.imp.ir(+el.dataset.a, +el.dataset.p); verAto = null; });
+  on('#avancar', () => { verAto = null; window.imp.avancar(); });
+  on('#voltar', () => { verAto = null; window.imp.voltar(); });
+  on('[data-build]', el => { verBuild = el.dataset.build; desenhar(true); });
+  on('[data-usar]', el => window.imp.build(el.dataset.usar));
+  on('[data-link]', el => window.imp.abrirLink(el.dataset.link));
+  on('#pasta-builds', () => window.imp.abrirPastaBuilds());
+  on('#achar', () => window.imp.acharLog());
+  on('#escolher', () => window.imp.escolherLog());
+  on('#h-vis', () => window.imp.hud({ visivel: !E.cfg.hud.visivel }));
+  on('#h-trava', () => window.imp.hud({ travado: !E.cfg.hud.travado }));
+  on('#h-modo', () => window.imp.hud({ modo: E.cfg.hud.modo === 'build' ? 'campanha' : 'build' }));
+  on('.mini-mapa', el => { const z = $('#zoom'); z.querySelector('img').src = el.src; z.hidden = false; });
+  on('[data-estilo]', el => window.imp.controleCfg({ estilo: el.dataset.estilo }));
+  on('#c-ativo', () => window.imp.controleCfg({ ativo: !(E.cfg.controle && E.cfg.controle.ativo !== false) }));
+  on('[data-pos]', el => window.imp.posicao(el.dataset.pos));
+  on('#h-mapa', () => window.imp.hud({ mapa: !E.cfg.hud.mapa }));
+  on('#atualizar', () => window.imp.atualizar());
+  on('#auto-atual', () => window.imp.atualizarSozinho(!E.cfg.atualizarSozinho));
+  on('#zerar',() => { if (confirm(t('zerarConf'))) window.imp.zerar(); });
+  const op = $('#h-op'); if (op) op.onchange = () => window.imp.hud({ opacidade: +op.value });
+}
+
+// zoom do mapa: fecha com clique ou Esc
+$('#zoom').onclick = () => { $('#zoom').hidden = true; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#zoom').hidden = true; });
+
+
+// botão Atualizar do app: travado sem versão nova; aceso (vermelho) quando o GitHub tem versão nova
+let chaveApp = '';
+function desenharAtualizacao() {
+  const a = E.appAtual || { estado: 'nada', atual: '' };
+  const k = JSON.stringify([a, window.L]);
+  if (k === chaveApp) return;
+  chaveApp = k;
+  const pode = a.estado === 'disponivel';
+  const msg = a.estado === 'disponivel' ? t('appDisp', a.versao) : a.estado === 'verificando' ? t('appVerif') : a.estado === 'baixando' ? t('appBaixando', a.pct)
+    : a.estado === 'instalando' ? t('appInst') : a.estado === 'erro' ? t('appErro') : a.estado === 'dev' ? t('appDev') : t('appSem');
+  $('#app-atual').innerHTML = `<button class="btn ${pode ? 'prim' : ''}" id="btn-app" ${pode ? '' : 'disabled'}>${t('appBtn')}</button>
+    <small class="${pode ? 'tem' : ''}">${esc(msg)}</small><small>${esc(t('appVersao', a.atual || ''))}</small>`;
+  $('#btn-app').onclick = () => window.imp.atualizarApp();
+  const av = $('#aviso-app');
+  av.hidden = !pode;
+  if (pode) av.innerHTML = `<span class="los"></span>${esc(t('appAviso', a.versao))}`;
+}

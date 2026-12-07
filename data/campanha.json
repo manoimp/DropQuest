@@ -1,0 +1,830 @@
+{
+ "versao": "Liga 0.5",
+ "fonte": "Guia dos atos do POE2WAY (poe2way.com/act-guide, pt-BR e EN), lido em 07/12/2026",
+ "cidades": [
+  "Clearfell Encampment",
+  "Ardura Caravan",
+  "Ziggurat Encampment",
+  "Kingsmarch",
+  "The Refuge",
+  "Acampamento de Clearfell",
+  "Caravana Ardura",
+  "Acampamento Zigurate"
+ ],
+ "atos": [
+  {
+   "id": "a1",
+   "rotulo": "Ato 1",
+   "curto": "1",
+   "passos": [
+    {
+     "en": "Clearfell",
+     "pt": "Clearfell",
+     "texto": "Fale com Renly na cidade, entre em Clearfell e derrote Beira da Matilha Podre; depois siga para Grelwood.",
+     "chefe": "Beira of the Rotten Pack",
+     "premio": "+10% de Resistência a Gelo",
+     "texto_en": "Speak to Renly, travel to Clearfell, defeat Beira of the Rotten Pack, then travel to The Grelwood.",
+     "premio_en": "Cold Resistance +10%"
+    },
+    {
+     "en": "The Grelwood",
+     "pt": "Grelwood",
+     "texto": "Ative o marco e siga para O Vale Vermelho.",
+     "chefe": "",
+     "premio": "Opcional: Gema de Habilidade Bruta (Nv. 2) no Sarça-espectral",
+     "texto_en": "Find and activate the waypoint, then travel to The Red Vale. Optionally kill The Brambleghast.",
+     "premio_en": "Optional: Uncut Skill Gem (Lv.2)"
+    },
+    {
+     "en": "The Red Vale",
+     "pt": "O Vale Vermelho",
+     "texto": "Ative os obeliscos, derrote O Rei da Ferrugem, use os selos rúnicos em Grelwood, fale com Una e siga para O Emaranhado Cruel.",
+     "chefe": "The Rust King",
+     "premio": "Gema de Habilidade Bruta (Nv. 2)",
+     "texto_en": "Activate all Obelisks, defeat The Rust King while collecting quest items, receive Runed Spikes from Renly, then speak to Una and go to The Grim Tangle.",
+     "premio_en": ""
+    },
+    {
+     "en": "The Grim Tangle",
+     "pt": "O Emaranhado Cruel",
+     "texto": "Fale com Una e siga para O Cemitério dos Eternos.",
+     "chefe": "",
+     "premio": "Opcional: Gema de Reforço Bruta (Nv. 1) no Druida Apodrecido",
+     "texto_en": "Speak to Una, then travel to Cemetery of the Eternals. Optionally defeat The Rotten Druid.",
+     "premio_en": "Optional: Uncut Support Gem (Lv.1)"
+    },
+    {
+     "en": "Cemetery of the Eternals",
+     "pt": "O Cemitério dos Eternos",
+     "texto": "Siga para o Mausoléu do Pretor.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Travel to Mausoleum of the Praetor.",
+     "premio_en": ""
+    },
+    {
+     "en": "Mausoleum of the Praetor",
+     "pt": "Mausoléu do Pretor",
+     "texto": "Derrote Draven, o Pretor Eterno, pegue a Peça da Chave Memorial e volte pelo marco ao Cemitério.",
+     "chefe": "Draven, the Eternal Praetor",
+     "premio": "",
+     "texto_en": "Defeat Draven, the Eternal Praetor, obtain Draven's Memorial Key Piece, then return to Cemetery of the Eternals.",
+     "premio_en": ""
+    },
+    {
+     "en": "Cemetery of the Eternals",
+     "pt": "O Cemitério dos Eternos",
+     "texto": "Siga para A Tumba da Consorte.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Travel to Tomb of the Consort.",
+     "premio_en": ""
+    },
+    {
+     "en": "Tomb of the Consort",
+     "pt": "A Tumba da Consorte",
+     "texto": "Derrote Asinia, a Consorte do Pretor, pegue a Peça da Chave Memorial e volte pelo marco ao Cemitério.",
+     "chefe": "Asinia, the Praetor's Consort",
+     "premio": "",
+     "texto_en": "Defeat Asinia, the Praetor's Consort, obtain Asinia's Memorial Key Piece, then return to Cemetery of the Eternals.",
+     "premio_en": ""
+    },
+    {
+     "en": "Cemetery of the Eternals",
+     "pt": "O Cemitério dos Eternos",
+     "texto": "Abra o Portão Memorial, derrote Lachlann do Lamento Eterno, entregue o anel a Una e siga para Campos de Caça.",
+     "chefe": "Lachlann of Endless Lament",
+     "premio": "",
+     "texto_en": "Defeat Lachlann of Endless Lament at the Memorial Gate, give Count Lachlann's Ring to Una, then travel to Hunting Grounds.",
+     "premio_en": ""
+    },
+    {
+     "en": "Hunting Grounds",
+     "pt": "Campos de Caça",
+     "texto": "Derrote O Sinorvo e siga para Freythorn.",
+     "chefe": "The Crowbell",
+     "premio": "+2 Pontos de Passiva",
+     "texto_en": "Find and defeat The Crowbell, then travel to Freythorn.",
+     "premio_en": "+2 Passive Skill Points"
+    },
+    {
+     "en": "Freythorn",
+     "pt": "Freythorn",
+     "texto": "Ative os 4 altares, derrote O Rei nas Brumas, consuma o Crânio Gema-flor, fale com Finn e use o marco para Glebas de Ogham.",
+     "chefe": "The King in the Mists",
+     "premio": "+30 de Espírito",
+     "texto_en": "Activate 4 Ritual Altars, defeat The King in the Mists, consume the Gembloom Skull, then speak to Finn.",
+     "premio_en": "Spirit +30"
+    },
+    {
+     "en": "Ogham Farmlands",
+     "pt": "Glebas de Ogham",
+     "texto": "Encontre o Alaúde de Una e siga para o Vilarejo de Ogham.",
+     "chefe": "",
+     "premio": "+2 Pontos de Passiva (entregar o alaúde a Una)",
+     "texto_en": "Find Una's Lute, then travel to Ogham Village.",
+     "premio_en": "+2 Passive Skill Points (give the lute to Una)"
+    },
+    {
+     "en": "Ogham Village",
+     "pt": "Vilarejo de Ogham",
+     "texto": "Pegue a Runa em Branco no baú do ferreiro, derrote O Carrasco, puxe a alavanca do cadafalso, fale com Leitis e siga para As Muralhas da Mansão.",
+     "chefe": "The Executioner",
+     "premio": "Runa em Branco (libera a Bancada de Reciclagem com Renly)",
+     "texto_en": "Find the Blacksmith Chest for the Blank Rune, defeat The Executioner, operate the scaffold lever, speak to Leitis, then travel to The Manor Ramparts.",
+     "premio_en": "Blank Rune (unlocks the Salvage Bench with Renly)"
+    },
+    {
+     "en": "The Manor Ramparts",
+     "pt": "As Muralhas da Mansão",
+     "texto": "Siga para a Mansão de Ogham.",
+     "chefe": "",
+     "premio": "Opcional: Gema de Reforço Bruta (Nv. 1) na corda da forca",
+     "texto_en": "Travel to Ogham Manor. Optionally interact with the rope on the gallows.",
+     "premio_en": "Optional: Uncut Support Gem (Lv.1)"
+    },
+    {
+     "en": "Ogham Manor",
+     "pt": "Mansão de Ogham",
+     "texto": "Derrote Candelário, o Ritual Vivo, e o Conde Geonor; volte à cidade e fale com o Encapuzado.",
+     "chefe": "Candlemass, the Living Rite · Count Geonor",
+     "premio": "+20 de Vida Máxima (Candelário)",
+     "texto_en": "Activate the Psalm of Madness to defeat Candlemass, the Living Rite, then defeat Count Geonor and speak to the Hooded One.",
+     "premio_en": "Maximum Life +20"
+    }
+   ],
+   "rotulo_en": "Act 1"
+  },
+  {
+   "id": "a2",
+   "rotulo": "Ato 2",
+   "curto": "2",
+   "passos": [
+    {
+     "en": "Vastiri Outskirts",
+     "pt": "Arredores de Vastiri",
+     "texto": "Siga a parede, derrote Rathbreaker, fale com Zarka, embarque na caravana e use o Mapa do Deserto para a Pedreira Mawdun.",
+     "chefe": "Rathbreaker",
+     "premio": "",
+     "texto_en": "Follow the wall to defeat Rathbreaker, speak to Zarka to board the caravan, then use the Desert Map to Mawdun Quarry.",
+     "premio_en": ""
+    },
+    {
+     "en": "Mawdun Quarry",
+     "pt": "Pedreira Mawdun",
+     "texto": "Pegue os pontos de controle e entre na Mina Mawdun.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Find the checkpoints, then find and travel to Mawdun Mine.",
+     "premio_en": ""
+    },
+    {
+     "en": "Mawdun Mine",
+     "pt": "Mina Mawdun",
+     "texto": "Derrote Rudja, a Engenheira Pavorosa, fale com Risu, volte à caravana e siga para o Estreito da Traidora.",
+     "chefe": "Rudja, the Dread Engineer",
+     "premio": "",
+     "texto_en": "Defeat Rudja, the Dread Engineer, speak to Risu, return to the caravan, then travel to Traitor's Passage.",
+     "premio_en": ""
+    },
+    {
+     "en": "Traitor's Passage",
+     "pt": "Estreito da Traidora",
+     "texto": "Entre no Selo Antigo, derrote Balbala, a Traidora, e siga para Os Portões Halani.",
+     "chefe": "Balbala, the Traitor",
+     "premio": "Barya de Balbala (missão de Ascendência)",
+     "texto_en": "Enter the Ancient Seal, defeat Balbala, the Traitor, then find and travel to The Halani Gates.",
+     "premio_en": "Balbala's Barya (Ascendancy quest)"
+    },
+    {
+     "en": "The Halani Gates",
+     "pt": "Os Portões Halani",
+     "texto": "Invoque Sekhema Asala, derrote Jamanra, o Rei Renascido, e use o Mapa do Deserto para Keth.",
+     "chefe": "Jamanra, the Risen King",
+     "premio": "",
+     "texto_en": "Summon Sekhema Asala, defeat Jamanra, the Risen King, then use the Desert Map to Keth.",
+     "premio_en": ""
+    },
+    {
+     "en": "Keth",
+     "pt": "Keth",
+     "texto": "Derrote Kabala, Rainha Constritora, pegue a Relíquia do Clã Kabala e siga para A Cidade Perdida.",
+     "chefe": "Kabala, Constrictor Queen",
+     "premio": "+2 Pontos de Passiva",
+     "texto_en": "Defeat Kabala, Constrictor Queen, hunt snakes for the Kabala Clan Relic, then travel to The Lost City.",
+     "premio_en": "+2 Passive Skill Points"
+    },
+    {
+     "en": "The Lost City",
+     "pt": "A Cidade Perdida",
+     "texto": "Siga para os Santuários Enterrados.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Find and travel to Buried Shrines.",
+     "premio_en": ""
+    },
+    {
+     "en": "Buried Shrines",
+     "pt": "Santuários Enterrados",
+     "texto": "No Coração de Keth, derrote Azarian, o Filho Esquecido, entregue A Essência da Água a Zarka e siga para o Sertão dos Mastodontes.",
+     "chefe": "Azarian, the Forsaken Son",
+     "premio": "Gema de Reforço Bruta (Nv. 2) com Zarka",
+     "texto_en": "Defeat Azarian, the Forsaken Son at the Heart of Keth, give The Essence of Water to Zarka, then travel to Mastodon Badlands.",
+     "premio_en": "Uncut Support Gem (Lv.2) from Zarka"
+    },
+    {
+     "en": "Mastodon Badlands",
+     "pt": "Sertão dos Mastodontes",
+     "texto": "Mate os lobos para pegar a Relíquia do Clã do Sol e siga para Os Fossos de Ossos.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Hunt wolves for the Sun Clan Relic, then find and travel to The Bone Pits.",
+     "premio_en": ""
+    },
+    {
+     "en": "The Bone Pits",
+     "pt": "Os Fossos de Ossos",
+     "texto": "Derrote Ekbab e Iktab, pegue as Presas de Mastodonte, fale com Zarka e siga para o Vale dos Titãs.",
+     "chefe": "Ekbab, Ancient Steed · Iktab, the Deathlord",
+     "premio": "Gema de Reforço Bruta (Nv. 2) com Zarka",
+     "texto_en": "Defeat Ekbab, Ancient Steed and Iktab, the Deathlord, obtain Mastodon Tusks, speak to Zarka and travel to Valley of the Titans.",
+     "premio_en": "Uncut Support Gem (Lv.2) from Zarka"
+    },
+    {
+     "en": "Valley of the Titans",
+     "pt": "Vale dos Titãs",
+     "texto": "Ative os 3 Selos Antigos e o marco, ponha a relíquia no Medalhão e siga para A Gruta do Titã.",
+     "chefe": "",
+     "premio": "+1 espaço de patuá e bônus de patuá à escolha",
+     "texto_en": "Activate 3 Ancient Seals and the waypoint, place the relic on the Medallion, then travel to The Titan Grotto.",
+     "premio_en": "+1 Charm Slot and a charm bonus of your choice"
+    },
+    {
+     "en": "The Titan Grotto",
+     "pt": "A Gruta do Titã",
+     "texto": "Derrote Zalmarath, o Colosso, fale com Zarka, toque A Trombeta de Vastiri e siga para Deshar.",
+     "chefe": "Zalmarath, the Colossus",
+     "premio": "Gema de Reforço Bruta (Nv. 2) com Zarka",
+     "texto_en": "Defeat Zalmarath, the Colossus, speak to Zarka, use The Horn of the Vastiri and travel to Deshar.",
+     "premio_en": "Uncut Support Gem (Lv.2) from Zarka"
+    },
+    {
+     "en": "Deshar",
+     "pt": "Deshar",
+     "texto": "Pegue a Carta de Despedida com Dekhara, entre no Caminho do Luto e mostre a carta a Shambrin na cidade.",
+     "chefe": "",
+     "premio": "+2 Pontos de Passiva (Shambrin)",
+     "texto_en": "Take the Final Letter from Fallen Dekhara, enter Path of Mourning and show the letter to Shambrin.",
+     "premio_en": "+2 Passive Skill Points (Shambrin)"
+    },
+    {
+     "en": "Path of Mourning",
+     "pt": "Caminho do Luto",
+     "texto": "Siga para As Torres de Deshar.",
+     "chefe": "",
+     "premio": "Opcional: Gema de Reforço Bruta (Nv. 2) na Urna Silenciosa",
+     "texto_en": "Find and travel to The Spires of Deshar. Optionally open the Silent Urn.",
+     "premio_en": "Optional: Uncut Support Gem (Lv.2)"
+    },
+    {
+     "en": "The Spires of Deshar",
+     "pt": "As Torres de Deshar",
+     "texto": "Fale com as Irmãs de Garukhan, derrote Tor Gul, o Profanador, e siga para o Couraçado.",
+     "chefe": "Tor Gul, the Defiler",
+     "premio": "+10% de Resistência a Raio",
+     "texto_en": "Interact with the Sisters of Garukhan, defeat Tor Gul, the Defiler, then travel to Dreadnought.",
+     "premio_en": "Lightning Resistance +10%"
+    },
+    {
+     "en": "Dreadnought",
+     "pt": "Couraçado",
+     "texto": "Derrote Jamanra, a Abominação, fale com Sekhema Asala e com o Encapuzado e siga para o Pântano das Areias.",
+     "chefe": "Jamanra, the Abomination",
+     "premio": "",
+     "texto_en": "Defeat Jamanra, the Abomination, speak to Sekhema Asala and the Hooded One to travel to Sandswept Marsh.",
+     "premio_en": ""
+    }
+   ],
+   "rotulo_en": "Act 2"
+  },
+  {
+   "id": "a3",
+   "rotulo": "Ato 3",
+   "curto": "3",
+   "passos": [
+    {
+     "en": "Sandswept Marsh",
+     "pt": "Pântano das Areias",
+     "texto": "Siga para o Acampamento Zigurate e depois para as Ruínas da Selva.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Find and travel to Ziggurat Encampment, then travel to Jungle Ruins.",
+     "premio_en": ""
+    },
+    {
+     "en": "Jungle Ruins",
+     "pt": "Ruínas da Selva",
+     "texto": "Ative o marco, derrote Punho de Prata Poderoso e siga para As Criptas Venenosas.",
+     "chefe": "Mighty Silverfist",
+     "premio": "+2 Pontos de Passiva",
+     "texto_en": "Activate the waypoint, defeat Mighty Silverfist, then travel to The Venom Crypts.",
+     "premio_en": "+2 Passive Skill Points"
+    },
+    {
+     "en": "The Venom Crypts",
+     "pt": "As Criptas Venenosas",
+     "texto": "Pegue o Veneno de Cobra no cadáver, fale com Servi e siga para as Terras Infestadas.",
+     "chefe": "",
+     "premio": "Escolha de Servi (definitiva)",
+     "texto_en": "Obtain Corpse-snake Venom, speak to Servi and make a choice, then travel to Infested Barrens.",
+     "premio_en": "Servi's choice (permanent)"
+    },
+    {
+     "en": "Infested Barrens",
+     "pt": "Terras Infestadas",
+     "texto": "Ative o marco e siga para o Pantanal Quimérico.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Activate the waypoint, then travel to Chimeral Wetlands.",
+     "premio_en": ""
+    },
+    {
+     "en": "Chimeral Wetlands",
+     "pt": "Pantanal Quimérico",
+     "texto": "Ative o marco do Templo do Caos, derrote Xyclucian, a Quimera, e siga para o Maquinário de Jiquani.",
+     "chefe": "Xyclucian, the Chimera",
+     "premio": "Ultimato Inscrito (missão de Ascendência)",
+     "texto_en": "Activate the waypoint at The Temple of Chaos, defeat Xyclucian, the Chimera, then travel to Jiquani's Machinarium.",
+     "premio_en": "Chimeral Inscribed Ultimatum (Ascendancy quest)"
+    },
+    {
+     "en": "Jiquani's Machinarium",
+     "pt": "Maquinário de Jiquani",
+     "texto": "Pegue os Núcleos d'Alma Pequenos, ative a Pedra do Altar, derrote Bocarra Negra e siga para o Santuário de Jiquani.",
+     "chefe": "Blackjaw, the Remnant",
+     "premio": "+10% de Resistência a Fogo",
+     "texto_en": "Collect Soul Cores, activate the Stone Altar, defeat Blackjaw, the Remnant, then travel to Jiquani's Sanctum.",
+     "premio_en": "Fire Resistance +10%"
+    },
+    {
+     "en": "Jiquani's Sanctum",
+     "pt": "Santuário de Jiquani",
+     "texto": "Ative os 2 geradores, derrote Zicoatl, Guardião do Núcleo, e siga para As Hidrovias de Matlan.",
+     "chefe": "Zicoatl, Warden of the Core",
+     "premio": "",
+     "texto_en": "Activate the 2 generators, defeat Zicoatl, Warden of the Core, then travel to The Matlan Waterways.",
+     "premio_en": ""
+    },
+    {
+     "en": "The Matlan Waterways",
+     "pt": "As Hidrovias de Matlan",
+     "texto": "Puxe as alavancas do canal e entre em O Charco Azak.",
+     "chefe": "",
+     "premio": "Opcional: cinto raro (cadáver profanado + Servi)",
+     "texto_en": "Activate the canal levers as you go and find the entrance to The Azak Bog.",
+     "premio_en": "Optional: Rare Belt (Desecrated Corpse + Servi)"
+    },
+    {
+     "en": "The Azak Bog",
+     "pt": "O Charco Azak",
+     "texto": "Derrote Ignagduk, a Bruxa do Pântano, puxe as últimas alavancas, fale com Alva e siga para A Cidade Submersa.",
+     "chefe": "Ignagduk, the Bog Witch",
+     "premio": "+30 de Espírito · patuá à escolha (Servi)",
+     "texto_en": "Defeat Ignagduk, the Bog Witch, activate the final lever, speak to Alva and travel to The Drowned City.",
+     "premio_en": "Spirit +30 · Charm of your choice (Servi)"
+    },
+    {
+     "en": "The Drowned City",
+     "pt": "A Cidade Submersa",
+     "texto": "Derrote o chefe do Cofre Derretido, volte à cidade e siga para o Ápice da Imundície.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Defeat the boss of The Molten Vault, return to town, then travel to Apex of Filth.",
+     "premio_en": ""
+    },
+    {
+     "en": "Apex of Filth",
+     "pt": "Ápice da Imundície",
+     "texto": "Derrote A Rainha da Imundície, pegue o Ídolo da Porta e siga para o Templo de Kopec.",
+     "chefe": "The Queen of Filth",
+     "premio": "",
+     "texto_en": "Defeat The Queen of Filth, obtain the Temple Door Idol, then travel to Temple of Kopec.",
+     "premio_en": ""
+    },
+    {
+     "en": "Temple of Kopec",
+     "pt": "Templo de Kopec",
+     "texto": "Suba as escadarias, derrote Ketzuli, Sumo Sacerdote do Sol, fale com Alva e siga para Utzaal.",
+     "chefe": "Ketzuli, High Priest of the Sun",
+     "premio": "",
+     "texto_en": "Climb the staircases, defeat Ketzuli, High Priest of the Sun, speak to Alva, then travel to Utzaal.",
+     "premio_en": ""
+    },
+    {
+     "en": "Utzaal",
+     "pt": "Utzaal",
+     "texto": "Pegue o Coração Sacrificial, derrote Víbora Napuatzi e siga para Aggorat.",
+     "chefe": "Viper Napuatzi",
+     "premio": "",
+     "texto_en": "Hunt Vaal Goliaths for the Sacrificial Heart, defeat Viper Napuatzi, then travel to Aggorat.",
+     "premio_en": ""
+    },
+    {
+     "en": "Aggorat",
+     "pt": "Aggorat",
+     "texto": "Use a Adaga Sacrificial no altar e siga para As Câmaras Sombrias.",
+     "chefe": "",
+     "premio": "+2 Pontos de Passiva (Altar Sacrificial)",
+     "texto_en": "Use the Sacrificial Dagger on the Sacrificial Altar, then travel to The Black Chambers.",
+     "premio_en": "+2 Passive Skill Points (Sacrificial Altar)"
+    },
+    {
+     "en": "The Black Chambers",
+     "pt": "As Câmaras Sombrias",
+     "texto": "Derrote Doryani, o Taumaturgo Real, fale com Doryani e Alva e siga para Kingsmarch.",
+     "chefe": "Doryani, Royal Thaumaturge",
+     "premio": "",
+     "texto_en": "Defeat Doryani, Royal Thaumaturge, speak to Doryani and Alva to travel to Kingsmarch.",
+     "premio_en": ""
+    }
+   ],
+   "rotulo_en": "Act 3"
+  },
+  {
+   "id": "a4",
+   "rotulo": "Ato 4",
+   "curto": "4",
+   "passos": [
+    {
+     "en": "Kingsmarch",
+     "pt": "Kingsmarch",
+     "texto": "Pegue a Carta de Navegação com Doryani e Alva e navegue com Makoru até a Baía Ancoreta.",
+     "chefe": "",
+     "premio": "",
+     "cidade": true,
+     "texto_en": "Get the Boat Charter from Doryani and Alva, then sail with Makoru to Kedge Bay.",
+     "premio_en": ""
+    },
+    {
+     "en": "Kedge Bay",
+     "pt": "Baía Ancoreta",
+     "texto": "Pegue a Parte de Mapa Rasgado no Baú do Cadáver, entregue a Dannig e siga para o Fim da Jornada.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Get the Ripped Map Piece from the Dead Man's Chest, give it to Dannig, then travel to Journey's End.",
+     "premio_en": ""
+    },
+    {
+     "en": "Journey's End",
+     "pt": "Fim da Jornada",
+     "texto": "Derrote o Capitão Hartlin, pegue os Espigões de Verísio com Dannig, faça o totem, fale com Tujen e navegue até a Ilha Whakapanu.",
+     "chefe": "Captain Hartlin",
+     "premio": "+2 Pontos de Passiva de Conjunto de Armas (Tujen)",
+     "texto_en": "Defeat Captain Hartlin, get Verisium Spikes from Dannig, complete the totem, speak to Tujen and sail to Whakapanu Island.",
+     "premio_en": "+2 Weapon Set Passive Skill Points (Tujen)"
+    },
+    {
+     "en": "Whakapanu Island",
+     "pt": "Ilha Whakapanu",
+     "texto": "Derrote O Grande Branco, entregue a barbatana a Kaimana, pegue a Parte de Mapa Desgastado e siga para as Cavernas Cantoras.",
+     "chefe": "The Great White One",
+     "premio": "Lição de Kaom ou de Rakiata (definitiva)",
+     "texto_en": "Defeat the Great White One for the Shark Fin, give it to Kaimana, get the Frayed Map Piece and travel to Singing Caverns.",
+     "premio_en": "Kaom's Lesson or Rakiata's Lesson (permanent)"
+    },
+    {
+     "en": "Singing Caverns",
+     "pt": "Cavernas Cantoras",
+     "texto": "Derrote Diamora, Canção da Morte, fale com Matiki e navegue até o Olho de Hinekora.",
+     "chefe": "Diamora, Song of Death",
+     "premio": "",
+     "texto_en": "Defeat Diamora, Song of Death, speak to Matiki and sail to Eye of Hinekora.",
+     "premio_en": ""
+    },
+    {
+     "en": "Eye of Hinekora",
+     "pt": "Olho de Hinekora",
+     "texto": "Faça as 3 provações, preste homenagem no Salão Silencioso e siga para o Salão dos Mortos.",
+     "chefe": "",
+     "premio": "+5% de Mana Máxima",
+     "texto_en": "Complete the 3 trials, pay respects at the Silent Hall, then travel to Halls of the Dead.",
+     "premio_en": "Maximum Mana 5% increased"
+    },
+    {
+     "en": "Halls of the Dead",
+     "pt": "Salão dos Mortos",
+     "texto": "Faça as 3 provações, derrote Yama, O Branco, entregue a Moeda de Prata a Navali e navegue até a Ilha dos Peneireiros.",
+     "chefe": "Yama The White",
+     "premio": "+2 Pontos de Passiva de Conjunto de Armas (Navali)",
+     "texto_en": "Complete 3 trials, defeat Yama The White, give the Silver Coin to Navali and sail to Shrike Island.",
+     "premio_en": "+2 Weapon Set Passive Skill Points (Navali)"
+    },
+    {
+     "en": "Shrike Island",
+     "pt": "Ilha dos Peneireiros",
+     "texto": "Pegue a Parte de Mapa Esfarrapado, derrote o Flagelo dos Céus e navegue até a Prisão Abandonada.",
+     "chefe": "Scourge of the Skies",
+     "premio": "",
+     "texto_en": "Get the Ragged Map Piece, defeat Scourge of the Skies and sail to Abandoned Prison.",
+     "premio_en": ""
+    },
+    {
+     "en": "Abandoned Prison",
+     "pt": "Prisão Abandonada",
+     "texto": "Pegue a Chave da Capela, fale com a Deusa da Justiça e siga para o Confinamento Solitário.",
+     "chefe": "",
+     "premio": "+30% de recuperação por frascos (vida ou mana)",
+     "texto_en": "Get the Chapel Key, interact with the Goddess of Justice, then travel to Solitary Confinement.",
+     "premio_en": "Flask Life or Mana Recovery 30% increased"
+    },
+    {
+     "en": "Solitary Confinement",
+     "pt": "Confinamento Solitário",
+     "texto": "Derrote O Prisioneiro (use a balista 3 vezes abaixo de 50% de vida) e navegue até a Ilha da Família.",
+     "chefe": "The Prisoner",
+     "premio": "",
+     "texto_en": "Defeat The Prisoner (use the ballista 3 times below 50% HP), then sail to Isle of Kin.",
+     "premio_en": ""
+    },
+    {
+     "en": "Isle of Kin",
+     "pt": "Ilha da Família",
+     "texto": "Pegue o Fragmento de Mapa Rasgado, entregue a Dannig e siga para as Galerias Vulcânicas.",
+     "chefe": "",
+     "premio": "Opcional: Runa Maior (A Fera Cega)",
+     "texto_en": "Get the Torn Map Piece from the Flayed Sailor, give it to Dannig, then travel to Volcanic Warrens.",
+     "premio_en": "Optional: Greater Rune (The Blind Beast)"
+    },
+    {
+     "en": "Volcanic Warrens",
+     "pt": "Galerias Vulcânicas",
+     "texto": "Derrote Krutog, o Senhor da Família, fale com O Encapuzado e navegue até Arastas.",
+     "chefe": "Krutog, Lord of Kin",
+     "premio": "",
+     "texto_en": "Defeat Krutog, Lord of Kin, speak to The Hooded One and sail to Arastas.",
+     "premio_en": ""
+    },
+    {
+     "en": "Arastas",
+     "pt": "Arastas",
+     "texto": "Fale com Lorandis, toque os 2 sinos, derrote Torvian, a Mão do Salvador, e siga para A Escavação.",
+     "chefe": "Torvian, Hand of the Saviour",
+     "premio": "",
+     "texto_en": "Speak to Missionary Lorandis, ring the 2 bells, defeat Torvian, Hand of the Saviour, then travel to The Excavation.",
+     "premio_en": ""
+    },
+    {
+     "en": "The Excavation",
+     "pt": "A Escavação",
+     "texto": "Derrote Benedictus, Arauto Primevo da Utopia, fale com O Encapuzado e com Rhodri e navegue até Ngakanu.",
+     "chefe": "Benedictus, First Herald of Utopia",
+     "premio": "",
+     "texto_en": "Defeat Benedictus, First Herald of Utopia, speak to the Hooded One and Rhodri to sail to Ngakanu.",
+     "premio_en": ""
+    },
+    {
+     "en": "Ngakanu",
+     "pt": "Ngakanu",
+     "texto": "Siga para o Coração da Tribo.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Find and travel to Heart of the Tribe.",
+     "premio_en": ""
+    },
+    {
+     "en": "Heart of the Tribe",
+     "pt": "Coração da Tribo",
+     "texto": "Derrote Tavakai, o Caudilho, e fale com O Encapuzado para ir ao Monte Kriar.",
+     "chefe": "Tavakai, the Chieftain",
+     "premio": "",
+     "texto_en": "Defeat Tavakai, the Chieftain, then speak to the Hooded One to travel to Mt Kriar.",
+     "premio_en": ""
+    }
+   ],
+   "rotulo_en": "Act 4"
+  },
+  {
+   "id": "i1",
+   "rotulo": "Interlúdio · Monte Kriar",
+   "curto": "I1",
+   "passos": [
+    {
+     "en": "Ashen Forest",
+     "pt": "Floresta das Cinzas",
+     "texto": "Siga para a Aldeia Kriar.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Find and travel to Kriar Village.",
+     "premio_en": ""
+    },
+    {
+     "en": "Kriar Village",
+     "pt": "Aldeia Kriar",
+     "texto": "Derrote Lythara, a Lança Desgarrada, e siga para a Lagoa Glacial.",
+     "chefe": "Lythara, the Wayward Spear",
+     "premio": "+40 de Espírito (Crânio Gema-crosta)",
+     "texto_en": "Defeat Lythara, the Wayward Spear, then travel to Glacial Tarn.",
+     "premio_en": "Spirit +40 (Gemcrust Skull)"
+    },
+    {
+     "en": "Glacial Tarn",
+     "pt": "Lagoa Glacial",
+     "texto": "Siga a parede direita até as Cavernas Uivantes.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Follow the right wall to Howling Caves.",
+     "premio_en": ""
+    },
+    {
+     "en": "Howling Caves",
+     "pt": "Cavernas Uivantes",
+     "texto": "Derrote O Abominável Yeti, entregue as Presas Gélidas a Hilda e volte à Lagoa Glacial.",
+     "chefe": "The Abominable Yeti",
+     "premio": "+2 Pontos de Passiva (Hilda)",
+     "texto_en": "Defeat The Abominable Yeti, give the Icy Tusks to Hilda, then return to Glacial Tarn.",
+     "premio_en": "+2 Passive Skill Points (Hilda)"
+    },
+    {
+     "en": "Glacial Tarn",
+     "pt": "Lagoa Glacial",
+     "texto": "Derrote Rakkar, a Garra Congelada, no canto superior esquerdo e siga para os Picos Kriar.",
+     "chefe": "Rakkar, the Frozen Talon",
+     "premio": "",
+     "texto_en": "Defeat Rakkar, the Frozen Talon in the upper left, then travel to Kriar Peaks.",
+     "premio_en": ""
+    },
+    {
+     "en": "Kriar Peaks",
+     "pt": "Picos Kriar",
+     "texto": "Siga o caminho até a Ravina Marcada.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Follow the path to Etched Ravine.",
+     "premio_en": ""
+    },
+    {
+     "en": "Etched Ravine",
+     "pt": "Ravina Marcada",
+     "texto": "Derrote Stormgore, o Guardião, e siga para O Cofre Cuachic.",
+     "chefe": "Stormgore, the Guardian",
+     "premio": "",
+     "texto_en": "Defeat Stormgore, the Guardian, then travel to The Cuachic Vault.",
+     "premio_en": ""
+    },
+    {
+     "en": "The Cuachic Vault",
+     "pt": "O Cofre Cuachic",
+     "texto": "Derrote Zolin e Zelina, fale com Doryani e com O Encapuzado para ir a Vastiri.",
+     "chefe": "Zolin, Blood Priest · Zelina, Blood Priestess",
+     "premio": "",
+     "texto_en": "Defeat Zolin and Zelina, speak to Doryani and the Hooded One to travel to Vastiri.",
+     "premio_en": ""
+    }
+   ],
+   "rotulo_en": "Interlude · Mt Kriar"
+  },
+  {
+   "id": "i2",
+   "rotulo": "Interlúdio · Vastiri",
+   "curto": "I2",
+   "passos": [
+    {
+     "en": "The Khari Crossing",
+     "pt": "A Travessia Khari",
+     "texto": "Saia pelo canto inferior direito, derrote Akthi e Anundr, consuma a Dádiva do Derretido, fale com Risu e siga para as Lagoas de Khatal.",
+     "chefe": "Akthi, the Final Sting · Anundr, the Sandworm",
+     "premio": "+5% de Vida Máxima · +2 Pontos de Passiva (Risu)",
+     "texto_en": "Exit to the lower right, defeat Akthi and Anundr, consume Molten One's Gift, speak to Risu, then travel to Pools of Khatal.",
+     "premio_en": "Maximum Life +5% · +2 Passive Skill Points (Risu)"
+    },
+    {
+     "en": "Pools of Khatal",
+     "pt": "Lagoas de Khatal",
+     "texto": "Siga para o Santuário Sel Khari.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Find and travel to Sel Khari Sanctuary.",
+     "premio_en": ""
+    },
+    {
+     "en": "Sel Khari Sanctuary",
+     "pt": "Santuário Sel Khari",
+     "texto": "Derrote Elzarah, o Senhor das Najas, e volte pelo portal.",
+     "chefe": "Elzarah, the Cobra Lord",
+     "premio": "",
+     "texto_en": "Defeat Elzarah, the Cobra Lord, then use a town portal.",
+     "premio_en": ""
+    },
+    {
+     "en": "The Khari Crossing",
+     "pt": "A Travessia Khari",
+     "texto": "Saia à esquerda e siga para Os Portões Galai, no canto superior esquerdo.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Exit to the left and travel to The Galai Gates in the upper left.",
+     "premio_en": ""
+    },
+    {
+     "en": "The Galai Gates",
+     "pt": "Os Portões Galai",
+     "texto": "Derrote Vornas, a Chama Malévola, e siga para Qimah.",
+     "chefe": "Vornas, the Fell Flame",
+     "premio": "",
+     "texto_en": "Defeat Vornas, the Fell Flame, then travel to Qimah.",
+     "premio_en": ""
+    },
+    {
+     "en": "Qimah",
+     "pt": "Qimah",
+     "texto": "Escolha uma bênção nos Sete Pilares, fale com Jado e siga para o Reservatório Qimah.",
+     "chefe": "",
+     "premio": "1 de 7 bênçãos (pode trocar)",
+     "texto_en": "Choose a boon at the Seven Pillars, speak to Jado, then travel to Qimah Reservoir.",
+     "premio_en": "1 of 7 boons (changeable)"
+    },
+    {
+     "en": "Qimah Reservoir",
+     "pt": "Reservatório Qimah",
+     "texto": "Derrote Azmadi, o Príncipe Faridun, toque a Grande Barya, fale com Jado e com o Encapuzado para ir a Ogham.",
+     "chefe": "Azmadi, the Faridun Prince",
+     "premio": "",
+     "texto_en": "Defeat Azmadi, the Faridun Prince, interact with the Grand Barya, speak to Jado and the Hooded One to travel to Ogham.",
+     "premio_en": ""
+    }
+   ],
+   "rotulo_en": "Interlude · Vastiri"
+  },
+  {
+   "id": "i3",
+   "rotulo": "Interlúdio · Ogham",
+   "curto": "I3",
+   "passos": [
+    {
+     "en": "Scorched Farmlands",
+     "pt": "Glebas Queimadas",
+     "texto": "Ative o Ponto de Controle Envolto em Escuridão, derrote Isolde e Heldra e siga para as Pedras de Serle.",
+     "chefe": "Isolde of the White Shroud · Heldra of the Black Pyre",
+     "premio": "",
+     "texto_en": "Activate the Darkness-Shrouded Checkpoint, defeat Isolde and Heldra, then travel to Stones of Serle.",
+     "premio_en": ""
+    },
+    {
+     "en": "Stones of Serle",
+     "pt": "Pedras de Serle",
+     "texto": "Ative os 6 Megálitos Rúnicos, derrote Siora, Lâmina das Névoas, fale com Una e volte às Glebas Queimadas.",
+     "chefe": "Siora, Blade of the Mists",
+     "premio": "",
+     "texto_en": "Activate the six Runed Megaliths, defeat Siora, Blade of the Mists, speak to Una and return to Scorched Farmlands.",
+     "premio_en": ""
+    },
+    {
+     "en": "Scorched Farmlands",
+     "pt": "Glebas Queimadas",
+     "texto": "Volte ao ponto de controle e siga para O Bosque Sable.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Return to the checkpoint, then travel to The Blackwood.",
+     "premio_en": ""
+    },
+    {
+     "en": "The Blackwood",
+     "pt": "O Bosque Sable",
+     "texto": "Siga até Holten, no lado oposto da área.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Travel to Holten at the opposite end of the map.",
+     "premio_en": ""
+    },
+    {
+     "en": "Holten",
+     "pt": "Holten",
+     "texto": "Siga para o Forte dos Lobos, no canto superior direito.",
+     "chefe": "",
+     "premio": "",
+     "texto_en": "Travel to Wolvenhold in the upper right.",
+     "premio_en": ""
+    },
+    {
+     "en": "Wolvenhold",
+     "pt": "Forte dos Lobos",
+     "texto": "Derrote Oswin, o Vigilante Pavoroso, volte a Holten e siga para a Mansão Holten.",
+     "chefe": "Oswin, the Dread Warden",
+     "premio": "+2 Pontos de Passiva",
+     "texto_en": "Defeat Oswin, the Dread Warden, return to Holten, then travel to Holten Estate.",
+     "premio_en": "+2 Passive Skill Points"
+    },
+    {
+     "en": "Holten Estate",
+     "pt": "Mansão Holten",
+     "texto": "Derrote Dama Elswyth e Thane Wulfric, fale com Renly e com o Encapuzado em Kingsmarch para concluir os atos.",
+     "chefe": "Lady Elswyth · Thane Wulfric",
+     "premio": "+2 Pontos de Passiva de Conjunto de Armas (Encapuzado)",
+     "texto_en": "Defeat Lady Elswyth and Thane Wulfric, speak to Renly and the Hooded One in Kingsmarch to finish the acts.",
+     "premio_en": "+2 Weapon Set Passive Skill Points (Hooded One)"
+    }
+   ],
+   "rotulo_en": "Interlude · Ogham"
+  }
+ ],
+ "fonte_en": "POE2WAY act guide (poe2way.com/act-guide, EN), read 2026-12-07"
+}
