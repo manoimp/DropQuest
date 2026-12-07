@@ -19,7 +19,7 @@ Pode usar o código, mas antes de publicar ou distribuir a sua versão:
 3. troque a paleta e o visual das telas por um visual seu;
 4. deixe claro que a sua versão não é a oficial e não tem ligação com o Mano Imp.
 
-A única versão oficial é a publicada em **https://github.com/manoimp/guia-poe2-mano-imp**. O próprio app mostra em *Ajustes → Sobre* se a cópia instalada é a oficial.
+A única versão oficial é a publicada em **https://github.com/manoimp/DropQuest**. O próprio app mostra em *Ajustes → Sobre* se a cópia instalada é a oficial.
 
 Dúvidas ou pedidos de uso da identidade: fale com o Mano Imp pelos canais oficiais.
 

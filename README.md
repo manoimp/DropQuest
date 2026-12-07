@@ -36,7 +36,7 @@
 
 ## Como instalar
 
-1. Abra a página de **[Releases](https://github.com/manoimp/guia-poe2-mano-imp/releases/latest)** e baixe `DropQuest-Setup-<versão>.exe`.
+1. Abra a página de **[Releases](https://github.com/manoimp/DropQuest/releases/latest)** e baixe `DropQuest-Setup-<versão>.exe`.
 2. Rode o instalador. O Windows pode mostrar "O Windows protegeu o computador" porque o app é novo e não tem assinatura paga: clique em **Mais informações → Executar assim mesmo**.
 3. O DropQuest abre com a tela de introdução e fica na bandeja do Windows, perto do relógio. Ele acha sozinho o log do jogo na Steam (ou escolha o `Client.txt` em **Ajustes**).
 4. Jogue em **janela** ou **tela cheia sem bordas**, para o HUD aparecer por cima do jogo.

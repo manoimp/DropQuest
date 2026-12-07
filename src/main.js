@@ -144,14 +144,16 @@ log.on('evento', e => {
 });
 
 // selo de versão oficial: o app instalado guarda de onde vêm as atualizações (app-update.yml)
-const REPO_OFICIAL = 'manoimp/guia-poe2-mano-imp';
+// repositório oficial (renomeado de guia-poe2-mano-imp para DropQuest; os dois nomes valem)
+const REPO_OFICIAL = 'manoimp/DropQuest';
+const REPOS_OFICIAIS = ['manoimp/dropquest', 'manoimp/guia-poe2-mano-imp'];
 function origemApp() {
   if (!app.isPackaged) return { oficial: null, repo: REPO_OFICIAL };
   try {
     const y = fs.readFileSync(path.join(process.resourcesPath, 'app-update.yml'), 'utf8');
     const campo = k => ((y.split(String.fromCharCode(10)).find(l => l.startsWith(k + ':')) || '').slice(k.length + 1).trim());
     const dono = campo('owner'), repo = campo('repo');
-    return { oficial: `${dono}/${repo}` === REPO_OFICIAL, repo: `${dono}/${repo}` };
+    return { oficial: REPOS_OFICIAIS.includes(`${dono}/${repo}`.toLowerCase()), repo: `${dono}/${repo}` };
   } catch { return { oficial: false, repo: '' }; }
 }
 const ORIGEM = { v: null };

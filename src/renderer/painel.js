@@ -301,9 +301,9 @@ function desenharSelo() {
 function secaoSobre() {
   const o = E.origem || {};
   const status = o.oficial === true ? `<span class="oficial">${ESCUDO} ${t('oficialSim')}</span>`
-    : o.oficial === false ? `<span class="nao">${t('oficialNao')} <b>github.com/manoimp/guia-poe2-mano-imp</b></span>` : `<span>${t('oficialDev')}</span>`;
+    : o.oficial === false ? `<span class="nao">${t('oficialNao')} <b>github.com/manoimp/DropQuest</b></span>` : `<span>${t('oficialDev')}</span>`;
   return `<div class="secao cartao" id="sec-sobre"><h2>${t('sobreTit')}</h2>
     <p class="sobre">${t('sobreTxt')}</p>
-    <div class="campo"><div>${status}<div class="desc">${t('repoOficial')}: github.com/manoimp/guia-poe2-mano-imp · © 2026 Mano Imp</div></div>
-      <button class="btn leve" data-link="https://github.com/manoimp/guia-poe2-mano-imp">GitHub</button></div></div>`;
+    <div class="campo"><div>${status}<div class="desc">${t('repoOficial')}: github.com/manoimp/DropQuest · © 2026 Mano Imp</div></div>
+      <button class="btn leve" data-link="https://github.com/manoimp/DropQuest">GitHub</button></div></div>`;
 }
