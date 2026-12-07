@@ -269,3 +269,10 @@ main{overflow-anchor:none}
 .mapa-c .campo .linha-btn{align-items:center}
 kbd.gravando{border-color:var(--acento);color:var(--acento);animation:pisca 1s steps(2) infinite}
 @keyframes pisca{50%{opacity:.4}}
+.auto-c{margin:12px 0;padding:14px 16px;border:2px solid var(--acento);background:var(--acento-suave)}
+.auto-pede{font-size:20px;margin:6px 0 2px;color:var(--texto)}
+.auto-pede b{font-family:var(--titulo);font-weight:400;font-size:34px;color:var(--gelo);margin-left:8px}
+.auto-barra{height:4px;background:var(--linha);margin:12px 0}
+.auto-barra i{display:block;height:100%;background:var(--acento);transition:width .3s var(--ease)}
+.aviso-c{margin:10px 0;padding:10px 12px;border-left:4px solid var(--acento);background:var(--sup2);color:var(--texto);font-size:13px}
+.ok-c{margin:10px 0;color:var(--verde);font-weight:600}

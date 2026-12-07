@@ -82,6 +82,7 @@
     if (!ent) return '—';
     const m = /^b(\d+)$/.exec(ent); if (m) { const n = NOMES_B(e)[+m[1]]; return n ? n + ' (' + t('cBotao') + ' ' + m[1] + ')' : t('cBotao') + ' ' + m[1]; }
     const a = /^a(\d+)([+-])$/.exec(ent); if (a) return t('cEixo') + ' ' + a[1] + ' ' + a[2];
+    const h = /^a(\d+)=(-?[\d.]+)$/.exec(ent); if (h) return t('cDirecional') + ' ' + h[1] + ' (' + h[2] + ')';
     return ent;
   }
   const ACOES_MAPA = [['mod', 'cModificador'], ['avancar', 'cAvancar'], ['voltar', 'cVoltar'], ['mapa', 'cMapa'], ['hud', 'cHud'], ['posProxima', 'cPosProx'], ['posAnterior', 'cPosAnt'], ['modo', 'cModo']];
@@ -89,8 +90,22 @@
     const c = E.cfg.controle || {}, mp = { ...(window.MAPA_PADRAO || {}), ...(c.mapa || {}) }, v = E.vivo.controle, cap = window.__capturando;
     const lista = v && v.lista && v.lista.length > 1 ? `<div class="campo"><div>${t('cQual')}<div class="desc">${t('cQualDica')}</div></div><div class="abas-c">${v.lista.map(p =>
       `<button class="aba-c ${(c.padId || v.id) === p.id ? 'on' : ''}" data-pad="${esc(p.id)}">${esc(p.id.split('(')[0].trim().slice(0, 28))}</button>`).join('')}</div></div>` : '';
+    // mapeamento automático: pede um botão de cada vez
+    const au = window.__auto;
+    const PASSOS = [['mod', e.mod], ['mapa', '↑'], ['hud', '↓'], ['voltar', '←'], ['avancar', '→'], ['posProxima', e.rb], ['posAnterior', e.lb], ['modo', e.cima]];
+    window.__PASSOS_AUTO = PASSOS.map(p => p[0]);
+    const nomeAcao = k => t((ACOES_MAPA.find(x => x[0] === k) || [0, 'cAvancar'])[1]);
+    const caixaAuto = au ? `<div class="auto-c"><div class="rot">${t('cAutoTit')} · ${Math.min(au.passo + 1, PASSOS.length)}/${PASSOS.length}</div>
+      <div class="auto-pede">${t('cAutoAperte')} <b>${esc(PASSOS[au.passo] ? PASSOS[au.passo][1] : '')}</b></div>
+      <div class="desc">${PASSOS[au.passo] ? nomeAcao(PASSOS[au.passo][0]) : ''}</div>
+      <div class="auto-barra"><i style="width:${au.passo / PASSOS.length * 100}%"></i></div>
+      <button class="btn" id="c-auto-cancelar">${t('cCancelar')}</button></div>` : '';
+    const aviso = v && v.padrao === false && !Object.keys(c.mapa || {}).length ? `<p class="aviso-c">${t('cForaPadrao')}</p>` : '';
+    const fim = window.__autoFim ? `<p class="ok-c">${t('cAutoPronto', e.mod)}</p>` : '';
     return `<div class="mapa-c">
       <div class="rot">${t('cSeuMapa')}</div><p class="desc">${t('cSeuMapaDica')}</p>
+      ${aviso}${caixaAuto}${fim}
+      <div class="linha-btn" style="margin:10px 0 4px"><button class="btn prim" id="c-auto" ${au || !v ? 'disabled' : ''}>${t('cAutoBtn')}</button></div>
       ${lista}
       ${ACOES_MAPA.map(([k, n]) => `<div class="campo"><div>${t(n)}${k === 'mod' ? `<div class="desc">${t('cModDica')}</div>` : ''}</div>
         <div class="linha-btn"><kbd class="${cap === k ? 'gravando' : ''}">${cap === k ? t('cAperte') : esc(rotuloEntrada(mp[k], e, t))}</kbd>

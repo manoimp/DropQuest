@@ -35,6 +35,15 @@ function desenhar(forcar) {
 
   desenharAtualizacao();
   desenharSelo();
+  // mapeamento automático: cada botão novo apertado vira a ação do passo; precisa soltar antes do próximo
+  if (window.__auto && E.vivo.controle) {
+    const au = window.__auto, atuais = E.vivo.controle.entradas || [];
+    const nova = atuais.find(x => !au.antes.has(x) && !Object.values(au.mapa).includes(x));
+    if (nova) {
+      au.mapa[window.__PASSOS_AUTO[au.passo]] = nova; au.passo++; au.antes = new Set(atuais);
+      if (au.passo >= window.__PASSOS_AUTO.length) { window.imp.controleCfg({ mapa: au.mapa }); window.__auto = null; window.__autoFim = true; }
+    } else au.antes = new Set([...au.antes].filter(x => atuais.includes(x)));
+  }
   // mapeando: a primeira entrada nova do controle vira o botão da ação
   if (window.__capturando && E.vivo.controle) {
     const nova = (E.vivo.controle.entradas || []).find(x => !window.__capAntes.has(x));
@@ -46,7 +55,7 @@ function desenhar(forcar) {
   if (navC) { let b = navC.querySelector('.sinal-nav'); if (nb && guia !== 'campanha') { if (!b) { b = document.createElement('i'); b.className = 'sinal-nav'; navC.appendChild(b); } b.textContent = nb; } else if (b) b.remove(); }
   if (nb && guia === 'campanha' && document.hasFocus()) window.imp.marcosVistos();
   const c = E.campanha;
-  const chave = JSON.stringify([window.__capturando, E.cfg.jogo, E.parciais, E.ultimaCorrida, guia === 'ajustes' ? E.vivo.controle : 0, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
+  const chave = JSON.stringify([window.__auto && window.__auto.passo, window.__autoFim, window.__capturando, E.cfg.jogo, E.parciais, E.ultimaCorrida, guia === 'ajustes' ? E.vivo.controle : 0, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id)]);
   if (forcar || chave !== chaveAnt) {
     chaveAnt = chave;
     const m = $('#conteudo');
@@ -245,6 +254,8 @@ function ligar() {
   on('#h-trava', () => window.imp.hud({ travado: !E.cfg.hud.travado }));
   on('#h-modo', () => window.imp.hud({ modo: E.cfg.hud.modo === 'build' ? 'campanha' : 'build' }));
   on('.mini-mapa', el => { const z = $('#zoom'); z.querySelector('img').src = el.src; z.hidden = false; });
+  on('#c-auto', () => { window.__autoFim = false; window.__auto = { passo: 0, mapa: {}, antes: new Set((E.vivo.controle && E.vivo.controle.entradas) || []) }; desenhar(true); });
+  on('#c-auto-cancelar', () => { window.__auto = null; desenhar(true); });
   on('[data-mapear]', el => { const k = el.dataset.mapear; window.__capturando = window.__capturando === k ? null : k; window.__capAntes = new Set((E.vivo.controle && E.vivo.controle.entradas) || []); desenhar(true); });
   on('#c-padrao', () => window.imp.controleCfg({ mapa: {} }));
   on('#c-calibrar', () => { const gp = [...navigator.getGamepads()].find(p => p && p.connected); if (gp) window.imp.controleCfg({ zero: gp.axes.map(v => Math.abs(v) < 0.5 ? Math.round(v * 100) / 100 : 0) }); });

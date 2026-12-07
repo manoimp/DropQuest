@@ -16,10 +16,22 @@ function tipoDe(id) {
   return 'generico';
 }
 
+// Controles fora do padrão (DirectInput: muitos 8BitDo, genéricos e alguns PS/Switch sem a Steam):
+// - o direcional pode vir num eixo só ("hat"), que parado fica fora de -1..1 (ex.: 1,28) e muda de valor por direção;
+// - gatilhos podem descansar em -1 e ir até +1.
+// Por isso cada controle tem o seu "repouso" medido sozinho ao conectar, e o eixo-hat vira uma entrada por direção.
+const repouso = {}, ehHat = {};
 function entradasDe(gp) {
   const e = new Set();
   gp.buttons.forEach((b, i) => { if (b.pressed || b.value > 0.5) e.add('b' + i); });
-  gp.axes.forEach((v, i) => { const x = v - (zero[i] || 0); if (x > LIMIAR) e.add('a' + i + '+'); else if (x < -LIMIAR) e.add('a' + i + '-'); });
+  const r = repouso[gp.id] || (repouso[gp.id] = gp.axes.map(v => (Math.abs(v) <= 1 ? v : 0)));
+  const hat = ehHat[gp.id] || (ehHat[gp.id] = {});
+  gp.axes.forEach((v, i) => {
+    if (Math.abs(v) > 1.05) { hat[i] = true; return; }              // direcional (hat) parado
+    if (hat[i]) { e.add('a' + i + '=' + (Math.round(v * 7) / 7).toFixed(2)); return; }   // direcional (hat) apertado
+    const x = v - (zero[i] !== undefined ? zero[i] : r[i] || 0);
+    if (x > LIMIAR) e.add('a' + i + '+'); else if (x < -LIMIAR) e.add('a' + i + '-');
+  });
   return e;
 }
 
@@ -39,7 +51,7 @@ function ler() {
     }
   }
   antes = agora;
-  enviarEstado({ lista: pads.map(p => ({ id: p.id, tipo: tipoDe(p.id) })), id: gp.id, tipo: tipoDe(gp.id), botoes: [...agora].filter(x => x[0] === 'b').map(x => +x.slice(1)), entradas: [...agora],
+  enviarEstado({ lista: pads.map(p => ({ id: p.id, tipo: tipoDe(p.id) })), id: gp.id, tipo: tipoDe(gp.id), padrao: gp.mapping === 'standard', botoes: [...agora].filter(x => x[0] === 'b').map(x => +x.slice(1)), entradas: [...agora],
     eixos: gp.axes.map(v => Math.round(v * 100) / 100) });
 }
 function enviarEstado(e) {

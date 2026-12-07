@@ -491,7 +491,7 @@ ipcMain.handle('escolherLog', async () => {
 ipcMain.handle('abrirPastaBuilds', () => { fs.mkdirSync(PASTA_BUILDS(), { recursive: true }); shell.openPath(PASTA_BUILDS()); });
 ipcMain.handle('hudAltura', (_, h) => { posicionarHud(Math.max(60, Math.min(980, Math.round(h)))); });
 ipcMain.handle('posicao', (_, p) => escolherPosicao(p));
-ipcMain.handle('controleAcao', (_, a) => acaoControle(a));
+ipcMain.handle('controleAcao', (_, a) => { if (PRINT) process.stderr.write('[acao] ' + a + '\n'); acaoControle(a); });
 ipcMain.handle('controleEstado', (_, e) => { vivo.controle = e; enviar(); });
 ipcMain.handle('speedrun', (_, m) => {
   if (m.apagarRef) cfg.speedrun.ref = null;
@@ -580,5 +580,6 @@ async function tirarPrints() {
   fs.writeFileSync(path.join(PRINT, `painel-${guia}-${cfg.idioma}.png`), (await painel.webContents.capturePage()).toPNG());
   fs.writeFileSync(path.join(PRINT, `hud-${cfg.hud.posicao}-${cfg.hud.modo}-${cfg.idioma}.png`), (await hud.webContents.capturePage()).toPNG());
   if (cfg.hud.posicao === 'meio' && cfg.hud.mapa) { mapaCentro.showInactive(); await espera(800); fs.writeFileSync(path.join(PRINT, 'mapa-centro.png'), (await mapaCentro.webContents.capturePage()).toPNG()); }
+  if (process.env.MIP_SEGURAR) await espera(+process.env.MIP_SEGURAR);   // testes por CDP: segura o app aberto (invisível)
   app.saindo = true; app.quit();
 }
