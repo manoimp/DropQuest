@@ -20,7 +20,7 @@ const TEXTOS = {
     atalhos: 'Atalhos', aHud: 'Mostrar ou esconder o HUD', aPainel: 'Abrir ou esconder este painel', aAvancar: 'Avançar um passo',
     aVoltar: 'Voltar um passo', aModo: 'HUD: campanha ou build',
     zerarTit: 'Corrida', zerarRot: 'Começar do zero', zerarDica: 'Volta ao Ato 1 e zera os tempos.', zerar: 'Zerar corrida',
-    zerarConf: 'Zerar a corrida e voltar ao Ato 1?', fonte: 'Campanha', ggg: 'Path of Exile é marca da Grinding Gear Games; este app não é afiliado à GGG.',
+    zerarConf: 'Zerar a corrida e voltar ao Ato 1?', fonte: 'Campanha', ggg: 'Path of Exile é marca da Grinding Gear Games; este app não é afiliado à GGG. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.',
     idioma: 'Idioma', hudEscolha: 'Escolha uma build no painel.', nv: 'Nv'
   },
   en: {
@@ -42,7 +42,7 @@ const TEXTOS = {
     atalhos: 'Shortcuts', aHud: 'Show or hide the HUD', aPainel: 'Open or hide this panel', aAvancar: 'Next step',
     aVoltar: 'Previous step', aModo: 'HUD: campaign or build',
     zerarTit: 'Run', zerarRot: 'Start over', zerarDica: 'Goes back to Act 1 and resets the timers.', zerar: 'Reset run',
-    zerarConf: 'Reset the run and go back to Act 1?', fonte: 'Campaign', ggg: 'Path of Exile is a trademark of Grinding Gear Games; this app is not affiliated with GGG.',
+    zerarConf: 'Reset the run and go back to Act 1?', fonte: 'Campaign', ggg: 'Path of Exile is a trademark of Grinding Gear Games. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.',
     idioma: 'Language', hudEscolha: 'Pick a build in the panel.', nv: 'Lv'
   }
 };

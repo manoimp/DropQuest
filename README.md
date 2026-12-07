@@ -72,6 +72,8 @@ Os dados das fontes pertencem aos seus autores; o app só os lê e mostra, sempr
 
 *Path of Exile e Path of Exile 2 são marcas da Grinding Gear Games. Este projeto é feito por um fã e não é afiliado, patrocinado nem aprovado pela Grinding Gear Games.*
 
+*This product isn't affiliated with or endorsed by Grinding Gear Games in any way.*
+
 ## Para quem quer mexer no código
 
 ```
