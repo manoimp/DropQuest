@@ -9,7 +9,6 @@ const { TimerMapa } = require('./timer-mapa');
 const { norm } = require('./campanha');
 const { Campanha } = require('./campanha');
 const { atualizar, lerDados } = require('./atualizador');
-const { processarMapa, fecharTrabalhador } = require('./mapas');
 const { pathToFileURL } = require('url');
 
 // ---------- atualização do próprio app (versões publicadas no GitHub) ----------
@@ -65,7 +64,6 @@ app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 const PRINT = process.env.MIP_PRINT || '';   // pasta para prints de conferência (teste)
 // no modo de prints usa dados à parte e não esbarra no app que já está aberto
 if (PRINT) { app.setPath('userData', path.join(PRINT, 'dados-teste')); app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion'); app.commandLine.appendSwitch('disable-renderer-backgrounding'); }
-else if (process.env.MIP_MAPAS) app.setPath('userData', path.join(process.env.MIP_MAPAS, 'dados-teste'));
 else {
   // o app se chamava "Mano Imp PoE2": a pasta de dados continua a mesma (config, progresso e mapas)
   app.setPath('userData', path.join(app.getPath('appData'), 'Mano Imp PoE2'));
@@ -76,24 +74,32 @@ else {
 const ARQ_CFG = () => path.join(app.getPath('userData'), 'config.json');
 const PASTA_BUILDS = () => path.join(app.getPath('userData'), 'builds');
 const PADRAO = {
-  logPath: '', idioma: 'pt', jogo: 'poe2', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, speedrun: { ativo: false, ref: null }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', modo: 'campanha', mapa: false },
-  mapaCentro: { fixo: true, opacidade: 1, x: null, y: null, w: null, h: null }, giros: {},
+  logPath: '', idioma: 'pt', jogo: 'poe2', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, speedrun: { ativo: false, ref: null }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', par: 'iniciante', tela: 'campanha' },
   buildAtiva: '', progresso: {}, atalhos: {
-    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', layout: 'Ctrl+F5', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', girar: 'Ctrl+F8', arvore: 'Ctrl+F9', corridaIniciar: 'Ctrl+F10', corridaPausar: 'Ctrl+F11', corridaParar: 'Ctrl+Shift+F10', corridaResetar: 'Ctrl+Shift+F11', mapaIniciar: 'Ctrl+Alt+F10', mapaPausar: 'Ctrl+Alt+F11', mapaParar: 'Ctrl+Alt+Shift+F10', mapaZerar: 'Ctrl+Alt+Shift+F11'
+    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', arvore: 'Ctrl+F9', corridaIniciar: 'Ctrl+F10', corridaPausar: 'Ctrl+F11', corridaParar: 'Ctrl+Shift+F10', corridaResetar: 'Ctrl+Shift+F11', mapaIniciar: 'Ctrl+Alt+F10', mapaPausar: 'Ctrl+Alt+F11', mapaParar: 'Ctrl+Alt+Shift+F10', mapaZerar: 'Ctrl+Alt+Shift+F11'
   }
 };
 let cfg = PADRAO;
 function lerCfg() {
-  try { const c = JSON.parse(fs.readFileSync(ARQ_CFG(), 'utf8')); cfg = { ...PADRAO, ...c, hud: { ...PADRAO.hud, ...c.hud }, atalhos: { ...PADRAO.atalhos, ...c.atalhos }, controle: { ...PADRAO.controle, ...c.controle }, speedrun: { ...PADRAO.speedrun, ...c.speedrun }, mapaCentro: { ...PADRAO.mapaCentro, ...c.mapaCentro } }; migrarControle();
+  try { const c = JSON.parse(fs.readFileSync(ARQ_CFG(), 'utf8')); cfg = { ...PADRAO, ...c, hud: { ...PADRAO.hud, ...c.hud }, atalhos: { ...PADRAO.atalhos, ...c.atalhos }, controle: { ...PADRAO.controle, ...c.controle }, speedrun: { ...PADRAO.speedrun, ...c.speedrun }, mapaCentro: { ...PADRAO.mapaCentro, ...c.mapaCentro } }; migrarControle(); migrarHud();
     if (!cfg.speedrun.regraRegistro) { cfg.speedrun.regraRegistro = true; if (cfg.progresso) { cfg.progresso.inicio = null; cfg.progresso.temposAto = {}; cfg.progresso.marcas = {}; } } }
   catch { cfg = JSON.parse(JSON.stringify(PADRAO)); }
 }
 // mapeamento antigo (ação -> entrada crua) vira o layout da Steam: a entrada gravada para cada ação passa
 // a ser o botão físico onde aquela ação mora no padrão. O comportamento continua igual para o usuário.
+// HUD antigo (modos campanha / build / build + timer / só timer) vira o par de telas
+function migrarHud() {
+  const h = cfg.hud; if (!h.modo) return;
+  const m = h.modo; delete h.modo;
+  if (m === 'campanha') Object.assign(h, { par: 'iniciante', tela: 'campanha' });
+  else if (m === 'build') Object.assign(h, { par: 'iniciante', tela: 'build' });
+  else if (m === 'buildtimer') Object.assign(h, { par: 'correr', tela: 'build' });
+  else if (m === 'timer') Object.assign(h, { par: 'correr', tela: 'corrida' });
+}
 function migrarControle() {
   const c = cfg.controle, m = c.mapa;
   if (!m || !Object.keys(m).length) { delete c.mapa; return; }
-  const PADRAO_SLOT = { mod: 8, avancar: 15, voltar: 14, mapa: 12, hud: 13, posAnterior: 4, posProxima: 5, modo: 3 };
+  const PADRAO_SLOT = { mod: 8, avancar: 15, voltar: 14, arvore: 12, hud: 13, posAnterior: 4, posProxima: 5, modo: 3 };
   const lay = {};
   for (const [acao, ent] of Object.entries(m)) if (ent && PADRAO_SLOT[acao] != null) lay[ent] = PADRAO_SLOT[acao];
   c.layouts = { ...(c.layouts || {}), '*': lay };
@@ -121,96 +127,6 @@ function carregarDados() {
   dados.porId = {};
   for (const [nome, a] of Object.entries(dados.areas)) dados.porId[a.id] = nome;
   buildsCache = lerBuilds(); dadosVer++;
-  // mapas neon: a versão mais nova que já está pronta (a anterior continua valendo enquanto a nova é feita)
-  dados.contorno = [CONTORNO, 'contorno-v3', 'contorno-v2', 'contorno-v1'].find(v => fs.existsSync(path.join(PASTA_DADOS(), 'mapas', v, 'pronto'))) || '';
-  carregarNomes();
-}
-// mapas no estilo "só contorno" (linha neon, fundo transparente): feitos a partir dos mapas já processados,
-// uma vez só, numa pasta própria. Enquanto não terminam, o app mostra os mapas normais.
-const CONTORNO = 'contorno-v4';      // v4: neon fino e sutil; base sem os nomes (os nomes viram blocos por cima)
-let fazendoContorno = false;
-async function prepararContornos() {
-  if (fazendoContorno || PRINT && !process.env.MIP_CONTORNO) return;
-  const pm = path.join(PASTA_DADOS(), 'mapas'), pc = path.join(pm, CONTORNO);
-  if (!fs.existsSync(pm) || fs.existsSync(path.join(pc, 'pronto'))) return;
-  fazendoContorno = true;
-  try {
-    const { prepararMapa, larguraTexto } = require('./mapas');
-    const { dicionario, acharNome, lerImagens } = require('./nomes-mapa');
-    // nomes de cada mapa lidos e revisados à mão (exatamente como estão escritos); mapa novo cai na leitura automática
-    const revisados = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'nomes-mapas.json'), 'utf8'));
-    fs.mkdirSync(pc, { recursive: true });
-    const tmp = path.join(app.getPath('temp'), 'dropquest-ocr');
-    fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
-    const nomes = {}, novos = [];
-    for (const f of fs.readdirSync(pm).filter(f => f.endsWith('.png'))) {
-      // com o jogo aberto: um mapa de cada vez, com folga entre eles (prioridade baixa no processador)
-      if (vivo.jogo) await new Promise(r => setTimeout(r, 400));
-      const k = f.replace('.png', ''), bytes = fs.readFileSync(path.join(pm, f)), rev = revisados[k];
-      if (rev) {
-        const r = await prepararMapa(bytes, rev.nomes.map(n => n.caixa));
-        fs.writeFileSync(path.join(pc, f), Buffer.from(r.base.split(',')[1], 'base64'));
-        nomes[k] = { tamanho: [r.largura, r.altura], nomes: rev.nomes };
-      } else {
-        const r = await prepararMapa(bytes);
-        r.placas.forEach((p, i) => {
-          p.arqs = {};
-          for (const v of ['preto', 'inv', 'cinza']) { p.arqs[v] = path.join(tmp, k + '-' + i + '-' + v + '.png'); fs.writeFileSync(p.arqs[v], Buffer.from(p.ocr[v].split(',')[1], 'base64')); }
-          delete p.ocr; delete p.pixel;
-        });
-        novos.push({ f, k, bytes, ...r });
-      }
-    }
-    // mapas novos: uma leitura só (OCR do Windows), corrigida pela lista de nomes da campanha
-    if (novos.length) {
-      const lidos = await lerImagens(novos.flatMap(m => m.placas.flatMap(p => Object.values(p.arqs))), tmp, path.join(__dirname, 'ocr-mapa.ps1'));
-      const lista = dicionario(dados);
-      const inicial = t => (String(t).replace(/^\W*t\s*h\s*e\b\W*/i, '').match(/[A-Za-z]/) || [''])[0].toLowerCase();
-      for (const m of novos) {
-        const achados = [];
-        for (const p of m.placas) {
-          let nome = '', nota = 0, linhas = [];
-          for (const arq of Object.values(p.arqs)) {
-            const ls = lidos[arq] || []; if (!ls.length) continue;
-            const r = acharNome(ls.map(l => l.texto).join(' '), lista);
-            if (r.nota > nota) { nota = r.nota; nome = r.nome; linhas = ls; }
-          }
-          const letrasLidas = linhas.map(l => l.texto).join('').replace(/[^A-Za-z]/g, '').length;
-          if (nota < (letrasLidas < 8 ? 0.74 : 0.63)) continue;
-          if (nota < 0.75 && inicial(linhas.map(l => l.texto).join(' ')) !== inicial(nome)) continue;
-          const palavras = nome.split(' '), nLinhas = Math.max(p.linhas || 1, linhas.length);
-          let texto = nome;
-          if (nLinhas > 1 && palavras.length > 1) {
-            const alvo = linhas.length > 1 ? (linhas[0].x1 - linhas[0].x0) / Math.max(1, linhas[1].x1 - linhas[1].x0) : 1;
-            let melhor = null;
-            for (let i = 1; i < palavras.length; i++) {
-              const a = palavras.slice(0, i).join(' '), b = palavras.slice(i).join(' ');
-              const d = Math.abs(await larguraTexto(a, 40) / await larguraTexto(b, 40) - alvo);
-              if (!melhor || d < melhor.d) melhor = { d, texto: a + '\n' + b };
-            }
-            texto = melhor.texto;
-          }
-          achados.push({ texto, caixa: [p.x0, p.y0, p.x1, p.y1], alinhar: 'e' });
-        }
-        // só os nomes confirmados são tampados; o resto fica como está no mapa
-        const r = await prepararMapa(m.bytes, achados.map(a => a.caixa));
-        fs.writeFileSync(path.join(pc, m.f), Buffer.from(r.base.split(',')[1], 'base64'));
-        nomes[m.k] = { tamanho: [r.largura, r.altura], nomes: achados, automatico: true };
-        if (PRINT) process.stderr.write('[novo] ' + m.f + ' ' + JSON.stringify(achados.map(a => a.texto)) + String.fromCharCode(10));
-      }
-    }
-    fs.writeFileSync(path.join(pc, 'nomes.json'), JSON.stringify(nomes));
-    fs.writeFileSync(path.join(pc, 'pronto'), String(Date.now()));
-    fs.rmSync(tmp, { recursive: true, force: true });
-    fecharTrabalhador();
-    for (const velho of ['contorno-v1', 'contorno-v2', 'contorno-v3']) fs.rmSync(path.join(pm, velho), { recursive: true, force: true });   // só agora: a nova está pronta
-    dados.contorno = CONTORNO; carregarNomes(); dadosVer++; enviar();
-  } catch (e) { process.stderr.write('contorno: ' + e.message + String.fromCharCode(10)); if (String(e.message).includes('jogo aberto')) pesadaPendente = true; }
-  fazendoContorno = false;
-}
-// nomes (blocos) de cada mapa, para as janelas desenharem por cima
-function carregarNomes() {
-  try { dados.nomesMapas = JSON.parse(fs.readFileSync(path.join(PASTA_DADOS(), 'mapas', dados.contorno || CONTORNO, 'nomes.json'), 'utf8')); } catch { dados.nomesMapas = {}; }
 }
 const atual = { rodando: false, etapa: '', feito: 0, total: 0, nome: '', erro: '' };
 async function rodarAtualizacao(poe2db) {
@@ -218,13 +134,11 @@ async function rodarAtualizacao(poe2db) {
   Object.assign(atual, { rodando: true, etapa: 'poe2way', feito: 0, total: 1, nome: '', erro: '' });
   enviar();
   try {
-    await atualizar({ pasta: PASTA_DADOS(), poe2db, anterior: { ...dados, cidades: dados.campanha.cidades }, aviso: a => { Object.assign(atual, a); enviar(); }, processarMapa });
-    fecharTrabalhador();
+    await atualizar({ pasta: PASTA_DADOS(), poe2db, anterior: { ...dados, cidades: dados.campanha.cidades }, aviso: a => { Object.assign(atual, a); enviar(); } });
     const prog = campanha.progresso();
     carregarDados();
     campanha = new Campanha(dados.campanha, { ...prog, cronometro: cronometroLigado() });
     salvarCfg();
-    prepararContornos();
   } catch (e) { atual.erro = String(e.message || e); }
   atual.rodando = false; atual.etapa = atual.erro ? 'erro' : 'pronto';
   enviar();
@@ -255,7 +169,7 @@ function fimDaCampanha(hora, completa = true) {
 }
 
 // ---------- estado ao vivo ----------
-const vivo = { marcos: [], marcosNovos: 0, foco: 'outro', jogoFrente: null, jogo: false, controle: null, lendo: false, caminho: '', area: '', nivelArea: null, areaId: '', personagem: '', classe: '', nivel: null };
+const vivo = { troca: null, marcos: [], marcosNovos: 0, foco: 'outro', jogoFrente: null, jogo: false, controle: null, lendo: false, caminho: '', area: '', nivelArea: null, areaId: '', personagem: '', classe: '', nivel: null };
 const log = new LogWatcher();
 // cronômetro do mapa (só na memória; os recordes de cada área ficam nos ajustes, em temposMapa)
 let timerMapa = null;
@@ -302,7 +216,7 @@ function estadoCompleto() {
 // a parte grande (atos, áreas, chefes, builds) só vai para as telas quando muda
 function pacoteDados() {
   const c = dados.campanha;
-  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, contorno: dados.contorno ? 'mapas/' + dados.contorno + '/' : '', nomesMapas: dados.contorno === CONTORNO || dados.contorno === 'contorno-v3' ? dados.nomesMapas : {}, meta: dados.meta, builds: buildsCache.filter(b => !(cfg.buildsOcultas || []).includes(b.id)), ptGemas: lerTraducoes().gemas, ascPt: lerTraducoes().asc, pastaBuilds: PASTA_BUILDS(), pastaBuildsUrl: pathToFileURL(PASTA_BUILDS()).href };
+  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, meta: dados.meta, builds: buildsCache.filter(b => !(cfg.buildsOcultas || []).includes(b.id)), ptGemas: lerTraducoes().gemas, ascPt: lerTraducoes().asc, pastaBuilds: PASTA_BUILDS(), pastaBuildsUrl: pathToFileURL(PASTA_BUILDS()).href };
 }
 // quest importante concluída (passiva, espírito, resistência, vida, mana): vira um sinal no HUD e no menu
 const PREMIO_IMPORTANTE = /passiva|passive skill point|esp[ií]rito|spirit|resist|vida m[aá]xima|maximum life|mana m[aá]xima|maximum mana/i;
@@ -325,7 +239,7 @@ function checarMarcos() {
 function enviar() {
   checarMarcos();
   const e = estadoCompleto();
-  for (const w of [painel, hud, mapaCentro, introJan]) if (w && !w.isDestroyed()) w.webContents.send('estado', e);
+  for (const w of [painel, hud, introJan]) if (w && !w.isDestroyed()) w.webContents.send('estado', e);
   if (arvoreJogo && !arvoreJogo.isDestroyed() && arvoreJogo.isVisible()) arvoreJogo.webContents.send('estado', e);
 }
 
@@ -354,7 +268,7 @@ function criarPainel() {
 // esquerda e direita ficam longe do minimapa e das missões do jogo; no meio, uma faixa embaixo
 // e o mapa grande no centro (janela própria, transparente, que o mouse atravessa)
 const LARG = { esquerda: 360, direita: 300 };
-let mapaCentro = null, introJan = null, movendoPorCodigo = false;
+let introJan = null, movendoPorCodigo = false;
 // ---------- tela de introdução: barra de leitura do log que termina com o check ----------
 const intro = { pct: 0, etapa: 'inicio', ok: false, erro: false, personagem: '', nivel: null };
 function criarIntro() {
@@ -413,16 +327,14 @@ function acaoControle(a) {
   else if (a === 'corridaParar') acaoCorrida('parar');
   else if (a === 'corridaResetar') acaoCorrida('resetar');
   else if (a === 'arvore') return alternarArvoreJogo();
-  else if (a === 'girar') return girarMapa('dir');
   else if (a === 'voltar') campanha.voltar();
-  else if (a === 'mapa') { cfg.hud.mapa = !cfg.hud.mapa; atualizarMapaCentro(); }
   else if (a === 'hud') return alternarHud();
-  else if (a === 'modo') trocarModo(PROX_MODO[cfg.hud.modo] || 'campanha');
+  else if (a === 'modo') trocarTela('controle');
   else if (a === 'posProxima' || a === 'posAnterior') { const i = ORDEM_POS.indexOf(cfg.hud.posicao); return escolherPosicao(ORDEM_POS[(i + (a === 'posProxima' ? 1 : 2)) % 3]); }
   salvarCfg(); enviar();
 }
 function areaJogo() { return screen.getPrimaryDisplay().workArea; }
-function larguraHud() { const a = areaJogo(); if (cfg.hud.largura) return cfg.hud.largura; return cfg.hud.posicao === 'meio' ? Math.min(980, Math.round(a.width * 0.56)) : LARG[cfg.hud.posicao] || 360; }
+function larguraHud() { const a = areaJogo(); if (cfg.hud.largura) return cfg.hud.largura; return cfg.hud.posicao === 'meio' ? 400 : LARG[cfg.hud.posicao] || 360; }
 function lugarHud(altura) {
   const a = areaJogo(), w = larguraHud(), p = cfg.hud.posicao;
   if (cfg.hud.manual && cfg.hud.x != null) return { x: cfg.hud.x, y: cfg.hud.y, w };
@@ -437,7 +349,6 @@ function posicionarHud(altura) {
   movendoPorCodigo = true;
   hud.setBounds({ x: l.x, y: l.y, width: l.w, height: h });
   setTimeout(() => { movendoPorCodigo = false; }, 300);
-  atualizarMapaCentro();
 }
 function criarHud() {
   const l = lugarHud(300);
@@ -454,22 +365,6 @@ function criarHud() {
   // arrastar o HUD com a mão guarda o lugar; escolher uma posição nos Ajustes volta para ela
   hud.on('moved', () => { if (movendoPorCodigo) return; const [x, y] = hud.getPosition(); Object.assign(cfg.hud, { x, y, manual: true }); salvarCfg(); });
 }
-function criarMapaCentro() {
-  // tamanho e lugar escolhidos pelo usuário (arrastar e redimensionar com o PIN solto) ficam guardados
-  const a = areaJogo(), mc = cfg.mapaCentro || {}, w = mc.w || Math.round(a.height * 0.62), h = mc.h || Math.round(w * 0.73);
-  mapaCentro = new BrowserWindow({
-    width: w, height: h, x: mc.x != null ? mc.x : a.x + Math.round((a.width - w) / 2), y: mc.y != null ? mc.y : a.y + Math.round((a.height - h) / 2) - Math.round(a.height * 0.03),
-    frame: false, transparent: true, resizable: false, skipTaskbar: true, alwaysOnTop: true, focusable: false, hasShadow: false, show: false,
-    // webSecurity desligado só aqui: a janela lê os pixels do mapa local para tirar o fundo escuro
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, webSecurity: false }
-  });
-  mapaCentro.setAlwaysOnTop(true, 'screen-saver');
-  mapaCentro.setIgnoreMouseEvents(true, { forward: true });
-  mapaCentro.setOpacity(mc.opacidade || 1);
-  mapaCentro.on('moved', () => { const [x, y] = mapaCentro.getPosition(); Object.assign(cfg.mapaCentro, { x, y }); salvarCfg(); });
-  mapaCentro.once('ready-to-show', () => aplicarMouse('mapa', false));
-  mapaCentro.loadFile(path.join(__dirname, 'renderer', 'mapa-centro.html'));
-}
 // o HUD só aparece com o Path of Exile 2 aberto (ou sempre, se o Imp desligar essa opção nos Ajustes)
 function dentroDoJogo() { return vivo.foco === 'jogo' || (vivo.foco === 'app' && !!vivo.jogoFrente); }
 function hudLiberado() { return cfg.hud.visivel && (cfg.hud.soJogo ? dentroDoJogo() && vivo.jogoFrente === 'poe2' : true); }
@@ -484,7 +379,6 @@ function aplicarVisibilidade() {
       aplicarMouse('hud', false);
     }
   }
-  atualizarMapaCentro();
 }
 const { execFile } = require('child_process');
 const { janelaNaFrente, jogoDoExe, teclaApertada, jogosAbertos } = require('./janela-jogo');
@@ -559,23 +453,15 @@ function conferirJogo() {
   const aberto = abertos.has('poe2') || abertos.has('d4');
   if (aberto !== vivo.jogo) { vivo.jogo = aberto; aplicarVisibilidade(); enviar(); if (!aberto) tarefasPesadas(); }
 }
-// Tarefas pesadas (baixar dados e mapas, gerar os mapas em contorno) nunca rodam com o jogo aberto:
+// Tarefas pesadas (baixar dados da internet) nunca rodam com o jogo aberto:
 // para não disputar internet nem processador com o jogo. Esperam o jogo fechar.
 let pesadaPendente = false;
 function tarefasPesadas() {
   if (PRINT) return;
-  // os mapas neon são feitos a partir dos mapas que já estão no PC (sem internet): rodam mesmo com o jogo
-  // aberto, devagar e com prioridade baixa. Baixar dados da internet continua esperando o jogo fechar.
-  prepararContornos();
   if (vivo.jogo) { pesadaPendente = true; return; }
   pesadaPendente = false;
   const m = dados.meta, agora = Date.now();
   if (cfg.atualizarSozinho && (!m || agora - m.quando > 24 * 3600e3)) rodarAtualizacao(!m || !m.poe2dbQuando || agora - m.poe2dbQuando > 7 * 24 * 3600e3);
-}
-function atualizarMapaCentro() {
-  if (!mapaCentro || mapaCentro.isDestroyed()) return;
-  const ver = hudLiberado() && cfg.hud.mapa && cfg.hud.posicao === 'meio';
-  if (ver && !PRINT) mapaCentro.showInactive(); else mapaCentro.hide();
 }
 function escolherPosicao(p) {
   cfg.hud.posicao = ['esquerda', 'meio', 'direita'].includes(p) ? p : 'esquerda';
@@ -617,7 +503,6 @@ function registrarAtalhos() {
     avancar: () => { campanha.avancar(); salvarCfg(); enviar(); },
     voltar: () => { campanha.voltar(); salvarCfg(); enviar(); },
     marcar: () => { campanha.marcar(); salvarCfg(); enviar(); },
-    girar: () => girarMapa('dir'),
     arvore: () => alternarArvoreJogo(),
     corridaIniciar: () => { acaoCorrida('iniciar'); salvarCfg(); enviar(); },
     mapaIniciar: () => { acaoMapa('iniciar'); salvarCfg(); enviar(); },
@@ -627,9 +512,8 @@ function registrarAtalhos() {
     corridaPausar: () => { acaoCorrida('pausar'); salvarCfg(); enviar(); },
     corridaParar: () => { acaoCorrida('parar'); salvarCfg(); enviar(); },
     corridaResetar: () => { acaoCorrida('resetar'); salvarCfg(); enviar(); },
-    layout: () => { cfg.hud.mapa = !cfg.hud.mapa; atualizarMapaCentro(); salvarCfg(); enviar(); },
     posicao: () => escolherPosicao({ esquerda: 'meio', meio: 'direita', direita: 'esquerda' }[cfg.hud.posicao] || 'esquerda'),
-    modo: () => { trocarModo(PROX_MODO[cfg.hud.modo] || 'campanha'); salvarCfg(); enviar(); }
+    modo: () => { trocarTela('teclado'); salvarCfg(); enviar(); }
   };
   for (const [k, fn] of Object.entries(acoes)) { try { if (cfg.atalhos[k]) globalShortcut.register(cfg.atalhos[k], fn); } catch {} }
 }
@@ -715,8 +599,8 @@ ipcMain.handle('arvoreJogo', (_, acao, valor) => {
 // ---------- janelinhas (HUD e mapa central): mouse, PIN, fechar, opacidade e engrenagem ----------
 // PIN ligado: a janela fica travada no lugar e o clique atravessa para o jogo; só a barrinha de cima responde
 // quando o mouse passa nela. PIN desligado: arrasta pela janela e redimensiona pelo canto.
-function janelaDe(qual) { return qual === 'mapa' ? mapaCentro : qual === 'arvore' ? arvoreJogo : hud; }
-function fixa(qual) { if (qual === 'arvore') return !arvoreAjustando; return qual === 'mapa' ? cfg.mapaCentro.fixo !== false : !!cfg.hud.travado; }
+function janelaDe(qual) { return qual === 'arvore' ? arvoreJogo : hud; }
+function fixa(qual) { if (qual === 'arvore') return !arvoreAjustando; return !!cfg.hud.travado; }
 function aplicarMouse(qual, sobreBarra) {
   const w = janelaDe(qual); if (!w || w.isDestroyed()) return;
   const escondido = qual === 'hud' && !cfg.hud.visivel;
@@ -730,7 +614,7 @@ function aplicarMouse(qual, sobreBarra) {
 const BARRA_H = 34, mouseSobre = { hud: -1, mapa: -1, arvore: -1 }, zonas = { hud: [], mapa: [], arvore: [] };
 function vigiarMouse() {
   let p; try { p = screen.getCursorScreenPoint(); } catch { return; }
-  for (const qual of ['hud', 'mapa', 'arvore']) {
+  for (const qual of ['hud', 'arvore']) {
     const w = janelaDe(qual); let est = 0;
     if (w && !w.isDestroyed() && w.isVisible() && !(qual === 'hud' && !cfg.hud.visivel)) {
       const b = w.getBounds();
@@ -751,11 +635,11 @@ ipcMain.handle('janela', (_, qual, acao, valor) => {
   if (acao === 'zonas') { zonas[qual] = Array.isArray(valor) ? valor.slice(0, 40) : []; mouseSobre[qual] = -1; return; }
   if (acao === 'mouse') return aplicarMouse(qual, !!valor || mouseSobre[qual] === 2);
   if (acao === 'pin') {
-    if (qual === 'mapa') cfg.mapaCentro.fixo = !fixa('mapa'); else cfg.hud.travado = !cfg.hud.travado;
+    cfg.hud.travado = !cfg.hud.travado;
     aplicarMouse(qual, true);
   }
-  if (acao === 'opacidade') { const v = Math.max(0.3, Math.min(1, +valor || 1)); if (qual === 'mapa') { cfg.mapaCentro.opacidade = v; w.setOpacity(v); } else cfg.hud.opacidade = v; }
-  if (acao === 'fechar') { if (qual === 'mapa') { cfg.hud.mapa = false; atualizarMapaCentro(); } else return alternarHud(false); }
+  if (acao === 'opacidade') { const v = Math.max(0.3, Math.min(1, +valor || 1)); cfg.hud.opacidade = v; }
+  if (acao === 'fechar') return alternarHud(false);
   if (acao === 'ajustes') {
     if (vivo.foco === 'jogo' || dentroDoJogo()) abrirSobreJogo(); else criarPainel();
     const ir = () => painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('ajustes', ${JSON.stringify(valor || 'sec-hud')})`).catch(() => {});
@@ -816,10 +700,18 @@ ipcMain.handle('treino', (_, acao, id) => {
 });
 // Modos do HUD: campanha (o passo atual), build (as gemas) e timer (só o tempo da campanha e o de cada ato).
 // O tempo da campanha conta com o speedrun ligado ou no modo Só timer; sair do modo timer não apaga a corrida.
-const PROX_MODO = { campanha: 'build', build: 'buildtimer', buildtimer: 'timer', timer: 'campanha' };
-function cronometroLigado() { return !!(cfg.speedrun.ativo || cfg.hud.modo === 'timer' || cfg.hud.modo === 'buildtimer'); }
+// HUD: o jogador escolhe um par de telas e a troca alterna só entre as duas.
+//   iniciante = campanha + build      correr = build + corrida
+const PARES = { iniciante: ['campanha', 'build'], correr: ['build', 'corrida'] };
+function telasDoPar() { return PARES[cfg.hud.par] || PARES.iniciante; }
+// troca para a outra tela do par; quem trocou (controle, teclado, mouse) vai junto: pelo controle as gemas já abrem
+function trocarTela(por, tela) {
+  const ts = telasDoPar();
+  cfg.hud.tela = tela && ts.includes(tela) ? tela : ts[(ts.indexOf(cfg.hud.tela) + 1) % 2] || ts[0];
+  vivo.troca = { por: por || 'mouse', hora: Date.now() };
+}
+function cronometroLigado() { return !!(cfg.speedrun.ativo || cfg.hud.par === 'correr'); }
 function sincronizarCronometro() { if (cronometroLigado() && !campanha.cronometro) campanha.ligarCronometro(true); }
-function trocarModo(m) { cfg.hud.modo = PROX_MODO[m] ? m : 'campanha'; sincronizarCronometro(); }
 // cronômetro do mapa: pausar, continuar, parar (grava agora) e recomeçar; apagar todos os recordes
 ipcMain.handle('timerMapa', (_, acao) => {
   if (!timerMapa) return; const h = Date.now();
@@ -828,21 +720,11 @@ ipcMain.handle('timerMapa', (_, acao) => {
   else if (acao === 'apagar') timerMapa.apagarRecordes();
   salvarCfg(); enviar();
 });
-// girar o mapa de 45° em 45° (ou espelhar); cada área guarda o seu giro
-function chaveMapaAtual() { const p = campanha.estado().atual; return p && p.mapa ? path.basename(p.mapa).replace(/\.png$/i, '') : ''; }
-function girarMapa(acao, chave) {
-  chave = chave || chaveMapaAtual(); if (!chave) return;
-  cfg.giros = cfg.giros || {};
-  const g = cfg.giros[chave] || { g: 0, e: false };
-  if (acao === 'dir') g.g = (g.g + 1) % 8; else if (acao === 'esq') g.g = (g.g + 7) % 8; else if (acao === 'espelho') g.e = !g.e;
-  if (acao === 'zerar' || (!g.g && !g.e)) delete cfg.giros[chave]; else cfg.giros[chave] = g;
-  salvarCfg(); enviar();
-}
-ipcMain.handle('girar', (_, acao, chave) => girarMapa(acao, chave));
 ipcMain.handle('hud', (_, mudanca) => {
   Object.assign(cfg.hud, mudanca);
-  if ('modo' in mudanca) trocarModo(mudanca.modo);
-  if ('mapa' in mudanca || 'soJogo' in mudanca) aplicarVisibilidade();
+  if ('par' in mudanca) { cfg.hud.par = PARES[mudanca.par] ? mudanca.par : 'iniciante'; if (!telasDoPar().includes(cfg.hud.tela)) cfg.hud.tela = telasDoPar()[0]; sincronizarCronometro(); }
+  if ('tela' in mudanca) trocarTela('mouse', mudanca.tela);
+  if ('soJogo' in mudanca) aplicarVisibilidade();
   if ('visivel' in mudanca) alternarHud(mudanca.visivel);
   aplicarTrava(); salvarCfg(); enviar(); montarMenu();
 });
@@ -911,13 +793,16 @@ async function faxinaAtualizacao() {
       try { const st = fs.statSync(p); livre += st.isDirectory() ? tamanhoPasta(p) : st.size; fs.rmSync(p, { recursive: true, force: true }); } catch {}
     }
   } catch {}
+  // mini mapas saíram do app (07/12/2026): as imagens baixadas e os ajustes deles vão embora
+  try { const pm = path.join(PASTA_DADOS(), 'mapas'); if (fs.existsSync(pm)) { livre += tamanhoPasta(pm); fs.rmSync(pm, { recursive: true, force: true }); } } catch {}
+  delete cfg.giros; delete cfg.mapaCentro; if (cfg.hud) delete cfg.hud.mapa; if (cfg.atalhos) { delete cfg.atalhos.layout; delete cfg.atalhos.girar; }
   const ver = app.getVersion();
   if (cfg.versaoApp !== ver) {
     const { session } = require('electron'), s = session.defaultSession;
     await Promise.all([s.clearCache(), s.clearCodeCaches({}), s.clearStorageData({ storages: ['shadercache', 'cachestorage', 'serviceworkers'] })].map(p => p.catch(() => {})));
     cfg.versaoApp = ver; salvarCfg();
   }
-  if (PRINT || process.env.MIP_DEPURAR) process.stderr.write(`[faxina] ${(livre / 1048576).toFixed(1)} MB do atualizador apagados; versão ${ver}` + String.fromCharCode(10));
+  if (PRINT || process.env.MIP_DEPURAR) process.stderr.write(`[faxina] ${(livre / 1048576).toFixed(1)} MB de sobras apagados; versão ${ver}` + String.fromCharCode(10));
 }
 function tamanhoPasta(p) { let t = 0; try { for (const f of fs.readdirSync(p)) { const q = path.join(p, f), st = fs.statSync(q); t += st.isDirectory() ? tamanhoPasta(q) : st.size; } } catch {} return t; }
 
@@ -927,20 +812,6 @@ app.whenReady().then(async () => {
   const { session } = require('electron');
   session.defaultSession.setDevicePermissionHandler(d => d.deviceType === 'hid');
   session.defaultSession.setPermissionCheckHandler(() => true);   // as telas são só arquivos locais do próprio app
-  // teste do processador de mapas: MIP_MAPAS=<pasta com PNGs do POE2WAY> grava em <pasta>/saida
-  if (process.env.MIP_MAPAS) {
-    const { processarMapa } = require('./mapas');
-    const pasta = process.env.MIP_MAPAS, saida = path.join(pasta, 'saida');
-    fs.mkdirSync(saida, { recursive: true });
-    for (const f of fs.readdirSync(pasta).filter(f => f.endsWith('.png'))) {
-      try {
-        const r = await processarMapa(fs.readFileSync(path.join(pasta, f)));
-        fs.writeFileSync(path.join(saida, f), r.png);
-        console.log(f, JSON.stringify(r.marcas.map(m => m.tipo)));
-      } catch (e) { console.log(f, 'ERRO', e.message); }
-    }
-    app.exit(0); return;
-  }
   lerCfg();
   timerMapa = new TimerMapa(cfg.temposMapa = cfg.temposMapa || {});
   await faxinaAtualizacao();
@@ -954,7 +825,7 @@ app.whenReady().then(async () => {
   // log: o salvo nos Ajustes, a menos que haja outro log do jogo mexido mais recentemente (outra instalação)
   { const achado = acharLog(), mt = p => { try { return fs.statSync(p).mtimeMs; } catch { return 0; } };
     if (achado && (!cfg.logPath || !fs.existsSync(cfg.logPath) || mt(achado) > mt(cfg.logPath) + 60e3)) cfg.logPath = achado; }
-  criarPainel(); criarHud(); criarMapaCentro();
+  criarPainel(); criarHud();
   if (!PRINT) criarIntro();
   conferirJogo(); setInterval(conferirJogo, 4000);
   setInterval(vigiarMouse, 60);
@@ -988,7 +859,6 @@ async function tirarPrints() {
   for (const w of [painel, hud]) w.webContents.on('console-message', (_e, nivel, msg, linha) => process.stderr.write(`[tela] ${msg} (linha ${linha})\n`));
   const guia = process.env.MIP_GUIA || 'campanha';
   if (process.env.MIP_IMPORTAR) { try { process.stderr.write('[importar] ' + JSON.stringify(await importarBuild(process.env.MIP_IMPORTAR.split('|'))) + String.fromCharCode(10)); } catch (e) { process.stderr.write('[importar] erro ' + e.message + String.fromCharCode(10)); } }
-  if (process.env.MIP_CONTORNO) { const t0 = Date.now(); await prepararContornos(); process.stderr.write(`[contorno] ${Date.now() - t0} ms\n`); }
   if (guia === 'intro') {
     criarIntro(); introJan.setOpacity(0.01); await espera(1800);
     passoIntro({ etapa: 'log', pct: 38 }); await espera(900);
@@ -998,19 +868,18 @@ async function tirarPrints() {
     app.saindo = true; app.quit(); return;
   }
   // as janelas do teste ficam invisíveis (opacidade zero): nada aparece no monitor e o app fecha no fim
-  for (const w of [painel, hud, mapaCentro]) w.setOpacity(process.env.MIP_OPACO ? 1 : 0.01);   // MIP_OPACO: teste de mouse de verdade
+  for (const w of [painel, hud]) w.setOpacity(process.env.MIP_OPACO ? 1 : 0.01);   // MIP_OPACO: teste de mouse de verdade
   painel.setBounds({ width: 1180, height: 760 }); painel.showInactive(); hud.showInactive();
   await espera(2500);
   painel.webContents.executeJavaScript(`window.irGuia && window.irGuia(${JSON.stringify(guia)})`);
   if (process.env.MIP_LANG) { cfg.idioma = process.env.MIP_LANG; enviar(); }
   if (process.env.MIP_POS) { escolherPosicao(process.env.MIP_POS); }
   if (process.env.MIP_MARCO) { vivo.marcos.unshift({ pt: 'Campos de Caça', en: 'Hunting Grounds', premio: '+2 Pontos de Passiva', premio_en: '+2 Passive Skill Points', hora: Date.now() }); vivo.marcosNovos = 1; enviar(); }
-  if (process.env.MIP_MODO) { cfg.hud.modo = process.env.MIP_MODO; enviar(); }
+  if (process.env.MIP_PAR) { cfg.hud.par = process.env.MIP_PAR; cfg.hud.tela = process.env.MIP_TELA || telasDoPar()[0]; sincronizarCronometro(); enviar(); }
   await espera(1200);
   if (process.env.MIP_ROLAR) { await painel.webContents.executeJavaScript(`document.querySelector(${JSON.stringify(process.env.MIP_ROLAR)})?.scrollIntoView({block:'start'})`); await espera(400); }
   fs.writeFileSync(path.join(PRINT, `painel-${guia}-${cfg.idioma}.png`), (await painel.webContents.capturePage()).toPNG());
-  fs.writeFileSync(path.join(PRINT, `hud-${cfg.hud.posicao}-${cfg.hud.modo}-${cfg.idioma}.png`), (await hud.webContents.capturePage()).toPNG());
-  if (cfg.hud.posicao === 'meio' && cfg.hud.mapa) { mapaCentro.showInactive(); await espera(800); fs.writeFileSync(path.join(PRINT, 'mapa-centro.png'), (await mapaCentro.webContents.capturePage()).toPNG()); }
+  fs.writeFileSync(path.join(PRINT, `hud-${cfg.hud.posicao}-${cfg.hud.par}-${cfg.hud.tela}-${cfg.idioma}.png`), (await hud.webContents.capturePage()).toPNG());
   if (process.env.MIP_SEGURAR) await espera(+process.env.MIP_SEGURAR);   // testes por CDP: segura o app aberto (invisível)
   app.saindo = true; app.quit();
 }

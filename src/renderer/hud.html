@@ -26,14 +26,6 @@ html,body{background:transparent;overflow:hidden;user-select:none}
 .mini .fraca{margin-left:4px}
 .mapa{display:block;width:100%;border-radius:2px;margin-top:10px}
 .mapa.neutro{filter:grayscale(1) contrast(1.1)}
-/* faixa da posição Meio */
-.hud.em-faixa{padding:9px 18px 9px 22px}
-.faixa{display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden;font-size:13.5px}
-.faixa .fn{font-family:var(--titulo);font-size:24px;line-height:1;text-transform:uppercase;color:var(--gelo)}
-.faixa .sep{color:var(--texto3)}
-.faixa .fe{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
-.faixa b{color:var(--gelo);font-weight:600}
-.faixa .ft{margin-left:auto;color:var(--texto3);font-variant-numeric:tabular-nums}
 .sr{display:flex;align-items:baseline;gap:10px;margin-top:6px;font-variant-numeric:tabular-nums}
 .sr .sr-t{font-family:var(--titulo);font-weight:400;font-size:30px;line-height:1;color:var(--gelo)}
 .sr .sr-d{font-weight:700;font-size:14px}
@@ -51,6 +43,8 @@ html,body{background:transparent;overflow:hidden;user-select:none}
 .sinal span{font-size:13px;color:var(--gelo);font-weight:600}
 .sinal .ip{width:28px;height:28px;margin:0}
 .troca{animation:entra .3s var(--ease) both}
+.tela[hidden]{display:none}
+#faixa-t:not(:empty)+.tela{margin-top:2px}
 .sinal.visto{animation:none}
 .gemas-h{margin-top:4px}
 .gemas-h .g-l{padding:5px 2px;gap:9px;-webkit-app-region:no-drag}.gemas-h .g-ic{width:26px;height:26px}.gemas-h .g-ic img{width:22px;height:22px}.gemas-h .g-n{font-size:13px}
@@ -96,7 +90,6 @@ html,body{background:transparent;overflow:hidden;user-select:none}
 <body data-papel="hud" data-janela="hud">
 <div class="hud" id="hud"></div>
 <script src="i18n.js"></script>
-<script src="mapa-vivo.js"></script>
 <script src="hud.js"></script>
 <script src="controle.js"></script>
 <script src="barra-janela.js"></script>

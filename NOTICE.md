@@ -4,8 +4,8 @@
 
 ## Dados
 
-- **POE2WAY** (https://www.poe2way.com): guia dos atos de Path of Exile 2 (passos, prêmios, dicas e imagens de layout das áreas). O app lê o guia público quando o usuário clica em *Atualizar dados* e mostra o conteúdo com crédito. Os textos que vêm dentro do app (`data/campanha.json`) são um resumo feito a partir desse guia.
-- **poe2db** (https://poe2db.tw): áreas, monstros, chefes e os ícones de minimapa usados nos mapas. Conteúdo do site sob CC BY-NC-SA 3.0, salvo indicação em contrário.
+- **POE2WAY** (https://www.poe2way.com): guia dos atos de Path of Exile 2 (passos, prêmios e dicas). O app lê o guia público quando o usuário clica em *Atualizar dados* e mostra o conteúdo com crédito. Os textos que vêm dentro do app (`data/campanha.json`) são um resumo feito a partir desse guia.
+- **poe2db** (https://poe2db.tw): áreas, monstros e chefes. Conteúdo do site sob CC BY-NC-SA 3.0, salvo indicação em contrário.
 
 - **Path of Building Community (PoE2)** (https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2): posições, nomes, bônus e ligações da árvore de passivas (`data/arvore.json`, gerado por `scripts/gerar-arvore.py`). Licença MIT, texto em `data/LICENCA-PathOfBuilding.txt`.
 - **POE2WAY** (https://www.poe2way.com/db/pt-BR): nomes e bônus em português das gemas, passivas e ascendências (`data/traducoes-pt.json`, gerado por `scripts/gerar-traducoes.js`); os bônus das passivas pequenas são traduzidos pelas mesmas frases.
@@ -16,7 +16,6 @@
 
 - Símbolo de membros do canal Mano Imp (`assets/simbolo-membros.png`): marca do canal Mano Imp, usada só na tela de introdução.
 
-- Ícones de minimapa do jogo (`assets/icones-jogo/`): arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db. São usados só para identificar os pontos do mapa.
 - Path of Exile e Path of Exile 2 são marcas da Grinding Gear Games. Este projeto é feito por um fã, sem fins comerciais, e não é afiliado, patrocinado nem aprovado pela Grinding Gear Games.
 
 - Ícones dos jogos (`assets/jogos/`): ícones oficiais de Path of Exile 2 (© Grinding Gear Games) e Diablo IV (© Blizzard Entertainment), obtidos da Steam e usados só para identificar o jogo no menu. Diablo e Diablo IV são marcas da Blizzard Entertainment; o DropQuest não é afiliado à Blizzard.

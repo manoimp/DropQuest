@@ -209,7 +209,6 @@ function telaCampanha() {
         <div class="area">${esc(nomeP(atual))}</div>${outro ? `<div class="en">${esc(outro)}</div>` : ''}
         ${etapasP(atual).length ? `<ol class="etapas">${etapasP(atual).map(x => `<li>${marcar(x)}</li>`).join('')}</ol>` : `<p class="txt">${esc(textoP(atual))}</p>`}
         ${prA ? `<dl><dt>${t('premio')}</dt><dd class="premio">${iconesPremio(prA, '../../')}${esc(prA)}</dd></dl>` : ''}
-        ${mapaP(atual, E) ? `<div class="bloco"><div class="rot">${t('mapa')}</div><div class="mapa-giro-c">${htmlMapa(mapaP(atual, E), E, 'mini-mapa')}${mapaP(atual, E).contorno ? `<div class="giro-btns"><button class="bj-g" data-girar="esq" title="${t('girarEsq')}">⟲</button><button class="bj-g" data-girar="dir" title="${t('girarDir')}">⟳</button><button class="bj-g" data-girar="espelho" title="${t('espelhar')}">⇋</button></div>` : ''}</div><div class="legenda">${[['Waypoint', t('icMarco')], ['Entrance', t('icSaida')]].map(([k, n]) => `<span><img class="ic" src="../../assets/icones-jogo/${k}.webp" alt="">${n}</span>`).join('')}<span><b class="ic-x">✕</b>${t('icEntrada')}</span></div><div class="desc">${t('mapaDica')}</div></div>` : ''}
         ${fichaChefes(atual)}
         ${fichaArea(atual)}
         ${notasP(atual).length ? `<div class="bloco"><div class="rot">${t('dicas')}</div><ul class="notas">${notasP(atual).map(x => `<li>${marcar(x)}</li>`).join('')}</ul></div>` : ''}
@@ -269,14 +268,14 @@ function telaBuilds() {
   const bs = E.builds, en = window.L === 'en';
   const b = bs.find(x => x.id === verBuild) || bs.find(x => x.id === E.cfg.buildAtiva) || bs[0];
   const lista = bs.map(x => `<button class="item-b ${b && x.id === b.id ? 'ver' : ''}" data-build="${esc(x.id)}">
-      <div>${esc((en && x.nome_en) || x.nome)}</div><div class="cl">${esc([x.classe, ascTxt(x)].filter(Boolean).join(' · '))}</div>
+      <div>${esc((en && x.nome_en) || x.nome)}</div><div class="cl">${esc([x.classe && classeTxt(x.classe), ascTxt(x)].filter(Boolean).join(' · '))}</div>
       ${x.id === E.cfg.buildAtiva ? `<div class="hud">${t('noHud')}</div>` : ''}</button>`).join('');
   let det = `<p class="sub">${t('semBuild')}</p>`;
   if (b) {
     const resumo = (en && b.resumo_en) || b.resumo;
     det = b.erro ? `<p class="sub">${esc(b.erro)}</p>` : `
       <div class="cartao"><h2>${esc((en && b.nome_en) || b.nome)}${b.exemplo ? `<span class="selo">${t('exemplo')}</span>` : ''}</h2>
-        <p class="sub">${esc([b.classe, ascTxt(b)].filter(Boolean).join(' · '))}</p>
+        <p class="sub">${esc([b.classe && classeTxt(b.classe), ascTxt(b)].filter(Boolean).join(' · '))}</p>
         ${resumo ? `<p style="margin-top:10px">${esc(resumo)}</p>` : ''}
         <div class="linha-btn" style="margin-top:14px">
           <button class="btn ${b.id === E.cfg.buildAtiva ? '' : 'prim'}" data-usar="${esc(b.id)}">${b.id === E.cfg.buildAtiva ? t('estaNoHud') : t('usarNoHud')}</button>
@@ -305,7 +304,7 @@ function telaBuilds() {
 function telaAjustes() {
   const h = E.cfg.hud, at = E.cfg.atalhos;
   const chave = (id, on) => `<button class="chave ${on ? 'on' : ''}" id="${id}" aria-pressed="${on}"></button>`;
-  const nomes = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), girar: t('aGirar'), arvore: t('aArvore'), corridaIniciar: t('cCorIniciar'), corridaPausar: t('cCorPausar'), corridaParar: t('cCorParar'), corridaResetar: t('cCorResetar'), mapaIniciar: t('cMapIniciar'), mapaPausar: t('cMapPausar'), mapaParar: t('cMapParar'), mapaZerar: t('cMapZerar'), layout: t('aLayout'), posicao: t('aPosicao'), modo: t('aModo') };
+  const nomes = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), arvore: t('aArvore'), corridaIniciar: t('cCorIniciar'), corridaPausar: t('cCorPausar'), corridaParar: t('cCorParar'), corridaResetar: t('cCorResetar'), mapaIniciar: t('cMapIniciar'), mapaPausar: t('cMapPausar'), mapaParar: t('cMapParar'), mapaZerar: t('cMapZerar'), posicao: t('aPosicao'), modo: t('aModo') };
   const fonte = window.L === 'en' ? (E.fonteEn || E.fonte) : E.fonte;
   return `<section><h1>${t('navAjustes')}</h1>
     <div class="secao cartao"><h2>${t('logJogo')}</h2>
@@ -319,9 +318,8 @@ function telaAjustes() {
       <div class="campo"><div>${t('mostrarHud')}<div class="desc">${t('mostrarHudDica')}</div></div>${chave('h-vis', h.visivel)}</div>
       <div class="campo"><div>${t('soJogo')}<div class="desc">${t('soJogoDica')}</div></div>${chave('h-sojogo', h.soJogo !== false)}</div>
       <div class="campo"><div>${t('travar')}<div class="desc">${t('travarDica')}</div></div>${chave('h-trava', h.travado)}</div>
-      <div class="campo"><div>${t('hudModo')}<div class="desc">${t('hudModoDica')} ${esc(at.modo || 'Ctrl+F4')}</div></div>
-        <div class="modos-h">${['campanha', 'build', 'buildtimer', 'timer'].map(m => `<button class="${(h.modo || 'campanha') === m ? 'on' : ''}" data-modo-hud="${m}">${t('modo_' + m)}</button>`).join('')}</div></div>
-      <div class="campo"><div>${t('mapaHud')}<div class="desc">${esc(at.layout || 'Ctrl+F5')}</div></div>${chave('h-mapa', h.mapa)}</div>
+      <div class="campo pares-campo"><div>${t('hudPar')}<div class="desc">${t('hudParDica', esc(at.modo || 'Ctrl+F4'))}</div></div>
+        <div class="pares-h">${['iniciante', 'correr'].map(p => `<button class="${(h.par || 'iniciante') === p ? 'on' : ''}" data-par-hud="${p}"><b>${t('par_' + p)}</b><small>${t('par_' + p + '_telas')}</small></button>`).join('')}</div></div>
       <div class="campo"><div>${t('opacidade')}</div><input type="range" id="h-op" min="0.5" max="1" step="0.02" value="${h.opacidade}"></div></div>
     ${secaoSR()}
     ${window.guiaControle(E, t, esc)}
@@ -392,11 +390,9 @@ function ligar() {
   on('#h-vis', () => window.imp.hud({ visivel: !E.cfg.hud.visivel }));
   on('#h-sojogo', () => window.imp.hud({ soJogo: !(E.cfg.hud.soJogo !== false) }));
   on('#h-trava', () => window.imp.hud({ travado: !E.cfg.hud.travado }));
-  on('[data-modo-hud]', el => window.imp.hud({ modo: el.dataset.modoHud }));
-  on('.mini-mapa', el => { const z = $('#zoom'); z.innerHTML = el.outerHTML.replace('mini-mapa', 'zoom-mapa'); z.hidden = false; });
+  on('[data-par-hud]', el => window.imp.hud({ par: el.dataset.parHud }));
   on('[data-tmp]', el => { if (el.dataset.tmp !== 'apagar' || confirm(t('tmApagarConf'))) window.imp.timerMapa(el.dataset.tmp); });
   on('[data-treino]', el => window.imp.treino(el.dataset.treino, el.dataset.id ? +el.dataset.id : undefined));
-  on('[data-girar]', el => window.imp.girar(el.dataset.girar, chaveMapa((mapaP(E.campanha.atual, E) || {}).src || '')));
   on('#c-auto', () => {
     const v = E.vivo.controle; if (!v) return;
     window.__autoFim = false; window.__ident = { passo: 0, pad: v.id, lay: {}, antes: new Set(v.entradas || []) }; desenhar(true);
@@ -430,7 +426,6 @@ function ligar() {
   on('[data-estilo]', el => window.imp.controleCfg({ estilo: el.dataset.estilo }));
   on('#c-ativo', () => window.imp.controleCfg({ ativo: !(E.cfg.controle && E.cfg.controle.ativo !== false) }));
   on('[data-pos]', el => window.imp.posicao(el.dataset.pos));
-  on('#h-mapa', () => window.imp.hud({ mapa: !E.cfg.hud.mapa }));
   on('#sr-ativo', () => window.imp.speedrun({ ativo: !(E.cfg.speedrun && E.cfg.speedrun.ativo) }));
   on('#sr-apagar', () => { if (confirm(t('srConfApagar'))) window.imp.speedrun({ apagarRef: true }); });
   on('#sr-encerrar', () => { if (confirm(t('srConfEncerrar'))) window.imp.speedrun({ encerrar: true }); });
@@ -440,9 +435,6 @@ function ligar() {
   const op = $('#h-op'); if (op) op.onchange = () => window.imp.hud({ opacidade: +op.value });
 }
 
-// zoom do mapa: fecha com clique ou Esc
-$('#zoom').onclick = () => { $('#zoom').hidden = true; };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#zoom').hidden = true; });
 
 
 // botão Atualizar do app: travado sem versão nova; aceso (vermelho) quando o GitHub tem versão nova

@@ -3,7 +3,7 @@ const assert = require('assert');
 const vm = require('vm');
 
 // sintaxe de todos os arquivos do app (processo principal e telas): um erro aqui deixa o painel em branco
-for (const pasta of ['src', 'src/renderer', 'src/renderer/mapas']) {
+for (const pasta of ['src', 'src/renderer']) {
   const dir = require('path').join(__dirname, '..', pasta);
   for (const f of require('fs').readdirSync(dir).filter(f => f.endsWith('.js'))) {
     try { new vm.Script(require('fs').readFileSync(require('path').join(dir, f), 'utf8'), { filename: f }); }
