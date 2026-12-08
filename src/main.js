@@ -79,7 +79,7 @@ const PADRAO = {
   logPath: '', idioma: 'pt', jogo: 'poe2', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, speedrun: { ativo: false, ref: null }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', modo: 'campanha', mapa: false },
   mapaCentro: { fixo: true, opacidade: 1, x: null, y: null, w: null, h: null }, giros: {},
   buildAtiva: '', progresso: {}, atalhos: {
-    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', layout: 'Ctrl+F5', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', girar: 'Ctrl+F8', arvore: 'Ctrl+F9', corridaIniciar: 'Ctrl+F10', corridaPausar: 'Ctrl+F11', corridaParar: 'Ctrl+Shift+F10', corridaResetar: 'Ctrl+Shift+F11'
+    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', layout: 'Ctrl+F5', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', girar: 'Ctrl+F8', arvore: 'Ctrl+F9', corridaIniciar: 'Ctrl+F10', corridaPausar: 'Ctrl+F11', corridaParar: 'Ctrl+Shift+F10', corridaResetar: 'Ctrl+Shift+F11', mapaIniciar: 'Ctrl+Alt+F10', mapaPausar: 'Ctrl+Alt+F11', mapaParar: 'Ctrl+Alt+Shift+F10', mapaZerar: 'Ctrl+Alt+Shift+F11'
   }
 };
 let cfg = PADRAO;
@@ -392,14 +392,27 @@ function acaoCorrida(a, hora = Date.now()) {
   else if (a === 'parar') campanha.parar(hora);
   else if (a === 'resetar') campanha.resetar();
 }
+// Tempo deste mapa: iniciar (play/continuar; parado ou zerado começa do zero no mapa atual), pausar (alterna), parar (grava), zerar
+function acaoMapa(a, hora = Date.now()) {
+  if (!timerMapa) return;
+  if (a === 'iniciar') timerMapa.continuar(hora);
+  else if (a === 'pausar') { if (timerMapa.pausado) timerMapa.continuar(hora); else timerMapa.pausar(hora); }
+  else if (a === 'parar') timerMapa.parar(hora);
+  else if (a === 'zerar') timerMapa.zerar(hora);
+}
 function acaoControle(a) {
   if (cfg.controle.ativo === false) return;
   if (a === 'avancar') campanha.avancar();
   else if (a === 'marcar') campanha.marcar();
   else if (a === 'corridaIniciar') acaoCorrida('iniciar');
+  else if (a === 'mapaIniciar') acaoMapa('iniciar');
+  else if (a === 'mapaPausar') acaoMapa('pausar');
+  else if (a === 'mapaParar') acaoMapa('parar');
+  else if (a === 'mapaZerar') acaoMapa('zerar');
   else if (a === 'corridaPausar') acaoCorrida('pausar');
   else if (a === 'corridaParar') acaoCorrida('parar');
   else if (a === 'corridaResetar') acaoCorrida('resetar');
+  else if (a === 'arvore') return alternarArvoreJogo();
   else if (a === 'girar') return girarMapa('dir');
   else if (a === 'voltar') campanha.voltar();
   else if (a === 'mapa') { cfg.hud.mapa = !cfg.hud.mapa; atualizarMapaCentro(); }
@@ -607,6 +620,10 @@ function registrarAtalhos() {
     girar: () => girarMapa('dir'),
     arvore: () => alternarArvoreJogo(),
     corridaIniciar: () => { acaoCorrida('iniciar'); salvarCfg(); enviar(); },
+    mapaIniciar: () => { acaoMapa('iniciar'); salvarCfg(); enviar(); },
+    mapaPausar: () => { acaoMapa('pausar'); salvarCfg(); enviar(); },
+    mapaParar: () => { acaoMapa('parar'); salvarCfg(); enviar(); },
+    mapaZerar: () => { acaoMapa('zerar'); salvarCfg(); enviar(); },
     corridaPausar: () => { acaoCorrida('pausar'); salvarCfg(); enviar(); },
     corridaParar: () => { acaoCorrida('parar'); salvarCfg(); enviar(); },
     corridaResetar: () => { acaoCorrida('resetar'); salvarCfg(); enviar(); },

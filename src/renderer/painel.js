@@ -305,7 +305,7 @@ function telaBuilds() {
 function telaAjustes() {
   const h = E.cfg.hud, at = E.cfg.atalhos;
   const chave = (id, on) => `<button class="chave ${on ? 'on' : ''}" id="${id}" aria-pressed="${on}"></button>`;
-  const nomes = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), girar: t('aGirar'), arvore: t('aArvore'), corridaIniciar: t('cCorIniciar'), corridaPausar: t('cCorPausar'), corridaParar: t('cCorParar'), corridaResetar: t('cCorResetar'), layout: t('aLayout'), posicao: t('aPosicao'), modo: t('aModo') };
+  const nomes = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), girar: t('aGirar'), arvore: t('aArvore'), corridaIniciar: t('cCorIniciar'), corridaPausar: t('cCorPausar'), corridaParar: t('cCorParar'), corridaResetar: t('cCorResetar'), mapaIniciar: t('cMapIniciar'), mapaPausar: t('cMapPausar'), mapaParar: t('cMapParar'), mapaZerar: t('cMapZerar'), layout: t('aLayout'), posicao: t('aPosicao'), modo: t('aModo') };
   const fonte = window.L === 'en' ? (E.fonteEn || E.fonte) : E.fonte;
   return `<section><h1>${t('navAjustes')}</h1>
     <div class="secao cartao"><h2>${t('logJogo')}</h2>
