@@ -1,16 +1,44 @@
 // Identidade visual (nome DropQuest, marca e símbolo de membros do Mano Imp, ícone, paleta, telas e layouts)
 // © 2026 Mano Imp. Não está coberta pela licença MIT do código: ver IDENTIDADE-VISUAL.md.
 // DropQuest (by Mano Imp): processo principal (janelas, bandeja, atalhos, log do jogo e estado).
+// Sumário (seções deste arquivo, na ordem do fluxo do app):
+//   1. Atualização do próprio app e modo de resgate
+//   2. Configuração guardada (config.json) e migrações
+//   3. Dados do jogo: campanha, builds, árvore de passivas, traduções e crafting
+//   4. Estado ao vivo: leitura do log, cronômetro do mapa, marcos e envio do estado para as telas
+//   5. Corrida e cronômetros: speedrun, treinos e pares de telas do HUD
+//   6. Janelas: painel, introdução, HUD e árvore por cima do jogo
+//   7. Mouse nas janelinhas: barrinha, PIN, zonas clicáveis, mover e redimensionar
+//   8. Jogo na frente: foco, ESC, jogo aberto e tarefas pesadas
+//   9. Comandos: ações (controle e teclado), atalhos e menu da bandeja
+//   10. Pedidos das telas (IPC)
+//   11. Início do app
+//   12. Prints de conferência (testes)
+
 const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, dialog, shell, nativeImage, screen } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { LogWatcher, acharLog, logDaPasta } = require('./logwatcher');
 const { TimerMapa } = require('./timer-mapa');
-const { norm } = require('./campanha');
-const { Campanha } = require('./campanha');
+const { Campanha, norm } = require('./campanha');
 const { atualizar, lerDados } = require('./atualizador');
 const { pathToFileURL } = require('url');
+const { execFile } = require('child_process');
+const { janelaNaFrente, jogoDoExe, teclaApertada, jogosAbertos } = require('./janela-jogo');
+const RAIZ = path.join(__dirname, '..');
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+const PRINT = process.env.MIP_PRINT || '';   // pasta para prints de conferência (teste)
+// no modo de prints usa dados à parte e não esbarra no app que já está aberto
+if (PRINT) { app.setPath('userData', path.join(PRINT, 'dados-teste')); app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion'); app.commandLine.appendSwitch('disable-renderer-backgrounding'); }
+else {
+  // o app se chamava "Mano Imp PoE2": a pasta de dados continua a mesma (config, progresso e mapas)
+  app.setPath('userData', path.join(app.getPath('appData'), 'Mano Imp PoE2'));
+  if (!app.requestSingleInstanceLock()) app.quit();
+}
 
+// ==============================================================================================================
+// 1. Atualização do próprio app e modo de resgate
+// ==============================================================================================================
 // ---------- atualização do próprio app (versões publicadas no GitHub) ----------
 // O app confere o GitHub ao abrir e a cada 30 min. Com versão nova, avisa e libera o botão Atualizar;
 // sem versão nova, o botão fica travado. Só funciona no app instalado (não no modo de desenvolvimento).
@@ -59,19 +87,12 @@ function iniciarAtualizador() {
   setInterval(conferir, 30 * 60 * 1000);
 }
 
-const RAIZ = path.join(__dirname, '..');
-app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
-const PRINT = process.env.MIP_PRINT || '';   // pasta para prints de conferência (teste)
-// no modo de prints usa dados à parte e não esbarra no app que já está aberto
-if (PRINT) { app.setPath('userData', path.join(PRINT, 'dados-teste')); app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion'); app.commandLine.appendSwitch('disable-renderer-backgrounding'); }
-else {
-  // o app se chamava "Mano Imp PoE2": a pasta de dados continua a mesma (config, progresso e mapas)
-  app.setPath('userData', path.join(app.getPath('appData'), 'Mano Imp PoE2'));
-  if (!app.requestSingleInstanceLock()) app.quit();
-}
-
+// ==============================================================================================================
+// 2. Configuração guardada (config.json) e migrações
+// ==============================================================================================================
 // ---------- configuração guardada ----------
 const ARQ_CFG = () => path.join(app.getPath('userData'), 'config.json');
+const ARQ_CFG_RESERVA = () => path.join(app.getPath('userData'), 'config.bak.json');
 const PASTA_BUILDS = () => path.join(app.getPath('userData'), 'builds');
 const PADRAO = {
   logPath: '', idioma: 'pt', jogo: 'poe2', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, speedrun: { ativo: false, ref: null }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', par: 'iniciante', tela: 'campanha' },
@@ -80,8 +101,13 @@ const PADRAO = {
   }
 };
 let cfg = PADRAO;
+// Leitura: o config.json; se estiver estragado, a reserva (config.bak.json); só volta ao padrão se os dois falharem.
+function lerJsonCfg() {
+  for (const arq of [ARQ_CFG(), ARQ_CFG_RESERVA()]) { try { return JSON.parse(fs.readFileSync(arq, 'utf8')); } catch {} }
+  return null;
+}
 function lerCfg() {
-  try { const c = JSON.parse(fs.readFileSync(ARQ_CFG(), 'utf8')); cfg = { ...PADRAO, ...c, hud: { ...PADRAO.hud, ...c.hud }, atalhos: { ...PADRAO.atalhos, ...c.atalhos }, controle: { ...PADRAO.controle, ...c.controle }, speedrun: { ...PADRAO.speedrun, ...c.speedrun }, mapaCentro: { ...PADRAO.mapaCentro, ...c.mapaCentro } }; migrarControle(); migrarHud();
+  try { const c = lerJsonCfg(); if (!c) throw new Error('sem config'); cfg = { ...PADRAO, ...c, hud: { ...PADRAO.hud, ...c.hud }, atalhos: { ...PADRAO.atalhos, ...c.atalhos }, controle: { ...PADRAO.controle, ...c.controle }, speedrun: { ...PADRAO.speedrun, ...c.speedrun }, mapaCentro: { ...PADRAO.mapaCentro, ...c.mapaCentro } }; migrarControle(); migrarHud();
     if (!cfg.speedrun.regraRegistro) { cfg.speedrun.regraRegistro = true; if (cfg.progresso) { cfg.progresso.inicio = null; cfg.progresso.temposAto = {}; cfg.progresso.marcas = {}; } } }
   catch { cfg = JSON.parse(JSON.stringify(PADRAO)); }
 }
@@ -106,15 +132,24 @@ function migrarControle() {
   delete c.mapa;
 }
 let tSalvar = null;
-function salvarCfg() {
-  clearTimeout(tSalvar);
-  tSalvar = setTimeout(() => {
-    cfg.progresso = campanha.progresso();
-    fs.mkdirSync(path.dirname(ARQ_CFG()), { recursive: true });
-    fs.writeFileSync(ARQ_CFG(), JSON.stringify(cfg, null, 2));
-  }, 300);
+// Gravação sem risco de perda: escreve num arquivo temporário e troca de uma vez (um corte de energia no meio nunca
+// deixa o config.json pela metade); antes, a versão boa anterior vira config.bak.json (reserva para a leitura).
+function salvarCfgAgora() {
+  clearTimeout(tSalvar); tSalvar = null;
+  try {
+    if (campanha) cfg.progresso = campanha.progresso();
+    const arq = ARQ_CFG(), tmp = arq + '.tmp';
+    fs.mkdirSync(path.dirname(arq), { recursive: true });
+    fs.writeFileSync(tmp, JSON.stringify(cfg, null, 2));
+    if (fs.existsSync(arq)) { try { fs.copyFileSync(arq, ARQ_CFG_RESERVA()); } catch {} }
+    fs.renameSync(tmp, arq);
+  } catch (e) { process.stderr.write('[config] não gravou: ' + e.message + String.fromCharCode(10)); }
 }
+function salvarCfg() { clearTimeout(tSalvar); tSalvar = setTimeout(salvarCfgAgora, 300); }
 
+// ==============================================================================================================
+// 3. Dados do jogo: campanha, builds, árvore de passivas, traduções e crafting
+// ==============================================================================================================
 // ---------- dados ----------
 // dados do jogo: os baixados pelo botão Atualizar (pasta do usuário) ou, se não houver, os que vêm com o app
 const PASTA_DADOS = () => path.join(app.getPath('userData'), 'dados');
@@ -154,20 +189,40 @@ function lerBuilds() {
   }
   return lista;
 }
-
-// ---------- speedrun ----------
-// A corrida atual fica só até o fim da campanha. No fim, se for o melhor tempo (ou o primeiro), os tempos de cada ato
-// viram a referência; depois a corrida é apagada. A referência é a única coisa guardada e tem botão para apagar.
-let ultimaCorrida = null; // só na memória: some ao fechar o app
-function fimDaCampanha(hora, completa = true) {
-  const parc = campanha.parciais(hora), total = hora - campanha.inicio;
-  const ref = cfg.speedrun.ref;
-  const recorde = completa && (!ref || total < ref.total);
-  ultimaCorrida = completa ? { total, parciais: parc, recorde, refAntes: ref ? ref.total : null } : null;
-  if (cfg.speedrun.ativo && recorde) cfg.speedrun.ref = { total, atos: parc, marcas: { ...campanha.marcas } };
-  campanha.zerar(); salvarCfg(); enviar();
+// árvore de passivas (data/arvore.json): carregada só quando alguém abre a árvore de uma build
+let arvoreCache = null, tradCache = null;
+// nomes e bônus em PT-BR (data/traducoes-pt.json, do POE2WAY): gemas, passivas e ascendências
+function lerTraducoes() { if (!tradCache) { try { tradCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'traducoes-pt.json'), 'utf8')); } catch { tradCache = { gemas: {}, asc: {}, nos: {} }; } } return tradCache; }
+function lerArvore() { if (!arvoreCache) { try { arvoreCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'arvore.json'), 'utf8')); const tr = lerTraducoes(); arvoreCache.pt = tr.nos; arvoreCache.ascPt = tr.asc; } catch { arvoreCache = null; } } return arvoreCache; }
+ipcMain.handle('arvore', () => lerArvore());
+// dados do Crafting (data/craft.json, ~10 MB): lidos só quando a tela de Crafting abre
+let craftCache = null;
+ipcMain.handle('craft', () => { if (!craftCache) { try { craftCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'craft.json'), 'utf8')); } catch { craftCache = null; } } return craftCache; });
+// importar build (arquivo .zip ou .build do planejador do jogo, ex.: "Download Build File" do Mobalytics)
+async function importarBuild(caminhos) {
+  const gemas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8'));
+  const b = await require('./importar-build').importar(caminhos, PASTA_BUILDS(), gemas, lerArvore());
+  buildsCache = lerBuilds(); dadosVer++; enviar();
+  return { ok: true, id: b.id, nome: b.nome, atos: Object.keys(b.atos) };
 }
+ipcMain.handle('importarBuild', async () => {
+  const r = await dialog.showOpenDialog(painel, { title: 'Importar build (.zip ou .build)', filters: [{ name: 'Build', extensions: ['zip', 'build'] }], properties: ['openFile', 'multiSelections'] });
+  if (r.canceled || !r.filePaths.length) return { ok: false };
+  try { return await importarBuild(r.filePaths); } catch (e) { return { ok: false, erro: e.message }; }
+});
+// deletar uma build: a importada vai para a Lixeira do Windows (dá para recuperar); a que vem com o app só some da lista
+ipcMain.handle('apagarBuild', async (_, id) => {
+  const b = buildsCache.find(x => x.id === id); if (!b) return { ok: false };
+  if (b._usuario && b._arquivo) { try { await shell.trashItem(b._arquivo); } catch { try { fs.rmSync(b._arquivo, { force: true }); } catch (e) { return { ok: false, erro: e.message }; } } }
+  else { cfg.buildsOcultas = [...new Set([...(cfg.buildsOcultas || []), id])]; }
+  if (cfg.buildAtiva === id) cfg.buildAtiva = null;
+  buildsCache = lerBuilds(); dadosVer++; salvarCfg(); enviar();
+  return { ok: true };
+});
 
+// ==============================================================================================================
+// 4. Estado ao vivo: leitura do log, cronômetro do mapa, marcos e envio do estado para as telas
+// ==============================================================================================================
 // ---------- estado ao vivo ----------
 const vivo = { troca: null, marcos: [], marcosNovos: 0, foco: 'outro', jogoFrente: null, jogo: false, controle: null, lendo: false, caminho: '', area: '', nivelArea: null, areaId: '', personagem: '', classe: '', nivel: null };
 const log = new LogWatcher();
@@ -243,6 +298,60 @@ function enviar() {
   if (arvoreJogo && !arvoreJogo.isDestroyed() && arvoreJogo.isVisible()) arvoreJogo.webContents.send('estado', e);
 }
 
+// ==============================================================================================================
+// 5. Corrida e cronômetros: speedrun, treinos e pares de telas do HUD
+// ==============================================================================================================
+// ---------- speedrun ----------
+// A corrida atual fica só até o fim da campanha. No fim, se for o melhor tempo (ou o primeiro), os tempos de cada ato
+// viram a referência; depois a corrida é apagada. A referência é a única coisa guardada e tem botão para apagar.
+let ultimaCorrida = null; // só na memória: some ao fechar o app
+function fimDaCampanha(hora, completa = true) {
+  const parc = campanha.parciais(hora), total = hora - campanha.inicio;
+  const ref = cfg.speedrun.ref;
+  const recorde = completa && (!ref || total < ref.total);
+  ultimaCorrida = completa ? { total, parciais: parc, recorde, refAntes: ref ? ref.total : null } : null;
+  if (cfg.speedrun.ativo && recorde) cfg.speedrun.ref = { total, atos: parc, marcas: { ...campanha.marcas } };
+  campanha.zerar(); salvarCfg(); enviar();
+}
+// ---------- cronômetros de treino ----------
+// Ficam só na memória: zeram sempre que o app abre ou atualiza. Vários ao mesmo tempo, cada um com pausar/continuar/resetar/deletar.
+let treinos = [], proxTreino = 1;
+ipcMain.handle('treino', (_, acao, id) => {
+  const agora = Date.now(), t = treinos.find(x => x.id === id);
+  if (acao === 'adicionar') treinos.push({ id: proxTreino, nome: 'Treino ' + proxTreino++, acumulado: 0, desde: agora });
+  else if (/^corrida-/.test(acao)) acaoCorrida(acao.slice(8), agora);
+  else if (t && acao === 'pausar' && t.desde) { t.acumulado += agora - t.desde; t.desde = null; }
+  else if (t && acao === 'continuar' && !t.desde) t.desde = agora;
+  else if (t && acao === 'resetar') { t.acumulado = 0; t.desde = t.desde ? agora : null; }
+  else if (t && acao === 'deletar') treinos = treinos.filter(x => x !== t);
+  salvarCfg(); enviar();
+});
+// Modos do HUD: campanha (o passo atual), build (as gemas) e timer (só o tempo da campanha e o de cada ato).
+// O tempo da campanha conta com o speedrun ligado ou no modo Só timer; sair do modo timer não apaga a corrida.
+// HUD: o jogador escolhe um par de telas e a troca alterna só entre as duas.
+//   iniciante = campanha + build      correr = build + corrida
+const PARES = { iniciante: ['campanha', 'build'], correr: ['build', 'corrida'] };
+function telasDoPar() { return PARES[cfg.hud.par] || PARES.iniciante; }
+// troca para a outra tela do par; quem trocou (controle, teclado, mouse) vai junto: pelo controle as gemas já abrem
+function trocarTela(por, tela) {
+  const ts = telasDoPar();
+  cfg.hud.tela = tela && ts.includes(tela) ? tela : ts[(ts.indexOf(cfg.hud.tela) + 1) % 2] || ts[0];
+  vivo.troca = { por: por || 'mouse', hora: Date.now() };
+}
+function cronometroLigado() { return !!(cfg.speedrun.ativo || cfg.hud.par === 'correr'); }
+function sincronizarCronometro() { if (cronometroLigado() && !campanha.cronometro) campanha.ligarCronometro(true); }
+// cronômetro do mapa: pausar, continuar, parar (grava agora) e recomeçar; apagar todos os recordes
+ipcMain.handle('timerMapa', (_, acao) => {
+  if (!timerMapa) return; const h = Date.now();
+  if (acao === 'pausar') timerMapa.pausar(h); else if (acao === 'continuar') timerMapa.continuar(h);
+  else if (acao === 'parar') timerMapa.parar(h); else if (acao === 'zerar') timerMapa.zerar(h);
+  else if (acao === 'apagar') timerMapa.apagarRecordes();
+  salvarCfg(); enviar();
+});
+
+// ==============================================================================================================
+// 6. Janelas: painel, introdução, HUD e árvore por cima do jogo
+// ==============================================================================================================
 // ---------- janelas ----------
 let painel = null, hud = null, tray = null;
 const COR = { fundo: '#0B0807', simbolo: '#BDB6B0' };
@@ -250,10 +359,10 @@ const COR = { fundo: '#0B0807', simbolo: '#BDB6B0' };
 function criarPainel() {
   if (painel && !painel.isDestroyed()) { painel.show(); painel.focus(); return; }
   painel = new BrowserWindow({
-    width: 1180, height: 760, minWidth: 900, minHeight: 600, show: false, backgroundColor: COR.fundo,
+    width: 1180, height: 760, minWidth: 900, minHeight: 680,   // 680: a barra lateral inteira cabe sem rolar show: false, backgroundColor: COR.fundo,
     title: 'DropQuest', icon: path.join(RAIZ, 'assets', 'icone.png'),
     titleBarStyle: 'hidden', titleBarOverlay: { color: COR.fundo, symbolColor: COR.simbolo, height: 38 },
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   // MIP_QUEBRAR=1 (só teste): o painel quebra de propósito para conferir o resgate
   painel.loadFile(path.join(__dirname, 'renderer', 'painel.html'), process.env.MIP_QUEBRAR ? { search: 'quebrar' } : undefined);
@@ -263,18 +372,12 @@ function criarPainel() {
   painel.webContents.on('did-fail-load', (_, c, desc) => modoResgate('painel não carregou: ' + desc));
   painel.on('close', e => { if (!app.saindo) { e.preventDefault(); esconderSobreJogo(); } });
 }
-
-// ---------- HUD: três posições (esquerda, meio, direita) ----------
-// esquerda e direita ficam longe do minimapa e das missões do jogo; no meio, uma faixa embaixo
-// e o mapa grande no centro (janela própria, transparente, que o mouse atravessa)
-const LARG = { esquerda: 360, direita: 300 };
-let introJan = null, movendoPorCodigo = false;
 // ---------- tela de introdução: barra de leitura do log que termina com o check ----------
 const intro = { pct: 0, etapa: 'inicio', ok: false, erro: false, personagem: '', nivel: null };
 function criarIntro() {
   introJan = new BrowserWindow({ width: 760, height: 430, frame: false, resizable: false, show: false, center: true, skipTaskbar: false,
     backgroundColor: '#0B0807', title: 'DropQuest', icon: path.join(RAIZ, 'assets', 'icone.png'),
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   introJan.loadFile(path.join(__dirname, 'renderer', 'intro.html'));
   introJan.once('ready-to-show', () => introJan.show());
   introJan.on('closed', () => { introJan = null; });
@@ -295,44 +398,11 @@ async function rodarIntro() {
   criarPainel();
   if (intro.erro) painel.webContents.executeJavaScript("window.irGuia && window.irGuia('ajustes')");
 }
-const ORDEM_POS = ['esquerda', 'meio', 'direita'];
-// Corrida da campanha: as mesmas 5 ações em todo lugar (botões do HUD e do app, teclado e controle).
-//   iniciar (ou play/continuar) · pausar (alterna pausa) · parar · resetar · e o Marcar quest concluída (campanha.marcar)
-function acaoCorrida(a, hora = Date.now()) {
-  sincronizarCronometro();
-  if (a === 'iniciar' || a === 'play') campanha.iniciar(hora);
-  else if (a === 'pausar') campanha.alternarPausa(hora);
-  else if (a === 'continuar') campanha.continuar(hora);
-  else if (a === 'parar') campanha.parar(hora);
-  else if (a === 'resetar') campanha.resetar();
-}
-// Tempo deste mapa: iniciar (play/continuar; parado ou zerado começa do zero no mapa atual), pausar (alterna), parar (grava), zerar
-function acaoMapa(a, hora = Date.now()) {
-  if (!timerMapa) return;
-  if (a === 'iniciar') timerMapa.continuar(hora);
-  else if (a === 'pausar') { if (timerMapa.pausado) timerMapa.continuar(hora); else timerMapa.pausar(hora); }
-  else if (a === 'parar') timerMapa.parar(hora);
-  else if (a === 'zerar') timerMapa.zerar(hora);
-}
-function acaoControle(a) {
-  if (cfg.controle.ativo === false) return;
-  if (a === 'avancar') campanha.avancar();
-  else if (a === 'marcar') campanha.marcar();
-  else if (a === 'corridaIniciar') acaoCorrida('iniciar');
-  else if (a === 'mapaIniciar') acaoMapa('iniciar');
-  else if (a === 'mapaPausar') acaoMapa('pausar');
-  else if (a === 'mapaParar') acaoMapa('parar');
-  else if (a === 'mapaZerar') acaoMapa('zerar');
-  else if (a === 'corridaPausar') acaoCorrida('pausar');
-  else if (a === 'corridaParar') acaoCorrida('parar');
-  else if (a === 'corridaResetar') acaoCorrida('resetar');
-  else if (a === 'arvore') return alternarArvoreJogo();
-  else if (a === 'voltar') campanha.voltar();
-  else if (a === 'hud') return alternarHud();
-  else if (a === 'modo') trocarTela('controle');
-  else if (a === 'posProxima' || a === 'posAnterior') { const i = ORDEM_POS.indexOf(cfg.hud.posicao); return escolherPosicao(ORDEM_POS[(i + (a === 'posProxima' ? 1 : 2)) % 3]); }
-  salvarCfg(); enviar();
-}
+// ---------- HUD: três posições (esquerda, meio, direita) ----------
+// esquerda e direita ficam longe do minimapa e das missões do jogo; no meio, uma faixa embaixo
+// e o mapa grande no centro (janela própria, transparente, que o mouse atravessa)
+const LARG = { esquerda: 360, direita: 300 };
+let introJan = null, movendoPorCodigo = false;
 function areaJogo() { return screen.getPrimaryDisplay().workArea; }
 function larguraHud() { const a = areaJogo(); if (cfg.hud.largura) return cfg.hud.largura; return cfg.hud.posicao === 'meio' ? 400 : LARG[cfg.hud.posicao] || 360; }
 function lugarHud(altura) {
@@ -346,8 +416,11 @@ function lugarHud(altura) {
 function posicionarHud(altura) {
   if (!hud) return;
   const h = altura || hud.getSize()[1], l = lugarHud(h);
+  // enquadramento: o HUD nunca fica fora da tela (monitor desligado, resolução trocada, posição antiga)
+  const tela = screen.getDisplayMatching({ x: l.x, y: l.y, width: l.w, height: h }).workArea;
+  const x = Math.max(tela.x, Math.min(l.x, tela.x + tela.width - l.w)), y = Math.max(tela.y, Math.min(l.y, tela.y + tela.height - Math.min(h, tela.height)));
   movendoPorCodigo = true;
-  hud.setBounds({ x: l.x, y: l.y, width: l.w, height: h });
+  hud.setBounds({ x, y, width: l.w, height: Math.min(h, tela.height) });
   setTimeout(() => { movendoPorCodigo = false; }, 300);
 }
 function criarHud() {
@@ -356,7 +429,7 @@ function criarHud() {
     width: l.w, height: 300, x: l.x, y: l.y,
     frame: false, transparent: true, resizable: false, skipTaskbar: true, alwaysOnTop: true, focusable: false,
     hasShadow: false, show: false,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
   hud.setAlwaysOnTop(true, 'screen-saver');
   hud.setVisibleOnAllWorkspaces(true);
@@ -367,7 +440,6 @@ function criarHud() {
 }
 // o HUD só aparece com o Path of Exile 2 aberto (ou sempre, se o Imp desligar essa opção nos Ajustes)
 function dentroDoJogo() { return vivo.foco === 'jogo' || (vivo.foco === 'app' && !!vivo.jogoFrente); }
-function hudLiberado() { return cfg.hud.visivel && (cfg.hud.soJogo ? dentroDoJogo() && vivo.jogoFrente === 'poe2' : true); }
 function aplicarVisibilidade() {
   if (hud && !hud.isDestroyed() && !PRINT) {
     const jogo = cfg.hud.soJogo ? dentroDoJogo() && vivo.jogoFrente === 'poe2' : true;
@@ -380,8 +452,158 @@ function aplicarVisibilidade() {
     }
   }
 }
-const { execFile } = require('child_process');
-const { janelaNaFrente, jogoDoExe, teclaApertada, jogosAbertos } = require('./janela-jogo');
+function escolherPosicao(p) {
+  cfg.hud.posicao = ['esquerda', 'meio', 'direita'].includes(p) ? p : 'esquerda';
+  cfg.hud.manual = false; cfg.hud.x = null; cfg.hud.y = null; cfg.hud.largura = null;
+  salvarCfg(); enviar(); posicionarHud();
+}
+function aplicarTrava() { aplicarMouse('hud', false); }
+function alternarHud(v) {
+  cfg.hud.visivel = v ?? !cfg.hud.visivel;
+  aplicarVisibilidade();
+  salvarCfg(); enviar(); montarMenu();
+}
+// ---------- árvore da build por cima da árvore de passivas do jogo ----------
+// Uma janela transparente do tamanho da tela desenha só as passivas da build (do ato escolhido) por cima da árvore do
+// jogo. O clique atravessa para o jogo; só a barrinha de cima responde. Para alinhar: "Ajustar" (arrastar e rodinha do
+// mouse com a árvore inteira apagada de guia). Quando você arrasta a árvore no jogo, o desenho acompanha (só lê a
+// posição do cursor e o botão do mouse, nada do jogo). O alinhamento fica guardado.
+let arvoreJogo = null, arvoreAjustando = false, segueArrasto = null;
+function criarArvoreJogo() {
+  // abre no monitor em que você está (onde está o mouse), cobrindo ele inteiro
+  const b = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).bounds;
+  arvoreJogo = new BrowserWindow({
+    x: b.x, y: b.y, width: b.width, height: b.height, frame: false, transparent: true, resizable: false, skipTaskbar: true,
+    alwaysOnTop: true, focusable: false, hasShadow: false, show: false,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
+  });
+  arvoreJogo.setAlwaysOnTop(true, 'screen-saver');
+  arvoreJogo.setIgnoreMouseEvents(true, { forward: true });
+  if (PRINT && !process.env.MIP_OPACO) arvoreJogo.setOpacity(0.01);   // teste: quase invisível na tela
+  arvoreJogo.loadFile(path.join(__dirname, 'renderer', 'arvore-jogo.html'));
+  arvoreJogo.on('closed', () => { arvoreJogo = null; });
+}
+function alternarArvoreJogo(mostrar) {
+  if (!arvoreJogo || arvoreJogo.isDestroyed()) criarArvoreJogo();
+  const ver = mostrar ?? !arvoreJogo.isVisible();
+  if (ver) {
+    const mostrarJa = () => { if (arvoreJogo && !arvoreJogo.isDestroyed()) { arvoreJogo.showInactive(); aplicarMouse('arvore', false); enviar(); } };
+    if (arvoreJogo.webContents.isLoading()) arvoreJogo.webContents.once('did-finish-load', mostrarJa); else mostrarJa();
+  } else { arvoreAjustando = false; arvoreJogo.hide(); }
+  vivo.arvoreJogo = ver; enviar();
+}
+// acompanha o arrasto da árvore no jogo: botão esquerdo apertado + cursor andando = a árvore do jogo andando junto
+function seguirArrasto() {
+  if (!arvoreJogo || arvoreJogo.isDestroyed() || !arvoreJogo.isVisible() || arvoreAjustando || !(cfg.arvoreJogo || {}).seguir) { segueArrasto = null; return; }
+  let apertado = false; try { apertado = teclaApertada(0x01); } catch {}
+  const p = screen.getCursorScreenPoint();
+  if (!apertado || mouseSobre.arvore === 2) { segueArrasto = null; return; }
+  if (segueArrasto) { const dx = p.x - segueArrasto.x, dy = p.y - segueArrasto.y; if (dx || dy) arvoreJogo.webContents.send('arrasto', dx, dy); }
+  segueArrasto = p;
+}
+ipcMain.handle('arvoreJogo', (_, acao, valor) => {
+  cfg.arvoreJogo = cfg.arvoreJogo || { seguir: true };
+  if (acao === 'alternar') return alternarArvoreJogo(valor);
+  if (acao === 'ajustar') { arvoreAjustando = valor ?? !arvoreAjustando; aplicarMouse('arvore', false); }
+  if (acao === 'seguir') cfg.arvoreJogo.seguir = !cfg.arvoreJogo.seguir;
+  if (acao === 'ato') cfg.arvoreJogo.ato = valor || null;
+  if (acao === 'cal' && valor) { cfg.arvoreJogo.cal = cfg.arvoreJogo.cal || {}; cfg.arvoreJogo.cal[String(valor.tela)] = { s: +valor.s, ox: +valor.ox, oy: +valor.oy }; }
+  salvarCfg(); enviar();
+});
+
+// ==============================================================================================================
+// 7. Mouse nas janelinhas: barrinha, PIN, zonas clicáveis, mover e redimensionar
+// ==============================================================================================================
+// ---------- janelinhas (HUD e árvore por cima do jogo): mouse, PIN, fechar, opacidade e engrenagem ----------
+// PIN ligado: a janela fica travada no lugar e o clique atravessa para o jogo; só a barrinha de cima responde
+// quando o mouse passa nela. PIN desligado: arrasta pela janela e redimensiona pelo canto.
+function janelaDe(qual) { return qual === 'arvore' ? arvoreJogo : hud; }
+function fixa(qual) { if (qual === 'arvore') return !arvoreAjustando; return !!cfg.hud.travado; }
+function aplicarMouse(qual, sobreBarra) {
+  const w = janelaDe(qual); if (!w || w.isDestroyed()) return;
+  const escondido = qual === 'hud' && !cfg.hud.visivel;
+  // em cima da barrinha (avisado pela janela ou visto pelo app) a janela sempre aceita o clique
+  const naBarra = sobreBarra || (typeof mouseSobre !== 'undefined' && mouseSobre[qual] === 2);
+  w.setIgnoreMouseEvents(escondido || (fixa(qual) && !naBarra), { forward: true });
+}
+// Com o PIN ligado o clique atravessa para o jogo, e aí o Windows nem sempre avisa a janela que o mouse chegou.
+// Então o próprio app olha onde está o cursor (só a posição, nada do jogo): em cima da janela acende a barrinha;
+// em cima da barrinha a janela passa a aceitar o clique, para ◀ ▶ ⚑ e os outros botões funcionarem.
+const BARRA_H = 34, mouseSobre = { hud: -1, arvore: -1 }, zonas = { hud: [], arvore: [] };
+function vigiarMouse() {
+  let p; try { p = screen.getCursorScreenPoint(); } catch { return; }
+  for (const qual of ['hud', 'arvore']) {
+    const w = janelaDe(qual); let est = 0;
+    if (w && !w.isDestroyed() && w.isVisible() && !(qual === 'hud' && !cfg.hud.visivel)) {
+      const b = w.getBounds();
+      if (p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height) {
+        const x = p.x - b.x, y = p.y - b.y;
+        est = (qual !== 'arvore' && y < BARRA_H) || zonas[qual].some(z => x >= z[0] && x < z[0] + z[2] && y >= z[1] && y < z[1] + z[3]) ? 2 : 1;
+      }
+    }
+    if (est === mouseSobre[qual]) continue;
+    mouseSobre[qual] = est;
+    if (process.env.MIP_DEPURAR) process.stderr.write(`[mouse] ${qual} ${est} cursor ${p.x},${p.y} janela ${w && !w.isDestroyed() ? JSON.stringify(w.getBounds()) + ' vis ' + w.isVisible() : '-'}` + String.fromCharCode(10));
+    if (w && !w.isDestroyed()) { aplicarMouse(qual, est === 2); w.webContents.send('mouseSobre', est); }
+  }
+}
+let redim = null, mover = null;
+ipcMain.handle('janela', (_, qual, acao, valor) => {
+  const w = janelaDe(qual); if (!w || w.isDestroyed()) return;
+  if (acao === 'zonas') { zonas[qual] = Array.isArray(valor) ? valor.slice(0, 40) : []; mouseSobre[qual] = -1; return; }
+  if (acao === 'mouse') return aplicarMouse(qual, !!valor || mouseSobre[qual] === 2);
+  if (acao === 'pin') {
+    cfg.hud.travado = !cfg.hud.travado;
+    aplicarMouse(qual, true);
+  }
+  if (acao === 'opacidade') { const v = Math.max(0.3, Math.min(1, +valor || 1)); cfg.hud.opacidade = v; }
+  if (acao === 'fechar') return alternarHud(false);
+  if (acao === 'ajustes') {
+    if (vivo.foco === 'jogo' || dentroDoJogo()) abrirSobreJogo(); else criarPainel();
+    const ir = () => painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('ajustes', ${JSON.stringify(valor || 'sec-hud')})`).catch(() => {});
+    if (painel.webContents.isLoading()) painel.webContents.once('did-finish-load', () => setTimeout(ir, 300)); else ir();
+    return;
+  }
+  // redimensionar pelo canto: segue o mouse até soltar
+  if (acao === 'redim-inicio' && !fixa(qual)) {
+    clearInterval(redim);
+    const b0 = w.getBounds(), proporcao = b0.height / b0.width;
+    redim = setInterval(() => {
+      const p = screen.getCursorScreenPoint(), b = w.getBounds();
+      const largura = Math.max(260, Math.min(900, p.x - b.x + 6));
+      cfg.hud.largura = largura; movendoPorCodigo = true; w.setBounds({ x: b.x, y: b.y, width: largura, height: b.height }); Object.assign(cfg.hud, { x: b.x, y: b.y, manual: true });
+    }, 16);
+    return;
+  }
+  // mover pela barrinha: a janela segue o cursor mantendo o ponto onde foi agarrada
+  if (process.env.MIP_DEPURAR && /^mover/.test(acao)) process.stderr.write(`[mover] ${qual} ${acao} fixa=${fixa(qual)} cursor=${JSON.stringify(screen.getCursorScreenPoint())} botao=${teclaApertada(0x01)}` + String.fromCharCode(10));
+  if (acao === 'mover-inicio' && !fixa(qual)) {
+    clearInterval(mover);
+    const p0 = screen.getCursorScreenPoint(), b0 = w.getBounds(), dx = p0.x - b0.x, dy = p0.y - b0.y;
+    if (qual === 'hud') movendoPorCodigo = true;
+    // segue o cursor enquanto o botão esquerdo do mouse estiver apertado (lido do Windows: não depende da janela)
+    mover = setInterval(() => {
+      let solto = false; try { solto = !teclaApertada(0x01) && !teclaApertada(0x02); } catch {}
+      if (solto) { clearInterval(mover); mover = null; movendoPorCodigo = false; const [x, y] = w.getPosition(); if (qual === 'hud') Object.assign(cfg.hud, { x, y, manual: true }); salvarCfg(); return; }
+      // o lugar novo já vai para os ajustes: quando o HUD muda de altura ele se reposiciona por eles
+      const p = screen.getCursorScreenPoint(), x = p.x - dx, y = p.y - dy;
+      if (qual === 'hud') Object.assign(cfg.hud, { x, y, manual: true });
+      w.setPosition(x, y);
+    }, 16);
+    return;
+  }
+  if (acao === 'mover-fim') {
+    if (!mover) return; clearInterval(mover); mover = null; movendoPorCodigo = false;
+    const [x, y] = w.getPosition();
+    if (qual === 'hud') Object.assign(cfg.hud, { x, y, manual: true });
+  }
+  if (acao === 'redim-fim') { clearInterval(redim); redim = null; movendoPorCodigo = false; if (qual === 'hud') hud.webContents.executeJavaScript('window.medir && window.medir()').catch(() => {}); }
+  salvarCfg(); enviar();
+});
+
+// ==============================================================================================================
+// 8. Jogo na frente: foco, ESC, jogo aberto e tarefas pesadas
+// ==============================================================================================================
 // ---------- dentro do jogo: quem está na frente? ----------
 // 'jogo' = PoE2 ou Diablo IV na frente (casado pelo executável); 'app' = o próprio DropQuest; 'outro' = qualquer outro programa
 let painelSobreJogo = false, abertoEm = 0;
@@ -463,18 +685,48 @@ function tarefasPesadas() {
   const m = dados.meta, agora = Date.now();
   if (cfg.atualizarSozinho && (!m || agora - m.quando > 24 * 3600e3)) rodarAtualizacao(!m || !m.poe2dbQuando || agora - m.poe2dbQuando > 7 * 24 * 3600e3);
 }
-function escolherPosicao(p) {
-  cfg.hud.posicao = ['esquerda', 'meio', 'direita'].includes(p) ? p : 'esquerda';
-  cfg.hud.manual = false; cfg.hud.x = null; cfg.hud.y = null; cfg.hud.largura = null;
-  salvarCfg(); enviar(); posicionarHud();
-}
-function aplicarTrava() { aplicarMouse('hud', false); }
-function alternarHud(v) {
-  cfg.hud.visivel = v ?? !cfg.hud.visivel;
-  aplicarVisibilidade();
-  salvarCfg(); enviar(); montarMenu();
-}
 
+// ==============================================================================================================
+// 9. Comandos: ações (controle e teclado), atalhos e menu da bandeja
+// ==============================================================================================================
+const ORDEM_POS = ['esquerda', 'meio', 'direita'];
+// Corrida da campanha: as mesmas 5 ações em todo lugar (botões do HUD e do app, teclado e controle).
+//   iniciar (ou play/continuar) · pausar (alterna pausa) · parar · resetar · e o Marcar quest concluída (campanha.marcar)
+function acaoCorrida(a, hora = Date.now()) {
+  sincronizarCronometro();
+  if (a === 'iniciar' || a === 'play') campanha.iniciar(hora);
+  else if (a === 'pausar') campanha.alternarPausa(hora);
+  else if (a === 'continuar') campanha.continuar(hora);
+  else if (a === 'parar') campanha.parar(hora);
+  else if (a === 'resetar') campanha.resetar();
+}
+// Tempo deste mapa: iniciar (play/continuar; parado ou zerado começa do zero no mapa atual), pausar (alterna), parar (grava), zerar
+function acaoMapa(a, hora = Date.now()) {
+  if (!timerMapa) return;
+  if (a === 'iniciar') timerMapa.continuar(hora);
+  else if (a === 'pausar') { if (timerMapa.pausado) timerMapa.continuar(hora); else timerMapa.pausar(hora); }
+  else if (a === 'parar') timerMapa.parar(hora);
+  else if (a === 'zerar') timerMapa.zerar(hora);
+}
+function acaoControle(a) {
+  if (cfg.controle.ativo === false) return;
+  if (a === 'avancar') campanha.avancar();
+  else if (a === 'marcar') campanha.marcar();
+  else if (a === 'corridaIniciar') acaoCorrida('iniciar');
+  else if (a === 'mapaIniciar') acaoMapa('iniciar');
+  else if (a === 'mapaPausar') acaoMapa('pausar');
+  else if (a === 'mapaParar') acaoMapa('parar');
+  else if (a === 'mapaZerar') acaoMapa('zerar');
+  else if (a === 'corridaPausar') acaoCorrida('pausar');
+  else if (a === 'corridaParar') acaoCorrida('parar');
+  else if (a === 'corridaResetar') acaoCorrida('resetar');
+  else if (a === 'arvore') return alternarArvoreJogo();
+  else if (a === 'voltar') campanha.voltar();
+  else if (a === 'hud') return alternarHud();
+  else if (a === 'modo') trocarTela('controle');
+  else if (a === 'posProxima' || a === 'posAnterior') { const i = ORDEM_POS.indexOf(cfg.hud.posicao); return escolherPosicao(ORDEM_POS[(i + (a === 'posProxima' ? 1 : 2)) % 3]); }
+  salvarCfg(); enviar();
+}
 const MENU = {
   pt: { abrir: 'Abrir painel', esconder: 'Esconder HUD', mostrar: 'Mostrar HUD', destravar: 'Destravar HUD (poder arrastar)', travar: 'Travar HUD (clique passa pelo HUD)', sair: 'Sair' },
   en: { abrir: 'Open panel', esconder: 'Hide HUD', mostrar: 'Show HUD', destravar: 'Unlock HUD (drag it)', travar: 'Lock HUD (clicks go through)', sair: 'Quit' }
@@ -530,6 +782,9 @@ ipcMain.handle('atalho', (_, k, acc) => {
   salvarCfg(); enviar(); return '';
 });
 
+// ==============================================================================================================
+// 10. Pedidos das telas (IPC)
+// ==============================================================================================================
 // ---------- pedidos das telas ----------
 ipcMain.handle('estado', () => estadoCompleto());
 function baixarAtualizacao() { if (updater && appAtual.estado === 'disponivel') { appAtual.estado = 'baixando'; appAtual.pct = 0; enviar(); updater.downloadUpdate().catch(() => {}); } }
@@ -550,176 +805,8 @@ ipcMain.handle('marcosVistos', () => { vivo.marcosNovos = 0; enviar(); });
 ipcMain.handle('jogo', (_, j) => { cfg.jogo = j === 'd4' ? 'd4' : 'poe2'; salvarCfg(); enviar(); });
 ipcMain.handle('idioma', (_, l) => { cfg.idioma = l === 'en' ? 'en' : 'pt'; salvarCfg(); enviar(); montarMenu(); });
 ipcMain.handle('build', (_, id) => { cfg.buildAtiva = id; salvarCfg(); enviar(); });
-// ---------- árvore da build por cima da árvore de passivas do jogo ----------
-// Uma janela transparente do tamanho da tela desenha só as passivas da build (do ato escolhido) por cima da árvore do
-// jogo. O clique atravessa para o jogo; só a barrinha de cima responde. Para alinhar: "Ajustar" (arrastar e rodinha do
-// mouse com a árvore inteira apagada de guia). Quando você arrasta a árvore no jogo, o desenho acompanha (só lê a
-// posição do cursor e o botão do mouse, nada do jogo). O alinhamento fica guardado.
-let arvoreJogo = null, arvoreAjustando = false, segueArrasto = null;
-function criarArvoreJogo() {
-  const b = screen.getPrimaryDisplay().bounds;
-  arvoreJogo = new BrowserWindow({
-    x: b.x, y: b.y, width: b.width, height: b.height, frame: false, transparent: true, resizable: false, skipTaskbar: true,
-    alwaysOnTop: true, focusable: false, hasShadow: false, show: false,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
-  });
-  arvoreJogo.setAlwaysOnTop(true, 'screen-saver');
-  arvoreJogo.setIgnoreMouseEvents(true, { forward: true });
-  if (PRINT && !process.env.MIP_OPACO) arvoreJogo.setOpacity(0.01);   // teste: quase invisível na tela
-  arvoreJogo.loadFile(path.join(__dirname, 'renderer', 'arvore-jogo.html'));
-  arvoreJogo.on('closed', () => { arvoreJogo = null; });
-}
-function alternarArvoreJogo(mostrar) {
-  if (!arvoreJogo || arvoreJogo.isDestroyed()) criarArvoreJogo();
-  const ver = mostrar ?? !arvoreJogo.isVisible();
-  if (ver) {
-    const mostrarJa = () => { if (arvoreJogo && !arvoreJogo.isDestroyed()) { arvoreJogo.showInactive(); aplicarMouse('arvore', false); enviar(); } };
-    if (arvoreJogo.webContents.isLoading()) arvoreJogo.webContents.once('did-finish-load', mostrarJa); else mostrarJa();
-  } else { arvoreAjustando = false; arvoreJogo.hide(); }
-  vivo.arvoreJogo = ver; enviar();
-}
-// acompanha o arrasto da árvore no jogo: botão esquerdo apertado + cursor andando = a árvore do jogo andando junto
-function seguirArrasto() {
-  if (!arvoreJogo || arvoreJogo.isDestroyed() || !arvoreJogo.isVisible() || arvoreAjustando || !(cfg.arvoreJogo || {}).seguir) { segueArrasto = null; return; }
-  let apertado = false; try { apertado = teclaApertada(0x01); } catch {}
-  const p = screen.getCursorScreenPoint();
-  if (!apertado || mouseSobre.arvore === 2) { segueArrasto = null; return; }
-  if (segueArrasto) { const dx = p.x - segueArrasto.x, dy = p.y - segueArrasto.y; if (dx || dy) arvoreJogo.webContents.send('arrasto', dx, dy); }
-  segueArrasto = p;
-}
-ipcMain.handle('arvoreJogo', (_, acao, valor) => {
-  cfg.arvoreJogo = cfg.arvoreJogo || { seguir: true };
-  if (acao === 'alternar') return alternarArvoreJogo(valor);
-  if (acao === 'ajustar') { arvoreAjustando = valor ?? !arvoreAjustando; aplicarMouse('arvore', false); }
-  if (acao === 'seguir') cfg.arvoreJogo.seguir = !cfg.arvoreJogo.seguir;
-  if (acao === 'ato') cfg.arvoreJogo.ato = valor || null;
-  if (acao === 'cal' && valor) { cfg.arvoreJogo.cal = cfg.arvoreJogo.cal || {}; cfg.arvoreJogo.cal[String(valor.tela)] = { s: +valor.s, ox: +valor.ox, oy: +valor.oy }; }
-  salvarCfg(); enviar();
-});
-// ---------- janelinhas (HUD e mapa central): mouse, PIN, fechar, opacidade e engrenagem ----------
-// PIN ligado: a janela fica travada no lugar e o clique atravessa para o jogo; só a barrinha de cima responde
-// quando o mouse passa nela. PIN desligado: arrasta pela janela e redimensiona pelo canto.
-function janelaDe(qual) { return qual === 'arvore' ? arvoreJogo : hud; }
-function fixa(qual) { if (qual === 'arvore') return !arvoreAjustando; return !!cfg.hud.travado; }
-function aplicarMouse(qual, sobreBarra) {
-  const w = janelaDe(qual); if (!w || w.isDestroyed()) return;
-  const escondido = qual === 'hud' && !cfg.hud.visivel;
-  // em cima da barrinha (avisado pela janela ou visto pelo app) a janela sempre aceita o clique
-  const naBarra = sobreBarra || (typeof mouseSobre !== 'undefined' && mouseSobre[qual] === 2);
-  w.setIgnoreMouseEvents(escondido || (fixa(qual) && !naBarra), { forward: true });
-}
-// Com o PIN ligado o clique atravessa para o jogo, e aí o Windows nem sempre avisa a janela que o mouse chegou.
-// Então o próprio app olha onde está o cursor (só a posição, nada do jogo): em cima da janela acende a barrinha;
-// em cima da barrinha a janela passa a aceitar o clique, para ◀ ▶ ⚑ e os outros botões funcionarem.
-const BARRA_H = 34, mouseSobre = { hud: -1, mapa: -1, arvore: -1 }, zonas = { hud: [], mapa: [], arvore: [] };
-function vigiarMouse() {
-  let p; try { p = screen.getCursorScreenPoint(); } catch { return; }
-  for (const qual of ['hud', 'arvore']) {
-    const w = janelaDe(qual); let est = 0;
-    if (w && !w.isDestroyed() && w.isVisible() && !(qual === 'hud' && !cfg.hud.visivel)) {
-      const b = w.getBounds();
-      if (p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height) {
-        const x = p.x - b.x, y = p.y - b.y;
-        est = (qual !== 'arvore' && y < BARRA_H) || zonas[qual].some(z => x >= z[0] && x < z[0] + z[2] && y >= z[1] && y < z[1] + z[3]) ? 2 : 1;
-      }
-    }
-    if (est === mouseSobre[qual]) continue;
-    mouseSobre[qual] = est;
-    if (process.env.MIP_DEPURAR) process.stderr.write(`[mouse] ${qual} ${est} cursor ${p.x},${p.y} janela ${w && !w.isDestroyed() ? JSON.stringify(w.getBounds()) + ' vis ' + w.isVisible() : '-'}` + String.fromCharCode(10));
-    if (w && !w.isDestroyed()) { aplicarMouse(qual, est === 2); w.webContents.send('mouseSobre', est); }
-  }
-}
-let redim = null, mover = null;
-ipcMain.handle('janela', (_, qual, acao, valor) => {
-  const w = janelaDe(qual); if (!w || w.isDestroyed()) return;
-  if (acao === 'zonas') { zonas[qual] = Array.isArray(valor) ? valor.slice(0, 40) : []; mouseSobre[qual] = -1; return; }
-  if (acao === 'mouse') return aplicarMouse(qual, !!valor || mouseSobre[qual] === 2);
-  if (acao === 'pin') {
-    cfg.hud.travado = !cfg.hud.travado;
-    aplicarMouse(qual, true);
-  }
-  if (acao === 'opacidade') { const v = Math.max(0.3, Math.min(1, +valor || 1)); cfg.hud.opacidade = v; }
-  if (acao === 'fechar') return alternarHud(false);
-  if (acao === 'ajustes') {
-    if (vivo.foco === 'jogo' || dentroDoJogo()) abrirSobreJogo(); else criarPainel();
-    const ir = () => painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('ajustes', ${JSON.stringify(valor || 'sec-hud')})`).catch(() => {});
-    if (painel.webContents.isLoading()) painel.webContents.once('did-finish-load', () => setTimeout(ir, 300)); else ir();
-    return;
-  }
-  // redimensionar pelo canto: segue o mouse até soltar
-  if (acao === 'redim-inicio' && !fixa(qual)) {
-    clearInterval(redim);
-    const b0 = w.getBounds(), proporcao = b0.height / b0.width;
-    redim = setInterval(() => {
-      const p = screen.getCursorScreenPoint(), b = w.getBounds();
-      const largura = Math.max(qual === 'mapa' ? 240 : 260, Math.min(qual === 'mapa' ? 1600 : 900, p.x - b.x + 6));
-      if (qual === 'mapa') { w.setBounds({ x: b.x, y: b.y, width: largura, height: Math.round(largura * proporcao) }); Object.assign(cfg.mapaCentro, { w: largura, h: Math.round(largura * proporcao), x: b.x, y: b.y }); }
-      else { cfg.hud.largura = largura; movendoPorCodigo = true; w.setBounds({ x: b.x, y: b.y, width: largura, height: b.height }); Object.assign(cfg.hud, { x: b.x, y: b.y, manual: true }); }
-    }, 16);
-    return;
-  }
-  // mover pela barrinha: a janela segue o cursor mantendo o ponto onde foi agarrada
-  if (process.env.MIP_DEPURAR && /^mover/.test(acao)) process.stderr.write(`[mover] ${qual} ${acao} fixa=${fixa(qual)} cursor=${JSON.stringify(screen.getCursorScreenPoint())} botao=${teclaApertada(0x01)}` + String.fromCharCode(10));
-  if (acao === 'mover-inicio' && !fixa(qual)) {
-    clearInterval(mover);
-    const p0 = screen.getCursorScreenPoint(), b0 = w.getBounds(), dx = p0.x - b0.x, dy = p0.y - b0.y;
-    if (qual === 'hud') movendoPorCodigo = true;
-    // segue o cursor enquanto o botão esquerdo do mouse estiver apertado (lido do Windows: não depende da janela)
-    mover = setInterval(() => {
-      let solto = false; try { solto = !teclaApertada(0x01) && !teclaApertada(0x02); } catch {}
-      if (solto) { clearInterval(mover); mover = null; movendoPorCodigo = false; const [x, y] = w.getPosition(); if (qual === 'mapa') Object.assign(cfg.mapaCentro, { x, y }); else Object.assign(cfg.hud, { x, y, manual: true }); salvarCfg(); return; }
-      // o lugar novo já vai para os ajustes: quando o HUD muda de altura ele se reposiciona por eles
-      const p = screen.getCursorScreenPoint(), x = p.x - dx, y = p.y - dy;
-      if (qual === 'mapa') Object.assign(cfg.mapaCentro, { x, y }); else Object.assign(cfg.hud, { x, y, manual: true });
-      w.setPosition(x, y);
-    }, 16);
-    return;
-  }
-  if (acao === 'mover-fim') {
-    if (!mover) return; clearInterval(mover); mover = null; movendoPorCodigo = false;
-    const [x, y] = w.getPosition();
-    if (qual === 'mapa') Object.assign(cfg.mapaCentro, { x, y }); else Object.assign(cfg.hud, { x, y, manual: true });
-  }
-  if (acao === 'redim-fim') { clearInterval(redim); redim = null; movendoPorCodigo = false; if (qual === 'hud') hud.webContents.executeJavaScript('window.medir && window.medir()').catch(() => {}); }
-  salvarCfg(); enviar();
-});
 ipcMain.handle('pausarAtalhos', (_, v) => { if (v) { globalShortcut.unregisterAll(); atalhosLigados = null; } else ajustarAtalhos(); });
 ipcMain.handle('marcar', () => { campanha.marcar(); salvarCfg(); enviar(); });
-// ---------- cronômetros de treino ----------
-// Ficam só na memória: zeram sempre que o app abre ou atualiza. Vários ao mesmo tempo, cada um com pausar/continuar/resetar/deletar.
-let treinos = [], proxTreino = 1;
-ipcMain.handle('treino', (_, acao, id) => {
-  const agora = Date.now(), t = treinos.find(x => x.id === id);
-  if (acao === 'adicionar') treinos.push({ id: proxTreino, nome: 'Treino ' + proxTreino++, acumulado: 0, desde: agora });
-  else if (/^corrida-/.test(acao)) acaoCorrida(acao.slice(8), agora);
-  else if (t && acao === 'pausar' && t.desde) { t.acumulado += agora - t.desde; t.desde = null; }
-  else if (t && acao === 'continuar' && !t.desde) t.desde = agora;
-  else if (t && acao === 'resetar') { t.acumulado = 0; t.desde = t.desde ? agora : null; }
-  else if (t && acao === 'deletar') treinos = treinos.filter(x => x !== t);
-  salvarCfg(); enviar();
-});
-// Modos do HUD: campanha (o passo atual), build (as gemas) e timer (só o tempo da campanha e o de cada ato).
-// O tempo da campanha conta com o speedrun ligado ou no modo Só timer; sair do modo timer não apaga a corrida.
-// HUD: o jogador escolhe um par de telas e a troca alterna só entre as duas.
-//   iniciante = campanha + build      correr = build + corrida
-const PARES = { iniciante: ['campanha', 'build'], correr: ['build', 'corrida'] };
-function telasDoPar() { return PARES[cfg.hud.par] || PARES.iniciante; }
-// troca para a outra tela do par; quem trocou (controle, teclado, mouse) vai junto: pelo controle as gemas já abrem
-function trocarTela(por, tela) {
-  const ts = telasDoPar();
-  cfg.hud.tela = tela && ts.includes(tela) ? tela : ts[(ts.indexOf(cfg.hud.tela) + 1) % 2] || ts[0];
-  vivo.troca = { por: por || 'mouse', hora: Date.now() };
-}
-function cronometroLigado() { return !!(cfg.speedrun.ativo || cfg.hud.par === 'correr'); }
-function sincronizarCronometro() { if (cronometroLigado() && !campanha.cronometro) campanha.ligarCronometro(true); }
-// cronômetro do mapa: pausar, continuar, parar (grava agora) e recomeçar; apagar todos os recordes
-ipcMain.handle('timerMapa', (_, acao) => {
-  if (!timerMapa) return; const h = Date.now();
-  if (acao === 'pausar') timerMapa.pausar(h); else if (acao === 'continuar') timerMapa.continuar(h);
-  else if (acao === 'parar') timerMapa.parar(h); else if (acao === 'zerar') timerMapa.zerar(h);
-  else if (acao === 'apagar') timerMapa.apagarRecordes();
-  salvarCfg(); enviar();
-});
 ipcMain.handle('hud', (_, mudanca) => {
   Object.assign(cfg.hud, mudanca);
   if ('par' in mudanca) { cfg.hud.par = PARES[mudanca.par] ? mudanca.par : 'iniciante'; if (!telasDoPar().includes(cfg.hud.tela)) cfg.hud.tela = telasDoPar()[0]; sincronizarCronometro(); }
@@ -733,33 +820,6 @@ ipcMain.handle('escolherLog', async () => {
   const r = await dialog.showOpenDialog(painel, { title: 'Escolha o Client.txt do Path of Exile 2', filters: [{ name: 'Log', extensions: ['txt'] }], properties: ['openFile'] });
   if (r.canceled || !r.filePaths[0]) return '';
   cfg.logPath = r.filePaths[0]; salvarCfg(); log.iniciar(cfg.logPath); return cfg.logPath;
-});
-// deletar uma build: a importada vai para a Lixeira do Windows (dá para recuperar); a que vem com o app só some da lista
-ipcMain.handle('apagarBuild', async (_, id) => {
-  const b = buildsCache.find(x => x.id === id); if (!b) return { ok: false };
-  if (b._usuario && b._arquivo) { try { await shell.trashItem(b._arquivo); } catch { try { fs.rmSync(b._arquivo, { force: true }); } catch (e) { return { ok: false, erro: e.message }; } } }
-  else { cfg.buildsOcultas = [...new Set([...(cfg.buildsOcultas || []), id])]; }
-  if (cfg.buildAtiva === id) cfg.buildAtiva = null;
-  buildsCache = lerBuilds(); dadosVer++; salvarCfg(); enviar();
-  return { ok: true };
-});
-// árvore de passivas (data/arvore.json): carregada só quando alguém abre a árvore de uma build
-let arvoreCache = null, tradCache = null;
-// nomes e bônus em PT-BR (data/traducoes-pt.json, do POE2WAY): gemas, passivas e ascendências
-function lerTraducoes() { if (!tradCache) { try { tradCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'traducoes-pt.json'), 'utf8')); } catch { tradCache = { gemas: {}, asc: {}, nos: {} }; } } return tradCache; }
-function lerArvore() { if (!arvoreCache) { try { arvoreCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'arvore.json'), 'utf8')); const tr = lerTraducoes(); arvoreCache.pt = tr.nos; arvoreCache.ascPt = tr.asc; } catch { arvoreCache = null; } } return arvoreCache; }
-ipcMain.handle('arvore', () => lerArvore());
-// importar build (arquivo .zip ou .build do planejador do jogo, ex.: "Download Build File" do Mobalytics)
-async function importarBuild(caminhos) {
-  const gemas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8'));
-  const b = await require('./importar-build').importar(caminhos, PASTA_BUILDS(), gemas, lerArvore());
-  buildsCache = lerBuilds(); dadosVer++; enviar();
-  return { ok: true, id: b.id, nome: b.nome, atos: Object.keys(b.atos) };
-}
-ipcMain.handle('importarBuild', async () => {
-  const r = await dialog.showOpenDialog(painel, { title: 'Importar build (.zip ou .build)', filters: [{ name: 'Build', extensions: ['zip', 'build'] }], properties: ['openFile', 'multiSelections'] });
-  if (r.canceled || !r.filePaths.length) return { ok: false };
-  try { return await importarBuild(r.filePaths); } catch (e) { return { ok: false, erro: e.message }; }
 });
 ipcMain.handle('abrirPastaBuilds', () => { fs.mkdirSync(PASTA_BUILDS(), { recursive: true }); shell.openPath(PASTA_BUILDS()); });
 ipcMain.handle('hudAltura', (_, h) => { posicionarHud(Math.max(60, Math.min(980, Math.round(h)))); });
@@ -778,6 +838,9 @@ ipcMain.handle('controleCfg', (_, m) => { Object.assign(cfg.controle, m); salvar
 ipcMain.handle('abrirSteam', () => shell.openExternal('steam://open/bigpicture'));
 ipcMain.handle('abrirLink', (_, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 
+// ==============================================================================================================
+// 11. Início do app
+// ==============================================================================================================
 // ---------- início ----------
 // Faxina depois de atualizar, para a pasta do app não crescer:
 //  - o atualizador guarda os instaladores baixados (~85 MB cada) em %LOCALAPPDATA%\<nome>-updater e nunca apaga;
@@ -805,13 +868,15 @@ async function faxinaAtualizacao() {
   if (PRINT || process.env.MIP_DEPURAR) process.stderr.write(`[faxina] ${(livre / 1048576).toFixed(1)} MB de sobras apagados; versão ${ver}` + String.fromCharCode(10));
 }
 function tamanhoPasta(p) { let t = 0; try { for (const f of fs.readdirSync(p)) { const q = path.join(p, f), st = fs.statSync(q); t += st.isDirectory() ? tamanhoPasta(q) : st.size; } } catch {} return t; }
-
 app.whenReady().then(async () => {
   // controles lidos direto (cabo e Bluetooth): as telas do app podem abrir os controles (HID) para ler os botões.
   // Teclado e mouse o próprio Chromium bloqueia; só controle/joystick é usado. O app não envia nada ao controle.
   const { session } = require('electron');
   session.defaultSession.setDevicePermissionHandler(d => d.deviceType === 'hid');
-  session.defaultSession.setPermissionCheckHandler(() => true);   // as telas são só arquivos locais do próprio app
+  // permissões: só o controle (HID) e copiar para a área de transferência; câmera, microfone, localização etc. ficam negados
+  const PERMITIDAS = new Set(['hid', 'clipboard-sanitized-write']);
+  session.defaultSession.setPermissionCheckHandler((_wc, perm) => PERMITIDAS.has(perm));
+  session.defaultSession.setPermissionRequestHandler((_wc, perm, ok) => ok(PERMITIDAS.has(perm)));
   lerCfg();
   timerMapa = new TimerMapa(cfg.temposMapa = cfg.temposMapa || {});
   await faxinaAtualizacao();
@@ -848,10 +913,20 @@ app.whenReady().then(async () => {
   if (process.env.MIP_ATUALIZAR) await rodarAtualizacao(process.env.MIP_ATUALIZAR !== 'mapas');
   if (PRINT) await tirarPrints();
 });
+// segurança: nenhuma janela navega para fora dos arquivos do app nem abre janelas novas (links vão para o navegador)
+app.on('web-contents-created', (_e, wc) => {
+  wc.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  wc.on('will-navigate', (ev, url) => { if (!url.startsWith('file:')) ev.preventDefault(); });
+  wc.on('will-attach-webview', ev => ev.preventDefault());
+});
+app.on('before-quit', () => salvarCfgAgora());
 app.on('will-quit', () => { globalShortcut.unregisterAll(); });
 app.on('second-instance', criarPainel);
 app.on('window-all-closed', e => e.preventDefault());
 
+// ==============================================================================================================
+// 12. Prints de conferência (testes)
+// ==============================================================================================================
 // prints de conferência: MIP_PRINT=<pasta> npm start
 async function tirarPrints() {
   const espera = ms => new Promise(r => setTimeout(r, ms));

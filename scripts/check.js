@@ -110,7 +110,67 @@ cr.parar(11000); assert.ok(cr.parado); assert.strictEqual(cr.temposAto.a1.fim, 1
 cr.iniciar(20000); assert.ok(!cr.parado); assert.strictEqual(cr.inicio, 20000); assert.ok(!cr.temposAto.a1.fim);   // parada: começa outra do zero
 cr.resetar(); assert.ok(!cr.inicio && !cr.parado && !cr.pausa);
 
+// crafting: as regras de cada currency (sorteios com semente fixa)
+{
+  const { CraftMotor } = require('../src/renderer/craft-motor');
+  const CD = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'craft.json'), 'utf8'));
+  const M = CraftMotor(CD);
+  let sem = 7; const rng = () => { sem |= 0; sem = sem + 0x6D2B79F5 | 0; let t = Math.imul(sem ^ sem >>> 15, 1 | sem); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const bi = n => CD.bases.findIndex(b => b.nome.en === n);
+  const lado = m => M.MODS[m.id].lado;
+  const anel = bi('Gold Ring'); assert.ok(anel >= 0);
+  let it = M.novo(anel, 82), r;
+  const el = M.elegiveis({ ...it, raridade: 'magic' }); assert.ok(el.length > 10); assert.ok(Math.abs(el.reduce((s, x) => s + x.chance, 0) - 1) < 1e-9);
+  r = M.aplicar(it, 'transmute', { rng }); assert.ok(r.ok); it = r.item; assert.strictEqual(it.raridade, 'magic'); assert.strictEqual(it.mods.length, 1);
+  r = M.aplicar(it, 'augment', { rng }); assert.ok(r.ok); it = r.item; assert.strictEqual(it.mods.length, 2); assert.notStrictEqual(lado(it.mods[0]), lado(it.mods[1]));
+  assert.ok(!M.aplicar(it, 'augment', { rng }).ok);                                   // mágico cheio
+  r = M.aplicar(it, 'regal', { rng }); it = r.item; assert.strictEqual(it.raridade, 'rare'); assert.strictEqual(it.mods.length, 3);
+  r = M.aplicar(it, 'exalt', { rng, omens: ['omen-of-sinistral-exaltation'] }); assert.deepStrictEqual(r.usados, ['omen-of-sinistral-exaltation']);
+  assert.strictEqual(lado(r.item.mods[r.item.mods.length - 1]), 'prefix'); it = r.item;
+  while (M.aplicar(it, 'exalt', { rng }).ok) it = M.aplicar(it, 'exalt', { rng }).item;
+  assert.strictEqual(it.mods.length, 6); assert.strictEqual(it.mods.filter(m => lado(m) === 'prefix').length, 3);   // 3 prefixos + 3 sufixos
+  const fam = it.mods.flatMap(m => M.MODS[m.id].familia); assert.strictEqual(new Set(fam).size, fam.length);       // sem família repetida
+  r = M.aplicar(it, 'chaos', { rng }); assert.strictEqual(r.item.mods.length, 6);
+  r = M.aplicar(it, 'annul', { rng, omens: ['omen-of-greater-annulment'] }); assert.strictEqual(r.item.mods.length, 4); it = r.item;
+  r = M.aplicar(it, 'fracture', { rng }); assert.strictEqual(r.item.mods.filter(m => m.fraturado).length, 1); it = r.item;
+  const fr = it.mods.find(m => m.fraturado); r = M.aplicar(it, 'divine', { rng }); assert.deepStrictEqual(r.item.mods.find(m => m.fraturado).v, fr.v);   // fraturado não muda
+  for (let k = 0; k < 6; k++) { r = M.aplicar(it, 'annul', { rng }); if (r.ok) it = r.item; }
+  assert.ok(it.mods.some(m => m.fraturado));                                           // a anulação não tira o fraturado
+  // Perfect: só modificadores de nível 50+
+  const gc = CD.acoes.find(a => a.op === 'exalt' && a.min >= 50).id; let rr = M.novo(anel, 82); rr = M.aplicar(rr, 'alchemy', { rng }).item;
+  r = M.aplicar(rr, gc, { rng }); if (r.ok) assert.ok(M.MODS[r.item.mods[r.item.mods.length - 1].id].nivel >= 50);
+  // texto com valores (sem chaves sobrando)
+  assert.ok(it.mods.every(m => M.linhas(M.MODS[m.id], m.v, 'pt').every(l => !/[{}]/.test(l))));
+  // essence: mágico vira raro com o modificador garantido
+  const corpo = CD.bases.findIndex(b => b.cls === 'body-armours' && b.mods.length); const ess = CD.acoes.find(a => a.op === 'essence-upgrade' && (a.garantidos || []).some(([, bs]) => bs.includes(corpo)));
+  let ar = M.aplicar(M.novo(corpo, 82), 'transmute', { rng }).item; r = M.aplicar(ar, ess.id, { rng });
+  assert.ok(r.ok); assert.strictEqual(r.item.raridade, 'rare'); assert.ok(r.item.mods.some(m => ess.garantidos.some(([ms]) => ms.includes(m.id))));
+  // Abismo: osso põe um profano escondido, o Poço das Almas mostra opções, escolher uma vira modificador
+  const arma = CD.bases.findIndex(b => b.cls === 'two-hand-maces' && b.mods.length); const osso = CD.acoes.find(a => a.op === 'desecrate' && a.alvo === 'weapon');
+  let w = M.aplicar(M.novo(arma, osso.max || 60), 'alchemy', { rng }).item; if (w.mods.length > 5) w = M.aplicar(w, 'annul', { rng }).item;
+  r = M.aplicar(w, osso.id, { rng }); assert.ok(r.ok, r.msg); w = r.item; assert.ok(w.mods.some(m => m.oculto));
+  r = M.aplicar(w, 'reveal', { rng }); assert.ok(r.ok && r.opcoes.length >= 1, 'opções do Poço'); w = r.item;
+  r = M.escolherReveal(w, r.opcoes[0], rng); assert.ok(r.ok); assert.ok(!r.item.mods.some(m => m.oculto) && r.item.mods.some(m => m.profano));
+  // conferência das regras (auditoria 08/12): profano escondido não sai no Caos/Anulação, osso certo para cada base,
+  // osso antigo (40+) só dá opções de nível 40+, Artífice só em arma marcial/varinha/cajado/armadura
+  let pz = M.aplicar(M.novo(arma, 60), 'alchemy', { rng }).item; while (pz.mods.length > 4) pz = M.aplicar(pz, 'annul', { rng }).item;
+  pz = M.aplicar(pz, osso.id, { rng }).item;
+  for (let k = 0; k < 8; k++) { const r2 = M.aplicar(pz, 'chaos', { rng }); if (r2.ok) pz = r2.item; }
+  assert.ok(pz.mods.some(m => m.oculto), 'o Caos não pode tirar o profano escondido');
+  const cranio = CD.acoes.find(a => a.alvo === 'jewel'), joia = CD.bases.findIndex(b => b.cls === 'jewels' && b.mods.length);
+  assert.ok(!M.aplicar(M.aplicar(M.novo(anel, 82), 'alchemy', { rng }).item, cranio.id, { rng }).ok, 'crânio não serve em anel');
+  const jr = M.aplicar(M.aplicar(M.novo(joia, 82), 'alchemy', { rng }).item, 'annul', { rng }).item;   // joia rara: 2+2, abre espaço
+  assert.ok(M.aplicar(jr, cranio.id, { rng }).ok, 'crânio serve em joia');
+  const cetro = CD.bases.findIndex(b => b.cls === 'sceptres' && b.mods.length);
+  assert.ok(!M.aplicar(M.novo(cetro, 82), 'gear:artificers-orb', { rng }).ok, 'Artífice não serve em cetro');
+  assert.ok(M.aplicar(M.novo(arma, 82), 'gear:artificers-orb', { rng }).ok, 'Artífice serve em maça');
+  assert.ok(!M.aplicar(M.aplicar(M.novo(anel, 82), 'transmute', { rng }).item, 'gear:artificers-orb', { rng }).ok, 'anel não tem soquete');
+  // espelhado e corrompido travam o item
+  assert.ok(!M.aplicar(M.aplicar(it, 'gear:mirror-of-kalandra', { rng }).item, 'exalt', { rng }).ok);
+  assert.ok(M.aplicar(it, 'vaal', { rng }).item.corrompido);
+}
+
 // builds: todas abrem
 for (const f of fs.readdirSync(path.join(__dirname, '..', 'data', 'builds'))) JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'builds', f), 'utf8'));
 
-console.log('ok: leitor do log, cronômetro do mapa, campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos) e builds');
+console.log('ok: leitor do log, cronômetro do mapa, crafting, campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos) e builds');

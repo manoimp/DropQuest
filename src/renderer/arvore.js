@@ -3,7 +3,7 @@
 // Anel azul/âmbar = vale só no conjunto de arma 1/2. Roda do mouse aproxima, arrastar move, clique duplo volta.
 // Dados: data/arvore.json (Path of Building, MIT, + nomes internos do RePoE), pedido uma vez ao app.
 (function () {
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const esc = window.esc;
   const T = {
     pt: { pontos: 'pontos', neste: 'neste ato', novos: 'Novos neste ato', nenhumNovo: 'Nada novo: mesma árvore do ato anterior.', pequenas: n => `+ ${n} passiva${n === 1 ? '' : 's'} pequena${n === 1 ? '' : 's'}`,
       notaveis: 'Notáveis da build neste ato', asc: 'Ascendência', semArvore: 'Esta build foi importada antes da árvore existir no app: importe o arquivo de novo para ver a árvore.',

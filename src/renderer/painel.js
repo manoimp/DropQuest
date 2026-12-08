@@ -1,17 +1,14 @@
 if (location.search.includes('quebrar')) throw new Error('teste de resgate');
 // Painel principal: Campanha, Builds do canal e Ajustes (PT-BR / EN pelas bandeirinhas).
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const tempo = ms => {
-  if (ms == null || ms < 0) return '—';
-  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
-  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0');
-};
+const esc = window.esc;
+const tempo = window.tempo;
 
 let E = null, guia = 'campanha', verAto = null, verBuild = null, chaveAnt = '', ctlAnt = '', abaAnt = '';
 
 // ir para uma aba e, se pedido, rolar até uma seção (a engrenagem das janelinhas usa isso)
 window.irGuia = (g, secao) => {
+  if (g !== 'craft' && window.fecharGuiaCraft) window.fecharGuiaCraft();
   guia = g; desenhar(true);
   if (secao) setTimeout(() => { const el = document.getElementById(secao); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); el.classList.remove('realce'); void el.offsetWidth; el.classList.add('realce'); } }, 60);
 };
@@ -29,7 +26,7 @@ function desenhar(forcar) {
   window.L = E.cfg.idioma || 'pt';
   document.documentElement.lang = window.L === 'en' ? 'en' : 'pt-BR';
   document.querySelectorAll('.bandeira').forEach(b => { const on = b.dataset.lang === window.L; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), ajustes: t('navAjustes') };
+  const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), craft: t('navCraft'), ajustes: t('navAjustes') };
   document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia); if (nomesNav[b.dataset.guia]) b.lastChild.textContent = nomesNav[b.dataset.guia]; });
   $('#apoio-nome').textContent = t('apoioNav'); $('#apoio-sub').textContent = t('apoioSub');
   desenharRedes();
@@ -66,6 +63,8 @@ function desenhar(forcar) {
     chaveAnt = chave; ctlAnt = chaveCtl;
     const d4 = E.cfg.jogo === 'd4' && guia !== 'ajustes' && guia !== 'apoio';
     const novaAba = guia + E.cfg.jogo !== abaAnt; abaAnt = guia + E.cfg.jogo;
+    // Crafting: montado uma vez por visita (a tela cuida dela mesma; não acompanha o relógio do app)
+    if (guia === 'craft' && !d4) { const cr = $('#craft'); if (novaAba || !cr || cr.dataset.l !== window.L) { window.montarCraft(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     const rol = novaAba ? null : [m.scrollTop, ($('.foco') || {}).scrollTop];
     m.innerHTML = d4 ? telaEmBreve() : guia === 'campanha' ? telaCampanha() : guia === 'builds' ? telaBuilds() : guia === 'apoio' ? telaApoio() : telaAjustes();
     if (novaAba) m.firstElementChild?.classList.add('entra');

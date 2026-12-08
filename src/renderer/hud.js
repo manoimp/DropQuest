@@ -3,12 +3,8 @@
 //   Iniciante = Campanha + Build (em cima, fixo: ⏱ Tempo deste mapa)
 //   Correr nos mapas = Build + Corrida (em cima, fixo: 🏁 Corrida da campanha)
 // As duas telas do par ficam montadas e a troca só mostra uma e esconde a outra: é instantânea.
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const tempo = ms => {
-  if (ms == null || ms < 0) return '—';
-  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
-  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0');
-};
+const esc = window.esc;
+const tempo = window.tempo;
 const caixa = document.getElementById('hud');
 let chaveAnt = '';
 window.medir = () => window.imp.hudAltura(Math.ceil(caixa.getBoundingClientRect().bottom) + 8);   // inclui a barrinha fixa em cima

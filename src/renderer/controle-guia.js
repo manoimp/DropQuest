@@ -114,11 +114,6 @@
       <div class="linha-btn"><button class="btn" id="c-pular">${t('cPular')}</button><button class="btn" id="c-auto-cancelar">${t('cCancelar')}</button></div></div>`;
   }
 
-  window.nomeBotaoControle = (E, slot) => {
-    const c = E.cfg.controle || {}, v = E.vivo.controle;
-    const e = ESTILOS[c.estilo && c.estilo !== 'auto' ? c.estilo : v ? v.tipo : 'xbox'] || ESTILOS.generico;
-    return NOMES_B(e)[slot];
-  };
   window.guiaControle = function (E, t, esc) {
     window.__cfgControle = E.cfg.controle || {};
     const c = E.cfg.controle || {}, v = E.vivo.controle;

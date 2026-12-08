@@ -1,4 +1,4 @@
-// Barrinha das janelinhas (HUD e mapa central). Aparece quando o mouse passa por cima, dentro do jogo:
+// Barrinha da janela do HUD. Aparece quando o mouse passa por cima, dentro do jogo:
 //  ◀ ▶ (e ⚑ com o speedrun ligado)  voltar / avançar / marcar a quest — só no HUD
 //  PIN          trava a janela no lugar; com ele ligado o clique atravessa para o jogo
 //  opacidade    a barrinha de transparência (liga junto com o PIN)
@@ -26,18 +26,18 @@
   let E = null, tSome = null, sobreBarra = false;
 
   const T = {
-    pt: { voltar: 'Voltar a quest', avancar: 'Avançar a quest', marcar: 'Marcar quest concluída (avança; com a corrida rodando, grava o tempo do passo)', iniciar: 'Iniciar a corrida do speedrun (a primeira marcação começa o tempo)', pin: 'PIN: travar no lugar (o clique passa para o jogo)', pinOff: 'PIN ligado: clique para soltar e poder arrastar', op: 'Opacidade (liga com o PIN)', ajustes: 'Configurações desta janela', fechar: 'Fechar esta janela', canto: 'Arraste para mudar o tamanho', g_esq: 'Girar o mapa 45° para a esquerda', g_dir: 'Girar o mapa 45° para a direita', g_espelho: 'Espelhar o mapa' },
-    en: { voltar: 'Previous quest', avancar: 'Next quest', marcar: 'Mark quest done (advances; with the run going, records the step time)', iniciar: 'Start the speedrun (the first mark starts the clock)', pin: 'PIN: lock in place (clicks go to the game)', pinOff: 'PIN on: click to unlock and drag', op: 'Opacity (on with the PIN)', ajustes: 'Settings for this window', fechar: 'Close this window', canto: 'Drag to resize', g_esq: 'Rotate the map 45° left', g_dir: 'Rotate the map 45° right', g_espelho: 'Mirror the map' }
+    pt: { voltar: 'Voltar a quest', avancar: 'Avançar a quest', marcar: 'Marcar quest concluída (avança; com a corrida rodando, grava o tempo do passo)', iniciar: 'Iniciar a corrida do speedrun (a primeira marcação começa o tempo)', pin: 'PIN: travar no lugar (o clique passa para o jogo)', pinOff: 'PIN ligado: clique para soltar e poder arrastar', op: 'Opacidade (liga com o PIN)', ajustes: 'Configurações desta janela', fechar: 'Fechar esta janela', canto: 'Arraste para mudar o tamanho' },
+    en: { voltar: 'Previous quest', avancar: 'Next quest', marcar: 'Mark quest done (advances; with the run going, records the step time)', iniciar: 'Start the speedrun (the first mark starts the clock)', pin: 'PIN: lock in place (clicks go to the game)', pinOff: 'PIN on: click to unlock and drag', op: 'Opacity (on with the PIN)', ajustes: 'Settings for this window', fechar: 'Close this window', canto: 'Drag to resize' }
   };
   function aplicar() {
     if (!E) return;
     const tx = T[E.cfg.idioma] || T.pt;
-    const fixo = QUAL === 'mapa' ? (E.cfg.mapaCentro || {}).fixo !== false : !!E.cfg.hud.travado;
+    const fixo = !!E.cfg.hud.travado;
     document.body.classList.toggle('fixa', fixo);
     barra.querySelector('[data-a="pin"]').classList.toggle('on', fixo);
     barra.querySelector('[data-a="pin"]').title = fixo ? tx.pinOff : tx.pin;
     op.disabled = !fixo; op.title = tx.op;
-    if (document.activeElement !== op) op.value = QUAL === 'mapa' ? (E.cfg.mapaCentro || {}).opacidade || 1 : E.cfg.hud.opacidade;
+    if (document.activeElement !== op) op.value = E.cfg.hud.opacidade;
     barra.querySelectorAll('[data-q]').forEach(b => b.title = tx[b.dataset.q]);
     const mk = barra.querySelector('.marcar'); if (mk) mk.hidden = !(E.cfg.speedrun && E.cfg.speedrun.ativo);
     barra.querySelector('[data-a="ajustes"]').title = tx.ajustes;
@@ -71,7 +71,7 @@
     if (b.dataset.q === 'voltar') window.imp.voltar();
     else if (b.dataset.q === 'avancar') window.imp.avancar();
     else if (b.dataset.q === 'marcar') window.imp.marcar();
-    else if (b.dataset.a === 'ajustes') window.imp.janela(QUAL, 'ajustes', QUAL === 'mapa' ? 'sec-hud' : 'sec-hud');
+    else if (b.dataset.a === 'ajustes') window.imp.janela(QUAL, 'ajustes', 'sec-hud');
     else if (b.dataset.a) window.imp.janela(QUAL, b.dataset.a);
   });
   op.addEventListener('input', () => {

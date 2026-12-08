@@ -1,6 +1,6 @@
 // Tela de introdução: mostra a leitura do log do jogo numa barra e termina com o check.
 const $ = s => document.getElementById(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = window.esc;
 const TX = {
   pt: { sub: 'Guia de campanha e builds', log: 'Lendo o log do jogo…', personagem: (n, l) => `Personagem encontrado: <b>${n}</b>${l ? ` · nível ${l}` : ''}`,
         dados: 'Carregando campanha, mapas e chefes…', pronto: (n, l) => n ? `Tudo pronto · <b>${n}</b>${l ? ` · nível ${l}` : ''}` : 'Tudo pronto',

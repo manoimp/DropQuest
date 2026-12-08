@@ -5,7 +5,8 @@ const fs = require('fs');
 const crypto = require('crypto');
 const path = require('path');
 
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ManoImpPoE2/0.1 (app de fas do canal Mano Imp)';
+// identificação enviada aos sites: só o nome e a versão do app (nada do jogador)
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) DropQuest/' + require('../package.json').version + ' (github.com/manoimp/DropQuest)';
 const POE2WAY = 'https://www.poe2way.com/act-guide/1';
 const POE2DB = 'https://poe2db.tw/us/';
 const PAUSA_MS = 1200;

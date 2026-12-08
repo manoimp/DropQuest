@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://cdn.warmheartstranger.com file:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <title>HUD</title>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="barra-janela.css">
@@ -24,14 +24,11 @@ html,body{background:transparent;overflow:hidden;user-select:none}
 .et li::marker{color:var(--texto3);font-size:11px}
 .mini b{font-weight:600;color:var(--gelo)}
 .mini .fraca{margin-left:4px}
-.mapa{display:block;width:100%;border-radius:2px;margin-top:10px}
-.mapa.neutro{filter:grayscale(1) contrast(1.1)}
 .sr{display:flex;align-items:baseline;gap:10px;margin-top:6px;font-variant-numeric:tabular-nums}
 .sr .sr-t{font-family:var(--titulo);font-weight:400;font-size:30px;line-height:1;color:var(--gelo)}
 .sr .sr-d{font-weight:700;font-size:14px}
 .sr .sr-r{font-size:11px;color:var(--texto3)}
 .sr-com-bt{align-items:center}.sr-din{display:flex;align-items:baseline;gap:10px;flex:1;min-width:0}.sr .sr-st{color:var(--vermelho)}
-.sr.sr-faixa{margin:0}.sr.sr-faixa .sr-t{font-size:22px}
 .prog-ato{display:flex;align-items:center;gap:8px;margin-top:8px}
 .pa-barra{position:relative;flex:1;height:4px;background:var(--linha)}
 .pa-barra i{position:absolute;left:0;top:0;bottom:0;background:var(--vermelho);transition:width .5s var(--ease)}
@@ -70,10 +67,6 @@ html,body{background:transparent;overflow:hidden;user-select:none}
 .tm-quieto .tm-t{opacity:.55}
 .tm-u{margin-top:5px;font-size:12px;color:var(--texto2)}.tm-u b{font-variant-numeric:tabular-nums;font-weight:700;color:var(--gelo)}.tm-u b.tm-verde{color:var(--verde)}.tm-u b.tm-vermelho{color:var(--vermelho)}
 .tm-u i{font-style:normal;font-weight:700;color:var(--verde);margin-left:4px}
-/* modo Build + timer: o tempo da campanha em cima das gemas */
-.tsc{display:flex;align-items:flex-start;gap:8px;padding:2px 0 10px;margin-bottom:8px;border-bottom:1px solid var(--linha)}
-.tsc-din{flex:1;min-width:0}.tsc-l{display:flex;align-items:flex-end;gap:8px}.tsc-t{font-size:38px}
-.tsc-atos{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:3px;font-size:11px;color:var(--texto3);font-variant-numeric:tabular-nums}.tsc-atos .ts-ag{color:var(--gelo);font-weight:600}
 /* modo Só timer */
 .ts-bs{margin-left:auto;display:flex;gap:4px;letter-spacing:0}
 .ts-tot{display:flex;align-items:flex-end;gap:10px;margin-top:6px}

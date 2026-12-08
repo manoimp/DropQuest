@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.warmheartstranger.com file:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.poe2db.tw file:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <title>DropQuest</title>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="painel.css">
@@ -12,10 +12,11 @@
 <div class="corpo">
   <nav class="lado">
     <div class="jogos" id="jogos"></div>
-    <button class="nav ativo" data-guia="campanha"><span class="ico">◇</span>Campanha</button>
-    <button class="nav" data-guia="builds"><span class="ico">◇</span>Builds do canal</button>
-    <button class="nav" data-guia="ajustes"><span class="ico">◇</span>Ajustes</button>
-    <button class="nav apoio-nav" data-guia="apoio"><span class="cafe">☕</span><span class="apoio-t"><b id="apoio-nome">Me pague um Café</b><small id="apoio-sub">(Apoie o Projeto)</small></span></button>
+    <button class="nav ativo" data-guia="campanha"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.2" y="2.4" width="1.9" height="19.2" rx=".95" fill="currentColor"/><path d="M6.9 3.4h12.6l-3.1 4.3 3.1 4.4H6.9z" fill="currentColor"/><ellipse cx="5.15" cy="21.4" rx="3.6" ry="1.1" fill="currentColor" opacity=".55"/></svg></span>Campanha</button>
+    <button class="nav" data-guia="builds"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 2.8h8.8l3.9 5H3.7z" fill="currentColor"/><path d="M3.7 9.4h16.6L12 21.6z" fill="currentColor"/><path d="M9.4 9.4 12 21.6l2.6-12.2" fill="none" stroke="var(--bg,#0B0807)" stroke-width="1" opacity=".55"/></svg></span>Builds do canal</button>
+    <button class="nav" data-guia="craft"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 7.2h16.8l3.9-.9v3.9h-4.6c-1.5 0-2.4 1-2.4 2.4v1.7l2.9 2.3v1.9H6.9v-1.9l2.9-2.3v-1.7c0-1.4-.9-2.4-2.4-2.4H5.6c-2.2 0-3.6-1.2-4.1-3z" fill="currentColor"/><path d="M19.6 2.2l.5 1.6M22.6 3.4l-1.3 1.1M16.7 3.1l1.2 1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg></span>Crafting</button>
+    <button class="nav" data-guia="ajustes"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(0 12 12)"/><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(45 12 12)"/><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(90 12 12)"/><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(135 12 12)"/><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(180 12 12)"/><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(225 12 12)"/><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(270 12 12)"/><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(315 12 12)"/><path fill="currentColor" fill-rule="evenodd" d="M12 4.6a7.4 7.4 0 1 0 0 14.8a7.4 7.4 0 1 0 0-14.8zM12 8.9a3.1 3.1 0 1 1 0 6.2a3.1 3.1 0 1 1 0-6.2z"/></svg></span>Ajustes</button>
+    <button class="nav apoio-nav" data-guia="apoio"><span class="cafe"><svg class="ico-cafe" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 9h12.6v4.6a5.6 5.6 0 0 1-5.6 5.6H9.2a5.6 5.6 0 0 1-5.6-5.6z" fill="currentColor"/><path d="M16.2 10.6h1.6a2.7 2.7 0 0 1 0 5.4h-1.9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.2 21.3h15.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.6 2.6c-1.1 1.4 1.1 2.3 0 3.9M11.8 2.6c-1.1 1.4 1.1 2.3 0 3.9" fill="none" stroke="var(--acento,#FF0037)" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="apoio-t"><b id="apoio-nome">Me pague um Café</b><small id="apoio-sub">(Apoie o Projeto)</small></span></button>
     <div class="selo-id" id="selo-id"></div>
     <div class="app-atual" id="app-atual"></div>
     <div class="status" id="status"></div>
@@ -35,6 +36,9 @@
 <script src="i18n.js"></script>
 <script src="controle-guia.js"></script>
 <script src="arvore.js"></script>
+<script src="craft-motor.js"></script>
+<script src="craft-guia.js"></script>
+<script src="craft.js"></script>
 <script src="painel.js"></script>
 <script src="controle.js"></script>
 </body>

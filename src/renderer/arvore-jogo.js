@@ -3,7 +3,7 @@
 // casar com a do jogo (arrastar move, rodinha do mouse aproxima). Fora do ajuste o clique vai para o jogo e, quando você
 // arrasta a árvore no jogo, o desenho anda junto.
 (function () {
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const esc = window.esc;
   const TX = {
     pt: { tit: 'Árvore da build', semBuild: 'Escolha no app uma build importada (Builds do canal → Usar no HUD).', semArvore: 'Importe a build de novo para ter a árvore.',
       ajustar: 'Ajustar', pronto: 'Pronto', seguir: 'Seguir arrasto', fechar: 'Fechar (Ctrl+F9)',
