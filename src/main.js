@@ -15,15 +15,16 @@
 //   11. Início do app
 //   12. Prints de conferência (testes)
 
-const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, dialog, shell, nativeImage, screen } = require('electron');
+const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, dialog, shell, nativeImage, screen, clipboard } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { LogWatcher, acharLog, logDaPasta } = require('./logwatcher');
 const { TimerMapa } = require('./timer-mapa');
+const { MapDevice } = require('./map-device');
+const { criarBuilder } = require('./builder/builder');
 const { Campanha, norm } = require('./campanha');
 const { atualizar, lerDados } = require('./atualizador');
 const { pathToFileURL } = require('url');
-const { execFile } = require('child_process');
 const { janelaNaFrente, jogoDoExe, teclaApertada, jogosAbertos } = require('./janela-jogo');
 const RAIZ = path.join(__dirname, '..');
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
@@ -97,7 +98,7 @@ const PASTA_BUILDS = () => path.join(app.getPath('userData'), 'builds');
 const PADRAO = {
   logPath: '', idioma: 'pt', jogo: 'poe2', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, speedrun: { ativo: false, ref: null }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', par: 'iniciante', tela: 'campanha' },
   buildAtiva: '', progresso: {}, atalhos: {
-    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', arvore: 'Ctrl+F9', corridaIniciar: 'Ctrl+F10', corridaPausar: 'Ctrl+F11', corridaParar: 'Ctrl+Shift+F10', corridaResetar: 'Ctrl+Shift+F11', mapaIniciar: 'Ctrl+Alt+F10', mapaPausar: 'Ctrl+Alt+F11', mapaParar: 'Ctrl+Alt+Shift+F10', mapaZerar: 'Ctrl+Alt+Shift+F11'
+    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', arvore: 'Ctrl+F9', corridaIniciar: 'Ctrl+F10', corridaPausar: 'Ctrl+F11', corridaParar: 'Ctrl+Shift+F10', corridaResetar: 'Ctrl+Shift+F11', mapaIniciar: 'Ctrl+Alt+F10', mapaPausar: 'Ctrl+Alt+F11', mapaParar: 'Ctrl+Alt+Shift+F10', mapaZerar: 'Ctrl+Alt+Shift+F11', gemaProxima: 'Ctrl+F8', gemaDesfazer: 'Ctrl+Shift+F8'
   }
 };
 let cfg = PADRAO;
@@ -107,7 +108,7 @@ function lerJsonCfg() {
   return null;
 }
 function lerCfg() {
-  try { const c = lerJsonCfg(); if (!c) throw new Error('sem config'); cfg = { ...PADRAO, ...c, hud: { ...PADRAO.hud, ...c.hud }, atalhos: { ...PADRAO.atalhos, ...c.atalhos }, controle: { ...PADRAO.controle, ...c.controle }, speedrun: { ...PADRAO.speedrun, ...c.speedrun }, mapaCentro: { ...PADRAO.mapaCentro, ...c.mapaCentro } }; migrarControle(); migrarHud();
+  try { const c = lerJsonCfg(); if (!c) throw new Error('sem config'); cfg = { ...PADRAO, ...c, hud: { ...PADRAO.hud, ...c.hud }, atalhos: { ...PADRAO.atalhos, ...c.atalhos }, controle: { ...PADRAO.controle, ...c.controle }, speedrun: { ...PADRAO.speedrun, ...c.speedrun } }; migrarControle(); migrarHud();
     if (!cfg.speedrun.regraRegistro) { cfg.speedrun.regraRegistro = true; if (cfg.progresso) { cfg.progresso.inicio = null; cfg.progresso.temposAto = {}; cfg.progresso.marcas = {}; } } }
   catch { cfg = JSON.parse(JSON.stringify(PADRAO)); }
 }
@@ -178,12 +179,18 @@ async function rodarAtualizacao(poe2db) {
   atual.rodando = false; atual.etapa = atual.erro ? 'erro' : 'pronto';
   enviar();
 }
+// as variantes de endgame do arquivo (Early, Mid, Endgame...) entram como abas iguais às dos atos: eg0, eg1...
+function variantesEndgame(b) {
+  if (b.formato !== 'atos' || !Array.isArray(b.endgame)) return;
+  b.arvore = b.arvore || {}; b.rotulos = {};
+  b.endgame.forEach((e, i) => { b.atos['eg' + i] = e.grupos || []; b.arvore['eg' + i] = e.passivas || []; b.rotulos['eg' + i] = e.titulo || 'Endgame'; });
+}
 function lerBuilds() {
   const lista = [];
   for (const pasta of [path.join(RAIZ, 'data', 'builds'), PASTA_BUILDS()]) {
     if (!fs.existsSync(pasta)) continue;
     for (const f of fs.readdirSync(pasta).filter(f => f.endsWith('.json'))) {
-      try { const b = JSON.parse(fs.readFileSync(path.join(pasta, f), 'utf8')); b._arquivo = path.join(pasta, f); b._usuario = pasta === PASTA_BUILDS(); lista.push(b); }
+      try { const b = JSON.parse(fs.readFileSync(path.join(pasta, f), 'utf8')); b._arquivo = path.join(pasta, f); b._usuario = pasta === PASTA_BUILDS(); variantesEndgame(b); lista.push(b); }
       catch (e) { lista.push({ id: f, nome: f, erro: 'Arquivo com erro: ' + e.message, fases: [] }); }
     }
   }
@@ -198,6 +205,18 @@ ipcMain.handle('arvore', () => lerArvore());
 // dados do Crafting (data/craft.json, ~10 MB): lidos só quando a tela de Crafting abre
 let craftCache = null;
 ipcMain.handle('craft', () => { if (!craftCache) { try { craftCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'craft.json'), 'utf8')); } catch { craftCache = null; } } return craftCache; });
+// inventário do Crafting (itens criados, clonados e equipados): arquivo próprio, gravado do mesmo jeito seguro dos
+// ajustes (temporário + troca de uma vez, com a versão anterior em .bak)
+const ARQ_INV = () => path.join(app.getPath('userData'), 'craft-inventario.json');
+ipcMain.handle('craftInv', (_, acao, dadosInv) => {
+  if (acao === 'ler') { for (const a of [ARQ_INV(), ARQ_INV() + '.bak']) { try { return JSON.parse(fs.readFileSync(a, 'utf8')); } catch {} } return null; }
+  if (acao === 'gravar' && dadosInv && typeof dadosInv === 'object') {
+    const txt = JSON.stringify(dadosInv); if (txt.length > 20e6) return false;
+    try { fs.writeFileSync(ARQ_INV() + '.tmp', txt); if (fs.existsSync(ARQ_INV())) fs.copyFileSync(ARQ_INV(), ARQ_INV() + '.bak'); fs.renameSync(ARQ_INV() + '.tmp', ARQ_INV()); return true; } catch { return false; }
+  }
+});
+// Clonar item: o texto que o jogo copia com Ctrl+C (só quando o jogador aperta o botão; nada é lido sozinho)
+ipcMain.handle('itemCopiado', () => { const t = clipboard.readText() || ''; return /^Item Class:|^Rarity:/m.test(t) ? t.slice(0, 20000) : ''; });
 // importar build (arquivo .zip ou .build do planejador do jogo, ex.: "Download Build File" do Mobalytics)
 async function importarBuild(caminhos) {
   const gemas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8'));
@@ -216,6 +235,9 @@ ipcMain.handle('apagarBuild', async (_, id) => {
   if (b._usuario && b._arquivo) { try { await shell.trashItem(b._arquivo); } catch { try { fs.rmSync(b._arquivo, { force: true }); } catch (e) { return { ok: false, erro: e.message }; } } }
   else { cfg.buildsOcultas = [...new Set([...(cfg.buildsOcultas || []), id])]; }
   if (cfg.buildAtiva === id) cfg.buildAtiva = null;
+  // a fase escolhida e as gemas marcadas saem junto (uma build nova com o mesmo nome começa limpa)
+  if (cfg.buildFase) delete cfg.buildFase[id];
+  if (cfg.gemasPegas) delete cfg.gemasPegas[id];
   buildsCache = lerBuilds(); dadosVer++; salvarCfg(); enviar();
   return { ok: true };
 });
@@ -228,6 +250,10 @@ const vivo = { troca: null, marcos: [], marcosNovos: 0, foco: 'outro', jogoFrent
 const log = new LogWatcher();
 // cronômetro do mapa (só na memória; os recordes de cada área ficam nos ajustes, em temposMapa)
 let timerMapa = null;
+// Drop Atlas: métricas dos mapas do Atlas (src/map-device.js); o histórico fica nos ajustes, em mapDevice
+let mapDevice = null;
+// Drop Builder: o motor do Path of Building PoE2 (src/builder), instalado nos dados do app e rodando num processo à parte
+let builder = null;
 const ehCidade = nome => /hideout|esconderijo/i.test(nome) || (campanha && campanha.cidades.has(norm(nome)));
 function timerEntrou(nome) { if (!timerMapa) return; if (timerMapa.entrou(nome, ehCidade(nome), Date.now())) salvarCfg(); }
 log.on('status', s => { vivo.lendo = s.lendo; vivo.caminho = s.caminho; enviar(); });
@@ -243,6 +269,7 @@ log.on('evento', e => {
   if (e.tipo === 'gerada' && dados.porId[e.id] && campanha.entrou(dados.porId[e.id], e.hora)) salvarCfg();
   if (e.tipo === 'area') { vivo.area = e.nome; const r = campanha.entrou(e.nome, e.hora); if (r === 'fim') fimDaCampanha(e.hora); else if (r) salvarCfg(); timerEntrou(e.nome); }
   else if (e.tipo === 'gerada') { vivo.nivelArea = e.nivelArea; vivo.areaId = e.id; }
+  if (mapDevice) { if (e.tipo === 'gerada' && mapDevice.gerou(e.id, e.nivelArea, e.hora, e.seed)) salvarCfg(); else if (e.tipo === 'area') mapDevice.entrou(e.nome, e.hora); }
   else if (e.tipo === 'nivel') { vivo.personagem = e.personagem; vivo.classe = e.classe; vivo.nivel = e.nivel; }
   enviar();
 });
@@ -263,8 +290,8 @@ function origemApp() {
 const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
-    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, jogo: cfg.jogo, idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapaCentro: cfg.mapaCentro, giros: cfg.giros },
-    parciais: campanha.parciais(), ultimaCorrida, treinos, timerMapa: timerMapa ? timerMapa.estado() : null, temposMapa: cfg.temposMapa || {},
+    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, jogo: cfg.jogo, idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, gemasPegas: cfg.gemasPegas || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun },
+    parciais: campanha.parciais(), ultimaCorrida, treinos, timerMapa: timerMapa ? timerMapa.estado() : null, mapDevice: mapDevice ? mapDevice.estado() : null, builder: builder ? builder.estado() : null, temposMapa: cfg.temposMapa || {},
     campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
   };
 }
@@ -338,9 +365,61 @@ function trocarTela(por, tela) {
   cfg.hud.tela = tela && ts.includes(tela) ? tela : ts[(ts.indexOf(cfg.hud.tela) + 1) % 2] || ts[0];
   vivo.troca = { por: por || 'mouse', hora: Date.now() };
 }
+// botão das gemas do jogo (o mesmo que abre as gemas no jogo): o HUD mostra a build do ato com tudo aberto;
+// apertar de novo (fechou as gemas no jogo) volta para a tela de antes
+function abrirGemasDoJogo() {
+  if (vivo.gemasAbertas && cfg.hud.tela === 'build') { cfg.hud.tela = vivo.gemasAbertas; vivo.gemasAbertas = null; vivo.troca = { por: 'mouse', hora: Date.now() }; return; }
+  vivo.gemasAbertas = cfg.hud.tela === 'build' ? telasDoPar().find(t => t !== 'build') : cfg.hud.tela;
+  cfg.hud.tela = 'build'; vivo.troca = { por: 'controle', hora: Date.now() };
+  if (!cfg.hud.visivel) alternarHud(true);
+}
 function cronometroLigado() { return !!(cfg.speedrun.ativo || cfg.hud.par === 'correr'); }
 function sincronizarCronometro() { if (cronometroLigado() && !campanha.cronometro) campanha.ligarCronometro(true); }
 // cronômetro do mapa: pausar, continuar, parar (grava agora) e recomeçar; apagar todos os recordes
+async function levarParaHud(salvar, nome) {
+  const h = await builder.acao('paraHud'), codigo = await builder.exportar();
+  const gemas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8'));
+  const r = require('./builder/para-hud').converter(h, { nome, arvore: lerArvore(), gemas, codigo, versao: builder.estado().ativa });
+  const resumo = { id: r.build.id, nome: r.build.nome, classe: h.classe, ascendencia: h.ascendencia, nivel: h.nivel, mapa: r.mapa, total: r.total, arvores: (h.arvores || []).length, conjuntos: (h.conjuntos || []).length, existe: fs.existsSync(path.join(PASTA_BUILDS(), r.build.id + '.json')) };
+  if (!salvar) return resumo;
+  fs.mkdirSync(PASTA_BUILDS(), { recursive: true });
+  fs.writeFileSync(path.join(PASTA_BUILDS(), r.build.id + '.json'), JSON.stringify(r.build, null, 1));
+  // os ícones das gemas e das passivas grandes ficam na pasta de builds (funciona sem internet depois)
+  await require('./importar-build').baixarIcones(r.build, path.join(PASTA_BUILDS(), 'icones'), lerArvore()).catch(() => {});
+  buildsCache = lerBuilds(); dadosVer++;
+  cfg.buildAtiva = r.build.id; cfg.buildFase = cfg.buildFase || {};
+  if (r.faseInicial) cfg.buildFase[r.build.id] = r.faseInicial; else delete cfg.buildFase[r.build.id];
+  salvarCfg(); enviar();
+  return { ...resumo, salvo: true };
+}
+// Drop Builder: estado, instalar/atualizar o motor, calcular e as ações na build (classe, nível, itens, habilidade)
+// ícone de cada habilidade pelo nome (data/gemas.json, ícones do poe2db): o Drop Builder mostra no DPS e nas habilidades
+let iconesGemas = null;
+ipcMain.handle('iconesGemas', () => {
+  if (!iconesGemas) { iconesGemas = {}; try { for (const g of Object.values(JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8')))) if (g.n && g.i && /^Art\//.test(g.i) && !iconesGemas[g.n]) iconesGemas[g.n] = g.i; } catch {} }
+  return iconesGemas;
+});
+const ACOES_BUILDER = new Set(['atual', 'equipar', 'nivel', 'classe', 'principal', 'tirar', 'classes', 'vazia', 'testar']);
+ipcMain.handle('builder', async (_, acao, dadosB = {}) => {
+  if (!builder) return { erro: 'indisponível' };
+  try {
+    if (acao === 'estado') return builder.estado();
+    if (acao === 'verificar') return await builder.verificar(true);
+    if (acao === 'instalar') return await builder.instalar();
+    if (acao === 'calcular') return await builder.calcular({ codigo: dadosB.codigo, xml: dadosB.xml });
+    if (acao === 'exportar') return await builder.exportar();
+    // Drop Builder → HUD: prévia (para onde vai cada conjunto) e salvar como build do HUD, já ativa
+    if (acao === 'previaHud' || acao === 'paraHud') return await levarParaHud(acao === 'paraHud', dadosB.nome);
+    if (ACOES_BUILDER.has(acao)) return await builder.acao(acao, dadosB);
+    return { erro: 'pedido desconhecido' };
+  } catch (e) { return { erro: String(e && e.message || e).slice(0, 600) }; }
+});
+// Drop Atlas: nova sessão (recomeça a contagem 5/10/15/20) ou apagar o histórico
+ipcMain.handle('mapDevice', (_, acao) => {
+  if (!mapDevice) return;
+  if (acao === 'sessao') mapDevice.novaSessao(); else if (acao === 'apagar') mapDevice.apagarTudo();
+  cfg.mapDevice = mapDevice.d; salvarCfg(); enviar();
+});
 ipcMain.handle('timerMapa', (_, acao) => {
   if (!timerMapa) return; const h = Date.now();
   if (acao === 'pausar') timerMapa.pausar(h); else if (acao === 'continuar') timerMapa.continuar(h);
@@ -359,8 +438,9 @@ const COR = { fundo: '#0B0807', simbolo: '#BDB6B0' };
 function criarPainel() {
   if (painel && !painel.isDestroyed()) { painel.show(); painel.focus(); return; }
   painel = new BrowserWindow({
-    width: 1180, height: 760, minWidth: 900, minHeight: 680,   // 680: a barra lateral inteira cabe sem rolar show: false, backgroundColor: COR.fundo,
-    title: 'DropQuest', icon: path.join(RAIZ, 'assets', 'icone.png'),
+    // altura mínima 680: a barra lateral inteira cabe sem rolar. show: false = só aparece quando a introdução termina
+    width: 1180, height: 760, minWidth: 900, minHeight: 680, show: false, backgroundColor: COR.fundo,
+    title: 'DropQuest · Beta', icon: path.join(RAIZ, 'assets', 'icone.png'),
     titleBarStyle: 'hidden', titleBarOverlay: { color: COR.fundo, symbolColor: COR.simbolo, height: 38 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
@@ -391,7 +471,8 @@ async function rodarIntro() {
   if (vivo.lendo) passoIntro({ etapa: 'personagem', pct: 64, personagem: vivo.personagem, nivel: vivo.nivel });
   else passoIntro({ etapa: 'semlog', pct: 100, erro: true });
   await espera(450);
-  if (!intro.erro) { passoIntro({ etapa: 'dados', pct: 86 }); await espera(450); passoIntro({ etapa: 'pronto', pct: 100, ok: true }); }
+  // a janela principal carrega escondida; a barra só chega a 100% depois que ela desenhou (no máximo 15 s)
+  if (!intro.erro) { passoIntro({ etapa: 'dados', pct: 86 }); const ate = Date.now() + 15000; while (!painelOk && Date.now() < ate) await espera(100); await espera(200); passoIntro({ etapa: 'pronto', pct: 100, ok: true }); }
   await espera(Math.max(900, 2800 - (Date.now() - t0)));
   if (introJan) { introJan.webContents.send('sair'); await espera(420); if (introJan) introJan.close(); }
   // aberto pelo ícone: o painel aparece depois da introdução; fechar o painel manda o app para a bandeja
@@ -404,7 +485,7 @@ async function rodarIntro() {
 const LARG = { esquerda: 360, direita: 300 };
 let introJan = null, movendoPorCodigo = false;
 function areaJogo() { return screen.getPrimaryDisplay().workArea; }
-function larguraHud() { const a = areaJogo(); if (cfg.hud.largura) return cfg.hud.largura; return cfg.hud.posicao === 'meio' ? 400 : LARG[cfg.hud.posicao] || 360; }
+function larguraHud() { if (cfg.hud.largura) return cfg.hud.largura; return cfg.hud.posicao === 'meio' ? 400 : LARG[cfg.hud.posicao] || 360; }
 function lugarHud(altura) {
   const a = areaJogo(), w = larguraHud(), p = cfg.hud.posicao;
   if (cfg.hud.manual && cfg.hud.x != null) return { x: cfg.hud.x, y: cfg.hud.y, w };
@@ -483,10 +564,13 @@ function criarArvoreJogo() {
   arvoreJogo.loadFile(path.join(__dirname, 'renderer', 'arvore-jogo.html'));
   arvoreJogo.on('closed', () => { arvoreJogo = null; });
 }
-function alternarArvoreJogo(mostrar) {
+function alternarArvoreJogo(mostrar, por) {
   if (!arvoreJogo || arvoreJogo.isDestroyed()) criarArvoreJogo();
   const ver = mostrar ?? !arvoreJogo.isVisible();
   if (ver) {
+    // abre sempre no ato (ou na fase) em que você está; ◀ ▶ na barrinha ainda escolhem outro
+    cfg.arvoreJogo = cfg.arvoreJogo || { seguir: true }; cfg.arvoreJogo.ato = null;
+    vivo.arvoreAbre = { por: por || 'mouse', hora: Date.now() };
     const mostrarJa = () => { if (arvoreJogo && !arvoreJogo.isDestroyed()) { arvoreJogo.showInactive(); aplicarMouse('arvore', false); enviar(); } };
     if (arvoreJogo.webContents.isLoading()) arvoreJogo.webContents.once('did-finish-load', mostrarJa); else mostrarJa();
   } else { arvoreAjustando = false; arvoreJogo.hide(); }
@@ -567,7 +651,6 @@ ipcMain.handle('janela', (_, qual, acao, valor) => {
   // redimensionar pelo canto: segue o mouse até soltar
   if (acao === 'redim-inicio' && !fixa(qual)) {
     clearInterval(redim);
-    const b0 = w.getBounds(), proporcao = b0.height / b0.width;
     redim = setInterval(() => {
       const p = screen.getCursorScreenPoint(), b = w.getBounds();
       const largura = Math.max(260, Math.min(900, p.x - b.x + 6));
@@ -651,7 +734,7 @@ function esconderSobreJogo() {
   if (painel && !painel.isDestroyed()) { painel.setAlwaysOnTop(false); painel.hide(); }
 }
 // segurar ESC (meio segundo) com o jogo na frente abre o DropQuest; um toque rápido continua indo para o jogo
-let escDesde = 0, escTimer = null, teclado = null;
+let escDesde = 0;
 // Segurar ESC no jogo: o app só PERGUNTA ao Windows se o ESC está apertado (GetAsyncKeyState), 20 vezes por segundo.
 // Não há gancho de teclado nem de mouse: as teclas e o mouse vão direto para o jogo, sem passar pelo DropQuest.
 function iniciarTeclado() {
@@ -677,13 +760,13 @@ function conferirJogo() {
 }
 // Tarefas pesadas (baixar dados da internet) nunca rodam com o jogo aberto:
 // para não disputar internet nem processador com o jogo. Esperam o jogo fechar.
-let pesadaPendente = false;
 function tarefasPesadas() {
   if (PRINT) return;
-  if (vivo.jogo) { pesadaPendente = true; return; }
-  pesadaPendente = false;
+  if (vivo.jogo) return;   // com o jogo aberto espera: conferirJogo() chama de novo quando o jogo fechar
   const m = dados.meta, agora = Date.now();
   if (cfg.atualizarSozinho && (!m || agora - m.quando > 24 * 3600e3)) rodarAtualizacao(!m || !m.poe2dbQuando || agora - m.poe2dbQuando > 7 * 24 * 3600e3);
+  // Drop Builder: só pergunta se há versão nova do Path of Building (1x por dia); quem atualiza é o jogador, pelo aviso
+  if (builder) builder.verificar(false).catch(() => {});
 }
 
 // ==============================================================================================================
@@ -708,6 +791,40 @@ function acaoMapa(a, hora = Date.now()) {
   else if (a === 'parar') timerMapa.parar(hora);
   else if (a === 'zerar') timerMapa.zerar(hora);
 }
+// Gemas da build pelo teclado ou pelo controle (o log do jogo não avisa quando você pega uma gema):
+//   gemaProxima = marca a PRÓXIMA gema que falta, na ordem da build (habilidade, depois as suportes, grupo a grupo)
+//   gemaDesfazer = desmarca a última marcada (para um toque errado)
+// A ordem é a do ato (ou da fase) que o HUD mostra agora. O HUD avisa o que marcou e qual é a próxima.
+const ORDEM_ATOS = ['a1', 'a2', 'a3', 'a4', 'interludio', 'a5', 'a6'];
+function varianteAtual(b) {
+  const f = (cfg.buildFase || {})[b.id]; if (f && b.atos[f]) return f;
+  const id = (campanha.atos[campanha.ato] || {}).id || 'a1', k = /^i/.test(id) ? 'interludio' : id;
+  return b.atos[k] ? k : ORDEM_ATOS.find(x => b.atos[x]) || Object.keys(b.atos).find(x => /^eg\d+$/.test(x));
+}
+const ordemGemas = b => ((b.atos || {})[varianteAtual(b)] || []).flatMap(g => [g, ...(g.suportes || [])]).filter(g => g && g.id);
+const gemasMarcadas = [];   // a pilha do "desmarcar a última" (só nesta sessão)
+function buildDoHud() { const vis = buildsCache.filter(b => !(cfg.buildsOcultas || []).includes(b.id)); return vis.find(b => b.id === cfg.buildAtiva) || vis[0]; }
+function marcarGema(acao) {
+  const b = buildDoHud(), hora = Date.now();
+  if (!b || b.formato !== 'atos') { vivo.gemaAviso = { tipo: 'sem-build', hora }; return; }
+  cfg.gemasPegas = cfg.gemasPegas || {};
+  const pegas = new Set(cfg.gemasPegas[b.id] || []), ordem = ordemGemas(b);
+  let alvo = null;
+  if (acao === 'proxima') {
+    alvo = ordem.find(g => !pegas.has(g.id));
+    if (!alvo) { vivo.gemaAviso = { tipo: 'completa', hora }; return; }
+    pegas.add(alvo.id); gemasMarcadas.push({ bid: b.id, id: alvo.id });
+  } else {
+    let u = gemasMarcadas.pop(); while (u && u.bid !== b.id) u = gemasMarcadas.pop();
+    const id = u ? u.id : [...ordem].reverse().map(g => g.id).find(x => pegas.has(x));   // sem pilha: a última marcada na ordem
+    alvo = ordem.find(g => g.id === id) || (id ? { id, nome: id } : null);
+    if (!alvo) { vivo.gemaAviso = { tipo: 'nada', hora }; return; }
+    pegas.delete(alvo.id);
+  }
+  cfg.gemasPegas[b.id] = [...pegas];
+  const prox = ordem.find(g => !pegas.has(g.id));
+  vivo.gemaAviso = { tipo: acao === 'proxima' ? 'marcou' : 'desmarcou', nome: alvo.nome, proxima: prox ? prox.nome : null, hora };
+}
 function acaoControle(a) {
   if (cfg.controle.ativo === false) return;
   if (a === 'avancar') campanha.avancar();
@@ -720,7 +837,10 @@ function acaoControle(a) {
   else if (a === 'corridaPausar') acaoCorrida('pausar');
   else if (a === 'corridaParar') acaoCorrida('parar');
   else if (a === 'corridaResetar') acaoCorrida('resetar');
-  else if (a === 'arvore') return alternarArvoreJogo();
+  else if (a === 'arvore') return alternarArvoreJogo(undefined, 'controle');
+  else if (a === 'gemas') abrirGemasDoJogo();
+  else if (a === 'gemaProxima') marcarGema('proxima');
+  else if (a === 'gemaDesfazer') marcarGema('desfazer');
   else if (a === 'voltar') campanha.voltar();
   else if (a === 'hud') return alternarHud();
   else if (a === 'modo') trocarTela('controle');
@@ -755,7 +875,7 @@ function registrarAtalhos() {
     avancar: () => { campanha.avancar(); salvarCfg(); enviar(); },
     voltar: () => { campanha.voltar(); salvarCfg(); enviar(); },
     marcar: () => { campanha.marcar(); salvarCfg(); enviar(); },
-    arvore: () => alternarArvoreJogo(),
+    arvore: () => alternarArvoreJogo(undefined, 'teclado'),
     corridaIniciar: () => { acaoCorrida('iniciar'); salvarCfg(); enviar(); },
     mapaIniciar: () => { acaoMapa('iniciar'); salvarCfg(); enviar(); },
     mapaPausar: () => { acaoMapa('pausar'); salvarCfg(); enviar(); },
@@ -765,7 +885,9 @@ function registrarAtalhos() {
     corridaParar: () => { acaoCorrida('parar'); salvarCfg(); enviar(); },
     corridaResetar: () => { acaoCorrida('resetar'); salvarCfg(); enviar(); },
     posicao: () => escolherPosicao({ esquerda: 'meio', meio: 'direita', direita: 'esquerda' }[cfg.hud.posicao] || 'esquerda'),
-    modo: () => { trocarTela('teclado'); salvarCfg(); enviar(); }
+    modo: () => { trocarTela('teclado'); salvarCfg(); enviar(); },
+    gemaProxima: () => { marcarGema('proxima'); salvarCfg(); enviar(); },
+    gemaDesfazer: () => { marcarGema('desfazer'); salvarCfg(); enviar(); }
   };
   for (const [k, fn] of Object.entries(acoes)) { try { if (cfg.atalhos[k]) globalShortcut.register(cfg.atalhos[k], fn); } catch {} }
 }
@@ -805,6 +927,14 @@ ipcMain.handle('marcosVistos', () => { vivo.marcosNovos = 0; enviar(); });
 ipcMain.handle('jogo', (_, j) => { cfg.jogo = j === 'd4' ? 'd4' : 'poe2'; salvarCfg(); enviar(); });
 ipcMain.handle('idioma', (_, l) => { cfg.idioma = l === 'en' ? 'en' : 'pt'; salvarCfg(); enviar(); montarMenu(); });
 ipcMain.handle('build', (_, id) => { cfg.buildAtiva = id; salvarCfg(); enviar(); });
+// fase da build no HUD e na árvore: 'auto' (o ato em que você está) ou uma variante fixa (a3, eg0 = Early...)
+ipcMain.handle('buildFase', (_, id, fase) => { cfg.buildFase = cfg.buildFase || {}; if (!fase || fase === 'auto') delete cfg.buildFase[id]; else cfg.buildFase[id] = String(fase); salvarCfg(); enviar(); });
+// gema pega: o check verde da gema (vale para a build inteira, em todos os atos)
+ipcMain.handle('gemaPega', (_, id, gema) => {
+  cfg.gemasPegas = cfg.gemasPegas || {}; const l = new Set(cfg.gemasPegas[id] || []);
+  if (gema === '*limpar') l.clear(); else if (l.has(gema)) l.delete(gema); else l.add(String(gema));
+  cfg.gemasPegas[id] = [...l]; salvarCfg(); enviar();
+});
 ipcMain.handle('pausarAtalhos', (_, v) => { if (v) { globalShortcut.unregisterAll(); atalhosLigados = null; } else ajustarAtalhos(); });
 ipcMain.handle('marcar', () => { campanha.marcar(); salvarCfg(); enviar(); });
 ipcMain.handle('hud', (_, mudanca) => {
@@ -879,6 +1009,8 @@ app.whenReady().then(async () => {
   session.defaultSession.setPermissionRequestHandler((_wc, perm, ok) => ok(PERMITIDAS.has(perm)));
   lerCfg();
   timerMapa = new TimerMapa(cfg.temposMapa = cfg.temposMapa || {});
+  mapDevice = new MapDevice(cfg.mapDevice); cfg.mapDevice = mapDevice.d;
+  builder = criarBuilder({ pastaDados: app.getPath('userData'), aoMudar: () => enviar(), jogoAberto: () => !!vivo.jogo });
   await faxinaAtualizacao();
   iniciarAtualizador();
   try {
@@ -909,7 +1041,6 @@ app.whenReady().then(async () => {
   if (!PRINT) setTimeout(() => { if (!painelOk) modoResgate('o painel não carregou'); }, 20000);
   // relógio da corrida: só precisa de 1 s com o speedrun ligado e a corrida começada
   let tique = 0; setInterval(() => { if ((cfg.speedrun.ativo && campanha.inicio && !campanha.pausa) || treinos.some(t => t.desde) || (timerMapa && timerMapa.rodando()) || (campanha.inicio && !campanha.pausa) || ++tique % 5 === 0) enviar(); }, 1000);
-  const m = dados.meta, agora = Date.now();
   if (process.env.MIP_ATUALIZAR) await rodarAtualizacao(process.env.MIP_ATUALIZAR !== 'mapas');
   if (PRINT) await tirarPrints();
 });
@@ -920,7 +1051,7 @@ app.on('web-contents-created', (_e, wc) => {
   wc.on('will-attach-webview', ev => ev.preventDefault());
 });
 app.on('before-quit', () => salvarCfgAgora());
-app.on('will-quit', () => { globalShortcut.unregisterAll(); });
+app.on('will-quit', () => { globalShortcut.unregisterAll(); if (builder) builder.fechar(); });
 app.on('second-instance', criarPainel);
 app.on('window-all-closed', e => e.preventDefault());
 

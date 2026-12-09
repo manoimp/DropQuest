@@ -6,7 +6,6 @@
 const esc = window.esc;
 const tempo = window.tempo;
 const caixa = document.getElementById('hud');
-let chaveAnt = '';
 window.medir = () => window.imp.hudAltura(Math.ceil(caixa.getBoundingClientRect().bottom) + 8);   // inclui a barrinha fixa em cima
 // largura mudada pelo canto: o texto se reorganiza e a altura da janela acompanha
 new ResizeObserver(() => window.medir()).observe(caixa);
@@ -92,7 +91,38 @@ function tmBloco(E, faixa) {
   </div>`;
 }
 // a cada segundo: só o número e o status mudam (os botões ficam, para o clique nunca se perder)
+// Drop Atlas: mapa do Atlas em andamento (verde abaixo da referência, vermelho acima)
+const MD_T = { pt: { tit: 'Drop Atlas', num: n => `${n}º mapa`, pausa: 'esconderijo · pausado', ant: 'anterior', media: n => `média ${n}`, prim: 'primeiro mapa' },
+  en: { tit: 'Drop Atlas', num: n => `map #${n}`, pausa: 'hideout · paused', ant: 'previous', media: n => `${n}-map avg`, prim: 'first map' } };
+const mdT = (k, ...a) => { const v = (MD_T[window.L] || MD_T.pt)[k]; return typeof v === 'function' ? v(...a) : v; };
+function mdBloco(E) {
+  const md = E.mapDevice, a = md && md.atual; if (!a) return '';
+  const r = md.ref, ref = !r || r.valor == null ? mdT('prim') : (r.tipo === 'media' ? mdT('media', r.n) : mdT('ant')) + ' ' + tempo(r.valor);
+  return `<div class="tm md ${a.rodando ? '' : 'tm-quieto'}"><div class="tm-l1"><span>◈ ${mdT('tit')} · ${esc(a.nome)}</span><em>${a.rodando ? mdT('num', md.feitos + 1) : mdT('pausa')}</em></div>
+    <div class="tm-l2"><b class="tm-t ${a.cor === 'verde' ? 'tm-verde' : 'tm-vermelho'}" id="md-t">${tempo(a.tempo)}</b><span class="tm-ref">${esc(ref)}</span></div>
+    <div class="md-ms">${md.medias.map(m => `<span class="${m.valor != null ? 'ok' : ''} ${r && r.tipo === 'media' && r.n === m.n ? 'on' : ''}">${m.n}<b>${m.valor != null ? tempo(m.valor) : '—'}</b></span>`).join('')}</div></div>`;
+}
+// aviso do comando de gema (teclado ou controle): o que marcou/desmarcou e qual é a próxima
+const AVG = { pt: { marcou: 'Marcada', desmarcou: 'Desmarcada', proxima: 'próxima', completa: 'Build completa: todas as gemas deste ato estão marcadas', 'sem-build': 'Escolha uma build com gemas para o HUD (Builds → Usar no HUD)', nada: 'Nenhuma gema marcada para desmarcar' },
+  en: { marcou: 'Checked', desmarcou: 'Unchecked', proxima: 'next', completa: 'Build complete: every gem of this act is checked', 'sem-build': 'Pick a build with gems for the HUD (Builds → Use on HUD)', nada: 'No checked gem to uncheck' } };
+let avisoAnt = '';
+function avisoGema(E) {
+  const a = E.vivo.gemaAviso, el = document.getElementById('gema-aviso'), T = AVG[window.L] || AVG.pt;
+  const vivo = a && E.agora - a.hora < 4000;
+  const nomeGema = n => window.duploTxt(n || '', (E.ptGemas || {})[n]);   // PT-BR: nome em português (inglês)
+  const html = !vivo ? '' : a.tipo === 'marcou' || a.tipo === 'desmarcou'
+    ? `<b class="${a.tipo}">${a.tipo === 'marcou' ? '✓' : '↺'} ${T[a.tipo]}</b> ${esc(nomeGema(a.nome))}${a.proxima ? `<span>${T.proxima}: ${esc(nomeGema(a.proxima))}</span>` : ''}`
+    : `<b>${a.tipo === 'completa' ? '✓' : '◆'}</b> ${T[a.tipo] || ''}`;
+  if (html === avisoAnt) return false;
+  avisoAnt = html; el.hidden = !html; el.innerHTML = html; el.className = vivo ? 'g-av-' + a.tipo : '';
+  // some sozinho em 4 s (o app não manda estado novo a cada segundo quando nada está contando)
+  clearTimeout(avisoGema.t);
+  if (vivo) avisoGema.t = setTimeout(() => { el.hidden = true; el.innerHTML = ''; avisoAnt = ''; window.medir(); window.imp.estado().then(e => enviarZonas && enviarZonas()); }, Math.max(200, 4000 - (E.agora - a.hora)));
+  return true;
+}
 function tmTique(E) {
+  const md = E.mapDevice, mt = document.getElementById('md-t');
+  if (mt && md && md.atual) { mt.textContent = tempo(md.atual.tempo); mt.className = 'tm-t ' + (md.atual.cor === 'verde' ? 'tm-verde' : 'tm-vermelho'); }
   const s = E.timerMapa, el = document.getElementById('tm-t'); if (!s || !el) return;
   const c = tmComp(s.tempo, s.ref); el.textContent = c.txt; el.className = 'tm-t ' + c.cls;
   const st = document.getElementById('tm-st'); if (st) st.textContent = tmStatus(s);
@@ -143,8 +173,8 @@ function build(E) {
   // build importada por ato: mostra o ato em que você está; clicar na gema abre as suportes
   if (b.formato === 'atos') {
     const k = atoBuildAtual(E, b);
-    return `<div class="topo"><span class="los"></span>Build · ${esc(rotAtoBuild(k))}<span class="t">${t('nv')} ${E.vivo.nivel ?? '?'}</span></div>
-      <div class="area" style="font-size:24px">${esc(b.nome)}</div><div class="gemas-h">${listaGemas(E, b.atos[k] || [], hudGema, 'h')}</div>`;
+    return `<div class="topo"><span class="los"></span>Build · ${esc(rotAtoBuild(k, b))}<span class="t">${t('nv')} ${E.vivo.nivel ?? '?'}</span></div>
+      <div class="area" style="font-size:24px">${esc(b.nome)}</div><div class="gemas-h">${listaGemas(E, b.atos[k] || [], hudGema, 'h', b.id)}</div>`;
   }
   const nv = E.vivo.nivel || 1;
   const f = (b.fases || []).find(f => nv >= f.de && nv <= f.ate) || (b.fases || [])[0];
@@ -162,7 +192,7 @@ function treinosH(E) {
 const PARES = { iniciante: ['campanha', 'build'], correr: ['build', 'corrida'] };
 const parDe = E => PARES[E.cfg.hud.par] ? E.cfg.hud.par : 'iniciante';
 const telaDe = E => { const par = PARES[parDe(E)]; return par.includes(E.cfg.hud.tela) ? E.cfg.hud.tela : par[0]; };
-caixa.innerHTML = '<div id="faixa-t"></div><div class="tela" data-tela="campanha" hidden></div><div class="tela" data-tela="build" hidden></div><div class="tela" data-tela="corrida" hidden></div>';
+caixa.innerHTML = '<div id="gema-aviso" hidden></div><div id="faixa-t"></div><div class="tela" data-tela="campanha" hidden></div><div class="tela" data-tela="build" hidden></div><div class="tela" data-tela="corrida" hidden></div>';
 const parte = id => caixa.querySelector(id);
 const chaves = {};
 function trocarParte(el, chave, html) {
@@ -180,14 +210,15 @@ function desenhar(E) {
   let mudou = false;
   // faixa fixa
   const fx = parte('#faixa-t');
-  if (par === 'correr') mudou = trocarParte(fx, JSON.stringify([...base, 'correr', !!c.inicio, !!c.pausa, !!c.parado]), faixaCorrida(E)) || mudou;
-  else mudou = trocarParte(fx, JSON.stringify([...base, 'ini', E.cfg.speedrun && E.cfg.speedrun.ativo, !!c.inicio, !!c.pausa, !!c.parado, (E.treinos || []).map(x => !!x.desde), tm && [tm.area, tm.pausado, tm.parado, tm.zerado, tm.naCidade, tm.ref, tm.ultimo && tm.ultimo.hora]]),
-    tmBloco(E) + srLinha(E) + ((E.treinos || []).length ? `<div class="treinos-h" id="treinos-h">${treinosH(E)}</div>` : '')) || mudou;
+  const mdA = E.mapDevice && E.mapDevice.atual, mdK = mdA && [mdA.nome, mdA.rodando, E.mapDevice.feitos, E.mapDevice.ref];
+  if (par === 'correr') mudou = trocarParte(fx, JSON.stringify([...base, 'correr', !!c.inicio, !!c.pausa, !!c.parado, mdK]), faixaCorrida(E) + mdBloco(E)) || mudou;
+  else mudou = trocarParte(fx, JSON.stringify([...base, 'ini', mdK, E.cfg.speedrun && E.cfg.speedrun.ativo, !!c.inicio, !!c.pausa, !!c.parado, (E.treinos || []).map(x => !!x.desde), tm && [tm.area, tm.pausado, tm.parado, tm.zerado, tm.naCidade, tm.ref, tm.ultimo && tm.ultimo.hora]]),
+    (mdA ? mdBloco(E) : tmBloco(E)) + srLinha(E) + ((E.treinos || []).length ? `<div class="treinos-h" id="treinos-h">${treinosH(E)}</div>` : '')) || mudou;
   // as duas telas do par (a escondida também fica pronta)
   for (const t of PARES[par]) {
     const el = parte(`[data-tela="${t}"]`);
     if (t === 'campanha') mudou = trocarParte(el, JSON.stringify([...base, m0 && E.agora - m0.hora <= 8000 ? m0.hora : 0, c.ato, c.passo]), campanha(E)) || mudou;
-    else if (t === 'build') mudou = trocarParte(el, JSON.stringify([...base, E.cfg.buildAtiva, E.vivo.nivel, c.ato, hudGema]), build(E)) || mudou;
+    else if (t === 'build') mudou = trocarParte(el, JSON.stringify([...base, E.cfg.buildAtiva, E.vivo.nivel, c.ato, hudGema, E.cfg.buildFase, (E.cfg.gemasPegas || {})[E.cfg.buildAtiva]]), build(E)) || mudou;
     else mudou = trocarParte(el, JSON.stringify([...base, 'corrida']), telaCorrida(E)) || mudou;
   }
   caixa.querySelectorAll('.tela').forEach(el => { el.hidden = el.dataset.tela !== tela; });
@@ -196,6 +227,7 @@ function desenhar(E) {
   const sr = document.getElementById('sr'); if (sr) sr.innerHTML = srConteudo(E);
   const th = document.getElementById('treinos-h'); if (th) th.querySelectorAll('[data-treino-h] b').forEach((b, i) => { const x = (E.treinos || [])[i]; if (x) b.textContent = tempo(x.acumulado + (x.desde ? E.agora - x.desde : 0)); });
   tmTique(E);
+  if (avisoGema(E)) mudou = true;
   const tt2 = document.getElementById('ts-tot'); if (tt2) tt2.innerHTML = tsTot(E);
   const ta = document.getElementById('ts-atos'); if (ta) ta.innerHTML = tsAtos(E);
   const rel = document.getElementById('t'), a = E.atos[c.ato], ta2 = c.temposAto[a.id];
@@ -213,6 +245,7 @@ window.imp.estado().then(receber);
 caixa.addEventListener('click', ev => {
   const tsb = ev.target.closest('[data-ts]'); if (tsb) { window.imp.treino(tsb.dataset.ts); return; }
   const tb = ev.target.closest('[data-tm]'); if (tb) { window.imp.timerMapa(tb.dataset.tm); return; }
+  const ck = ev.target.closest('[data-ck]'); if (ck) { window.imp.gemaPega(ck.dataset.bid, ck.dataset.ck); return; }
   const tr = ev.target.closest('[data-treino-h]'); if (tr) { window.imp.treino(tr.dataset.rodando ? 'pausar' : 'continuar', +tr.dataset.treinoH); return; }
   const g = ev.target.closest('[data-gema^="h:"]'); if (!g) return;
   const i = +g.dataset.gema.split(':')[1]; hudGema = hudGema === i ? -1 : i;

@@ -81,4 +81,4 @@ async function importar(caminhos, pastaBuilds, gemas, arvore) {
   return build;
 }
 
-module.exports = { importar, lerZip, converter };
+module.exports = { importar, lerZip, converter, baixarIcones };

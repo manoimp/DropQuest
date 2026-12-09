@@ -1,54 +1,207 @@
-// Tela de Crafting: escolher uma base, usar currencies, essences, omens, runas e o Abismo e ver o item mudar,
-// com as chances de cada modificador, alvos, histórico e desfazer. As regras ficam no craft-motor.js.
-// A tela é montada uma vez e só se redesenha quando o jogador mexe (não acompanha o relógio do app).
+// Tela de Crafting. Duas vistas que dividem o mesmo baú de currencies (à esquerda):
+//   Bancada   = escolher a base e craftar o item, com as chances, alvos, Abismo por facção e histórico;
+//   Inventário = o boneco do personagem (Swap I e II) e o inventário embaixo, no estilo do Path of Exile 2:
+//                cada slot mostra as currencies usadas no item, em ordem, e as cores delas; o conjunto equipado
+//                soma vida, defesas e resistências.
+// Currency: clique = escolhe e mostra a descrição · botão direito = usa no item da bancada · segurar e arrastar até
+// um item = usa nele (o item acende com a borda vermelha). Itens: arrastar entre o inventário e os slots, botão
+// direito equipa/guarda, ✕ apaga, Shift em cima compara com o equipado. Clonar item = o texto do Ctrl+C do jogo.
+// Regras: craft-motor.js · números: craft-calc.js · Ctrl+C: craft-texto.js · guia: craft-guia.js.
 (function () {
   const esc = window.esc;
   const T = {
     pt: { tit: 'Crafting', sub: 'Teste currencies, essences e omens num item sem gastar nada.', carregando: 'Carregando os dados de crafting…',
-      classe: 'Tipo de item', base: 'Base', nivel: 'Nível do item', novo: 'Novo item', desfazer: 'Desfazer', recomecar: 'Recomeçar', montar: 'Montar à mão',
-      montarDica: 'Montar à mão: clique num modificador da lista para pôr no item; no item, ✕ tira e 🔒 fratura.', moeda: 'Currency', soUteis: 'Só as que dá para usar agora',
-      omensAtivos: 'Presságios ativos', nenhum: 'nenhum', prefixos: 'Prefixos', sufixos: 'Sufixos', possiveis: 'Modificadores', alvos: 'Alvos', historico: 'Histórico',
+      classe: 'Tipo de item', base: 'Base', nivel: 'Nível do item', novo: 'Novo item', desfazer: 'Desfazer', refazer: 'Refazer', recomecar: 'Recomeçar', montar: 'Montar à mão',
+      montarDica: 'Montar à mão: clique num modificador da lista para pôr no item; no item, ✕ tira e 🔒 fratura.', moeda: 'Seu baú · currency', soUteis: 'Só as que dá para usar agora',
+      omensAtivos: 'Presságios ativos', nenhum: 'nenhum', prefixos: 'Prefixos', sufixos: 'Sufixos', possiveis: 'Modificadores', alvos: 'Alvos', historico: 'Histórico', abismo: 'Abismo',
       guia: 'Guia', guiaTit: 'Guia do Crafting', buscaMoeda: 'Buscar currency (texto ou regex)', buscaMod: 'Buscar modificador (texto ou regex)', buscaGuia: 'Buscar no guia (texto ou regex)', regexRuim: 'regex com erro: buscando como texto', copiarRegex: 'Copiar regex para o jogo', copiado: 'Copiado! Cole na caixa de busca do jogo (Ctrl+F no baú ou no vendedor).', regexLonga: 'Passou de 250 caracteres: o jogo corta o resto. Marque menos alvos.', nadaAchado: 'Nada encontrado.', fechar: 'Fechar',
       todos: 'Todos', agrupar: 'Agrupar por tipo (tiers dentro)', prefixo: 'Prefixo', sufixo: 'Sufixo', soPodem: 'Só os que podem sair', chance: 'Chance', nivelMod: 'nv', semAlvos: 'Marque ☆ nos modificadores que você quer: aqui aparece a chance de cada orb acertar um deles na próxima tentativa.',
       proxima: 'Chance na próxima tentativa', semHist: 'Nenhum passo ainda.', voltarAqui: 'Voltar para aqui', gastos: 'Gasto', gastoNada: 'nada ainda',
       poco: 'Poço das Almas: escolha o modificador profano', sortear: 'Sortear de novo (Ecos Abissais)', oculto: 'Modificador profano oculto · revele no Poço das Almas',
-      corrompido: 'Corrompido', espelhado: 'Espelhado', fraturado: 'fraturado', profano: 'profano', qualidade: 'Qualidade', soquetes: 'Soquetes', req: 'Requer nível',
-      normal: 'Normal', magic: 'Mágico', rare: 'Raro', pesos: 'Chances estimadas pela comunidade (poe2db, Krakenbul, Prohibited Library) · dados do jogo', vaal: { nada: 'O Vaal não mudou nada (mas corrompeu).', encanto: 'O Vaal deu um encantamento de corrupção.', valores: 'O Vaal sorteou os valores de novo.', soquete: 'O Vaal deu um soquete a mais.' },
+      corrompido: 'Corrompido', espelhado: 'Espelhado', fraturado: 'fraturado', profano: 'profano', qualidade: 'Qualidade', soquetes: 'Soquetes', req: 'Requer nível', implicito: 'Implícito',
+      normal: 'Normal', magic: 'Mágico', rare: 'Raro', unique: 'Único', pesos: 'Chances estimadas pela comunidade (poe2db, Krakenbul, Prohibited Library) · dados do jogo', vaal: { nada: 'O Vaal não mudou nada (mas corrompeu).', encanto: 'O Vaal deu um encantamento de corrupção.', valores: 'O Vaal sorteou os valores de novo.', soquete: 'O Vaal deu um soquete a mais.' },
+      vBancada: 'Bancada', vInventario: 'Inventário', clonar: 'Clonar item', clonarDica: 'No jogo, passe o mouse em cima do item e aperte Ctrl+C. Depois clique aqui: o item aparece no inventário com os mesmos modificadores.',
+      clonado: 'Item clonado do jogo.', clonarNada: 'Nada de item copiado. No jogo, passe o mouse em cima do item e aperte Ctrl+C, depois clique em Clonar item.', clonarBase: 'Não achei a base deste item nos dados do Crafting.', clonarExtras: n => `${n} linha${n === 1 ? '' : 's'} sem modificador conhecido (ficam como texto).`,
+      usar: 'Usar no item', ativar: 'Ativar', desativar: 'Desativar', podeUsar: 'Dá para usar no item agora', naoPode: 'Não dá para usar no item agora', comoUsar: 'Clique = ver · botão direito = usar no item · segure e arraste até um item',
+      minNivel: n => `Só modificadores de nível ${n}+`, semDesc: 'Sem descrição nos dados do jogo.',
+      calc: 'Cálculo do item', calcBase: 'base', desdeUltimo: 'último passo', danoFis: 'Dano físico', danoFogo: 'Dano de fogo', danoFrio: 'Dano de frio', danoRaio: 'Dano de raio', danoCaos: 'Dano de caos',
+      aps: 'Ataques por segundo', crit: 'Chance de crítico', critBonus: 'Bônus de dano crítico', pdps: 'DPS físico', edps: 'DPS elemental', cdps: 'DPS de caos', dps: 'DPS total',
+      armour: 'Armadura', evasion: 'Evasão', es: 'Escudo de energia', ward: 'Ward (Runic Ward)', block: 'Bloqueio', spirit: 'Espírito', life: 'Vida', mana: 'Mana', str: 'Força', dex: 'Destreza', int: 'Inteligência', move: 'Velocidade de movimento',
+      fire: 'Fogo', cold: 'Frio', light: 'Raio', chaos: 'Caos',
+      boneco: 'Equipamento', guardados: 'Inventário · itens criados, clonados e guardados', swap: 'Swap', vazio: 'VAZIO', equipado: 'Equipado', esteItem: 'Este item', semEquipado: 'Nada equipado neste slot',
+      shiftDica: 'Segure Shift em cima de um item para comparar com o equipado.', invDica: 'Arraste os itens entre o inventário e o equipamento · botão direito equipa/guarda · ✕ apaga · arraste uma currency até um item para usar nele.',
+      resists: 'Resistências · no máximo', defesas: 'Vida e defesas', atributos: 'Atributos', corBrasa: 'Cor da brasa = raridade', abismoCor: 'Abismo', corrCor: 'Corrompido',
+      apagarItem: 'Apagar o item', apagado: 'Item apagado.', bauCheio: 'O inventário está cheio (40 itens): apague ou equipe um item antes de criar outro.', naoCabe: 'Este item não vai nesse slot.', atual: 'Na bancada',
+      fac: { ulaman: 'Ulaman', amanamu: 'Amanamu', kurgal: 'Kurgal' }, abismoDica: 'O que cada facção pode trazer nesta base (o osso põe o profano escondido; o Poço das Almas revela 3 opções).', semAbismo: 'Esta base não tem modificadores profanos.',
+      slots: { arma: 'Arma', sec: 'Mão secundária', elmo: 'Elmo', corpo: 'Peitoral', luvas: 'Luvas', botas: 'Botas', cinto: 'Cinto', amuleto: 'Amuleto', anel: 'Anel' },
       erros: { 'precisa-normal': 'Precisa de um item normal.', 'precisa-magico': 'Precisa de um item mágico.', 'precisa-raro': 'Precisa de um item raro.', 'precisa-normal-magico': 'Precisa de um item normal ou mágico.', 'precisa-magico-raro': 'Precisa de um item mágico ou raro.',
         cheio: 'Não há espaço para outro modificador.', 'sem-mod': 'Nenhum modificador pode sair neste item.', 'nada-remover': 'Nada para remover.', 'sem-mods': 'O item não tem modificadores.', 'precisa-4-mods': 'Precisa de um raro com pelo menos 4 modificadores.',
         'ja-fraturado': 'O item já tem um modificador fraturado.', 'base-errada': 'Não serve para esta base.', 'sem-espaco': 'Sem espaço para o modificador garantido.', 'qualidade-max': 'A qualidade já está no máximo.', 'soquetes-max': 'Já tem o máximo de soquetes.',
         'sem-soquete-livre': 'Precisa de um soquete livre.', corrompido: 'O item está corrompido.', espelhado: 'O item está espelhado.', 'ja-profano': 'Já tem um modificador profano para revelar.', 'nivel-alto': 'O nível do item é alto demais para este osso.',
-        'nada-revelar': 'Nada para revelar: use um osso antes.', 'sem-eco': 'Precisa do Presságio dos Ecos Abissais ativo ao revelar.', 'ja-revelado': 'Já revelado: escolha uma das opções.', familia: 'Já tem um modificador da mesma família.', 'nao-suportado': 'Ainda não simulado.' } },
+        'nada-revelar': 'Nada para revelar: use um osso antes.', 'sem-eco': 'Precisa do Presságio dos Ecos Abissais ativo ao revelar.', 'ja-revelado': 'Já revelado: escolha uma das opções.', familia: 'Já tem um modificador da mesma família.', 'nao-suportado': 'Ainda não simulado.', unico: 'Item único: dá para guardar e comparar, mas não para craftar.' } },
     en: { tit: 'Crafting', sub: 'Try currencies, essences and omens on an item without spending anything.', carregando: 'Loading crafting data…',
-      classe: 'Item type', base: 'Base', nivel: 'Item level', novo: 'New item', desfazer: 'Undo', recomecar: 'Start over', montar: 'Build by hand',
-      montarDica: 'Build by hand: click a modifier in the list to add it; on the item, ✕ removes and 🔒 fractures.', moeda: 'Currency', soUteis: 'Only usable right now',
-      omensAtivos: 'Active omens', nenhum: 'none', prefixos: 'Prefixes', sufixos: 'Suffixes', possiveis: 'Modifiers', alvos: 'Targets', historico: 'History',
+      classe: 'Item type', base: 'Base', nivel: 'Item level', novo: 'New item', desfazer: 'Undo', refazer: 'Redo', recomecar: 'Start over', montar: 'Build by hand',
+      montarDica: 'Build by hand: click a modifier in the list to add it; on the item, ✕ removes and 🔒 fractures.', moeda: 'Your stash · currency', soUteis: 'Only usable right now',
+      omensAtivos: 'Active omens', nenhum: 'none', prefixos: 'Prefixes', sufixos: 'Suffixes', possiveis: 'Modifiers', alvos: 'Targets', historico: 'History', abismo: 'Abyss',
       guia: 'Guide', guiaTit: 'Crafting guide', buscaMoeda: 'Search currency (text or regex)', buscaMod: 'Search modifier (text or regex)', buscaGuia: 'Search the guide (text or regex)', regexRuim: 'regex error: searching as text', copiarRegex: 'Copy regex for the game', copiado: 'Copied! Paste it in the game search box (Ctrl+F at the stash or vendor).', regexLonga: 'Over 250 characters: the game cuts the rest. Mark fewer targets.', nadaAchado: 'Nothing found.', fechar: 'Close',
       todos: 'All', agrupar: 'Group by type (tiers inside)', prefixo: 'Prefix', sufixo: 'Suffix', soPodem: 'Only those that can roll', chance: 'Chance', nivelMod: 'lv', semAlvos: 'Mark ☆ on the modifiers you want: this shows the chance of each orb hitting one of them on the next try.',
       proxima: 'Chance on the next try', semHist: 'No steps yet.', voltarAqui: 'Go back here', gastos: 'Spent', gastoNada: 'nothing yet',
       poco: 'Well of Souls: pick the desecrated modifier', sortear: 'Reroll (Abyssal Echoes)', oculto: 'Hidden desecrated modifier · reveal it at the Well of Souls',
-      corrompido: 'Corrupted', espelhado: 'Mirrored', fraturado: 'fractured', profano: 'desecrated', qualidade: 'Quality', soquetes: 'Sockets', req: 'Requires level',
-      normal: 'Normal', magic: 'Magic', rare: 'Rare', pesos: 'Chances estimated by the community (poe2db, Krakenbul, Prohibited Library) · game data', vaal: { nada: 'The Vaal changed nothing (but corrupted it).', encanto: 'The Vaal added a corruption enchantment.', valores: 'The Vaal rerolled the values.', soquete: 'The Vaal added an extra socket.' },
+      corrompido: 'Corrupted', espelhado: 'Mirrored', fraturado: 'fractured', profano: 'desecrated', qualidade: 'Quality', soquetes: 'Sockets', req: 'Requires level', implicito: 'Implicit',
+      normal: 'Normal', magic: 'Magic', rare: 'Rare', unique: 'Unique', pesos: 'Chances estimated by the community (poe2db, Krakenbul, Prohibited Library) · game data', vaal: { nada: 'The Vaal changed nothing (but corrupted it).', encanto: 'The Vaal added a corruption enchantment.', valores: 'The Vaal rerolled the values.', soquete: 'The Vaal added an extra socket.' },
+      vBancada: 'Bench', vInventario: 'Inventory', clonar: 'Clone item', clonarDica: 'In game, hover the item and press Ctrl+C. Then click here: the item shows up in the inventory with the same modifiers.',
+      clonado: 'Item cloned from the game.', clonarNada: 'No item copied. In game, hover the item and press Ctrl+C, then click Clone item.', clonarBase: 'Could not find this item base in the crafting data.', clonarExtras: n => `${n} line${n === 1 ? '' : 's'} without a known modifier (kept as text).`,
+      usar: 'Use on the item', ativar: 'Activate', desativar: 'Deactivate', podeUsar: 'Usable on the item now', naoPode: 'Not usable on the item now', comoUsar: 'Click = view · right click = use on the item · hold and drag onto an item',
+      minNivel: n => `Only modifiers of level ${n}+`, semDesc: 'No description in the game data.',
+      calc: 'Item calculation', calcBase: 'base', desdeUltimo: 'last step', danoFis: 'Physical damage', danoFogo: 'Fire damage', danoFrio: 'Cold damage', danoRaio: 'Lightning damage', danoCaos: 'Chaos damage',
+      aps: 'Attacks per second', crit: 'Critical hit chance', critBonus: 'Critical damage bonus', pdps: 'Physical DPS', edps: 'Elemental DPS', cdps: 'Chaos DPS', dps: 'Total DPS',
+      armour: 'Armour', evasion: 'Evasion', es: 'Energy shield', ward: 'Runic Ward', block: 'Block', spirit: 'Spirit', life: 'Life', mana: 'Mana', str: 'Strength', dex: 'Dexterity', int: 'Intelligence', move: 'Movement speed',
+      fire: 'Fire', cold: 'Cold', light: 'Lightning', chaos: 'Chaos',
+      boneco: 'Equipment', guardados: 'Inventory · created, cloned and stored items', swap: 'Swap', vazio: 'EMPTY', equipado: 'Equipped', esteItem: 'This item', semEquipado: 'Nothing equipped in this slot',
+      shiftDica: 'Hold Shift over an item to compare with the equipped one.', invDica: 'Drag items between the inventory and the equipment · right click equips/stores · ✕ deletes · drag a currency onto an item to use it.',
+      resists: 'Resistances · at max', defesas: 'Life and defences', atributos: 'Attributes', corBrasa: 'Glow colour = rarity', abismoCor: 'Abyss', corrCor: 'Corrupted',
+      apagarItem: 'Delete the item', apagado: 'Item deleted.', bauCheio: 'The inventory is full (40 items): delete or equip an item before making another.', naoCabe: 'This item does not go in that slot.', atual: 'On the bench',
+      fac: { ulaman: 'Ulaman', amanamu: 'Amanamu', kurgal: 'Kurgal' }, abismoDica: 'What each faction can bring on this base (the bone adds the hidden desecrated modifier; the Well of Souls reveals 3 options).', semAbismo: 'This base has no desecrated modifiers.',
+      slots: { arma: 'Weapon', sec: 'Off hand', elmo: 'Helmet', corpo: 'Body armour', luvas: 'Gloves', botas: 'Boots', cinto: 'Belt', amuleto: 'Amulet', anel: 'Ring' },
       erros: { 'precisa-normal': 'Needs a normal item.', 'precisa-magico': 'Needs a magic item.', 'precisa-raro': 'Needs a rare item.', 'precisa-normal-magico': 'Needs a normal or magic item.', 'precisa-magico-raro': 'Needs a magic or rare item.',
         cheio: 'No room for another modifier.', 'sem-mod': 'No modifier can roll on this item.', 'nada-remover': 'Nothing to remove.', 'sem-mods': 'The item has no modifiers.', 'precisa-4-mods': 'Needs a rare with at least 4 modifiers.',
         'ja-fraturado': 'The item already has a fractured modifier.', 'base-errada': 'Not for this base.', 'sem-espaco': 'No room for the guaranteed modifier.', 'qualidade-max': 'Quality is already at maximum.', 'soquetes-max': 'Already at maximum sockets.',
         'sem-soquete-livre': 'Needs a free socket.', corrompido: 'The item is corrupted.', espelhado: 'The item is mirrored.', 'ja-profano': 'Already has a desecrated modifier to reveal.', 'nivel-alto': 'Item level too high for this bone.',
-        'nada-revelar': 'Nothing to reveal: use a bone first.', 'sem-eco': 'Needs the Omen of Abyssal Echoes active when revealing.', 'ja-revelado': 'Already revealed: pick one of the options.', familia: 'Already has a modifier of the same family.', 'nao-suportado': 'Not simulated yet.' } }
+        'nada-revelar': 'Nothing to reveal: use a bone first.', 'sem-eco': 'Needs the Omen of Abyssal Echoes active when revealing.', 'ja-revelado': 'Already revealed: pick one of the options.', familia: 'Already has a modifier of the same family.', 'nao-suportado': 'Not simulated yet.', unico: 'Unique item: it can be stored and compared, not crafted.' } }
   };
   const tx = k => (T[window.L] || T.pt)[k];
   const LG = () => (window.L === 'en' ? 'en' : 'pt');
   const nmTxt = o => window.duploTxt(o.en, o.pt);
   const ICONE = p => p ? 'https://cdn.poe2db.tw/image/' + p + '.webp' : '';
-  const CATS = [['orb', 'Orbs', 'Orbes'], ['essence', 'Essences', 'Essências'], ['omen', 'Omens', 'Presságios'], ['abyss', 'Abyss', 'Abismo'], ['catalyst', 'Catalysts', 'Catalisadores'], ['liquid', 'Liquid Emotions', 'Emoções Líquidas'],
-    ['quality', 'Quality', 'Qualidade'], ['socket', 'Sockets', 'Soquetes'], ['augment', 'Runes / Soul Cores', 'Runas / Núcleos'], ['alloy', 'Alloys', 'Ligas'], ['special', 'Special', 'Especial']];
+  const MEC = n => '../../assets/mecanicas/' + n + '.webp';    // ícones originais das mecânicas (poe2db)
+  // categorias do baú; as de mecânica usam o ícone original dela
+  const CATS = [['orb', 'Orbs', 'Orbes', null], ['essence', 'Essences', 'Essências', 'Essence'], ['omen', 'Omens', 'Presságios', 'RitualRune'], ['abyss', 'Abyss', 'Abismo', 'Abyss'],
+    ['catalyst', 'Catalysts', 'Catalisadores', 'Breach'], ['liquid', 'Liquid Emotions', 'Emoções Líquidas', 'DeliriumMirror'], ['quality', 'Quality', 'Qualidade', null], ['socket', 'Sockets', 'Soquetes', null],
+    ['augment', 'Runes / Soul Cores', 'Runas / Núcleos', null], ['alloy', 'Alloys', 'Ligas', null], ['special', 'Special', 'Especial', null]];
+  const FACCOES = [['ulaman', 'omen-of-the-sovereign'], ['amanamu', 'omen-of-the-liege'], ['kurgal', 'omen-of-the-blackblooded']];
+  const VERDE = '#3DD68C';
 
-  let D = null, M = null, raiz = null, st = null, tierCache = {};
+  let D = null, M = null, C = null, X = null, raiz = null, st = null, tierCache = {};
   const guiaEl = document.createElement('div'); guiaEl.id = 'cf-guia-raiz';
-  const estadoInicial = () => {
-    const base = Math.max(0, D.bases.findIndex(b => b.nome.en === 'Gold Ring'));
-    const item = M.novo(base, 82);
-    return { base, ilvl: 82, item, original: item, hist: [], omens: [], sel: 'exalt', cat: 'orb', soUteis: false, aba: 'pool', lado: 'all', soPodem: true, agrupar: true, buscaMoeda: '', buscaMod: '', buscaGuia: '', guia: false, regexMsg: '', abertos: [], alvos: [], montar: false, msg: '', msgErro: false, cls: D.bases[base].cls };
-  };
+  const dicaEl = document.createElement('div'); dicaEl.id = 'cf-dica'; dicaEl.hidden = true;          // item embaixo do mouse (e a comparação com Shift)
+  const fantasma = document.createElement('div'); fantasma.id = 'cf-fantasma'; fantasma.hidden = true;  // o que está sendo arrastado
+
+  // ---------- cores das currencies (a mesma regra do canal: cor da mecânica) ----------
+  function corDe(id) {
+    const a = (M && (M.ACOES[id] || M.OMENS[id])) || {}, k = String(id);
+    if (a.cat === 'abyss' || /abyss/.test(k)) return VERDE;
+    if (/vaal|corrupt/.test(k)) return '#FF0037';
+    if (M && M.OMENS[id]) return '#A98BFF';
+    if (a.cat === 'essence') {
+      const E = [[/flames|insulation/, '#FF6A2B'], [/ice|thawing/, '#5AB8FF'], [/electricity|grounding/, '#FFD84A'], [/ruin|hysteria|delirium|horror|insanity|breach/, '#B26BFF'],
+        [/body/, '#FF4D6A'], [/mind|sorcery|command/, '#6F8CFF'], [/haste|alacrity/, '#7CE0C3'], [/battle|abrasion/, '#E2774F'], [/opulence|infinite|seeking/, '#E6C34D']];
+      const achou = E.find(([re]) => re.test(k));
+      return achou ? achou[1] : '#9FC3FF';
+    }
+    return { catalyst: '#E0B341', liquid: '#C86BFF', quality: '#BDB6B0', socket: '#7FB2FF', augment: '#7FB2FF', alloy: '#D9A441' }[a.cat]
+      || ({ divine: '#F5D76E', chaos: '#7D6BFF', annul: '#E8E8E8', fracture: '#9DE0FF', mirror: '#CFE8FF' }[a.op]) || '#FF8A3D';
+  }
+
+  // ---------- inventário: itens guardados, equipados e o da bancada ----------
+  // slots do boneco e o tipo de item de cada um; arma e mão secundária têm o Swap I e II
+  const TIPO = cls => /^(one-hand|two-hand)-|^(spears|daggers|quarterstaves|flails|wands|staves|bows|crossbows|sceptres|talismans)$/.test(cls) ? 'arma'
+    : /^(shields|bucklers|foci|quivers)$/.test(cls) ? 'sec' : { helmets: 'elmo', 'body-armours': 'corpo', gloves: 'luvas', boots: 'botas', belts: 'cinto', amulets: 'amuleto', rings: 'anel' }[cls] || null;
+  const SLOTS = { arma1: 'arma', sec1: 'sec', arma2: 'arma', sec2: 'sec', elmo: 'elmo', corpo: 'corpo', luvas: 'luvas', botas: 'botas', cinto: 'cinto', amuleto: 'amuleto', anel1: 'anel', anel2: 'anel' };
+  const MAO_UMA = cls => /^one-hand-|^(daggers|flails|spears|wands|sceptres|talismans)$/.test(cls);
+  const cabe = (slot, it) => { const cls = D.bases[it.base].cls, t = TIPO(cls); return t === SLOTS[slot] || (SLOTS[slot] === 'sec' && MAO_UMA(cls)); };
+  const doSwap = (k, sw) => !/^(arma|sec)\d$/.test(k) || k.endsWith(String(sw));
+  const BAU = 40;
+  const reg = uid => st.inv.itens[uid];
+  const cheio = () => !st.inv.bau.includes(null);
+  function onde(uid) {
+    const k = Object.keys(st.inv.equip).find(s => st.inv.equip[s] === uid); if (k) return { tipo: 'slot', k };
+    const i = st.inv.bau.indexOf(uid); return i >= 0 ? { tipo: 'bau', i } : null;
+  }
+  function tirarDeOnde(uid) { const o = onde(uid); if (!o) return; if (o.tipo === 'slot') delete st.inv.equip[o.k]; else st.inv.bau[o.i] = null; }
+  function novoRegistro(item, hist) {
+    const uid = 'i' + (st.inv.prox++);
+    st.inv.itens[uid] = { item, original: item, hist: hist || [] };
+    const livre = st.inv.bau.indexOf(null); if (livre >= 0) st.inv.bau[livre] = uid;
+    return { uid, guardado: livre >= 0 };
+  }
+  // a bancada trabalha no item "atual" (st.item / st.hist / st.original espelham o registro dele)
+  function carregar(uid) {
+    if (st.inv.atual && reg(st.inv.atual)) guardar();
+    st.inv.atual = uid; const r = reg(uid);
+    st.item = r.item; st.hist = r.hist; st.original = r.original; st.refazer = []; st.base = r.item.base; st.ilvl = r.item.ilvl; st.cls = D.bases[r.item.base].cls; st.msg = '';
+  }
+  function guardar() { const r = st && reg(st.inv.atual); if (r) { r.item = st.item; r.hist = st.hist; r.original = st.original; } salvarInv(); }
+  function apagar(uid) {
+    tirarDeOnde(uid); delete st.inv.itens[uid];
+    if (st.inv.atual === uid) {
+      st.inv.atual = null;
+      const outro = Object.keys(st.inv.itens)[0];
+      carregar(outro || novoRegistro(M.novo(st.base, st.ilvl)).uid);
+    }
+    st.msg = tx('apagado'); st.msgErro = false; salvarInv();
+  }
+  // mover um item: para um slot (troca de lugar com o que estava lá) ou para uma casa do inventário
+  function mover(uid, dest) {
+    const r = reg(uid); if (!r) return;
+    if (dest.tipo === 'slot' && !cabe(dest.k, r.item)) { st.msg = tx('naoCabe'); st.msgErro = true; return; }
+    const de = onde(uid), ocupante = dest.tipo === 'slot' ? st.inv.equip[dest.k] : st.inv.bau[dest.i];
+    if (ocupante === uid) return;
+    tirarDeOnde(uid);
+    if (ocupante) {
+      // o que estava no destino vai para onde o item veio (se couber); senão, para a primeira casa livre
+      tirarDeOnde(ocupante);
+      if (de && de.tipo === 'slot' && cabe(de.k, reg(ocupante).item)) st.inv.equip[de.k] = ocupante;
+      else if (de && de.tipo === 'bau') st.inv.bau[de.i] = ocupante;
+      else { const l = st.inv.bau.indexOf(null); if (l >= 0) st.inv.bau[l] = ocupante; }
+    }
+    if (dest.tipo === 'slot') st.inv.equip[dest.k] = uid; else st.inv.bau[dest.i] = uid;
+    salvarInv();
+  }
+  // botão direito num item: equipa (no primeiro slot livre do tipo, ou troca) ou guarda de volta no inventário
+  function equiparOuGuardar(uid) {
+    const o = onde(uid), r = reg(uid);
+    if (o && o.tipo === 'slot') { const l = st.inv.bau.indexOf(null); if (l < 0) { st.msg = tx('bauCheio'); st.msgErro = true; return; } mover(uid, { tipo: 'bau', i: l }); return; }
+    const ks = Object.keys(SLOTS).filter(k => cabe(k, r.item) && doSwap(k, st.inv.swap));
+    if (!ks.length) { st.msg = tx('naoCabe'); st.msgErro = true; return; }
+    mover(uid, { tipo: 'slot', k: ks.find(k => !st.inv.equip[k]) || ks[0] });
+  }
+  // gravação: o arquivo guarda a base pelo id (os números das bases podem mudar quando os dados forem atualizados)
+  let tGrava = null;
+  function salvarInv(agora) {
+    clearTimeout(tGrava); tGrava = null;
+    const gravar = () => {
+      const ser = it => it && { ...it, base: D.bases[it.base].id };
+      const itens = {};
+      for (const [uid, r] of Object.entries(st.inv.itens)) itens[uid] = { item: ser(r.item), original: ser(r.original), hist: r.hist.slice(-60).map(h => ({ ...h, item: ser(h.item) })) };
+      window.imp.craftInv('gravar', { v: 1, itens, equip: st.inv.equip, bau: st.inv.bau, swap: st.inv.swap, atual: st.inv.atual, prox: st.inv.prox });
+    };
+    if (agora) gravar(); else tGrava = setTimeout(() => { tGrava = null; gravar(); }, 500);
+  }
+  // gravação pendente sai na hora se a janela fechar ou sumir
+  const gravarPendente = () => { if (tGrava && st && D) salvarInv(true); };
+  window.addEventListener('beforeunload', gravarPendente);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) gravarPendente(); });
+  function lerInv(salvo) {
+    const idx = new Map(D.bases.map((b, i) => [b.id, i]));
+    const des = it => { if (!it) return null; const i = idx.get(it.base); return i == null ? null : { ...it, base: i }; };
+    const inv = { itens: {}, equip: {}, bau: new Array(BAU).fill(null), swap: 1, atual: null, prox: 1 };
+    if (!salvo || salvo.v !== 1) return inv;
+    for (const [uid, r] of Object.entries(salvo.itens || {})) {
+      const item = des(r.item); if (!item) continue;
+      inv.itens[uid] = { item, original: des(r.original) || item, hist: (r.hist || []).map(h => ({ ...h, item: des(h.item) })).filter(h => h.item) };
+    }
+    for (const [k, uid] of Object.entries(salvo.equip || {})) if (SLOTS[k] && inv.itens[uid]) inv.equip[k] = uid;
+    (salvo.bau || []).slice(0, BAU).forEach((uid, i) => { if (uid && inv.itens[uid] && !Object.values(inv.equip).includes(uid)) inv.bau[i] = uid; });
+    inv.swap = salvo.swap === 2 ? 2 : 1; inv.prox = Math.max(+salvo.prox || 1, Object.keys(inv.itens).length + 1);
+    inv.atual = inv.itens[salvo.atual] ? salvo.atual : Object.keys(inv.itens)[0] || null;
+    return inv;
+  }
+  function estadoInicial(salvo) {
+    st = { omens: [], sel: 'exalt', descSel: 'exalt', cat: 'orb', soUteis: false, aba: 'pool', lado: 'all', soPodem: true, agrupar: true, buscaMoeda: '', buscaMod: '', buscaGuia: '', guia: false, regexMsg: '', abertos: [], alvos: [], montar: false, msg: '', msgErro: false, vista: 'bancada', inv: lerInv(salvo) };
+    const a = st.inv.atual; st.inv.atual = null;
+    if (a) carregar(a);
+    else { st.base = Math.max(0, D.bases.findIndex(b => b.nome.en === 'Gold Ring')); st.ilvl = 82; carregar(novoRegistro(M.novo(st.base, 82)).uid); }
+  }
 
   // ---------- busca por texto ou regex ----------
   function filtro(q) {
@@ -82,15 +235,25 @@
     return (tierCache[k] = Math.max(1, irmaos.findIndex(([x]) => x === id) + 1));
   }
   const nomeAcao = id => { const a = M.ACOES[id] || M.OMENS[id]; return a ? nmTxt(a.nome) : id; };
+  const iconeAcao = a => a.op === 'reveal' ? MEC('AbyssWellOfSouls') : a.icone ? ICONE(a.icone) : '';
+  const descTxt = o => ((o.desc || {})[LG()] || (o.desc || {}).en || '').replace(/\[[^|\]]*\|([^\]]+)\]/g, '$1').replace(/\[([^\]]+)\]/g, '$1');
   function aplicar(id) {
+    if (st.item.raridade === 'unique') { st.msg = tx('erros').unico; st.msgErro = true; return desenhar(); }
     const r = M.aplicar(st.item, id, { omens: st.omens });
     if (!r.ok) { st.msg = (tx('erros')[r.msg] || r.msg); st.msgErro = true; return desenhar(); }
-    st.hist.push({ item: st.item, acao: id, omens: r.usados });
+    st.hist.push({ item: st.item, acao: id, omens: r.usados }); st.refazer = [];
     st.item = r.item; st.sel = id; st.omens = st.omens.filter(o => !r.usados.includes(o));
     st.msg = (r.usados.length ? '✦ ' + r.usados.map(nomeAcao).join(', ') + ' · ' : '') + (r.vaal ? tx('vaal')[r.vaal] : nomeAcao(id)); st.msgErro = false;
-    desenhar();
+    guardar(); desenhar();
   }
-  function trocarItem(item, msg) { st.hist.push({ item: st.item, acao: null, msg }); st.item = item; desenhar(); }
+  function trocarItem(item, msg) { st.hist.push({ item: st.item, acao: null, msg }); st.refazer = []; st.item = item; guardar(); desenhar(); }
+  // desfazer / refazer: cada passo desfeito vai para a pilha do refazer, que some na próxima ação nova
+  function desfazer() { if (!st.hist.length) return; const h = st.hist.pop(); (st.refazer = st.refazer || []).push({ h, item: st.item }); st.item = h.item; st.msg = ''; guardar(); }
+  function refazer() { const r = (st.refazer || []).pop(); if (!r) return; st.hist.push(r.h); st.item = r.item; st.msg = ''; guardar(); }
+  function voltarPara(i) { while (st.hist.length > i) desfazer(); }
+  function alternarOmen(id) { st.omens = st.omens.includes(id) ? st.omens.filter(x => x !== id) : [...st.omens, id]; }
+  // currencies usadas no item, em ordem (os ícones em volta do slot e as cores dentro dele)
+  const usadas = r => (r.hist || []).map(h => h.acao).filter(Boolean);
 
   // ---------- partes da tela ----------
   function htmlEscolha() {
@@ -101,6 +264,11 @@
       <label>${tx('base')}<select id="cf-base">${bases.map(([i, b]) => `<option value="${i}" ${i === st.base ? 'selected' : ''}>${esc(nmTxt(b.nome))}${b.req.level ? ' · ' + b.req.level : ''}</option>`).join('')}</select></label>
       <label>${tx('nivel')}<input id="cf-ilvl" type="number" min="1" max="100" value="${st.ilvl}"></label>
       <button class="btn prim" id="cf-novo">${tx('novo')}</button></div>`;
+  }
+  function iconeCat(k, mec) {
+    if (mec) return MEC(mec);
+    const a = k === 'orb' ? M.ACOES.exalt : D.acoes.find(x => x.cat === k && x.icone);
+    return a ? ICONE(a.icone) : '';
   }
   function htmlMoedas() {
     let itens;
@@ -113,48 +281,117 @@
     }
     if (st.soUteis && st.cat !== 'omen') itens = itens.filter(x => x.omen || M.podeUsar(st.item, x.id) || x.o.op === 'reveal');
     const tiles = itens.map(({ id, o, omen }) => {
-      const on = omen ? st.omens.includes(id) : st.sel === id;
-      return `<button class="cf-moeda ${on ? 'on' : ''} ${omen ? 'omen' : ''}" data-${omen ? 'omen' : 'acao'}="${esc(id)}" title="${esc(nmTxt(o.nome) + (o.desc ? ' — ' + (o.desc[LG()] || o.desc.en || '').replace(/\[[^|\]]*\|([^\]]+)\]/g, '$1').replace(/\[([^\]]+)\]/g, '$1') : ''))}">
-        ${o.icone ? `<img src="${ICONE(o.icone)}" alt="" loading="lazy">` : '<i class="cf-sem-ic">✦</i>'}<span>${esc(o.nome[LG()] || o.nome.en)}</span>${o.min ? `<em>${o.min}+</em>` : ''}</button>`;
+      const on = omen && st.omens.includes(id), ic = iconeAcao(o);
+      return `<button class="cf-moeda ${st.descSel === id ? 'sel' : ''} ${on ? 'on' : ''} ${omen ? 'omen' : ''}" data-arrasta="${omen ? 'omen' : 'moeda'}" data-id="${esc(id)}" style="--cor:${corDe(id)}">
+        ${ic ? `<img src="${ic}" alt="" loading="lazy" draggable="false">` : '<i class="cf-sem-ic">✦</i>'}<span>${esc(o.nome[LG()] || o.nome.en)}</span>${o.min ? `<em>${o.min}+</em>` : ''}</button>`;
     }).join('');
-    return `${caixaBusca('cf-busca-moeda', st.buscaMoeda, tx('buscaMoeda'), fM)}<div class="cf-cats ${st.buscaMoeda.trim() ? 'apagado' : ''}">${CATS.map(([k, en, pt]) => `<button class="${st.cat === k ? 'on' : ''}" data-cat="${k}">${window.L === 'en' ? en : pt}</button>`).join('')}</div>
+    return `${caixaBusca('cf-busca-moeda', st.buscaMoeda, tx('buscaMoeda'), fM)}<div class="cf-cats ${st.buscaMoeda.trim() ? 'apagado' : ''}">${CATS.map(([k, en, pt, mec]) => { const ic = iconeCat(k, mec); return `<button class="${st.cat === k ? 'on' : ''}" data-cat="${k}">${ic ? `<img src="${ic}" alt="" draggable="false">` : ''}${window.L === 'en' ? en : pt}</button>`; }).join('')}</div>
       <label class="cf-check"><input type="checkbox" id="cf-uteis" ${st.soUteis ? 'checked' : ''}> ${tx('soUteis')}</label>
-      <div class="cf-moedas">${tiles || `<p class="desc">${tx('nadaAchado')}</p>`}</div>`;
+      <div class="cf-moedas">${tiles || `<p class="desc">${tx('nadaAchado')}</p>`}</div>${htmlDesc()}`;
   }
-  function linhaMod(m, i) {
-    if (m.oculto) return `<li class="cf-mod oculto"><b class="cf-ps">${m.lado === 'prefix' ? 'P' : 'S'}</b><span>${tx('oculto')}${m.faccao ? ' · ' + esc(m.faccao) : ''}</span></li>`;
+  // a caixa de descrição da currency escolhida (o que ela faz, se dá para usar agora e o botão de usar)
+  function htmlDesc() {
+    const id = st.descSel, a = M.ACOES[id], o = M.OMENS[id], x = a || o; if (!x) return '';
+    const cat = CATS.find(c => c[0] === (o ? 'omen' : a.cat)) || [], d = descTxt(x), ic = iconeAcao(x);
+    const pode = o ? null : a.op === 'reveal' ? !!st.item.mods.find(m => m.oculto) : M.podeUsar(st.item, id);
+    const icCat = cat[3] ? MEC(cat[3]) : '';
+    return `<div class="cf-desc" style="--cor:${corDe(id)}"><div class="cf-desc-topo">${ic ? `<img src="${ic}" alt="" draggable="false">` : ''}<div><b>${esc(nmTxt(x.nome))}</b>
+        <small>${icCat ? `<img class="cf-mec" src="${icCat}" alt="">` : ''}${esc(cat.length ? (window.L === 'en' ? cat[1] : cat[2]) : '')}${a && a.min ? ' · ' + esc(tx('minNivel')(a.min)) : ''}</small></div></div>
+      <p>${d ? esc(d) : `<i>${tx('semDesc')}</i>`}</p>
+      ${pode == null ? '' : `<div class="cf-desc-pode ${pode ? 'sim' : 'nao'}">${pode ? '✓ ' + tx('podeUsar') : '✕ ' + tx('naoPode')}</div>`}
+      <div class="cf-desc-bts">${o ? `<button class="btn ${st.omens.includes(id) ? '' : 'prim'}" data-omen-bt="${esc(id)}">${st.omens.includes(id) ? tx('desativar') : tx('ativar')}</button>` : `<button class="btn prim" data-usar="${esc(id)}">${tx('usar')} ▸</button>`}</div>
+      <small class="cf-como">${tx('comoUsar')}</small></div>`;
+  }
+
+  // ---------- o item (no estilo do jogo): implícito no topo, 3 prefixos, depois 3 sufixos, e o cálculo ----------
+  const PS = lado => `<b class="cf-ps ${lado === 'prefix' ? 'p' : 's'}" title="${lado === 'prefix' ? tx('prefixo') : tx('sufixo')}">${lado === 'prefix' ? 'P' : 'S'}</b>`;
+  function linhaMod(it, m, i, editar) {
+    if (m.oculto) return `<li class="cf-mod oculto">${PS(m.lado)}<img class="cf-mec" src="${MEC('AbyssWellOfSouls')}" alt=""><span>${tx('oculto')}${m.faccao ? ' · ' + esc(tx('fac')[m.faccao] || m.faccao) : ''}</span></li>`;
     const d = M.MODS[m.id], L = LG(), lin = M.linhas(d, m.v, L);
     const cls = [m.fraturado ? 'frat' : '', m.profano ? 'prof' : '', d.tipo === 'essence' ? 'ess' : '', m.liga ? 'liga' : '', m.criado ? 'criado' : ''].join(' ');
-    return `<li class="cf-mod ${cls}" title="${esc(M.faixa(d, L).join(' · '))}"><b class="cf-ps">${d.lado === 'prefix' ? 'P' : 'S'}</b><em class="cf-t">T${tier(st.item.base, m.id)}</em>
+    return `<li class="cf-mod ${cls}" title="${esc(M.faixa(d, L).join(' · '))}">${PS(d.lado)}<em class="cf-t">T${tier(it.base, m.id)}</em>
       <span>${lin.map(esc).join('<br>')}${m.fraturado ? ` <i>(${tx('fraturado')})</i>` : ''}${m.profano ? ` <i>(${tx('profano')})</i>` : ''}</span>
-      ${st.montar ? `<button class="cf-mini" data-fraturar="${i}" title="🔒">🔒</button><button class="cf-mini" data-tirar="${i}" title="✕">✕</button>` : ''}</li>`;
+      ${editar ? `<button class="cf-mini" data-fraturar="${i}" title="🔒">🔒</button><button class="cf-mini" data-tirar="${i}" title="✕">✕</button>` : ''}</li>`;
   }
-  function htmlItem() {
-    const it = st.item, b = D.bases[it.base], L = LG(), lim = M.limites(it), rot = D.rotulos[L] || D.rotulos.en;
-    const conta = lado => it.mods.filter(m => (m.lado || (M.MODS[m.id] || {}).lado) === lado).length;
-    const props = Object.entries(b.stats || {}).filter(([k]) => rot[k]).map(([k, v]) => `<div>${esc(rot[k])}: <b>${esc(Array.isArray(v) ? v.join('–') : v)}</b></div>`).join('');
-    const imp = M.implicitosTexto(it, L), ench = it.enchants.flatMap(e => M.linhas(D.enchants[e.id], e.v, L));
+  const seta = (v, ref) => v > ref + 1e-9 ? '<i class="cf-up">▲</i>' : v < ref - 1e-9 ? '<i class="cf-down">▼</i>' : '';
+  const fx = (v, casas) => casas ? (Math.round(v * 10 ** casas) / 10 ** casas).toFixed(casas) : String(Math.round(v));
+  const fxD = (d, casas) => (d > 0 ? '+' : '') + fx(d, casas);
+  const mudou = (v, pv) => pv != null && v !== pv ? (v > pv ? '<i class="cf-up">▲</i>' : '<i class="cf-down">▼</i>') : '';
+  // o cálculo: cada número com a base ao lado e a seta (▲ verde subiu, ▼ vermelho caiu); a coluna da direita é o último passo
+  function htmlCalc(it, anterior) {
+    const c = C.item(it), p = anterior ? C.item(anterior) : null, linhas = [];
+    const lin = (rot, v, base, txt, casas, pv, forte) => {
+      const d = pv != null ? Math.round((v - pv) * 100) / 100 : 0;
+      linhas.push(`<tr class="${forte ? 'forte' : ''}"><th>${rot}</th><td>${txt}${seta(v, base)}</td><td class="cf-cb">${tx('calcBase')} ${fx(base, casas)}</td><td class="cf-cd">${d ? `<span class="${d > 0 ? 'up' : 'down'}">${fxD(d, casas)}</span>` : ''}</td></tr>`);
+    };
+    const faixa = ([a, b]) => `${a}–${b}`, med = ([a, b]) => (a + b) / 2;
+    if (c.arma) {
+      const a = c.arma, b = c.armaBase, pa = p && p.arma;
+      lin(tx('danoFis'), med(a.phys), med(b.phys), faixa(a.phys), 0, pa && med(pa.phys));
+      for (const [k, r] of [['fire', 'danoFogo'], ['cold', 'danoFrio'], ['light', 'danoRaio'], ['chaos', 'danoCaos']]) if (a[k][1] || (pa && pa[k][1])) lin(tx(r), med(a[k]), med(b[k]), faixa(a[k]), 0, pa && med(pa[k]));
+      lin(tx('aps'), a.aps, b.aps, fx(a.aps, 2), 2, pa && pa.aps);
+      lin(tx('crit'), a.crit, b.crit, fx(a.crit, 2) + '%', 2, pa && pa.crit);
+      if (a.critBonus) lin(tx('critBonus'), a.critBonus, 0, '+' + a.critBonus + '%', 0, pa && pa.critBonus);
+      lin(tx('pdps'), a.pdps, b.pdps, fx(a.pdps, 1), 1, pa && pa.pdps);
+      if (a.edps || (pa && pa.edps)) lin(tx('edps'), a.edps, b.edps, fx(a.edps, 1), 1, pa && pa.edps);
+      if (a.cdps || (pa && pa.cdps)) lin(tx('cdps'), a.cdps, b.cdps, fx(a.cdps, 1), 1, pa && pa.cdps);
+      lin(tx('dps'), a.dps, b.dps, fx(a.dps, 1), 1, pa && pa.dps, true);
+    }
+    const d = c.defesa, b = c.defesaBase, pd = p && p.defesa;
+    for (const k of ['armour', 'evasion', 'es', 'ward', 'block', 'spirit']) if (d[k] || b[k] || (pd && pd[k])) lin(tx(k) + (k === 'block' ? ' %' : ''), d[k], b[k], String(d[k]), 0, pd && pd[k], k !== 'block' && k !== 'spirit');
+    // o que soma no personagem (vida, resistências...)
+    const g = c.globais, pg = p && p.globais, extra = [];
+    for (const k of ['life', 'mana', 'es', 'armour', 'evasion', 'ward', 'str', 'dex', 'int', 'move']) if (g[k]) extra.push(`<span>${tx(k)} <b>+${g[k]}${k === 'move' ? '%' : ''}</b>${mudou(g[k], pg && pg[k])}</span>`);
+    for (const k of ['fire', 'cold', 'light', 'chaos']) if (g.res[k]) extra.push(`<span class="res-${k}">${tx(k)} <b>${g.res[k] > 0 ? '+' : ''}${g.res[k]}%</b>${mudou(g.res[k], pg && pg.res[k])}</span>`);
+    if (!linhas.length && !extra.length) return '';
+    return `<div class="cf-calc"><div class="cf-calc-tit">${tx('calc')}${anterior ? `<span>Δ ${tx('desdeUltimo')}</span>` : ''}</div>
+      ${linhas.length ? `<table>${linhas.join('')}</table>` : ''}${extra.length ? `<div class="cf-calc-g">${extra.join('')}</div>` : ''}</div>`;
+  }
+  // cartão do item (o "tooltip" do jogo); opções: editar (montar à mão), calculo, anterior (para o Δ do último passo), solta (alvo de currency)
+  function cartao(it, op = {}) {
+    const b = D.bases[it.base], L = LG(), rot = D.rotulos[L] || D.rotulos.en;
+    const c = C.item(it), props = [];
+    if (c.arma) {
+      const a = c.arma;
+      props.push(`<div>${esc(rot.physical || 'Physical')}: <b class="${a.phys[0] !== c.armaBase.phys[0] ? 'aum' : ''}">${a.phys.join('–')}</b></div>`);
+      const el = [['fire', '#ff7a3d'], ['cold', '#6ab8ff'], ['light', '#ffd84a']].filter(([k]) => a[k][1]).map(([k, cor]) => `<b style="color:${cor}">${a[k].join('–')}</b>`);
+      if (el.length) props.push(`<div>${esc(rot.elemental || 'Elemental')}: ${el.join(', ')}</div>`);
+      props.push(`<div>${esc(rot.crit || 'Critical Hit Chance')}: <b class="${a.crit !== c.armaBase.crit ? 'aum' : ''}">${fx(a.crit, 2)}%</b></div><div>${esc(rot.aps || 'Attacks per Second')}: <b class="${a.aps !== c.armaBase.aps ? 'aum' : ''}">${fx(a.aps, 2)}</b></div>`);
+    }
+    for (const k of ['block', 'armour', 'evasion', 'es', 'spirit']) if (c.defesa[k]) props.push(`<div>${esc(rot[k] || tx(k))}: <b class="${c.defesa[k] !== c.defesaBase[k] ? 'aum' : ''}">${c.defesa[k]}${k === 'block' ? '%' : ''}</b></div>`);
+    const imp = M.implicitosTexto(it, L), ench = (it.enchants || []).flatMap(e => M.linhas(D.enchants[e.id], e.v, L));
     const qTipo = it.tipoQualidade ? ' · ' + esc(((D.qualidades.find(q => q.id === it.tipoQualidade) || {}).tags || []).join('/')) : '';
-    const oc = it.mods.find(m => m.oculto && m.opcoes);
-    return `<div class="cf-item r-${it.raridade} ${it.corrompido ? 'corr' : ''}">
-      <div class="cf-cab"><img src="${ICONE(b.icone)}" alt=""><div><b>${esc(nmTxt(b.nome))}</b><small>${esc(nmTxt(b.classe))} · ${tx(it.raridade)} · ${tx('nivel')} ${it.ilvl}</small></div></div>
-      ${props || it.qualidade ? `<div class="cf-props">${it.qualidade ? `<div>${tx('qualidade')}: <b>+${it.qualidade}%</b>${qTipo}</div>` : ''}${props}</div>` : ''}
+    // ordem do jogo: prefixos primeiro, depois sufixos (o índice original fica para ✕ e 🔒)
+    const ladoDe = m => m.lado || (M.MODS[m.id] || {}).lado;
+    const ordem = it.mods.map((m, i) => [m, i]).sort((x, y) => (ladoDe(x[0]) === 'prefix' ? 0 : 1) - (ladoDe(y[0]) === 'prefix' ? 0 : 1));
+    const abismo = it.mods.some(m => m.oculto || m.profano);
+    return `<div class="cf-item r-${it.raridade} ${it.corrompido ? 'corr' : ''} ${abismo ? 'abismo' : ''}" ${op.solta ? 'data-solta="atual"' : ''}>
+      <div class="cf-cab"><img src="${ICONE(b.icone)}" alt="" draggable="false"><div>${it.nomeJogo ? `<b>${esc(it.nomeJogo)}</b>` : ''}<b>${esc(nmTxt(b.nome))}</b><small>${esc(nmTxt(b.classe))} · ${tx(it.raridade)} · ${tx('nivel')} ${it.ilvl}</small></div></div>
+      ${props.length || it.qualidade ? `<div class="cf-props">${it.qualidade ? `<div>${tx('qualidade')}: <b class="aum">+${it.qualidade}%</b>${qTipo}</div>` : ''}${props.join('')}</div>` : ''}
       ${b.req.level ? `<div class="cf-req">${tx('req')} ${b.req.level}</div>` : ''}
       ${ench.length ? `<div class="cf-ench">${ench.map(esc).join('<br>')}</div>` : ''}
-      ${imp.length ? `<div class="cf-imp">${imp.map(esc).join('<br>')}</div>` : ''}
+      ${imp.length ? `<div class="cf-imp"><small>${tx('implicito')}</small>${imp.map(esc).join('<br>')}</div>` : ''}
       ${it.soquetes ? `<div class="cf-soq">${tx('soquetes')}: ${'◆'.repeat(it.runas.length)}${'◇'.repeat(Math.max(0, it.soquetes - it.runas.length))}${it.runas.map(r => `<div>${M.runaTexto(r, it, L).map(esc).join('<br>')}</div>`).join('')}</div>` : ''}
-      <ul class="cf-mods">${it.mods.map(linhaMod).join('') || '<li class="cf-mod vazio">—</li>'}</ul>
+      <ul class="cf-mods">${ordem.map(([m, i]) => linhaMod(it, m, i, op.editar)).join('') || '<li class="cf-mod vazio">—</li>'}${(it.extras || []).map(l => `<li class="cf-mod extra"><span>${esc(l)}</span></li>`).join('')}</ul>
       ${it.corrompido ? `<div class="cf-flag">${tx('corrompido')}</div>` : ''}${it.espelhado ? `<div class="cf-flag esp">${tx('espelhado')}</div>` : ''}
-    </div>
-    <div class="cf-cont"><span>${tx('prefixos')} <b>${conta('prefix')} / ${lim.prefix}</b></span><span>${tx('sufixos')} <b>${conta('suffix')} / ${lim.suffix}</b></span></div>
-    ${oc ? `<div class="cf-poco"><div class="rot">${tx('poco')}</div>${oc.opcoes.map(id => `<button class="cf-opc" data-escolher="${esc(id)}">${M.linhas(M.MODS[id], M.MODS[id].stats.map(s => Math.round((s[1] + s[2]) / 2)), L).map(esc).join('<br>')}<small>${esc(M.faixa(M.MODS[id], L).join(' · '))}</small></button>`).join('')}
-      ${oc.eco ? `<button class="btn" data-acao="reroll-reveal">${tx('sortear')}</button>` : ''}</div>` : ''}
+      ${op.calculo !== false ? htmlCalc(it, op.anterior) : ''}
+    </div>`;
+  }
+  function htmlItem() {
+    const it = st.item, L = LG(), lim = M.limites(it);
+    const conta = lado => it.mods.filter(m => (m.lado || (M.MODS[m.id] || {}).lado) === lado).length;
+    const oc = it.mods.find(m => m.oculto && m.opcoes);
+    const ant = st.hist.length ? st.hist[st.hist.length - 1].item : null;
+    return `${cartao(it, { editar: st.montar, anterior: ant, solta: true })}
+    <div class="cf-cont"><span>${PS('prefix')} ${tx('prefixos')} <b>${conta('prefix')} / ${lim.prefix}</b></span><span>${PS('suffix')} ${tx('sufixos')} <b>${conta('suffix')} / ${lim.suffix}</b></span></div>
+    ${oc ? `<div class="cf-poco"><div class="rot"><img class="cf-mec" src="${MEC('AbyssWellOfSouls')}" alt="">${tx('poco')}</div>${oc.opcoes.map(id => `<button class="cf-opc" data-escolher="${esc(id)}">${M.linhas(M.MODS[id], M.MODS[id].stats.map(s => Math.round((s[1] + s[2]) / 2)), L).map(esc).join('<br>')}<small>${esc(M.faixa(M.MODS[id], L).join(' · '))}${M.MODS[id].faccao ? ' · ' + esc(tx('fac')[M.MODS[id].faccao] || '') : ''}</small></button>`).join('')}
+      ${oc.eco ? `<button class="btn" data-usar="reroll-reveal">${tx('sortear')}</button>` : ''}</div>` : ''}
     <div class="cf-msg ${st.msgErro ? 'erro' : ''}">${esc(st.msg || '')}</div>
-    <div class="cf-botoes"><button class="btn" id="cf-desfazer" ${st.hist.length ? '' : 'disabled'}>↶ ${tx('desfazer')}</button><button class="btn" id="cf-recomecar">↺ ${tx('recomecar')}</button>
+    <div class="cf-botoes"><button class="btn" id="cf-desfazer" ${st.hist.length ? '' : 'disabled'} title="Ctrl+Z">↶ ${tx('desfazer')}</button><button class="btn" id="cf-refazer" ${(st.refazer || []).length ? '' : 'disabled'} title="Ctrl+Y">↷ ${tx('refazer')}</button><button class="btn" id="cf-recomecar">↺ ${tx('recomecar')}</button>
       <button class="btn ${st.montar ? 'prim' : ''}" id="cf-montar">✎ ${tx('montar')}</button></div>
     ${st.montar ? `<p class="desc">${tx('montarDica')}</p>` : ''}
-    <div class="cf-omens"><span>${tx('omensAtivos')}:</span> ${st.omens.length ? st.omens.map(o => `<button class="cf-chip" data-omen="${esc(o)}">${esc(nomeAcao(o))} ✕</button>`).join('') : `<i>${tx('nenhum')}</i>`}</div>
-    <div class="cf-gastos"><span>${tx('gastos')}:</span> ${Object.keys(it.gastos).length ? Object.entries(it.gastos).map(([id, n]) => `<span class="cf-chip">${esc(nomeAcao(id))} ×${n}</span>`).join('') : `<i>${tx('gastoNada')}</i>`}</div>`;
+    <div class="cf-omens"><span>${tx('omensAtivos')}:</span> ${st.omens.length ? st.omens.map(o => `<button class="cf-chip" data-omen-bt="${esc(o)}">${esc(nomeAcao(o))} ✕</button>`).join('') : `<i>${tx('nenhum')}</i>`}</div>
+    <div class="cf-gastos"><span>${tx('gastos')}:</span> ${Object.keys(it.gastos || {}).length ? Object.entries(it.gastos).map(([id, n]) => `<span class="cf-chip">${esc(nomeAcao(id))} ×${n}</span>`).join('') : `<i>${tx('gastoNada')}</i>`}</div>`;
   }
   // chances: para a currency escolhida (se ela adiciona modificador) ou para um exaltado/transmutação genéricos
   function chancesAgora() {
@@ -174,8 +411,22 @@
     }
     return [...g.values()].map(x => ({ ...x, ids: x.ids.sort((a, b) => M.MODS[b].nivel - M.MODS[a].nivel) })).sort((a, b) => b.chance - a.chance);
   }
+  // Abismo: os modificadores profanos de cada facção que podem vir nesta base, separados em prefixo e sufixo
+  function htmlAbismo() {
+    const it = st.item, pool = M.poolDe[it.base], L = LG(), ids = Object.keys((pool && pool.profanos) || {}).filter(id => M.MODS[id]);
+    if (!ids.length) return `<p class="desc">${tx('semAbismo')}</p>`;
+    const frac = (D.mecanicas || {}).abyssMarkMinimumLevelFraction || 0.4;
+    const col = ([fac, omen]) => {
+      const o = M.OMENS[omen], meus = ids.filter(id => M.MODS[id].faccao === fac);
+      const lista = lado => meus.filter(id => M.MODS[id].lado === lado).sort((a, b) => M.MODS[a].nivel - M.MODS[b].nivel)
+        .map(id => { const m = M.MODS[id], ok = m.nivel * frac <= it.ilvl; return `<li class="${ok ? '' : 'nao'}">${M.faixa(m, L).map(esc).join('<br>')}<small>${tx('nivelMod')} ${m.nivel}</small></li>`; }).join('') || '<li class="nao">—</li>';
+      return `<div class="cf-fac"><div class="cf-fac-topo">${o && o.icone ? `<img src="${ICONE(o.icone)}" alt="">` : ''}<b>${esc(tx('fac')[fac])}</b><span>${meus.length}</span></div>
+        <div class="cf-fac-lado">${PS('prefix')} ${tx('prefixo')}</div><ul>${lista('prefix')}</ul><div class="cf-fac-lado">${PS('suffix')} ${tx('sufixo')}</div><ul>${lista('suffix')}</ul></div>`;
+    };
+    return `<div class="cf-abismo-topo"><img class="cf-mec g" src="${MEC('Abyss')}" alt=""><img class="cf-mec g" src="${MEC('AbyssWellOfSouls')}" alt=""><p class="desc">${tx('abismoDica')}</p></div><div class="cf-facs">${FACCOES.map(col).join('')}</div>`;
+  }
   function htmlLado() {
-    const abas = [['pool', tx('possiveis')], ['alvos', tx('alvos') + (st.alvos.length ? ` (${st.alvos.length})` : '')], ['hist', tx('historico') + ` (${st.hist.length})`]];
+    const abas = [['pool', tx('possiveis')], ['abismo', `<img class="cf-mec" src="${MEC('Abyss')}" alt="">${tx('abismo')}`], ['alvos', tx('alvos') + (st.alvos.length ? ` (${st.alvos.length})` : '')], ['hist', tx('historico') + ` (${st.hist.length})`]];
     let corpo = '';
     if (st.aba === 'pool') {
       const it = st.item, b = D.bases[it.base], ch = chancesAgora(), L = LG();
@@ -194,12 +445,13 @@
           const linhaTier = x => `<li class="cf-tier ${ch[x] ? '' : 'nao'} ${st.montar ? 'clicavel' : ''}" ${st.montar ? `data-por="${esc(x)}"` : ''}><button class="cf-estrela ${st.alvos.includes(x) ? 'on' : ''}" data-alvo="${esc(x)}">${st.alvos.includes(x) ? '★' : '☆'}</button><em class="cf-t">T${tier(it.base, x)}</em><span>${M.faixa(M.MODS[x], L).map(esc).join('<br>')}<small>${tx('nivelMod')} ${M.MODS[x].nivel}</small></span><b class="cf-pct">${ch[x] ? (ch[x] * 100).toFixed(ch[x] < 0.01 ? 2 : 1) + '%' : '—'}</b></li>`;
           if (st.agrupar && varios) {
             const todosAlvo = g.ids.every(x => st.alvos.includes(x));
-            return `<li class="cf-grupo ${g.chance ? '' : 'nao'}"><button class="cf-estrela ${todosAlvo ? 'on' : ''}" data-alvo-grupo="${esc(g.ids.join(','))}">${todosAlvo ? '★' : '☆'}</button><b class="cf-ps">${d.lado === 'prefix' ? 'P' : 'S'}</b>
+            return `<li class="cf-grupo ${g.chance ? '' : 'nao'}"><button class="cf-estrela ${todosAlvo ? 'on' : ''}" data-alvo-grupo="${esc(g.ids.join(','))}">${todosAlvo ? '★' : '☆'}</button>${PS(d.lado)}
               <span data-abrir="${esc(g.chave)}" class="cf-abrir">${esc(g.texto)}<small>${aberto ? '▾' : '▸'} ${g.ids.length} tiers · ${tx('nivelMod')} ${Math.min(...g.ids.map(x => M.MODS[x].nivel))}–${Math.max(...g.ids.map(x => M.MODS[x].nivel))}</small></span><b class="cf-pct">${g.chance ? (g.chance * 100).toFixed(g.chance < 0.01 ? 2 : 1) + '%' : '—'}</b></li>${aberto ? g.ids.map(linhaTier).join('') : ''}`;
           }
           return linhaTier(id).replace('cf-tier', '');
         }).join('') || `<li class="nao">${tx('nadaAchado')}</li>`}</ul>`;
-    } else if (st.aba === 'alvos') {
+    } else if (st.aba === 'abismo') corpo = htmlAbismo();
+    else if (st.aba === 'alvos') {
       if (!st.alvos.length) corpo = `<p class="desc">${tx('semAlvos')}</p>`;
       else {
         const L = LG(), orbs = D.acoes.filter(a => ['transmute', 'augment', 'regal', 'exalt', 'chaos'].includes(a.op));
@@ -210,12 +462,70 @@
           <ul class="cf-alvoch">${linhasCh.length ? linhasCh.map(([a, c]) => `<li><img src="${ICONE(a.icone)}" alt=""><span>${esc(a.nome[L] || a.nome.en)}</span><b>${(c * 100).toFixed(c < 0.01 ? 2 : 1)}%</b></li>`).join('') : '<li>—</li>'}</ul>`;
       }
     } else {
-      corpo = st.hist.length ? `<ol class="cf-hist">${st.hist.map((h, i) => `<li><span>${i + 1}. ${esc(h.acao ? nomeAcao(h.acao) : h.msg || '✎')}${h.omens && h.omens.length ? ' ✦' : ''}</span><button class="cf-mini" data-voltar="${i}" title="${tx('voltarAqui')}">↶</button></li>`).join('')}</ol>` : `<p class="desc">${tx('semHist')}</p>`;
+      corpo = st.hist.length ? `<ol class="cf-hist">${st.hist.map((h, i) => { const a = h.acao && (M.ACOES[h.acao] || M.OMENS[h.acao]), ic = a && iconeAcao(a); return `<li style="--cor:${h.acao ? corDe(h.acao) : 'var(--linha2)'}">${ic ? `<img src="${ic}" alt="">` : '<i class="cf-hist-p"></i>'}<span>${i + 1}. ${esc(h.acao ? nomeAcao(h.acao) : h.msg || '✎')}${h.omens && h.omens.length ? ' ✦' : ''}</span><button class="cf-mini" data-voltar="${i}" title="${tx('voltarAqui')}">↶</button></li>`; }).join('')}</ol>` : `<p class="desc">${tx('semHist')}</p>`;
     }
     return `<div class="cf-abas">${abas.map(([k, n]) => `<button class="${st.aba === k ? 'on' : ''}" data-aba="${k}">${n}</button>`).join('')}</div>${corpo}`;
   }
 
+  // ---------- inventário (boneco + itens guardados) ----------
+  // dentro do slot: o item com a cor da raridade e uma faixa com a cor de cada currency usada, em ordem;
+  // em volta (na lateral da arma, em cima dos outros): os ícones das currencies usadas, em sequência
+  function htmlPeca(uid, slot) {
+    const r = reg(uid), it = r.item, b = D.bases[it.base], us = usadas(r), abismo = it.mods.some(m => m.oculto || m.profano);
+    const ics = us.slice(-8).map(id => { const a = M.ACOES[id] || M.OMENS[id], ic = a && iconeAcao(a); return `<i style="--cor:${corDe(id)}">${ic ? `<img src="${ic}" alt="" draggable="false">` : ''}</i>`; }).join('');
+    return `<div class="cf-peca r-${it.raridade} ${abismo ? 'abismo' : ''} ${it.corrompido ? 'corr' : ''} ${uid === st.inv.atual ? 'atual' : ''}" data-arrasta="item" data-id="${uid}" data-uid="${uid}">
+      <img class="cf-peca-ic" src="${ICONE(b.icone)}" alt="" draggable="false">
+      ${us.length ? `<div class="cf-peca-faixa">${us.map(id => `<i style="background:${corDe(id)}"></i>`).join('')}</div>` : ''}
+      ${us.length && slot ? `<div class="cf-peca-chips ${/^(arma|sec)/.test(slot) ? 'col' : ''}">${ics}${us.length > 8 ? `<b>+${us.length - 8}</b>` : ''}</div>` : ''}
+      <button class="cf-x" data-apagar="${uid}" title="${esc(tx('apagarItem'))}">✕</button></div>`;
+  }
+  function htmlSlot(k) {
+    const uid = st.inv.equip[k], tipo = SLOTS[k];
+    return `<div class="cf-slot s-${k.replace(/^(arma|sec)\d$/, '$1')} ${uid ? 'equipado' : 'vazio'}" data-solta="slot" data-k="${k}">${uid ? htmlPeca(uid, k) : `<span>${tx('vazio')}</span>`}<small>${esc(tx('slots')[tipo])}</small></div>`;
+  }
+  function htmlInventario() {
+    const sw = st.inv.swap, s = k => htmlSlot(k);
+    const boneco = `<div class="cf-boneco"><div class="cf-swap">${[1, 2].map(n => `<button class="${sw === n ? 'on' : ''}" data-swap="${n}">${tx('swap')} ${n === 1 ? 'I' : 'II'}</button>`).join('')}</div>
+      <div class="cf-boneco-grade">${s('arma' + sw)}${s('elmo')}${s('amuleto')}${s('anel1')}${s('corpo')}${s('anel2')}${s('sec' + sw)}${s('luvas')}${s('cinto')}${s('botas')}</div></div>`;
+    const bau = `<div class="cf-bau">${st.inv.bau.map((uid, i) => `<div class="cf-casa" data-solta="bau" data-i="${i}">${uid ? htmlPeca(uid) : ''}</div>`).join('')}</div>`;
+    return `<div class="rot">${tx('boneco')}</div>${boneco}<div class="rot" style="margin-top:14px">${tx('guardados')}</div>${bau}<p class="desc cf-inv-dica">${tx('invDica')} ${tx('shiftDica')}</p>`;
+  }
+  // o conjunto equipado: vida e defesas, resistências (barra até o máximo) e a legenda das cores
+  function htmlConjunto() {
+    const itens = Object.entries(st.inv.equip).filter(([k]) => doSwap(k, st.inv.swap)).map(([, uid]) => reg(uid) && reg(uid).item);
+    const t = C.conjunto(itens);
+    const num = (k, v) => `<div class="cf-tot"><span>${tx(k)}</span><b>${v}</b></div>`;
+    const barra = k => { const v = t.res[k], m = t.resMax[k], w = Math.max(0, Math.min(100, (Math.min(v, m) / m) * 100)); return `<div class="cf-res res-${k}"><span>${tx(k)}</span><div class="cf-res-b"><i style="width:${w}%"></i></div><b class="${v >= m ? 'max' : ''}">${Math.min(v, m)}%${v > m ? `<small>+${v - m}</small>` : ''}</b><em>/${m}</em></div>`; };
+    return `<div class="cf-conj"><div class="rot">${tx('corBrasa')}</div>
+      <div class="cf-legenda"><span class="l-magic">${tx('magic')}</span><span class="l-rare">${tx('rare')}</span><span class="l-unique">${tx('unique')}</span><span class="l-corr">${tx('corrCor')}</span><span class="l-abismo">${tx('abismoCor')}</span></div>
+      <div class="rot" style="margin-top:12px">${tx('defesas')}</div><div class="cf-tots">${num('life', t.life)}${num('armour', t.armour)}${num('evasion', t.evasion)}${num('es', t.es)}${num('ward', t.ward)}${num('mana', t.mana)}${t.spirit ? num('spirit', t.spirit) : ''}</div>
+      <div class="rot" style="margin-top:12px">${tx('resists')}</div>${['fire', 'cold', 'light', 'chaos'].map(barra).join('')}
+      <div class="rot" style="margin-top:12px">${tx('atributos')}</div><div class="cf-tots">${num('str', t.str)}${num('dex', t.dex)}${num('int', t.int)}${t.move ? num('move', t.move + '%') : ''}</div></div>`;
+  }
+  // a dica que segue o mouse: o item; com Shift, ao lado do equipado no mesmo tipo de slot, com as setas da diferença
+  let hoverUid = null, shift = false, arr = null;
+  function desenharDica(x, y) {
+    if (!hoverUid || !st || !reg(hoverUid) || arr) { dicaEl.hidden = true; return; }
+    const r = reg(hoverUid), o = onde(hoverUid);
+    let html = cartao(r.item, { calculo: true });
+    if (shift && (!o || o.tipo === 'bau')) {
+      const tipo = TIPO(D.bases[r.item.base].cls);
+      const k = Object.keys(SLOTS).find(s => SLOTS[s] === tipo && st.inv.equip[s] && doSwap(s, st.inv.swap));
+      const eq = k && reg(st.inv.equip[k]);
+      const dif = eq ? C.dif(C.item(eq.item), C.item(r.item)) : null;
+      const nome = k2 => k2.startsWith('g_') || k2.startsWith('r_') ? tx(k2.slice(2)) + (k2.startsWith('r_') ? ' %' : '') : tx(k2);
+      const lista = dif ? Object.entries(dif).filter(([, v]) => v.d).map(([k2, v]) => `<li class="${v.d > 0 ? 'up' : 'down'}"><span>${esc(nome(k2))}</span><b>${v.d > 0 ? '▲ +' : '▼ '}${Math.round(v.d * 100) / 100}</b></li>`).join('') : '';
+      html = `<div class="cf-comp"><div><div class="rot">${tx('equipado')}</div>${eq ? cartao(eq.item, { calculo: false }) : `<p class="desc">${tx('semEquipado')}</p>`}</div>
+        <div><div class="rot">${tx('esteItem')}</div>${cartao(r.item, { calculo: false })}${lista ? `<ul class="cf-difs">${lista}</ul>` : ''}</div></div>`;
+    }
+    dicaEl.innerHTML = html; dicaEl.hidden = false;
+    const w = dicaEl.offsetWidth, h = dicaEl.offsetHeight;
+    dicaEl.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 18)) + 'px';
+    dicaEl.style.top = Math.max(8, Math.min(innerHeight - h - 8, y + 14)) + 'px';
+  }
+
   const LIVRO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.5C3 3.7 3.7 3 4.5 3H10c1.1 0 2 .9 2 2v15c0-.8-.7-1.5-1.5-1.5h-6C3.7 18.5 3 17.8 3 17zM21 4.5c0-.8-.7-1.5-1.5-1.5H14c-1.1 0-2 .9-2 2v15c0-.8.7-1.5 1.5-1.5h6c.8 0 1.5-.7 1.5-1.5z" fill="currentColor"/><path d="M5.5 7h4M5.5 10h4M14.5 7h4M14.5 10h4" stroke="var(--bg,#0B0807)" stroke-width="1.1" stroke-linecap="round"/></svg>';
+  const CLONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
   function htmlGuia() {
     const secoes = (window.CRAFT_GUIA || {})[LG()] || [], f = filtro(st.buscaGuia);
     const vis = secoes.filter(([t, h]) => f.testa(t + ' ' + h.replace(/<[^>]+>/g, ' ')));
@@ -225,33 +535,119 @@
       <div class="cf-guia-corpo">${vis.length ? vis.map(([t, h]) => `<section><h3>${t}</h3><div>${h}</div></section>`).join('') : `<p class="desc">${tx('nadaAchado')}</p>`}</div></div></div>`;
   }
   function desenhar() {
-    if (!raiz || !raiz.isConnected) { guiaEl.innerHTML = ''; return; }
-    const y = [raiz.querySelector('.cf-col-lado'), raiz.querySelector('.cf-moedas')].map(e => e ? e.scrollTop : 0);
+    if (!raiz || !raiz.isConnected) { guiaEl.innerHTML = ''; dicaEl.hidden = true; return; }
+    const rolam = ['.cf-col-lado', '.cf-moedas'], y = rolam.map(s => { const e = raiz.querySelector(s); return e ? e.scrollTop : 0; });
     // a busca que estava sendo digitada continua com o cursor no mesmo lugar depois de redesenhar
     const foco = document.activeElement && (raiz.contains(document.activeElement) || guiaEl.contains(document.activeElement)) && document.activeElement.id ? [document.activeElement.id, document.activeElement.selectionStart] : null;
-    raiz.innerHTML = `<div class="cf-topo"><h1>${tx('tit')}</h1><button class="btn cf-guia-btn" id="cf-guia" title="${esc(tx('guiaTit'))}">${LIVRO}${tx('guia')}</button></div><p class="sub">${tx('sub')}</p>${htmlEscolha()}
-      <div class="cf-grade"><div class="cf-col cf-col-moeda"><div class="rot">${tx('moeda')}</div>${htmlMoedas()}</div>
-        <div class="cf-col cf-col-item">${htmlItem()}</div><div class="cf-col cf-col-lado">${htmlLado()}</div></div>
+    const inv = st.vista === 'inventario';
+    raiz.innerHTML = `<div class="cf-topo"><h1>${tx('tit')}</h1>
+        <div class="cf-vistas">${[['bancada', tx('vBancada')], ['inventario', tx('vInventario')]].map(([k, n]) => `<button class="${st.vista === k ? 'on' : ''}" data-vista="${k}">${n}</button>`).join('')}</div>
+        <button class="btn cf-clonar" id="cf-clonar" title="${esc(tx('clonarDica'))}">${CLONE}${tx('clonar')}</button>
+        <button class="btn cf-guia-btn" id="cf-guia" title="${esc(tx('guiaTit'))}">${LIVRO}${tx('guia')}</button></div>
+      <p class="sub">${tx('sub')}</p>${inv ? '' : htmlEscolha()}
+      <div class="cf-grade ${inv ? 'inv' : ''}"><div class="cf-col cf-col-moeda"><div class="rot">${tx('moeda')}</div>${htmlMoedas()}</div>
+        ${inv ? `<div class="cf-col cf-col-inv">${htmlInventario()}</div><div class="cf-col cf-col-lado"><div class="rot">${tx('atual')}</div>${htmlItem()}${htmlConjunto()}</div>`
+        : `<div class="cf-col cf-col-item">${htmlItem()}</div><div class="cf-col cf-col-lado">${htmlLado()}</div>`}</div>
       <p class="cf-fonte">${tx('pesos')} · ${esc(D.versaoJogo)}</p>`;
     // o guia fica direto na página (fora da área com animação), para cobrir a janela toda
     guiaEl.innerHTML = st.guia ? htmlGuia() : '';
     if (foco) { const el = document.getElementById(foco[0]); if (el) { el.focus(); try { el.setSelectionRange(foco[1], foco[1]); } catch {} } }
-    const [a, b] = [raiz.querySelector('.cf-col-lado'), raiz.querySelector('.cf-moedas')]; if (a) a.scrollTop = y[0]; if (b) b.scrollTop = y[1];
+    rolam.forEach((s, i) => { const e = raiz.querySelector(s); if (e) e.scrollTop = y[i]; });
   }
+
+  // ---------- arrastar: currency até um item (usa nele) · item até um slot ou casa do inventário ----------
+  let soltouAgora = false, alvoAceso = null, ultimo = [0, 0];
+  const alvoDe = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest('[data-solta],[data-uid]'); };
+  // onde a currency/o item cai: currency = um item (no inventário ou o da bancada); item = um slot que aceita ou uma casa
+  function destino(a, el) {
+    if (!el) return null;
+    if (a.tipo === 'moeda' || a.tipo === 'omen') { const p = el.closest('[data-uid]'); if (p) return p; const c = el.closest('[data-solta]'); return c && (c.dataset.solta === 'atual' || c.querySelector('[data-uid]')) ? c : null; }
+    const casa = el.closest('[data-solta]'); if (!casa || casa.dataset.solta === 'atual') return null;
+    return casa.dataset.solta === 'bau' || cabe(casa.dataset.k, reg(a.id).item) ? casa : null;
+  }
+  function acender(el) { if (alvoAceso === el) return; if (alvoAceso) alvoAceso.classList.remove('cf-alvo-on'); alvoAceso = el; if (el) el.classList.add('cf-alvo-on'); }
+  function soltar(a, alvo) {
+    if (a.tipo === 'item') { mover(a.id, alvo.dataset.solta === 'slot' ? { tipo: 'slot', k: alvo.dataset.k } : { tipo: 'bau', i: +alvo.dataset.i }); return desenhar(); }
+    const p = alvo.dataset.uid ? alvo : alvo.querySelector('[data-uid]'), uid = p ? p.dataset.uid : st.inv.atual;
+    if (uid && uid !== st.inv.atual) carregar(uid);
+    st.descSel = a.id;
+    if (a.tipo === 'omen') { alternarOmen(a.id); return desenhar(); }
+    aplicar(a.id);
+  }
+  function inicioArrasto(ev) {
+    if (ev.button !== 0) return;
+    const t = ev.target.closest('[data-arrasta]'); if (!t || ev.target.closest('.cf-x')) return;
+    arr = { tipo: t.dataset.arrasta, id: t.dataset.id, x: ev.clientX, y: ev.clientY, ativo: false, img: (t.querySelector('img') || {}).src || '' };
+  }
+  document.addEventListener('pointermove', ev => {
+    shift = ev.shiftKey; ultimo = [ev.clientX, ev.clientY];
+    if (arr) {
+      if (!arr.ativo && Math.hypot(ev.clientX - arr.x, ev.clientY - arr.y) > 6) {
+        arr.ativo = true; dicaEl.hidden = true;
+        fantasma.innerHTML = arr.img ? `<img src="${arr.img}" alt="">` : '✦'; fantasma.hidden = false; document.body.classList.add('cf-arrastando');
+      }
+      if (arr.ativo) { fantasma.style.left = ev.clientX - 22 + 'px'; fantasma.style.top = ev.clientY - 22 + 'px'; acender(destino(arr, alvoDe(ev.clientX, ev.clientY))); }
+      return;
+    }
+    if (!raiz || !raiz.isConnected) return;
+    const p = ev.target.closest && ev.target.closest('.cf-peca[data-uid]');
+    hoverUid = p ? p.dataset.uid : null;
+    desenharDica(ev.clientX, ev.clientY);
+  });
+  document.addEventListener('pointerup', ev => {
+    if (!arr) return;
+    const a = arr; arr = null; fantasma.hidden = true; document.body.classList.remove('cf-arrastando'); acender(null);
+    if (!a.ativo) return;
+    soltouAgora = true; setTimeout(() => { soltouAgora = false; }, 0);
+    const alvo = destino(a, alvoDe(ev.clientX, ev.clientY));
+    if (alvo) soltar(a, alvo);
+  });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Shift' && !shift) { shift = true; if (hoverUid) desenharDica(...ultimo); } });
+  document.addEventListener('keyup', ev => { if (ev.key === 'Shift') { shift = false; if (hoverUid) desenharDica(...ultimo); } });
+
+  // botão direito: currency = usa no item da bancada (omen liga/desliga) · item = equipa ou guarda
+  function direito(ev) {
+    const t = ev.target.closest('[data-arrasta]'); if (!t) return;
+    ev.preventDefault();
+    if (t.dataset.arrasta === 'moeda') { st.descSel = t.dataset.id; return aplicar(t.dataset.id); }
+    if (t.dataset.arrasta === 'omen') { st.descSel = t.dataset.id; alternarOmen(t.dataset.id); return desenhar(); }
+    if (t.dataset.arrasta === 'item') { equiparOuGuardar(t.dataset.id); return desenhar(); }
+  }
+
+  async function clonar() {
+    const txt = await window.imp.itemCopiado();
+    if (!txt) { st.msg = tx('clonarNada'); st.msgErro = true; return desenhar(); }
+    const r = X.ler(txt);
+    if (!r.ok) { st.msg = r.msg === 'base-desconhecida' ? tx('clonarBase') : tx('clonarNada'); st.msgErro = true; return desenhar(); }
+    if (cheio()) { st.msg = tx('bauCheio'); st.msgErro = true; st.vista = 'inventario'; return desenhar(); }
+    const n = novoRegistro(r.item); carregar(n.uid);
+    st.msg = tx('clonado') + (r.item.extras.length ? ' ' + tx('clonarExtras')(r.item.extras.length) : ''); st.msgErro = false;
+    st.vista = 'inventario'; salvarInv(); desenhar();
+  }
+
   function cliques(ev) {
+    if (soltouAgora) return;
     const q = s => ev.target.closest(s);
     let e;
     if (q('#cf-guia')) { st.guia = true; return desenhar(); }
     if (q('#cf-guia-fechar') || (ev.target.dataset && ev.target.dataset.fecharGuia)) { st.guia = false; return desenhar(); }
     if (q('.cf-guia')) return;
+    if (q('#cf-clonar')) return clonar();
+    if ((e = q('[data-vista]'))) { st.vista = e.dataset.vista; return desenhar(); }
+    if ((e = q('[data-swap]'))) { st.inv.swap = +e.dataset.swap; salvarInv(); return desenhar(); }
+    if ((e = q('[data-apagar]'))) { apagar(e.dataset.apagar); hoverUid = null; dicaEl.hidden = true; return desenhar(); }
     if (q('#cf-copiar-regex')) {
       const r = regexDoJogo(); if (!r) return;
       const ok = () => { st.regexMsg = tx('copiado'); desenhar(); };
       (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(r) : Promise.reject()).then(ok).catch(() => { const a = document.createElement('textarea'); a.value = r; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); ok(); });
       return;
     }
-    if ((e = q('[data-acao]'))) return aplicar(e.dataset.acao);
-    if ((e = q('[data-omen]'))) { const id = e.dataset.omen; st.omens = st.omens.includes(id) ? st.omens.filter(x => x !== id) : [...st.omens, id]; return desenhar(); }
+    // currency: o clique só escolhe e mostra a descrição (usar = botão direito, arrastar ou o botão "Usar no item")
+    if ((e = q('[data-arrasta="moeda"],[data-arrasta="omen"]'))) { st.descSel = e.dataset.id; if (e.dataset.arrasta === 'moeda') st.sel = e.dataset.id; return desenhar(); }
+    if ((e = q('[data-usar]'))) return aplicar(e.dataset.usar);
+    if ((e = q('[data-omen-bt]'))) { alternarOmen(e.dataset.omenBt); return desenhar(); }
+    // item do inventário: o clique leva para a bancada (é o item em que a currency vai)
+    if ((e = q('[data-arrasta="item"]'))) { carregar(e.dataset.id); return desenhar(); }
     if ((e = q('[data-cat]'))) { st.cat = e.dataset.cat; return desenhar(); }
     if ((e = q('[data-aba]'))) { st.aba = e.dataset.aba; return desenhar(); }
     if ((e = q('[data-lado]'))) { st.lado = e.dataset.lado; return desenhar(); }
@@ -262,40 +658,62 @@
     if ((e = q('[data-tirar]'))) return trocarItem(M.tirarMod(st.item, +e.dataset.tirar).item, '✕');
     if ((e = q('[data-fraturar]'))) return trocarItem(M.fraturarMod(st.item, +e.dataset.fraturar).item, '🔒');
     if ((e = q('[data-escolher]'))) { const r = M.escolherReveal(st.item, e.dataset.escolher); if (r.ok) trocarItem(r.item, '◈'); return; }
-    if ((e = q('[data-voltar]'))) { const i = +e.dataset.voltar; st.item = st.hist[i].item; st.hist = st.hist.slice(0, i); st.msg = ''; return desenhar(); }
-    if (q('#cf-desfazer') && st.hist.length) { st.item = st.hist.pop().item; st.msg = ''; return desenhar(); }
-    if (q('#cf-recomecar')) { st.item = st.original; st.hist = []; st.msg = ''; return desenhar(); }
+    if ((e = q('[data-voltar]'))) { voltarPara(+e.dataset.voltar); return desenhar(); }
+    if (q('#cf-desfazer')) { desfazer(); return desenhar(); }
+    if (q('#cf-refazer')) { refazer(); return desenhar(); }
+    // recomeçar também pode ser desfeito (antes apagava o histórico sem volta)
+    if (q('#cf-recomecar')) { if (st.hist.length || st.item !== st.original) trocarItem(st.original, '↺'); return; }
     if (q('#cf-montar')) { st.montar = !st.montar; return desenhar(); }
-    if (q('#cf-novo')) { st.item = st.original = M.novo(st.base, st.ilvl); st.hist = []; st.msg = ''; return desenhar(); }
+    if (q('#cf-novo')) { if (cheio()) { st.msg = tx('bauCheio'); st.msgErro = true; return desenhar(); } const n = novoRegistro(M.novo(st.base, st.ilvl)); carregar(n.uid); salvarInv(); return desenhar(); }
+  }
+  // trocar tipo ou base: item ainda em branco = troca a base dele; item já craftado ou equipado = começa um item NOVO
+  // (o craftado continua guardado no inventário, nada se perde)
+  function novaBase(i) {
+    const o = onde(st.inv.atual), usado = st.hist.length > 0 || st.item.mods.length > 0 || (o && o.tipo === 'slot');
+    st.base = i;
+    if (usado) { if (cheio()) { st.msg = tx('bauCheio'); st.msgErro = true; return desenhar(); } const n = novoRegistro(M.novo(i, st.ilvl)); carregar(n.uid); salvarInv(); return desenhar(); }
+    st.item = st.original = M.novo(i, st.ilvl); st.hist = []; st.msg = ''; guardar(); desenhar();
   }
   function mudancas(ev) {
     const t = ev.target;
-    if (t.id === 'cf-cls') { st.cls = t.value; const i = D.bases.findIndex(b => b.cls === st.cls && b.mods.length); st.base = i; st.item = st.original = M.novo(i, st.ilvl); st.hist = []; return desenhar(); }
-    if (t.id === 'cf-base') { st.base = +t.value; st.item = st.original = M.novo(st.base, st.ilvl); st.hist = []; return desenhar(); }
-    if (t.id === 'cf-ilvl') { st.ilvl = Math.max(1, Math.min(100, +t.value || 1)); st.item = { ...st.item, ilvl: st.ilvl }; st.original = { ...st.original, ilvl: st.ilvl }; return desenhar(); }
+    if (t.id === 'cf-cls') { st.cls = t.value; return novaBase(D.bases.findIndex(b => b.cls === st.cls && b.mods.length)); }
+    if (t.id === 'cf-base') return novaBase(+t.value);
+    if (t.id === 'cf-ilvl') { st.ilvl = Math.max(1, Math.min(100, +t.value || 1)); st.item = { ...st.item, ilvl: st.ilvl }; st.original = { ...st.original, ilvl: st.ilvl }; guardar(); return desenhar(); }
     if (t.id === 'cf-uteis') { st.soUteis = t.checked; return desenhar(); }
     if (t.id === 'cf-sopodem') { st.soPodem = t.checked; return desenhar(); }
     if (t.id === 'cf-agrupar') { st.agrupar = t.checked; return desenhar(); }
   }
-
   function digitou(ev) {
     const t = ev.target, k = { 'cf-busca-moeda': 'buscaMoeda', 'cf-busca-mod': 'buscaMod', 'cf-busca-guia': 'buscaGuia' }[t.id];
     if (k) { st[k] = t.value; desenhar(); }
   }
+  // Ctrl+Z desfaz e Ctrl+Y (ou Ctrl+Shift+Z) refaz, com a tela de Crafting aberta e fora dos campos de texto
+  document.addEventListener('keydown', ev => {
+    if (!st || !raiz || !raiz.isConnected || !ev.ctrlKey || /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target || {}).tagName || '')) return;
+    const k = ev.key.toLowerCase();
+    if (k === 'z' && !ev.shiftKey) { ev.preventDefault(); desfazer(); desenhar(); }
+    else if (k === 'y' || (k === 'z' && ev.shiftKey)) { ev.preventDefault(); refazer(); desenhar(); }
+  });
   // Esc fecha o guia
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && st && st.guia) { st.guia = false; desenhar(); } });
 
-  // ao sair da aba Crafting o guia fecha junto
-  window.fecharGuiaCraft = () => { if (st) st.guia = false; guiaEl.innerHTML = ''; };
+  // ao sair da aba Crafting o guia e a dica fecham juntos (e o inventário é gravado)
+  window.fecharGuiaCraft = () => { if (st) { st.guia = false; guardar(); } guiaEl.innerHTML = ''; dicaEl.hidden = true; hoverUid = null; };
 
   // monta a tela dentro de "el" (o painel chama uma vez por visita à aba)
   window.montarCraft = async el => {
     raiz = document.createElement('section'); raiz.id = 'craft'; raiz.className = 'craft'; raiz.dataset.l = window.L;
     el.innerHTML = ''; el.appendChild(raiz);
     raiz.addEventListener('click', cliques); raiz.addEventListener('change', mudancas); raiz.addEventListener('input', digitou);
-    if (!guiaEl.isConnected) { document.body.appendChild(guiaEl); guiaEl.addEventListener('click', cliques); guiaEl.addEventListener('input', digitou); }
-    if (!D) { raiz.innerHTML = `<h1>${tx('tit')}</h1><p class="sub">${tx('carregando')}</p>`; D = await window.imp.craft(); M = window.CraftMotor(D); }
-    if (!st) st = estadoInicial();
+    raiz.addEventListener('pointerdown', inicioArrasto); raiz.addEventListener('contextmenu', direito);
+    raiz.addEventListener('dragstart', ev => ev.preventDefault());
+    for (const x of [guiaEl, dicaEl, fantasma]) if (!x.isConnected) document.body.appendChild(x);
+    if (!guiaEl.dataset.ok) { guiaEl.dataset.ok = '1'; guiaEl.addEventListener('click', cliques); guiaEl.addEventListener('input', digitou); }
+    if (!D) {
+      raiz.innerHTML = `<h1>${tx('tit')}</h1><p class="sub">${tx('carregando')}</p>`;
+      D = await window.imp.craft(); M = window.CraftMotor(D); C = window.CraftCalc(D, M); X = window.CraftTexto(D, M);
+    }
+    if (!st) estadoInicial(await window.imp.craftInv('ler'));
     desenhar();
   };
 })();

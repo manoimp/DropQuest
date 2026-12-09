@@ -1,0 +1,260 @@
+// Drop Builder › Path of Exile 2: planejador de build com o motor do Path of Building PoE2 (os mesmos números do PoB).
+// O motor roda num processo à parte (src/builder); esta tela só monta a build e mostra o resultado.
+// Personagem (classe, ascendência, nível) · importar código do PoB · usar o equipamento do Crafting · escolher a
+// habilidade principal · Cálculos (dano, vida, defesas, maior golpe, resistências e atributos) · exportar o código.
+(function () {
+  const esc = window.esc;
+  const T = {
+    pt: { tit: 'Drop Builder', jogo: 'Path of Exile 2', sub: 'O Drop Builder é completamente inspirado no Path of Building PoE2 e usa a fonte dele: o mesmo código de cálculo do PoB, rodando dentro do DropQuest, com o nosso visual.',
+      motor: 'Motor', instalar: 'Instalar o motor', instalarDica: 'Baixa o Path of Building PoE2 (código aberto, licença MIT) direto do GitHub oficial: cerca de 36 MB, uma vez só. Depois funciona sem internet.',
+      baixando: p => `Baixando o motor… ${Math.round(p * 100)}%`, testando: 'Conferindo o motor com os testes do próprio Path of Building…', abrindo: 'Abrindo o motor…',
+      validado: (v, n) => `Path of Building PoE2 ${v} · validado com ${n} testes do próprio PoB`, nova: v => `Nova versão do Path of Building: ${v}`, atualizar: 'Atualizar o Drop Builder', procurar: 'Procurar atualização',
+      personagem: 'Personagem', classe: 'Classe', ascendencia: 'Ascendência', semAsc: 'Sem ascendência', nivel: 'Nível',
+      importar: 'Importar build', importarDica: 'Cole o código do Path of Building ou o link do pobb.in, poe.ninja, Maxroll ou Pastebin.',
+      erros: { 'codigo-invalido': 'Isso não parece um código do Path of Building. Copie o código inteiro (no PoB: Importar/Exportar → Gerar) ou cole o link da build.', 'link-desconhecido': 'Esse link não é de um site de builds conhecido. Use pobb.in, poe.ninja, Maxroll ou Pastebin, ou cole o código.', 'link-falhou': 'Não deu para baixar a build desse link (sem internet ou o link saiu do ar).', 'motor fechado': 'O motor ainda está abrindo: tente de novo em alguns segundos.' }, calcular: 'Calcular', exportar: 'Copiar código do PoB', copiado: 'Código copiado.',
+      itens: 'Equipamento', doCrafting: 'Usar meu equipamento do Crafting', doCraftingDica: 'Os itens equipados no Inventário do Crafting vão para a build.', semItens: 'Nada equipado.', tirar: 'Tirar',
+      habilidades: 'Habilidades', principal: 'Principal', semGemas: 'Sem gemas: importe um código do PoB para ver as habilidades.',
+      calculos: 'Cálculos', dps: 'DPS', habilidade: 'Habilidade', media: 'Dano médio por acerto', vel: 'Ataques/conjurações por segundo', crit: 'Chance de crítico', mult: 'Multiplicador de crítico', acerto: 'Chance de acertar',
+      vida: 'Vida', es: 'Escudo de energia', mana: 'Mana', espirito: 'Espírito', ward: 'Ward', ehp: 'Vida efetiva', armadura: 'Armadura', evasao: 'Evasão', bloqueio: 'Bloqueio', deflexao: 'Deflexão',
+      maxHit: 'Maior golpe que você aguenta', fisico: 'Físico', fogo: 'Fogo', frio: 'Frio', raio: 'Raio', caos: 'Caos', resist: 'Resistências', atributos: 'Atributos', forca: 'Força', destreza: 'Destreza', inteligencia: 'Inteligência',
+      hud: 'Usar no HUD', hudTit: 'Levar para o HUD', hudNome: 'Nome da build', hudVeio: 'O que veio do Path of Building', hudPara: 'Para onde vai cada conjunto', hudConj: 'Conjunto no PoB', hudArv: 'Árvore', hudGem: 'Gemas', hudNoHud: 'No HUD',
+      hudAto: a => `aba ${a} · troca sozinho`, hudFase: f => `fase ${f} (escolha nas Configurações da build)`, hudUnica: f => `fase ${f} · já escolhida`, hudSemTitulo: '(sem título)', hudPassivas: n => `${n} passivas`, hudGrupos: n => `${n} grupo${n === 1 ? '' : 's'}`,
+      hudResumo: (c, a, n, ar, cj, h, sp) => `${c}${a ? ' · ' + a : ''} · nível ${n} · ${ar} conjunto${ar === 1 ? '' : 's'} de árvore · ${cj} de gemas · ${h} habilidade${h === 1 ? '' : 's'} · ${sp} suporte${sp === 1 ? '' : 's'}`,
+      hudRegra: 'Conjunto com nome de ato (Act 1, Act 2…) vira a aba do ato e troca sozinho na campanha. Outro nome vira uma fase (Early, Mid, Endgame). Build com um conjunto só vira uma fase única.',
+      hudJunto: 'Junto vai: ícones e nomes das gemas em PT (EN) · árvore por cima do jogo (Ctrl+F9) · checks de gema pega e PRONTO · botão das gemas do controle · o código do PoB guardado.',
+      hudSalvar: 'Salvar e usar no HUD', hudSubstituir: 'Já existe uma build com esse nome: salvar substitui.', hudVazia: 'A build está vazia (sem gemas e sem passivas): importe um código do PoB ou monte a build antes de levar para o HUD.', cancelar: 'Cancelar', hudOk: n => `Pronto: "${n}" está nas Builds e ativa no HUD.`, verBuilds: 'Ver nas Builds', hudLendo: 'Lendo a build…',
+      defesas: 'Vida e defesas', fonte: 'Cálculos do Path of Building PoE2 (MIT) rodando no DropQuest · sem internet', erro: 'Erro', vazio: 'Escolha a classe ou importe um código do PoB para começar.', movimento: 'Velocidade de movimento' },
+    en: { tit: 'Drop Builder', jogo: 'Path of Exile 2', sub: 'Drop Builder is fully inspired by Path of Building PoE2 and uses its source: the same PoB calculation code, running inside DropQuest, in our own look.',
+      motor: 'Engine', instalar: 'Install the engine', instalarDica: 'Downloads Path of Building PoE2 (open source, MIT licence) straight from the official GitHub: about 36 MB, once. It works offline afterwards.',
+      baixando: p => `Downloading the engine… ${Math.round(p * 100)}%`, testando: 'Checking the engine against Path of Building’s own tests…', abrindo: 'Opening the engine…',
+      validado: (v, n) => `Path of Building PoE2 ${v} · validated with ${n} of PoB’s own tests`, nova: v => `New Path of Building version: ${v}`, atualizar: 'Update Drop Builder', procurar: 'Check for updates',
+      personagem: 'Character', classe: 'Class', ascendencia: 'Ascendancy', semAsc: 'No ascendancy', nivel: 'Level',
+      importar: 'Import build', importarDica: 'Paste a Path of Building code or a pobb.in, poe.ninja, Maxroll or Pastebin link.',
+      erros: { 'codigo-invalido': 'That does not look like a Path of Building code. Copy the whole code (in PoB: Import/Export → Generate) or paste the build link.', 'link-desconhecido': 'That link is not from a known build site. Use pobb.in, poe.ninja, Maxroll or Pastebin, or paste the code.', 'link-falhou': 'Could not download the build from that link (no internet or the link is gone).', 'motor fechado': 'The engine is still opening: try again in a few seconds.' }, calcular: 'Calculate', exportar: 'Copy PoB code', copiado: 'Code copied.',
+      itens: 'Equipment', doCrafting: 'Use my Crafting equipment', doCraftingDica: 'The items equipped in the Crafting Inventory go into the build.', semItens: 'Nothing equipped.', tirar: 'Remove',
+      habilidades: 'Skills', principal: 'Main', semGemas: 'No gems: import a PoB code to see the skills.',
+      calculos: 'Calculations', dps: 'DPS', habilidade: 'Skill', media: 'Average hit', vel: 'Attacks/casts per second', crit: 'Crit chance', mult: 'Crit multiplier', acerto: 'Hit chance',
+      vida: 'Life', es: 'Energy shield', mana: 'Mana', espirito: 'Spirit', ward: 'Ward', ehp: 'Effective HP', armadura: 'Armour', evasao: 'Evasion', bloqueio: 'Block', deflexao: 'Deflection',
+      maxHit: 'Maximum hit taken', fisico: 'Physical', fogo: 'Fire', frio: 'Cold', raio: 'Lightning', caos: 'Chaos', resist: 'Resistances', atributos: 'Attributes', forca: 'Strength', destreza: 'Dexterity', inteligencia: 'Intelligence',
+      hud: 'Use on HUD', hudTit: 'Send to the HUD', hudNome: 'Build name', hudVeio: 'What came from Path of Building', hudPara: 'Where each set goes', hudConj: 'Set in PoB', hudArv: 'Tree', hudGem: 'Gems', hudNoHud: 'On the HUD',
+      hudAto: a => `${a} tab · switches by itself`, hudFase: f => `${f} phase (pick it in Build settings)`, hudUnica: f => `${f} phase · already picked`, hudSemTitulo: '(untitled)', hudPassivas: n => `${n} passives`, hudGrupos: n => `${n} group${n === 1 ? '' : 's'}`,
+      hudResumo: (c, a, n, ar, cj, h, sp) => `${c}${a ? ' · ' + a : ''} · level ${n} · ${ar} tree set${ar === 1 ? '' : 's'} · ${cj} gem set${cj === 1 ? '' : 's'} · ${h} skill${h === 1 ? '' : 's'} · ${sp} support${sp === 1 ? '' : 's'}`,
+      hudRegra: 'A set named after an act (Act 1, Act 2…) becomes that act tab and switches by itself during the campaign. Any other name becomes a phase (Early, Mid, Endgame). A build with a single set becomes a single phase.',
+      hudJunto: 'Also included: gem icons and names · tree over the game (Ctrl+F9) · gem checks and READY · the controller gems button · the PoB code saved.',
+      hudSalvar: 'Save and use on HUD', hudSubstituir: 'A build with this name already exists: saving replaces it.', hudVazia: 'The build is empty (no gems and no passives): import a PoB code or build it before sending it to the HUD.', cancelar: 'Cancel', hudOk: n => `Done: "${n}" is in Builds and active on the HUD.`, verBuilds: 'See in Builds', hudLendo: 'Reading the build…',
+      defesas: 'Life and defences', fonte: 'Path of Building PoE2 calculations (MIT) running inside DropQuest · offline', erro: 'Error', vazio: 'Pick a class or import a PoB code to start.', movimento: 'Movement speed' }
+  };
+  const tx = k => (T[window.L] || T.pt)[k];
+  const CLASSES_PT = window.CLASSES_PT || {};
+  // slots do Crafting → slots do PoB
+  const SLOT_POB = { arma1: 'Weapon 1', sec1: 'Weapon 2', arma2: 'Weapon 1 Swap', sec2: 'Weapon 2 Swap', elmo: 'Helmet', corpo: 'Body Armour', luvas: 'Gloves', botas: 'Boots', cinto: 'Belt', amuleto: 'Amulet', anel1: 'Ring 1', anel2: 'Ring 2' };
+  const SLOT_NOME = { 'Weapon 1': ['Arma', 'Weapon'], 'Weapon 2': ['Mão secundária', 'Off hand'], 'Weapon 1 Swap': ['Arma (Swap II)', 'Weapon (Swap II)'], 'Weapon 2 Swap': ['Mão secundária (Swap II)', 'Off hand (Swap II)'], Helmet: ['Elmo', 'Helmet'], 'Body Armour': ['Peitoral', 'Body armour'], Gloves: ['Luvas', 'Gloves'], Boots: ['Botas', 'Boots'], Belt: ['Cinto', 'Belt'], Amulet: ['Amuleto', 'Amulet'], 'Ring 1': ['Anel', 'Ring'], 'Ring 2': ['Anel', 'Ring'] };
+  const ORDEM_SLOTS = ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Belt', 'Amulet', 'Ring 1', 'Ring 2', 'Weapon 1 Swap', 'Weapon 2 Swap'];
+
+  // todo "Path of Building" (e "PoB") escrito na tela vira link para o GitHub oficial do PoB para PoE2
+  const URL_POB = 'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2';
+  const RE_POB = /Path of Building(?: PoE2| 2)?|\bPoB\b/g, TEM_POB = /Path of Building|\bPoB\b/;   // TEM_POB sem /g: o teste não guarda posição
+  function linksPob(el) {
+    if (!el) return;
+    const andar = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('button,textarea,select,option,a,[data-link]') || !TEM_POB.test(n.nodeValue) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nos = []; while (andar.nextNode()) nos.push(andar.currentNode);
+    for (const no of nos) {
+      const f = document.createDocumentFragment(), txt = no.nodeValue; let i = 0;
+      txt.replace(RE_POB, (m, pos) => {
+        f.appendChild(document.createTextNode(txt.slice(i, pos)));
+        const a = document.createElement('a'); a.className = 'db-pob'; a.dataset.link = URL_POB; a.href = '#'; a.title = URL_POB; a.textContent = m; f.appendChild(a);
+        i = pos + m.length; return m;
+      });
+      f.appendChild(document.createTextNode(txt.slice(i)));
+      no.replaceWith(f);
+    }
+  }
+  // ícones das habilidades (nome em inglês → arte do poe2db)
+  let icones = {};
+  const ICO = nome => icones[nome] ? 'https://cdn.poe2db.tw/image/' + icones[nome] + '.webp' : '';
+  const icoHtml = (nome, cls) => ICO(nome) ? `<img class="${cls}" src="${ICO(nome)}" alt="" loading="lazy">` : `<i class="${cls} db-sem-ico">◆</i>`;
+  // janela "Levar para o HUD": prévia de para onde vai cada conjunto do PoB, o nome e salvar
+  const dlgEl = document.createElement('div'); dlgEl.id = 'db-dialogo';
+  let dlg = null;   // { nome, previa, salvando, feito }
+  let idsBuilds = new Set();
+  const idDoNome = n => 'dropbuilder-' + String(n || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+  const vazia = p => !p.total.habilidades && !p.mapa.some(m => m.passivas);
+  const existe = n => idsBuilds.has(idDoNome((n || '').trim() || 'Drop Builder'));
+  const ROT_ATO = k => window.rotAtoBuild ? window.rotAtoBuild(k) : k;
+  function desenharDialogo() {
+    if (!dlg) { dlgEl.innerHTML = ''; return; }
+    const p = dlg.previa;
+    const linhas = p ? p.mapa.map(m => `<tr><td>${esc(m.titulo || tx('hudSemTitulo'))}</td><td>${tx('hudPassivas')(m.passivas)}</td><td>${tx('hudGrupos')(m.grupos)}</td>
+      <td class="${/^eg/.test(m.para) ? 'db-fase' : 'sr-verde'}">${/^eg/.test(m.para) ? (p.mapa.length === 1 ? tx('hudUnica')(esc(m.fase)) : tx('hudFase')(esc(m.fase))) : tx('hudAto')(esc(ROT_ATO(m.para)))}</td></tr>`).join('') : '';
+    dlgEl.innerHTML = `<div class="cf-guia-fundo" data-dlg="fechar"><div class="cf-guia db-dlg" role="dialog" aria-label="${esc(tx('hudTit'))}">
+      <div class="cf-guia-topo"><h2>${tx('hudTit')}</h2><button class="cf-mini" data-dlg="fechar" title="${tx('cancelar')}">✕</button></div>
+      <div class="cf-guia-corpo">${!p ? `<p class="desc">${tx('hudLendo')}</p>` : dlg.feito ? `<p class="db-ok">✓ ${esc(tx('hudOk')(dlg.feito))}</p><div class="linha-btn"><button class="btn prim" data-dlg="builds">${tx('verBuilds')}</button><button class="btn leve" data-dlg="fechar">OK</button></div>` : `
+        <label class="db-dlg-nome">${tx('hudNome')}<input id="db-hud-nome" value="${esc(dlg.nome)}" maxlength="60" spellcheck="false"></label>
+        <section><h3>${tx('hudVeio')}</h3><div>${esc(tx('hudResumo')(window.duploTxt ? window.duploTxt(p.classe || '', CLASSES_PT[p.classe]) : p.classe, p.ascendencia && p.ascendencia !== 'None' ? p.ascendencia : '', p.nivel, p.arvores, p.conjuntos, p.total.habilidades, p.total.suportes))}</div></section>
+        <section><h3>${tx('hudPara')}</h3><table class="tab-tm db-tab"><thead><tr><th>${tx('hudConj')}</th><th>${tx('hudArv')}</th><th>${tx('hudGem')}</th><th>${tx('hudNoHud')}</th></tr></thead><tbody>${linhas}</tbody></table>
+          <p class="desc">${tx('hudRegra')}</p></section>
+        <section><div class="desc">${tx('hudJunto')}</div></section>
+        <p class="db-erro" id="db-hud-existe" ${existe(dlg.nome) ? '' : 'hidden'}>${tx('hudSubstituir')}</p>
+        ${vazia(p) ? `<p class="db-erro">${tx('hudVazia')}</p>` : ''}
+        <div class="linha-btn"><button class="btn prim" data-dlg="salvar" ${dlg.salvando || vazia(p) ? 'disabled' : ''}>${tx('hudSalvar')}</button><button class="btn leve" data-dlg="fechar">${tx('cancelar')}</button></div>`}</div></div></div>`;
+    linksPob(dlgEl);
+  }
+  async function abrirDialogo() {
+    const r = res || {};
+    dlg = { nome: [r.ascendencia && r.ascendencia !== 'None' ? r.ascendencia : r.classe, r.habilidade].filter(Boolean).join(' · ') || 'Drop Builder', previa: null };
+    desenharDialogo();
+    try { idsBuilds = new Set(((await window.imp.dados()).builds || []).map(b => b.id)); } catch {}
+    const p = await window.imp.builder('previaHud', { nome: dlg.nome });
+    if (!dlg) return;
+    if (p && p.erro) { dlg = null; desenharDialogo(); msg = tx('erro') + ': ' + p.erro; msgErro = true; return desenhar(); }
+    dlg.previa = p; desenharDialogo();
+  }
+  dlgEl.addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-dlg]'); if (!b) return;
+    if (b.classList.contains('cf-guia-fundo') && ev.target !== b) return;   // o fundo só fecha com o clique nele (fora da janela)
+    const a = b.dataset.dlg;
+    if (a === 'fechar') { dlg = null; return desenharDialogo(); }
+    if (a === 'builds') { dlg = null; desenharDialogo(); return window.irGuia('builds'); }
+    if (a === 'salvar' && dlg && dlg.previa && !vazia(dlg.previa)) {
+      dlg.nome = (dlgEl.querySelector('#db-hud-nome') || {}).value || dlg.nome; dlg.salvando = true; desenharDialogo();
+      const r = await window.imp.builder('paraHud', { nome: dlg.nome.trim() || 'Drop Builder' });
+      if (r && r.erro) { dlg.salvando = false; desenharDialogo(); msg = tx('erro') + ': ' + r.erro; msgErro = true; return desenhar(); }
+      dlg.feito = r.nome; dlg.salvando = false; desenharDialogo();
+    }
+  });
+  dlgEl.addEventListener('input', ev => { if (ev.target.id === 'db-hud-nome' && dlg) { dlg.nome = ev.target.value; const a = dlgEl.querySelector('#db-hud-existe'); if (a) a.hidden = !existe(dlg.nome); } });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && dlg) { dlg = null; desenharDialogo(); } });
+  window.fecharDialogoBuilder = () => { dlg = null; desenharDialogo(); };
+  let raiz = null, est = null, res = null, classes = null, ocupado = '', msg = '', msgErro = false, codigo = '';
+  const n = (v, c = 0) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString(window.L === 'en' ? 'en-US' : 'pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+
+  function htmlMotor() {
+    const e = est || {};
+    if (e.baixando != null) return `<div class="db-motor"><span class="los"></span><span>${tx('baixando')(e.baixando)}</span><div class="db-barra"><i style="width:${Math.round(e.baixando * 100)}%"></i></div></div>`;
+    if (e.testando) return `<div class="db-motor"><span class="los"></span><span>${tx('testando')}</span><div class="db-barra corre"><i></i></div></div>`;
+    if (!e.ativa) return `<div class="db-instalar"><div><b>${tx('instalar')}</b><p class="desc">${tx('instalarDica')}</p>${e.erro ? `<p class="db-erro">${esc(e.erro)}</p>` : ''}</div><button class="btn prim" data-db="instalar">${tx('instalar')}</button></div>`;
+    const v = e.validacao && e.validacao.versao === e.ativa ? tx('validado')(e.ativa, e.validacao.passou) : 'Path of Building PoE2 ' + e.ativa;
+    return `<div class="db-motor ${e.novaVersao ? 'nova' : ''}"><span class="los"></span><span>${esc(v)}</span>
+      ${e.novaVersao ? `<b class="db-nova">${esc(tx('nova')(e.ultima))}</b><button class="btn prim" data-db="instalar">${tx('atualizar')}</button>` : `<button class="btn leve" data-db="verificar">${tx('procurar')}</button>`}
+      ${e.abrindo ? `<em>${tx('abrindo')}</em>` : ''}${e.erro ? `<p class="db-erro">${esc(e.erro)}</p>` : ''}</div>`;
+  }
+  function htmlLado() {
+    const r = res || {}, cl = classes || [], atual = cl.find(c => c.nome === r.classe);
+    const classeTxt = c => window.duploTxt ? window.duploTxt(c, CLASSES_PT[c]) : c;
+    const itens = ORDEM_SLOTS.filter(s => (r.itens || {})[s]).map(s => { const it = r.itens[s]; return `<li class="r-${esc(String(it.raridade || '').toLowerCase())}"><span>${esc(SLOT_NOME[s] ? SLOT_NOME[s][window.L === 'en' ? 1 : 0] : s)}</span><b>${esc(it.nome || it.base)}</b><button class="cf-mini" data-tirar="${esc(s)}" title="${tx('tirar')}">✕</button></li>`; }).join('');
+    const grupos = (r.grupos || []).map((g, i) => {
+      const ativa = g.gemas.find(x => !x.suporte) || g.gemas[0] || {}, sup = g.gemas.filter(x => x.suporte);
+      return `<li class="${g.principal ? 'on' : ''}"><button data-principal="${i + 1}" title="${tx('principal')}">${g.principal ? '◆' : '◇'}</button>${icoHtml(ativa.nome, 'db-ico')}
+        <span><b>${esc(g.rotulo || ativa.nome || '—')}</b><small class="db-sups">${sup.map(x => `<span class="db-sup">${icoHtml(x.nome, 'db-ico-s')}${esc(x.nome)}</span>`).join('')}</small></span></li>`;
+    }).join('');
+    return `<div class="db-bloco"><div class="rot">${tx('personagem')}</div>
+        <div class="db-linha"><label>${tx('classe')}<select id="db-classe">${cl.map(c => `<option value="${esc(c.nome)}" ${c.nome === r.classe ? 'selected' : ''}>${esc(classeTxt(c.nome))}</option>`).join('')}</select></label>
+        <label>${tx('ascendencia')}<select id="db-asc"><option value="">${tx('semAsc')}</option>${(atual ? atual.ascendencias : []).map(a => `<option ${a === r.ascendencia ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></label>
+        <label class="db-nv">${tx('nivel')}<input id="db-nivel" type="number" min="1" max="100" value="${r.nivel || 1}"></label></div></div>
+      <div class="db-bloco"><div class="rot">${tx('importar')}</div><p class="desc">${tx('importarDica')}</p>
+        <textarea id="db-codigo" spellcheck="false" rows="3">${esc(codigo)}</textarea>
+        <div class="linha-btn"><button class="btn prim" data-db="calcular">${tx('calcular')}</button><button class="btn" data-db="exportar">⧉ ${tx('exportar')}</button><button class="btn prim" data-db="hud">➜ ${tx('hud')}</button></div></div>
+      <div class="db-bloco"><div class="rot">${tx('itens')}</div><button class="btn" data-db="crafting" title="${esc(tx('doCraftingDica'))}">${tx('doCrafting')}</button>
+        <ul class="db-itens">${itens || `<li class="vazio">${tx('semItens')}</li>`}</ul></div>
+      <div class="db-bloco"><div class="rot">${tx('habilidades')}</div><ul class="db-grupos">${grupos || `<li class="vazio">${tx('semGemas')}</li>`}</ul></div>`;
+  }
+  function htmlCalculos() {
+    if (!res) return `<p class="desc">${ocupado === 'abrindo' ? '◆ ' + tx('abrindo') : tx('vazio')}</p>`;
+    const s = res.saida || {};
+    const card = (rot, v, extra = '') => `<div class="db-num"><span>${rot}</span><b>${v}</b>${extra}</div>`;
+    const res4 = [['fogo', 'Fire'], ['frio', 'Cold'], ['raio', 'Lightning'], ['caos', 'Chaos']].map(([k, P]) => {
+      const v = s[P + 'Resist'], tot = s[P + 'ResistTotal'], w = Math.max(0, Math.min(100, ((v || 0) / 75) * 100));
+      return `<div class="cf-res res-${k === 'fogo' ? 'fire' : k === 'frio' ? 'cold' : k === 'raio' ? 'light' : 'chaos'}"><span>${tx(k)}</span><div class="cf-res-b"><i style="width:${w}%"></i></div><b class="${(v || 0) >= 75 ? 'max' : ''}">${n(v)}%${s[P + 'ResistOverCap'] ? `<small>+${n(s[P + 'ResistOverCap'])}</small>` : ''}</b><em>${tot != null && tot !== v ? `(${n(tot)}%)` : ''}</em></div>`;
+    }).join('');
+    const dps = s.CombinedDPS || s.TotalDPS || 0;
+    return `<div class="db-dps"><div class="db-dps-h">${icoHtml(res.habilidade, 'db-ico-g')}<div><span>${tx('habilidade')}</span><b>${esc(res.habilidade || '—')}</b></div></div><div class="db-dps-v"><span>${tx('dps')}</span><b>${n(dps, 1)}</b></div></div>
+      <div class="db-grade">${card(tx('media'), n(s.AverageDamage || s.AverageHit, 1))}${card(tx('vel'), n(s.Speed, 2))}${card(tx('crit'), n(s.CritChance, 2) + '%')}${card(tx('mult'), n((s.CritMultiplier || 0) * 100) + '%')}${card(tx('acerto'), n(s.HitChance) + '%')}</div>
+      <div class="rot" style="margin-top:14px">${tx('defesas')}</div>
+      <div class="db-grade">${card(tx('vida'), n(s.Life))}${card(tx('es'), n(s.EnergyShield))}${card(tx('mana'), n(s.Mana))}${card(tx('espirito'), n(s.Spirit))}${card(tx('ehp'), n(s.TotalEHP))}
+        ${card(tx('armadura'), n(s.Armour))}${card(tx('evasao'), n(s.Evasion))}${card(tx('bloqueio'), n(s.EffectiveBlockChance ?? s.BlockChance) + '%')}${s.Ward ? card(tx('ward'), n(s.Ward)) : ''}${card(tx('movimento'), n(((s.EffectiveMovementSpeedMod || 1) - 1) * 100) + '%')}</div>
+      <div class="rot" style="margin-top:14px">${tx('maxHit')}</div>
+      <div class="db-grade">${card(tx('fisico'), n(s.PhysicalMaximumHitTaken))}${card(tx('fogo'), n(s.FireMaximumHitTaken))}${card(tx('frio'), n(s.ColdMaximumHitTaken))}${card(tx('raio'), n(s.LightningMaximumHitTaken))}${card(tx('caos'), n(s.ChaosMaximumHitTaken))}</div>
+      <div class="rot" style="margin-top:14px">${tx('resist')}</div>${res4}
+      <div class="rot" style="margin-top:14px">${tx('atributos')}</div>
+      <div class="db-grade">${card(tx('forca'), n(s.Str), s.ReqStrString ? `<small>/ ${esc(String(s.ReqStrString))}</small>` : '')}${card(tx('destreza'), n(s.Dex), s.ReqDexString ? `<small>/ ${esc(String(s.ReqDexString))}</small>` : '')}${card(tx('inteligencia'), n(s.Int), s.ReqIntString ? `<small>/ ${esc(String(s.ReqIntString))}</small>` : '')}</div>`;
+  }
+  function desenhar() {
+    if (!raiz || !raiz.isConnected) return;
+    const pronto = est && est.ativa && est.baixando == null && !est.testando;
+    raiz.innerHTML = `<div class="db-topo"><div><div class="rot db-rot"><span class="los"></span>${tx('jogo')}</div><h1>${tx('tit')}</h1></div></div>
+      <p class="sub">${tx('sub')}</p><div id="db-motor-c">${htmlMotor()}</div>
+      ${pronto ? `<div class="db-corpo ${ocupado ? 'ocupado' : ''}"><div class="db-col">${htmlLado()}</div><div class="db-col db-calc"><div class="rot">${tx('calculos')}</div>${htmlCalculos()}</div></div>
+      <div class="cf-msg ${msgErro ? 'erro' : ''}">${esc(msg)}</div><p class="cf-fonte">${tx('fonte')}${res && res.pob ? ' · ' + esc(res.pob) : ''}</p>` : ''}`;
+    linksPob(raiz);
+  }
+  // pedido ao motor: mostra "ocupado", guarda o resultado e redesenha
+  async function pedir(acao, dados) {
+    ocupado = acao; msg = ''; msgErro = false; desenhar();
+    const r = await window.imp.builder(acao, dados);
+    ocupado = '';
+    if (r && r.erro) { msg = (tx('erros') || {})[r.erro] || tx('erro') + ': ' + r.erro; msgErro = true; }
+    else if (r && r.saida) res = r;
+    desenhar(); return r;
+  }
+  async function preparar() {
+    if (!Object.keys(icones).length) icones = (await window.imp.iconesGemas()) || {};
+    est = await window.imp.builder('estado');
+    if (est.ativa && est.baixando == null && !est.testando) {
+      if (!res) { ocupado = 'abrindo'; desenhar(); }   // a tela já aparece; o motor pode levar alguns segundos para abrir
+      if (!classes) { const c = await window.imp.builder('classes'); if (Array.isArray(c)) classes = c; }
+      // sempre a build que está aberta no motor (ela pode ter mudado enquanto a tela estava fechada)
+      await pedir('atual');
+    }
+    ocupado = ''; desenhar();
+  }
+  // itens equipados no Inventário do Crafting → texto do jogo → equipados no PoB
+  async function usarCrafting() {
+    const [D, inv] = await Promise.all([window.imp.craft(), window.imp.craftInv('ler')]);
+    if (!D || !inv) { msg = tx('semItens'); msgErro = true; return desenhar(); }
+    const M = window.CraftMotor(D), X = window.CraftTexto(D, M), idx = new Map(D.bases.map((b, i) => [b.id, i]));
+    let r = null;
+    for (const [k, uid] of Object.entries(inv.equip || {})) {
+      const reg = inv.itens && inv.itens[uid], slot = SLOT_POB[k]; if (!reg || !slot) continue;
+      const base = idx.get(reg.item.base); if (base == null) continue;
+      r = await pedir('equipar', { texto: X.escrever({ ...reg.item, base }), slot });
+      if (r && r.erro) return;
+    }
+    if (!r) { msg = tx('semItens'); msgErro = true; desenhar(); }
+  }
+  async function cliques(ev) {
+    const q = s => ev.target.closest(s); let e;
+    if ((e = q('a[data-link]'))) { ev.preventDefault(); return window.imp.abrirLink(e.dataset.link); }
+    if ((e = q('[data-db]'))) {
+      const a = e.dataset.db;
+      if (a === 'instalar') { await window.imp.builder('instalar'); classes = null; res = null; return preparar(); }
+      if (a === 'verificar') { est = await window.imp.builder('verificar'); return desenhar(); }
+      if (a === 'calcular') { codigo = (raiz.querySelector('#db-codigo') || {}).value || ''; if (codigo.trim()) await pedir('calcular', { codigo }); return; }
+      if (a === 'exportar') { const c = await window.imp.builder('exportar'); if (typeof c === 'string') { await navigator.clipboard.writeText(c).catch(() => {}); msg = tx('copiado'); msgErro = false; desenhar(); } return; }
+      if (a === 'crafting') return usarCrafting();
+      if (a === 'hud') return abrirDialogo();
+    }
+    if ((e = q('[data-tirar]'))) return pedir('tirar', { slot: e.dataset.tirar });
+    if ((e = q('[data-principal]'))) return pedir('principal', { grupo: +e.dataset.principal });
+  }
+  async function mudancas(ev) {
+    const t = ev.target;
+    if (t.id === 'db-classe') return pedir('classe', { classe: t.value });
+    if (t.id === 'db-asc') return pedir('classe', { classe: (res || {}).classe, ascendencia: t.value || undefined });
+    if (t.id === 'db-nivel') return pedir('nivel', { nivel: Math.max(1, Math.min(100, +t.value || 1)) });
+  }
+  // o painel chama a cada estado novo: só o cartão do motor muda (andamento do download e do teste)
+  window.atualizarBuilder = e => {
+    if (!raiz || !raiz.isConnected || !e) return;
+    const antes = est; est = e;
+    const virou = antes && ((antes.baixando != null || antes.testando) && e.baixando == null && !e.testando);
+    if (virou) return preparar();
+    const c = raiz.querySelector('#db-motor-c'); if (c) { c.innerHTML = htmlMotor(); linksPob(c); }
+  };
+  window.montarBuilder = async el => {
+    raiz = document.createElement('section'); raiz.id = 'builder'; raiz.className = 'builder'; raiz.dataset.l = window.L;
+    el.innerHTML = ''; el.appendChild(raiz);
+    raiz.addEventListener('click', cliques); raiz.addEventListener('change', mudancas);
+    if (!dlgEl.isConnected) document.body.appendChild(dlgEl);
+    desenhar(); await preparar();
+  };
+})();

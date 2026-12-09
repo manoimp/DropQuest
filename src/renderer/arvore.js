@@ -18,7 +18,7 @@
 
   // o que a build pega no ato `ato` e o que é novo em relação ao ato anterior que a build tem
   function analisar(b, ato) {
-    const ordem = window.ATOS_BUILD.filter(k => (b.arvore || {})[k]);
+    const ordem = window.variantesDe(b).filter(k => (b.arvore || {})[k]);
     const lista = (b.arvore || {})[ato] || [], ant = ordem[ordem.indexOf(ato) - 1];
     const res = l => new Map(l.map(([id, ws]) => [A.ids[id], ws]).filter(([h]) => h != null && A.nos[h]));
     const pegos = res(lista), antes = ant ? res(b.arvore[ant]) : new Map();

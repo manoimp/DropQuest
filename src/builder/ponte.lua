@@ -1,0 +1,209 @@
+-- Drop Builder · ponte entre o DropQuest e o Path of Building PoE2 rodando sem janela.
+-- É o mesmo caminho do HeadlessWrapper.lua do PoB (carrega o programa inteiro sem desenhar nada), com três ajustes:
+-- o relógio de verdade (o do wrapper sempre devolve 0), as pastas das bibliotecas e funções que o DropQuest chama.
+-- Roda com a pasta de trabalho = <pob>/src. DQ_RUNTIME = <pob>/runtime (definido antes de carregar este arquivo).
+package.path = DQ_RUNTIME .. "/lua/?.lua;" .. DQ_RUNTIME .. "/lua/?/init.lua;" .. package.path
+package.cpath = DQ_RUNTIME .. "/?.dll;" .. package.cpath
+
+dofile("_SimpleGraphic.def.lua")
+local inicio = os.clock()
+function GetTime() return math.floor((os.clock() - inicio) * 1000) end
+function GetVirtualScreenSize() return 1920, 1080 end
+function GetScriptPath() return "." end
+function GetRuntimePath() return DQ_RUNTIME end
+function GetUserPath() return DQ_USUARIO or "." end
+function ConPrintf() end
+
+arg = { }   -- argumentos de linha de comando (o PoB lê; aqui não há nenhum)
+__callbackTable__ = { }
+function runCallback(name, ...)
+	if __callbackTable__[name] then
+		return __callbackTable__[name](...)
+	elseif __mainObject__ and __mainObject__[name] then
+		return __mainObject__[name](__mainObject__, ...)
+	end
+end
+local l_require = require
+function require(name)
+	if name == "lcurl.safe" then return end   -- o DropQuest não deixa o PoB acessar a internet
+	return l_require(name)
+end
+
+dofile("Launch.lua")
+__mainObject__.continuousIntegrationMode = false
+runCallback("OnInit")
+runCallback("OnFrame")
+if __mainObject__.promptMsg then error("PoB não abriu: " .. tostring(__mainObject__.promptMsg)) end
+build = __mainObject__.main.modes["BUILD"]
+
+-- as mesmas funções de ajuda do HeadlessWrapper.lua
+function newBuild()
+	if GlobalCache and GlobalCache.cachedData then wipeGlobalCache() end
+	__mainObject__.main:SetMode("BUILD", false, "DropQuest")
+	runCallback("OnFrame")
+	build = __mainObject__.main.modes["BUILD"]
+end
+function loadBuildFromXML(xmlText, name)
+	__mainObject__.main:SetMode("BUILD", false, name or "", xmlText)
+	runCallback("OnFrame")
+	build = __mainObject__.main.modes["BUILD"]
+end
+
+local json = require("dkjson")
+
+-- os números que a tela usa (todos os valores numéricos do resultado principal, mais o resumo de cada tipo)
+local function numeros(t)
+	local o = { }
+	for k, v in pairs(t or { }) do
+		if type(v) == "number" and v == v and v ~= math.huge and v ~= -math.huge then o[k] = v end
+	end
+	return o
+end
+
+-- o que está equipado em cada slot (nome, base e raridade)
+local function itensEquipados()
+	local o = { }
+	for nome, slot in pairs(build.itemsTab and build.itemsTab.slots or { }) do
+		local it = slot.selItemId and slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId]
+		if it then o[nome] = { nome = it.name, base = it.baseName, raridade = it.rarity } end
+	end
+	return o
+end
+
+-- grupos de gemas de uma lista de grupos do PoB: nome de cada gema, nível e se é suporte
+function gruposDe(lista, marcarPrincipal)
+	local grupos = { }
+	for i, g in ipairs(lista or { }) do
+		local gemas = { }
+		for _, gi in ipairs(g.gemList or { }) do
+			-- a gema vem em gi.gemData (nome e se é suporte); gi.grantedEffect pode faltar antes do cálculo
+			local ge = gi.grantedEffect or (gi.gemData and gi.gemData.grantedEffect)
+			local sup = (gi.gemData and gi.gemData.grantedEffect and gi.gemData.grantedEffect.support) or (ge and ge.support) or false
+			gemas[#gemas + 1] = { nome = (gi.gemData and gi.gemData.name) or (ge and ge.name) or gi.nameSpec, nivel = gi.level, qualidade = gi.quality, ativa = gi.enabled ~= false, suporte = sup and true or false }
+		end
+		-- fonte: o grupo vem de um item (habilidade da arma, como Bow Shot) e não de gemas colocadas pelo jogador
+		grupos[#grupos + 1] = { rotulo = g.label, ativo = g.enabled ~= false, principal = marcarPrincipal and (i == build.mainSocketGroup) or nil, fonte = g.source, gemas = gemas }
+	end
+	return grupos
+end
+
+local function resumo()
+	local out = build.calcsTab and build.calcsTab.mainOutput or { }
+	local env = build.calcsTab and build.calcsTab.mainEnv
+	local skill = env and env.player and env.player.mainSkill
+	local grupos = gruposDe(build.skillsTab and build.skillsTab.socketGroupList, true)
+	return {
+		pob = DQ_VERSAO,
+		classe = build.spec and build.spec.curClassName, ascendencia = build.spec and build.spec.curAscendClassName,
+		nivel = build.characterLevel,
+		habilidade = skill and skill.activeEffect and skill.activeEffect.grantedEffect and skill.activeEffect.grantedEffect.name or nil,
+		saida = numeros(out),
+		grupos = grupos,
+		itens = itensEquipados(),
+	}
+end
+
+-- calcula uma build do PoB (XML) e devolve o resumo em JSON
+function dq_calcular(xml)
+	newBuild()
+	loadBuildFromXML(xml, "DropQuest")
+	return json.encode(resumo())
+end
+-- build vazia (só a classe no nível 1): para conferir que o motor abriu
+function dq_vazia()
+	newBuild()
+	return json.encode(resumo())
+end
+-- a build atual exportada no formato do PoB (XML), para guardar e compartilhar
+function dq_xml()
+	return build:SaveDB("code")
+end
+
+-- equipa um item a partir do texto do jogo (Ctrl+C), como o "colar item" do PoB; slot = "Weapon 1", "Body Armour"...
+function dq_equipar(entrada)
+	local p = json.decode(entrada)
+	local item = new("Item"):Item(p.texto)
+	if not item.base then error("item não reconhecido pelo PoB") end
+	build.itemsTab:AddItem(item, true)
+	local s = build.itemsTab.slots[p.slot]
+	if not s then error("slot desconhecido: " .. tostring(p.slot)) end
+	s:SetSelItemId(item.id)
+	build.itemsTab:PopulateSlots()
+	build.buildFlag = true
+	runCallback("OnFrame")
+	return json.encode(resumo())
+end
+-- nível do personagem
+function dq_nivel(n)
+	build.characterLevel = tonumber(n) or 1
+	build.characterLevelAutoMode = false
+	if build.configTab then build.configTab:BuildModList() end
+	build.buildFlag = true
+	runCallback("OnFrame")
+	return json.encode(resumo())
+end
+-- classe (e ascendência, opcional): o nome em inglês, como no PoB ("Ranger", "Deadeye")
+function dq_classe(entrada)
+	local p = json.decode(entrada)
+	local spec = build.spec
+	for id, c in pairs(spec.tree.classes) do
+		if c.name == p.classe then
+			spec:SelectClass(id)
+			if p.ascendencia then for aid, a in pairs(c.classes or { }) do if a.name == p.ascendencia then spec:SelectAscendClass(aid) end end end
+			spec:AddUndoState()
+			build.buildFlag = true
+			runCallback("OnFrame")
+			return json.encode(resumo())
+		end
+	end
+	error("classe desconhecida: " .. tostring(p.classe))
+end
+-- qual grupo de gemas é a habilidade principal (o DPS mostrado é dela)
+function dq_principal(i)
+	build.mainSocketGroup = tonumber(i) or 1
+	build.buildFlag = true
+	runCallback("OnFrame")
+	return json.encode(resumo())
+end
+-- tira o item do slot
+function dq_tirar(slot)
+	local s = build.itemsTab.slots[slot]
+	if s then s:SetSelItemId(0) build.itemsTab:PopulateSlots() build.buildFlag = true runCallback("OnFrame") end
+	return json.encode(resumo())
+end
+-- as classes e ascendências da árvore (para a tela escolher)
+function dq_classes()
+	local o = { }
+	for _, c in pairs(build.spec.tree.classes) do
+		local asc = { }
+		for _, a in pairs(c.classes or { }) do if a.name and a.name ~= "None" then asc[#asc + 1] = a.name end end
+		table.sort(asc)
+		o[#o + 1] = { nome = c.name, ascendencias = asc }
+	end
+	table.sort(o, function(a, b) return a.nome < b.nome end)
+	return json.encode(o)
+end
+-- a build que está aberta agora (sem mudar nada): a tela pergunta ao voltar para o Drop Builder
+function dq_atual()
+	return json.encode(resumo())
+end
+
+-- tudo o que o HUD precisa: cada conjunto de árvore (passivas e o conjunto de arma de cada uma) e cada conjunto de gemas,
+-- com o título que o jogador deu no PoB ("Act 1", "Endgame"...). O DropQuest decide para qual ato/fase cada um vai.
+function dq_paraHud()
+	local arvores = { }
+	for _, spec in ipairs(build.treeTab and build.treeTab.specList or { }) do
+		local nos = { }
+		for id, node in pairs(spec.allocNodes or { }) do
+			if node.type ~= "ClassStart" and node.type ~= "AscendClassStart" then nos[#nos + 1] = { id, node.allocMode or 0 } end
+		end
+		arvores[#arvores + 1] = { titulo = spec.title or "", nos = nos }
+	end
+	local conjuntos = { }
+	local st = build.skillsTab
+	for _, sid in ipairs(st and st.skillSetOrderList or { }) do
+		local ss = st.skillSets[sid]
+		if ss then conjuntos[#conjuntos + 1] = { titulo = ss.title or "", grupos = gruposDe(ss.socketGroupList, false) } end
+	end
+	return json.encode({ classe = build.spec and build.spec.curClassName, ascendencia = build.spec and build.spec.curAscendClassName, nivel = build.characterLevel, arvores = arvores, conjuntos = conjuntos, pob = DQ_VERSAO })
+end

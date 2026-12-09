@@ -45,7 +45,7 @@ function acharLog() {
 // 2026/06/13 12:00:00 ... : Fulano (Mercenary) is now level 12
 const RE_HORA = /^(\d{4})\/(\d\d)\/(\d\d) (\d\d):(\d\d):(\d\d)/;
 const RE_CENA = /\[SCENE\] Set Source \[(.+?)\]\s*$/;
-const RE_GERA = /Generating level (\d+) area "([^"]+)"/;
+const RE_GERA = /Generating level (\d+) area "([^"]+)"(?: with seed (\d+))?/;   // seed: igual = a mesma instância (voltou pelo portal)
 const RE_NIVEL = /\] : (.+?) \(([^)]+)\) is now level (\d+)/;
 const RE_ENTROU = /\] : You have entered (.+?)\.\s*$/;
 
@@ -63,7 +63,7 @@ function lerLinha(l) {
     return { tipo: 'area', nome, hora: horaDaLinha(l) };
   }
   if ((m = RE_ENTROU.exec(l))) return { tipo: 'area', nome: m[1].trim(), hora: horaDaLinha(l) };
-  if ((m = RE_GERA.exec(l))) return { tipo: 'gerada', nivelArea: +m[1], id: m[2], hora: horaDaLinha(l) };
+  if ((m = RE_GERA.exec(l))) return { tipo: 'gerada', nivelArea: +m[1], id: m[2], seed: m[3] || null, hora: horaDaLinha(l) };
   if ((m = RE_NIVEL.exec(l))) return { tipo: 'nivel', personagem: m[1], classe: m[2], nivel: +m[3], hora: horaDaLinha(l) };
   return null;
 }

@@ -21,11 +21,23 @@ Regras: `src/renderer/craft-motor.js` (testado em `scripts/check.js`). Tela: `sr
 | Montar o item | Set modifiers / Practice item | "Montar à mão": clicar num modificador da lista põe no item; ✕ tira; 🔒 fratura |
 | Gasto | Total spent em Ex/Div (preços do mercado) | Contagem de cada currency usada (sem preço, por enquanto) |
 | Preço | Price check / Methods & cost | **Fora desta versão** (pedido do Imp) |
-| Importar item | Import item (texto do jogo) | **Ainda não** (próximo passo) |
+| Importar item | Import item (texto do jogo) | **Clonar item** (Ctrl+C no jogo) |
 | Guia | — | Botão 📖 Guia: 11 seções (começar, raridade, orbes, Maior/Perfeito, essências, presságios, Abismo, qualidade/soquetes, chances e alvos, montar à mão, busca) com busca própria |
 | Busca | Busca de currency e modificadores | Texto ou regex (PT e EN) na currency (todas as categorias), nos modificadores e no guia; regex com erro vira texto |
 | Regex para o jogo | — | Aba Alvos: "Copiar regex para o jogo" monta a busca da caixa do PoE2 (baú/vendedor) com o trecho exato do texto de cada alvo |
 | Projetos | Project (salvar crafts) | **Ainda não** |
+
+## Versão 2 (09/12/2026): inventário, calculadora e interação
+| Parte | Como funciona |
+|---|---|
+| Baú (currency) | Clique = escolhe e abre a **caixa de descrição** (o que faz, categoria com o ícone da mecânica, nível mínimo, se dá para usar agora, botão Usar) · **botão direito** = usa no item da bancada · **segurar e arrastar** até um item = usa nele (o alvo acende com a linha fina vermelha neon) |
+| Ícones das mecânicas | Originais do poe2db (minimapa): Abismo, Poço das Almas, Essência, Ritual (presságios), Breach (catalisadores), Delirium (emoções líquidas), nas categorias, abas e no item |
+| Item | Implícito no topo, depois os prefixos (P vermelho chapado) e os sufixos (S vazado); o profano escondido aparece em **verde** com o ícone do Poço das Almas |
+| Cálculo | `craft-calc.js` (mesmas fórmulas do Path of Building PoE2 `Item.lua`, conferidas no Solved Exile em 09/12/2026: a qualidade multiplica à parte e o arredondamento é para o mais próximo): dano físico/elemental/caos, ataques por segundo, crítico e DPS; armadura, evasão, escudo de energia, Ward, bloqueio e espírito; base ao lado, ▲ verde neon / ▼ vermelho e a mudança do último passo |
+| Abismo por facção | Aba Abismo: Ulaman, Amanamu e Kurgal (ícone do presságio de cada uma) com os profanos desta base em Prefixo e Sufixo; o que o nível do item ainda não alcança fica apagado |
+| Inventário | Vista Inventário: boneco com Swap I e II, slots com borda vermelha neon quando equipados e VAZIO/EMPTY quando não; em volta de cada item as currencies usadas em sequência e dentro a faixa de cores; inventário de 40 casas embaixo (arrastar, botão direito equipa/guarda, ✕ apaga); Shift compara com o equipado |
+| Conjunto | Vida, armadura, evasão, escudo de energia, Ward, mana, espírito, atributos e resistências (fogo, frio, raio, caos) com barra até o máximo (75% + máximo extra) |
+| Clonar item | Ctrl+C no jogo → botão Clonar item: base, raridade, nome, nível, qualidade, soquetes, corrompido e cada modificador pelo texto (o valor escolhe o tier); linhas sem modificador conhecido ficam como texto; único fica só para guardar e comparar |
 
 ## Regras de cada currency (como o motor aplica)
 

@@ -21,6 +21,7 @@
 - Ícones dos jogos (`assets/jogos/`): ícones oficiais de Path of Exile 2 (© Grinding Gear Games) e Diablo IV (© Blizzard Entertainment), obtidos da Steam e usados só para identificar o jogo no menu. Diablo e Diablo IV são marcas da Blizzard Entertainment; o DropQuest não é afiliado à Blizzard.
 
 - Ícones dos prêmios (`assets/premios/`): arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db.
+- Ícones das mecânicas (`assets/mecanicas/`: Abismo, Poço das Almas, Essência, Ritual, Breach, Delirium): arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db.
 - Bibliotecas nativas: uiohook-napi (MIT) para ouvir o ESC sem bloquear a tecla, e koffi (MIT) para saber qual programa está na frente.
 
 ## Fontes tipográficas
@@ -35,3 +36,5 @@
 ## Bibliotecas
 
 - Electron, electron-updater e electron-builder (MIT).
+
+- **Drop Builder:** os cálculos usam o Path of Building Community PoE2 (https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), © David Gowor e colaboradores, licença MIT. O app baixa o código dele do GitHub oficial na primeira vez que o Drop Builder é usado (e nas atualizações) e o roda sem alterações, junto com o LuaJIT (lua51.dll, MIT) e o lua-utf8 que vêm com ele.

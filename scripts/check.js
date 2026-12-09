@@ -170,7 +170,98 @@ cr.resetar(); assert.ok(!cr.inicio && !cr.parado && !cr.pausa);
   assert.ok(M.aplicar(it, 'vaal', { rng }).item.corrompido);
 }
 
+// Crafting: calculadora (regras do PoE2) e clonar item (texto do Ctrl+C do jogo)
+{
+  const DC = require('../data/craft.json');
+  const MC = require('../src/renderer/craft-motor.js').CraftMotor(DC);
+  const CC = require('../src/renderer/craft-calc.js').CraftCalc(DC, MC);
+  const XC = require('../src/renderer/craft-texto.js').CraftTexto(DC, MC);
+  const maca = DC.bases.findIndex(b => b.nome.en === 'Plated Mace');
+  const it = MC.novo(maca, 79); it.raridade = 'rare'; it.qualidade = 20;
+  it.mods = [{ id: 'LocalAddedPhysicalDamage4', v: [10, 18] }, { id: 'LocalIncreasedPhysicalDamagePercent5', v: [120] }, { id: 'LocalIncreasedAttackSpeed3', v: [12] }];
+  const c = CC.item(it);
+  // conferido com o Solved Exile (Live 0.5) e o Path of Building PoE2: qualidade multiplica à parte
+  assert.deepStrictEqual(c.arma.phys, [74, 148]);                 // (18+10)×2,2×1,2 e (38+18)×2,2×1,2
+  assert.strictEqual(c.arma.aps, 1.57);                           // 1,4 × 1,12
+  assert.strictEqual(c.arma.crit, 5);                             // sem crítico local aqui
+  assert.strictEqual(c.arma.dps, 174.3);                          // (74+148)/2 × 1,57 (Solved Exile: 174.3 DPS)
+  assert.strictEqual(c.armaBase.dps, 39.2);
+  assert.ok(c.arma.dps > c.armaBase.dps);
+  const veste = DC.bases.findIndex(b => b.nome.en === 'Pilgrim Vestments');
+  const v = MC.novo(veste, 80); v.qualidade = 20; v.raridade = 'magic'; v.mods = [{ id: 'LocalBaseArmourAndEnergyShield1', v: [10, 6] }];
+  assert.deepStrictEqual([CC.item(v).defesa.armour, CC.item(v).defesa.es], [42, 26]);   // (25+10)×1,2 e (16+6)×1,2
+  v.mods.push({ id: 'LocalArmourAndEnergyShieldAndStunThreshold1', v: [15, 12] });
+  assert.deepStrictEqual([CC.item(v).defesa.armour, CC.item(v).defesa.es], [48, 30]);   // ×1,15×1,2: Solved Exile deu 48 e 30
+  // conjunto: resistências somadas e limite 75
+  const anel = DC.bases.findIndex(b => b.nome.en === 'Gold Ring');
+  const a1 = MC.novo(anel, 80); a1.raridade = 'rare'; a1.mods = [{ id: 'FireResist1', v: [40] }, { id: 'IncreasedLife1', v: [15] }];
+  const t = CC.conjunto([a1, { ...a1 }]);
+  assert.strictEqual(t.res.fire, 80); assert.strictEqual(t.life, 30); assert.strictEqual(t.resMax.fire, 75);
+  // clonar: base, raridade, nível, qualidade, soquetes, fraturado e linha desconhecida
+  const txt = ['Item Class: One Hand Maces', 'Rarity: Rare', 'Doom Knuckle', 'Plated Mace', '--------', 'Quality: +20% (augmented)', 'Physical Damage: 67-134 (augmented)', '--------',
+    'Requires: Level 33, 54 Str', '--------', 'Sockets: S S ', '--------', 'Item Level: 79', '--------', 'Adds 10 to 18 Physical Damage', '120% increased Physical Damage',
+    '+1.25% to Critical Hit Chance', '+45 to maximum Life', '12% increased Attack Speed (fractured)', '--------', 'Corrupted'].join('\n');
+  const r = XC.ler(txt);
+  assert.ok(r.ok); assert.strictEqual(r.item.base, maca); assert.strictEqual(r.item.raridade, 'rare'); assert.strictEqual(r.item.ilvl, 79);
+  assert.strictEqual(r.item.qualidade, 20); assert.strictEqual(r.item.soquetes, 2); assert.ok(r.item.corrompido);
+  assert.deepStrictEqual(r.item.mods.map(m => m.id), ['LocalAddedPhysicalDamage4', 'LocalIncreasedPhysicalDamagePercent5', 'LocalCriticalStrikeChance1', 'LocalIncreasedAttackSpeed3']);
+  assert.deepStrictEqual(r.item.mods[2].v, [125]); assert.ok(r.item.mods[3].fraturado);
+  assert.deepStrictEqual(r.item.extras, ['+45 to maximum Life']);          // vida não sai em maça: fica como texto
+  assert.deepStrictEqual(CC.item(r.item).arma.phys, [74, 148]);           // o clone dá o mesmo dano do Solved Exile
+  assert.strictEqual(XC.ler('qualquer coisa').ok, false);
+}
+
+// Drop Builder → HUD: título do conjunto no PoB decide o ato ou a fase; árvore e gemas andam juntas pelo título
+{
+  const { converter, atoDoTitulo } = require('../src/builder/para-hud');
+  assert.strictEqual(atoDoTitulo('Act 2'), 'a2'); assert.strictEqual(atoDoTitulo('ato 6'), 'a6'); assert.strictEqual(atoDoTitulo('Interlude'), 'interludio');
+  assert.strictEqual(atoDoTitulo('Endgame'), null); assert.strictEqual(atoDoTitulo('Act 9'), null);
+  const arvore = { ids: { no_a: 10, no_b: 20, no_c: 30 } }, gemas = { SkillGemX: { n: 'Lightning Arrow', i: 'Art/2DArt/SkillIcons/X' }, SupportY: { n: 'Lightning Penetration', i: 'Art/2DItems/Gems/Y' } };
+  const g = (n, sup, fonte) => ({ fonte, ativo: true, gemas: [{ nome: n, suporte: false, ativa: true }, ...(sup ? [{ nome: sup, suporte: true, ativa: true }] : [])] });
+  // vários conjuntos: Act 1 e Endgame; o grupo de item (habilidade da arma) fica de fora
+  let r = converter({ classe: 'Ranger', arvores: [{ titulo: 'Act 1', nos: [[10, 0]] }, { titulo: 'Endgame', nos: [[10, 0], [20, 1], [99, 0]] }],
+    conjuntos: [{ titulo: 'Act 1', grupos: [g('Lightning Arrow', 'Lightning Penetration'), g('Bow Shot', null, 'Item')] }, { titulo: 'Endgame', grupos: [g('Lightning Arrow')] }] }, { nome: 'Teste Arco', arvore, gemas });
+  assert.deepStrictEqual(Object.keys(r.build.atos), ['a1']); assert.strictEqual(r.build.endgame[0].titulo, 'Endgame');
+  assert.deepStrictEqual(r.build.arvore.a1, [['no_a', 0]]); assert.deepStrictEqual(r.build.endgame[0].passivas, [['no_a', 0], ['no_b', 1]]);   // nó desconhecido sai
+  assert.strictEqual(r.build.atos.a1.length, 1); assert.strictEqual(r.build.atos.a1[0].id, 'SkillGemX'); assert.strictEqual(r.build.atos.a1[0].suportes[0].id, 'SupportY');
+  assert.strictEqual(r.build.id, 'dropbuilder-teste-arco'); assert.strictEqual(r.faseInicial, null);
+  // um conjunto só, sem título: vira uma fase única já escolhida
+  r = converter({ arvores: [{ titulo: '', nos: [[30, 0]] }], conjuntos: [{ titulo: '', grupos: [g('Lightning Arrow')] }] }, { nome: 'Só uma', arvore, gemas });
+  assert.strictEqual(r.build.endgame.length, 1); assert.strictEqual(r.faseInicial, 'eg0'); assert.deepStrictEqual(r.build.endgame[0].passivas, [['no_c', 0]]);
+}
+
+// Drop Atlas: começa no mapa gerado, pausa no esconderijo, fecha no próximo mapa; anterior até 5, depois médias 5/10/15/20
+{
+  const { MapDevice, ehMapa } = require('../src/map-device');
+  assert.ok(ehMapa('MapBluff') && !ehMapa('HideoutFelled') && !ehMapa('G1_1'));
+  const md = new MapDevice(), S = 1000, M = 60 * S;
+  let h = 0;
+  const roda = (min, esconde = 0) => { md.gerou('MapBluff', 70, h); md.entrou('Bluff', h); h += min * M; if (esconde) { md.entrou('Felled Hideout', h); h += esconde * M; md.entrou('Bluff', h); } };
+  assert.strictEqual(md.gerou('HideoutFelled', 1, 0), null); assert.strictEqual(md.atual, null);   // esconderijo não é mapa
+  roda(4, 10);                                     // 4 min no mapa + 10 no esconderijo (não conta)
+  h += 2 * M; roda(5);                             // fecha o 1º mapa: 6 min (4 + 2 depois de voltar)
+  let r = md.d.runs[0]; assert.strictEqual(r.tempo, 6 * M); assert.strictEqual(r.cor, 'verde'); assert.strictEqual(r.refTipo, 'primeiro');
+  roda(3); r = md.d.runs[1]; assert.strictEqual(r.tempo, 5 * M); assert.strictEqual(r.cor, 'verde'); assert.strictEqual(r.ref, 6 * M);   // abaixo do anterior
+  roda(4); r = md.d.runs[2]; assert.strictEqual(r.cor, 'verde');           // 3 < 5
+  roda(4); r = md.d.runs[3]; assert.strictEqual(r.cor, 'vermelho');        // 4 > 3
+  roda(10); r = md.d.runs[4]; assert.strictEqual(r.tempo, 4 * M); assert.strictEqual(r.cor, 'verde');   // 5º: 4 = anterior (4)
+  assert.strictEqual(md.referencia(5).tipo, 'media'); assert.strictEqual(md.referencia(5).valor, Math.round((6 + 5 + 3 + 4 + 4) * M / 5));
+  roda(4); r = md.d.runs[5]; assert.strictEqual(r.tempo, 10 * M); assert.strictEqual(r.refN, 5); assert.strictEqual(r.cor, 'vermelho');   // 10 > média 4,4
+  roda(5); r = md.d.runs[6]; assert.strictEqual(r.cor, 'verde');           // 4 < 4,4
+  for (let i = 0; i < 30; i++) roda(5);
+  assert.strictEqual(md.referencia(md.sessao().length).n, 20);              // para em 20
+  md.gerou('MapBluff', 70, h); md.entrou('Bluff', h); h += 5 * S; md.gerou('MapAzmerian', 70, h);   // 5 s: não conta
+  assert.strictEqual(md.d.runs.length, 38);   // o último de 5 min fecha; o de 5 s não entra
+  // voltar ao mesmo mapa (mesmo seed) continua o mesmo mapa; seed diferente = mapa novo
+  const n0 = md.d.runs.length;
+  md.gerou('MapCaldera', 80, h, '3390186699'); md.entrou('Caldera', h); h += 3 * M; md.entrou('Felled Hideout', h); h += M;
+  md.gerou('MapCaldera', 80, h, '3390186699'); md.entrou('Caldera', h); h += 2 * M;
+  assert.strictEqual(md.d.runs.length, n0); assert.strictEqual(md.tempoAtual(h), 5 * M);   // um mapa só, 3 + 2 min
+  md.gerou('MapCaldera', 80, h, '999'); assert.strictEqual(md.d.runs.length, n0 + 1); assert.strictEqual(md.d.runs[n0].tempo, 5 * M);
+  md.novaSessao(h); assert.strictEqual(md.sessao().length, 0); assert.strictEqual(md.referencia(0).tipo, 'primeiro');
+}
+
 // builds: todas abrem
 for (const f of fs.readdirSync(path.join(__dirname, '..', 'data', 'builds'))) JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'builds', f), 'utf8'));
 
-console.log('ok: leitor do log, cronômetro do mapa, crafting, campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos) e builds');
+console.log('ok: leitor do log, cronômetro do mapa, Drop Atlas, crafting (regras, cálculo e clonar), Drop Builder → HUD, campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos) e builds');

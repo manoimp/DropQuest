@@ -3,7 +3,17 @@ window.CRAFT_GUIA = {
   pt: [
     ['Começar', `<ol><li>Escolha o <b>tipo de item</b>, a <b>base</b> e o <b>nível do item</b> (o nível limita quais modificadores podem sair).</li>
       <li>Clique em <b>Novo item</b>: ele começa <b>Normal</b>, sem modificadores.</li>
-      <li>Clique numa currency à esquerda para usar no item. Nada é gasto de verdade: é só um simulador.</li></ol>`],
+      <li>No baú à esquerda: <b>clique</b> numa currency para ver o que ela faz; <b>botão direito</b> usa no item; ou <b>segure e arraste</b> até o item (ele acende com a borda vermelha). Nada é gasto de verdade: é só um simulador.</li></ol>`],
+    ['Inventário e equipamento', `<ul><li>A vista <b>Inventário</b> mostra o boneco (com <b>Swap I</b> e <b>Swap II</b> das armas) e o inventário embaixo.</li>
+      <li>Arraste os itens entre o inventário e os slots; <b>botão direito</b> equipa ou guarda; o <b>✕</b> vermelho no canto apaga.</li>
+      <li>Slot equipado: borda vermelha neon. Slot sem item: apagado, escrito <b>VAZIO</b>.</li>
+      <li>Em volta de cada item aparecem as currencies usadas nele, na ordem; dentro, uma faixa com a cor de cada uma.</li>
+      <li>Segure <b>Shift</b> em cima de um item do inventário para comparar com o equipado: ▲ verde = melhora, ▼ vermelho = piora.</li>
+      <li><b>Clonar item</b>: no jogo, passe o mouse no item e aperte <b>Ctrl+C</b>; depois clique em Clonar item no app.</li></ul>`],
+    ['Cálculo do item', `<ul><li>Arma: dano físico = (base + adicionado) × (1 + % aumentado) × (1 + qualidade) — a qualidade multiplica à parte; elemental soma o adicionado; ataques por segundo e crítico vêm da base com os modificadores locais. <b>DPS</b> = média do dano × ataques por segundo.</li>
+      <li>Armadura, evasão, escudo de energia e Ward: (base + fixo) × (1 + % aumentado) × (1 + qualidade). As mesmas contas do Path of Building e do Solved Exile.</li>
+      <li>Cada número mostra a <b>base</b> ao lado e a seta (▲ subiu, ▼ caiu); a última coluna é a mudança do último passo.</li>
+      <li>No Inventário, o conjunto equipado soma vida, defesas, Ward, atributos e as resistências (até o máximo de 75%).</li></ul>`],
     ['Raridade e espaço', `<ul><li><b>Normal</b>: sem modificadores.</li><li><b>Mágico</b>: até 1 prefixo (P) e 1 sufixo (S).</li>
       <li><b>Raro</b>: até 3 prefixos e 3 sufixos (joias: 2 e 2).</li><li>Dois modificadores da mesma família nunca ficam juntos.</li>
       <li>O <b>T1</b> é o melhor tier daquele tipo; quanto maior o número, mais fraco.</li></ul>`],
@@ -41,7 +51,17 @@ window.CRAFT_GUIA = {
   ],
   en: [
     ['Getting started', `<ol><li>Pick the <b>item type</b>, the <b>base</b> and the <b>item level</b> (the level limits which modifiers can roll).</li>
-      <li>Click <b>New item</b>: it starts <b>Normal</b>, with no modifiers.</li><li>Click a currency on the left to use it on the item. Nothing is really spent: it is a simulator.</li></ol>`],
+      <li>Click <b>New item</b>: it starts <b>Normal</b>, with no modifiers.</li><li>In the stash on the left: <b>click</b> a currency to see what it does; <b>right click</b> uses it on the item; or <b>hold and drag</b> it onto the item (it lights up with a red border). Nothing is really spent: it is a simulator.</li></ol>`],
+    ['Inventory and equipment', `<ul><li>The <b>Inventory</b> view shows the paper doll (with weapon <b>Swap I</b> and <b>Swap II</b>) and the inventory below.</li>
+      <li>Drag items between the inventory and the slots; <b>right click</b> equips or stores; the red <b>✕</b> in the corner deletes.</li>
+      <li>Equipped slot: neon red border. Slot without an item: dimmed, reading <b>EMPTY</b>.</li>
+      <li>Around each item are the currencies used on it, in order; inside, a strip with the colour of each one.</li>
+      <li>Hold <b>Shift</b> over an inventory item to compare with the equipped one: green ▲ = better, red ▼ = worse.</li>
+      <li><b>Clone item</b>: in game, hover the item and press <b>Ctrl+C</b>; then click Clone item in the app.</li></ul>`],
+    ['Item calculation', `<ul><li>Weapon: physical damage = (base + added) × (1 + % increased) × (1 + quality) — quality multiplies separately; elemental adds the added damage; attacks per second and crit come from the base with the local modifiers. <b>DPS</b> = average damage × attacks per second.</li>
+      <li>Armour, evasion, energy shield and Ward: (base + flat) × (1 + % increased) × (1 + quality). The same math as Path of Building and Solved Exile.</li>
+      <li>Each number shows the <b>base</b> next to it and the arrow (▲ up, ▼ down); the last column is the change from the last step.</li>
+      <li>In the Inventory, the equipped set adds life, defences, Ward, attributes and resistances (up to the 75% cap).</li></ul>`],
     ['Rarity and room', `<ul><li><b>Normal</b>: no modifiers.</li><li><b>Magic</b>: up to 1 prefix (P) and 1 suffix (S).</li><li><b>Rare</b>: up to 3 prefixes and 3 suffixes (jewels: 2 and 2).</li>
       <li>Two modifiers of the same family never sit together.</li><li><b>T1</b> is the best tier of that type; the higher the number, the weaker.</li></ul>`],
     ['Main orbs', `<ul><li><b>Transmutation</b>: normal → magic with 1 modifier.</li><li><b>Augmentation</b>: +1 modifier on a magic item with room.</li>

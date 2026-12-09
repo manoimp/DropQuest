@@ -8,35 +8,40 @@
     pt: { tit: 'Árvore da build', semBuild: 'Escolha no app uma build importada (Builds do canal → Usar no HUD).', semArvore: 'Importe a build de novo para ter a árvore.',
       ajustar: 'Ajustar', pronto: 'Pronto', seguir: 'Seguir arrasto', fechar: 'Fechar (Ctrl+F9)',
       dicaAjuste: 'Arraste para casar com a árvore do jogo e use a rodinha do mouse para o tamanho. Os pontinhos apagados são a árvore inteira: encaixe-os nos nós do jogo.',
-      dicaSeguir: 'Seguir arrasto: quando você arrasta a árvore no jogo, o desenho anda junto. O zoom do jogo não dá para acompanhar: depois de dar zoom no jogo, use Ajustar.' },
+      dicaSeguir: 'Seguir arrasto: quando você arrasta a árvore no jogo, o desenho anda junto. O zoom do jogo não dá para acompanhar: depois de dar zoom no jogo, use Ajustar.',
+      dicaControle: 'Aberta pelo controle: ajuste uma vez e ela abre sempre nesse lugar e nesse tamanho.' },
     en: { tit: 'Build tree', semBuild: 'Pick an imported build in the app (Channel builds → Use on HUD).', semArvore: 'Import the build again to get the tree.',
       ajustar: 'Adjust', pronto: 'Done', seguir: 'Follow drag', fechar: 'Close (Ctrl+F9)',
       dicaAjuste: 'Drag to match the game tree and use the mouse wheel for size. The faint dots are the whole tree: fit them on the game nodes.',
-      dicaSeguir: 'Follow drag: when you drag the tree in game, the drawing moves along. Game zoom cannot be followed: after zooming in game, use Adjust.' }
+      dicaSeguir: 'Follow drag: when you drag the tree in game, the drawing moves along. Game zoom cannot be followed: after zooming in game, use Adjust.',
+      dicaControle: 'Opened with the controller: adjust it once and it always opens at this place and size.' }
   };
   const tx = k => (TX[window.L] || TX.pt)[k];
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), barra = document.getElementById('barra'), dica = document.getElementById('dica');
-  let E = null, D = null, A = null, cam = null, ajustando = false, W = 0, H = 0, chaveBarra = '';
+  let E = null, D = null, A = null, cam = null, ajustando = false, W = 0, H = 0, chaveBarra = '', porControle = false, abreAnt = 0;
   const telaId = () => `${screen.width}x${screen.height}`;
 
   function build() { if (!E || !D) return null; const b = D.builds.find(x => x.id === E.cfg.buildAtiva); return b && b.formato === 'atos' ? b : null; }
   function atoVer(b) { const k = (E.cfg.arvoreJogo || {}).ato; return k && (b.arvore || {})[k] ? k : window.atoBuildAtual(E, b); }
   function analisar(b, ato) {
-    const ordem = window.ATOS_BUILD.filter(k => (b.arvore || {})[k]), ant = ordem[ordem.indexOf(ato) - 1];
+    const ordem = window.variantesDe(b).filter(k => (b.arvore || {})[k]), ant = /^eg/.test(ato) ? null : ordem[ordem.indexOf(ato) - 1];
     const res = l => new Set((l || []).map(([id]) => A.ids[id]).filter(h => h != null && A.nos[h] && !A.nos[h][6]));
     const pegos = res(b.arvore[ato]), antes = res(ant && b.arvore[ant]);
     return { pegos, novos: new Set([...pegos].filter(h => !antes.has(h))) };
   }
   // alinhamento: tela = árvore * s + (ox, oy). Sem nada guardado, começa no início da classe no meio da tela.
+  // Pelo controle a árvore do jogo abre sempre no mesmo zoom e no mesmo lugar: a posição ajustada com o controle
+  // fica guardada à parte ("ctrl:") e volta toda vez que o botão abre a árvore. Mouse e teclado ficam livres.
+  const chaveCal = () => (porControle ? 'ctrl:' : '') + telaId();
   function camInicial(b) {
-    const cal = ((E.cfg.arvoreJogo || {}).cal || {})[telaId()];
+    const cal = ((E.cfg.arvoreJogo || {}).cal || {})[chaveCal()];
     if (cal) return { ...cal };
     const { pegos } = analisar(b, atoVer(b)), hs = [...pegos]; let cx = 0, cy = 0;
     if (hs.length) { cx = hs.reduce((s, h) => s + A.nos[h][0], 0) / hs.length; cy = hs.reduce((s, h) => s + A.nos[h][1], 0) / hs.length; }
     const s = 0.11; return { s, ox: W / 2 - cx * s, oy: H / 2 - cy * s };
   }
   let tSalvar = null;
-  const salvar = () => { clearTimeout(tSalvar); tSalvar = setTimeout(() => window.imp.arvoreJogo('cal', { tela: telaId(), s: cam.s, ox: cam.ox, oy: cam.oy }), 400); };
+  const salvar = () => { clearTimeout(tSalvar); tSalvar = setTimeout(() => window.imp.arvoreJogo('cal', { tela: chaveCal(), s: cam.s, ox: cam.ox, oy: cam.oy }), 400); };
   const T = (x, y) => [x * cam.s + cam.ox, y * cam.s + cam.oy];
 
   function desenhar() {
@@ -91,11 +96,11 @@
 
   function montarBarra() {
     const b = build(), cfgA = E.cfg.arvoreJogo || {};
-    const k = JSON.stringify([window.L, b && b.id, b && atoVer(b), ajustando, cfgA.seguir]);
+    const k = JSON.stringify([window.L, b && b.id, b && atoVer(b), ajustando, cfgA.seguir, porControle]);
     if (k === chaveBarra) return; chaveBarra = k;
-    const ordem = b ? window.ATOS_BUILD.filter(x => (b.arvore || {})[x]) : [];
+    const ordem = b ? window.variantesDe(b).filter(x => (b.arvore || {})[x]) : [];
     barra.innerHTML = `<b>◆ ${tx('tit')}</b>` + (!b ? `<span>${tx('semBuild')}</span>` : !ordem.length ? `<span>${tx('semArvore')}</span>` :
-      `<span>${esc(b.nome)}</span><span class="sep"></span><button data-a="ant">◀</button><span class="ato">${esc(window.rotAtoBuild(atoVer(b)))}</span><button data-a="prox">▶</button>
+      `<span>${esc(b.nome)}</span><span class="sep"></span><button data-a="ant">◀</button><span class="ato">${esc(window.rotAtoBuild(atoVer(b), b))}</span>${porControle ? `<span class="ctl" title="${esc(tx('dicaControle'))}">🎮</span>` : ''}<button data-a="prox">▶</button>
        <span class="sep"></span><button data-a="ajustar" class="${ajustando ? 'on' : ''}">${ajustando ? tx('pronto') : tx('ajustar')}</button>
        <button data-a="seguir" class="${cfgA.seguir !== false ? 'on' : ''}" title="${esc(tx('dicaSeguir'))}">${tx('seguir')}</button>`) +
       `<button data-a="fechar" title="${tx('fechar')}">✕</button>`;
@@ -111,7 +116,7 @@
     if (a === 'ajustar') { ajustando = !ajustando; window.imp.arvoreJogo('ajustar', ajustando); if (!ajustando) salvar(); montarBarra(); desenhar(); return; }
     if (a === 'seguir') return window.imp.arvoreJogo('seguir');
     if ((a === 'ant' || a === 'prox') && b) {
-      const ordem = window.ATOS_BUILD.filter(x => (b.arvore || {})[x]), i = ordem.indexOf(atoVer(b));
+      const ordem = window.variantesDe(b).filter(x => (b.arvore || {})[x]), i = ordem.indexOf(atoVer(b));
       const novo = ordem[Math.max(0, Math.min(ordem.length - 1, i + (a === 'prox' ? 1 : -1)))];
       window.imp.arvoreJogo('ato', novo);
     }
@@ -139,6 +144,8 @@
     E = { ...e, ...D };
     if (!A) A = await window.imp.arvore();
     const b = build();
+    // abriu de novo: recentraliza (pelo controle, na posição guardada do controle)
+    const ab = e.vivo.arvoreAbre; if (ab && ab.hora !== abreAnt) { abreAnt = ab.hora; porControle = ab.por === 'controle'; cam = null; }
     if (!cam && b && A && W) cam = camInicial(b);
     montarBarra(); desenhar();
   }
