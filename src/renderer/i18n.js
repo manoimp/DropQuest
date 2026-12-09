@@ -14,7 +14,8 @@ const TEXTOS = {
     seloBeta: 'ACESSO ANTECIPADO · BETA', seloBetaDica: 'Acesso antecipado: o DropQuest está em teste e ainda pode ter erros. Avise o Mano Imp se achar algum.',
     navCampanha: 'Campanha', navBuilds: 'Builds do canal', navCraft: 'Crafting', navAjustes: 'Ajustes', navMapas: 'Drop Atlas',
     mdSub: 'Tempo de cada mapa do Atlas, contado sozinho pelo log: começa quando o mapa abre e termina quando o próximo começa. No esconderijo o tempo para.',
-    mdAgora: 'Mapa agora', mdPausado: 'esconderijo · pausado', mdEspera: 'Abra um mapa no Map Device do jogo: o tempo começa sozinho.', mdNivel: n => `Nível ${n}`, mdNumero: n => `${n}º mapa da sessão`,
+    tradTit: 'Tradução dos itens', tradSub: 'Nomes das bases e linhas dos modificadores no Drop Builder e no Crafting. Atualize quando sair uma liga ou patch novo.', tradPt: 'Atualizar Tradução PT-BR', tradEn: 'Atualizar Tradução EN-US', tradDica: 'A tradução que veio com o app já está em uso.', tradBaixando: (a, b) => `Atualizando... ${a} de ${b} tipos de item`, tradPronta: (b, l) => `Tradução atualizada: ${b} bases e ${l} linhas de modificador.`, tradErro: e => `Não deu para atualizar agora: ${e}`,
+    mapClique: 'Marcar gema clicando na bolinha (no HUD)', mapCliqueDica: 'Além do teclado e do controle, clique na bolinha ao lado da gema no HUD para marcar que pegou. Desligado, o clique na bolinha passa para o jogo.', mapTit: 'Mapeamento por jogo', mapDica: 'Cada jogo tem os próprios atalhos do teclado e botões do controle. Escolha o jogo para configurar logo abaixo (Controle e Atalhos).', mapJogo: 'Jogo que você está configurando', mapJogoDica: 'Os atalhos e o controle abaixo passam a ser os deste jogo.', mapAberto: 'aberto', mapModo: 'Trocar de mapeamento', mapAuto: 'Automático', mapManual: 'Manual', mapAutoDica: 'Quando o app reconhece o executável do jogo aberto, ele já puxa o mapeamento daquele jogo.', mapManualDica: 'Fica sempre o mapeamento do jogo escolhido acima, para você configurar do seu jeito.', mapEmUso: j => `Em uso agora: ${j}`, mdHudPos: 'HUD no jogo:', mdHudMais: 'Mais ajustes do HUD', mdSemMapasSessao: 'Ainda não tem mapas nesta sessão: abra um mapa no Map Device do jogo e o Drop Atlas começa a contar sozinho.', mdSessaoNova: 'Nova sessão começada: a contagem e as médias recomeçam do zero. O histórico dos mapas anteriores continua guardado.', mdSemHistorico: 'Não tem nada para apagar: ainda não foi feito nenhum mapa.', mdApagado: 'Histórico do Drop Atlas apagado.', mdAgora: 'Mapa agora', mdPausado: 'esconderijo · pausado', mdEspera: 'Abra um mapa no Map Device do jogo: o tempo começa sozinho.', mdNivel: n => `Nível ${n}`, mdNumero: n => `${n}º mapa da sessão`,
     mdPrimeiro: 'Primeiro mapa: ele vira a referência', mdRefAnterior: v => `Comparando com o mapa anterior · ${v}`, mdRefMedia: (n, v) => `Comparando com a média de ${n} mapas · ${v}`,
     mdMedias: 'Médias da sessão', mdMediaDe: n => `Média de ${n}`, mdEmUso: 'referência agora', mdFeita: 'feita', mdFaltam: n => `faltam ${n} mapa${n === 1 ? '' : 's'}`,
     mdSessao: n => `Mapas da sessão · ${n}`, mdNovaSessao: 'Nova sessão', mdApagar: 'Apagar histórico', mdApagarConf: 'Apagar todo o histórico do Drop Atlas?', mdMapa: 'Mapa', mdNivelCurto: 'Nível', mdTempo: 'Tempo', mdComparado: 'Comparado com', mdAnterior: 'anterior', mdPrimeiroCurto: 'primeiro',
@@ -37,6 +38,7 @@ const TEXTOS = {
     areaAgora: 'Área agora', personagem: 'Personagem', tempoAto: 'Tempo do ato', corrida: 'Corrida',
     passoDe: (a, b) => `passo ${a} de ${b}`, chefe: 'Chefe', premio: 'Prêmio', depois: 'Depois',
     voltar: 'Voltar', avancar: 'Avançar passo', dicaPasso: 'Clique num passo da lista para marcar onde você está.',
+    buildsComo: 'Como importar aqui: o recomendado é o arquivo de build do Mobalytics (no site, Download Build File, .zip ou .build), que traz as gemas de cada ato e a árvore de passivas. O código do Path of Building (PoB) é para o Drop Builder, que roda o motor do PoB; de lá, o botão Usar no HUD também traz a build para cá.',
     buildsSub: k => `As gemas da build aparecem no HUD conforme o nível do personagem (<kbd>${k}</kbd> troca entre as duas telas do HUD que você escolheu em Ajustes).`,
     semBuild: 'Nenhuma build ainda.', exemplo: 'exemplo', noHud: 'NO HUD', estaNoHud: 'Está no HUD', usarNoHud: 'Usar no HUD',
     verVideo: 'Ver o vídeo', pastaBuilds: 'Abrir pasta de builds', faixa: (a, b) => `Nível ${a}–${b}`, passivas: 'Passivas',
@@ -45,7 +47,7 @@ const TEXTOS = {
     hudTitulo: 'HUD por cima do jogo', mostrarHud: 'Mostrar HUD', mostrarHudDica: 'Use o jogo em janela ou tela cheia sem bordas.',
     travar: 'Travar HUD', travarDica: 'Travado, o mouse passa através dele. Destravado, dá para arrastar.',
     hudPar: 'Telas do HUD', hudParDica: a => `O HUD alterna só entre as duas telas do par (${a} ou o botão Trocar tela do controle). O cronômetro fica fixo em cima das duas.`,
-    par_iniciante: 'Iniciante', par_iniciante_telas: 'Campanha + Build · em cima: ⏱ Tempo deste mapa', par_correr: 'Correr nos mapas', par_correr_telas: 'Build + Corrida · em cima: 🏁 Corrida da campanha', opacidade: 'Opacidade do fundo',
+    par_atlas: 'Drop Atlas (mapas)', par_atlas_telas: 'Drop Atlas + Build · o mapa de agora, os últimos mapas e as médias', autoAtlas: 'HUD do Drop Atlas ao entrar no Atlas', autoAtlasDica: 'Quando você entra num mapa do Atlas, o HUD troca sozinho para o Drop Atlas (tempo do mapa, últimos mapas e médias).', par_iniciante: 'Iniciante', par_iniciante_telas: 'Campanha + Build · em cima: ⏱ Tempo deste mapa', par_correr: 'Correr nos mapas', par_correr_telas: 'Build + Corrida · em cima: 🏁 Corrida da campanha', opacidade: 'Opacidade do fundo',
     atalhos: 'Atalhos', aHud: 'Mostrar ou esconder o HUD', aPainel: 'Abrir ou esconder este painel', aAvancar: 'Avançar um passo',
     aVoltar: 'Voltar um passo', aModo: 'HUD: trocar de tela (entre as duas do par)',
     zerarTit: 'Corrida', zerarRot: 'Começar do zero', zerarDica: 'Volta ao Ato 1 e zera os tempos.', zerar: 'Zerar corrida',
@@ -57,7 +59,8 @@ const TEXTOS = {
     seloBeta: 'EARLY ACCESS · BETA', seloBetaDica: 'Early access: DropQuest is being tested and may still have bugs. Let Mano Imp know if you find one.',
     navCampanha: 'Campaign', navBuilds: 'Channel builds', navCraft: 'Crafting', navAjustes: 'Settings', navMapas: 'Drop Atlas',
     mdSub: 'Time of each Atlas map, counted from the log: starts when the map opens and ends when the next one starts. The clock stops in the hideout.',
-    mdAgora: 'Current map', mdPausado: 'hideout · paused', mdEspera: 'Open a map in the game’s Map Device: the clock starts by itself.', mdNivel: n => `Level ${n}`, mdNumero: n => `map #${n} of the session`,
+    tradTit: 'Item translation', tradSub: 'Base names and modifier lines in Drop Builder and Crafting. Update after a new league or patch.', tradPt: 'Update PT-BR translation', tradEn: 'Update EN-US translation', tradDica: 'The translation shipped with the app is in use.', tradBaixando: (a, b) => `Updating... ${a} of ${b} item types`, tradPronta: (b, l) => `Translation updated: ${b} bases and ${l} modifier lines.`, tradErro: e => `Could not update right now: ${e}`,
+    mapClique: 'Check a gem by clicking its circle (on the HUD)', mapCliqueDica: 'Besides keyboard and controller, click the circle next to a gem on the HUD to check it. Off, a click on the circle goes to the game.', mapTit: 'Mapping per game', mapDica: 'Each game has its own keyboard shortcuts and controller buttons. Pick the game to set up right below (Controller and Shortcuts).', mapJogo: 'Game you are setting up', mapJogoDica: 'The shortcuts and controller below become this game’s.', mapAberto: 'open', mapModo: 'Switching mapping', mapAuto: 'Automatic', mapManual: 'Manual', mapAutoDica: 'When the app recognises the open game’s executable, it loads that game’s mapping.', mapManualDica: 'The mapping of the game picked above is always used, so you can set it your way.', mapEmUso: j => `In use now: ${j}`, mdHudPos: 'In-game HUD:', mdHudMais: 'More HUD settings', mdSemMapasSessao: 'No maps in this session yet: open a map in the game’s Map Device and Drop Atlas starts counting by itself.', mdSessaoNova: 'New session started: the count and the averages start from zero. Earlier maps stay saved in the history.', mdSemHistorico: 'Nothing to clear: no map has been run yet.', mdApagado: 'Drop Atlas history cleared.', mdAgora: 'Current map', mdPausado: 'hideout · paused', mdEspera: 'Open a map in the game’s Map Device: the clock starts by itself.', mdNivel: n => `Level ${n}`, mdNumero: n => `map #${n} of the session`,
     mdPrimeiro: 'First map: it becomes the reference', mdRefAnterior: v => `Compared with the previous map · ${v}`, mdRefMedia: (n, v) => `Compared with the ${n}-map average · ${v}`,
     mdMedias: 'Session averages', mdMediaDe: n => `${n}-map average`, mdEmUso: 'current reference', mdFeita: 'done', mdFaltam: n => `${n} map${n === 1 ? '' : 's'} to go`,
     mdSessao: n => `Session maps · ${n}`, mdNovaSessao: 'New session', mdApagar: 'Clear history', mdApagarConf: 'Clear the whole Drop Atlas history?', mdMapa: 'Map', mdNivelCurto: 'Level', mdTempo: 'Time', mdComparado: 'Compared with', mdAnterior: 'previous', mdPrimeiroCurto: 'first',
@@ -80,6 +83,7 @@ const TEXTOS = {
     areaAgora: 'Current area', personagem: 'Character', tempoAto: 'Act time', corrida: 'Run',
     passoDe: (a, b) => `step ${a} of ${b}`, chefe: 'Boss', premio: 'Reward', depois: 'Next',
     voltar: 'Back', avancar: 'Next step', dicaPasso: 'Click a step in the list to mark where you are.',
+    buildsComo: 'How to import here: the recommended way is the Mobalytics build file (on the site, Download Build File, .zip or .build), which brings each act’s gems and the passive tree. A Path of Building (PoB) code goes to Drop Builder, which runs the PoB engine; from there, Use on HUD also brings the build here.',
     buildsSub: k => `The build's gems show on the HUD for your character level (<kbd>${k}</kbd> switches between the two HUD screens you picked in Settings).`,
     semBuild: 'No builds yet.', exemplo: 'example', noHud: 'ON HUD', estaNoHud: 'On the HUD', usarNoHud: 'Use on HUD',
     verVideo: 'Watch the video', pastaBuilds: 'Open builds folder', faixa: (a, b) => `Level ${a}–${b}`, passivas: 'Passives',
@@ -88,7 +92,7 @@ const TEXTOS = {
     hudTitulo: 'HUD over the game', mostrarHud: 'Show HUD', mostrarHudDica: 'Play in windowed or borderless fullscreen.',
     travar: 'Lock HUD', travarDica: 'Locked, the mouse goes through it. Unlocked, you can drag it.',
     hudPar: 'HUD screens', hudParDica: a => `The HUD switches only between the two screens of the pair (${a} or the controller Switch screen button). The timer stays fixed on top of both.`,
-    par_iniciante: 'Beginner', par_iniciante_telas: 'Campaign + Build · on top: ⏱ This map time', par_correr: 'Map running', par_correr_telas: 'Build + Run · on top: 🏁 Campaign run', opacidade: 'Background opacity',
+    par_atlas: 'Drop Atlas (maps)', par_atlas_telas: 'Drop Atlas + Build · current map, last maps and averages', autoAtlas: 'Drop Atlas HUD when entering the Atlas', autoAtlasDica: 'When you enter an Atlas map, the HUD switches by itself to Drop Atlas (map time, last maps and averages).', par_iniciante: 'Beginner', par_iniciante_telas: 'Campaign + Build · on top: ⏱ This map time', par_correr: 'Map running', par_correr_telas: 'Build + Run · on top: 🏁 Campaign run', opacidade: 'Background opacity',
     atalhos: 'Shortcuts', aHud: 'Show or hide the HUD', aPainel: 'Open or hide this panel', aAvancar: 'Next step',
     aVoltar: 'Previous step', aModo: 'HUD: switch screen (between the pair)',
     zerarTit: 'Run', zerarRot: 'Start over', zerarDica: 'Goes back to Act 1 and resets the timers.', zerar: 'Reset run',
@@ -172,6 +176,16 @@ window.atoBuildAtual = (E, b) => { const f = ((E.cfg || {}).buildFase || {})[b.i
 // PT-BR: nome em português com o inglês entre parênteses ("Setas de Gelo Perpétuo (Permafrost Bolts)").
 // EN: tudo em inglês, sem parênteses. Sem tradução, fica só o nome em inglês.
 window.duplo = (en, pt, esc) => { const e = esc || (s => s); if (!pt || pt === en || window.L === 'en') return e(en); return `${e(pt)} <span class="nome2">(${e(en)})</span>`; };
+// itens em PT-BR: cada linha de modificador (do PoB, do jogo) e o nome da base; em inglês, como veio
+window.ITENS_PT = { bases: {}, moldes: {} };
+window.carregarItensPt = () => window.imp && window.imp.itensPt && window.imp.itensPt().then(d => { if (d) window.ITENS_PT = d; }).catch(() => {});
+window.carregarItensPt();
+window.trLinha = t => {
+  if (window.L === 'en' || !window.ItensPt) return t;
+  const m = /^Bonded:s*(.*)$/.exec(t);   // modificador vinculado (runas/ídolos): "Bonded: ..." → "Vinculado: ..."
+  return m ? 'Vinculado: ' + window.ItensPt.traduzir(m[1], window.ITENS_PT.moldes) : window.ItensPt.traduzir(t, window.ITENS_PT.moldes);
+};
+window.trBase = en => window.L === 'en' ? en : (window.ITENS_PT.bases || {})[en] || '';
 window.duploTxt = (en, pt) => !pt || pt === en || window.L === 'en' ? en : `${pt} (${en})`;
 // classes no idioma do app (o .build traz o nome em inglês)
 window.CLASSES_PT = { Warrior: 'Guerreiro', Sorceress: 'Feiticeira', Ranger: 'Caçadora', Huntress: 'Caçadora', Monk: 'Monge', Mercenary: 'Mercenário', Witch: 'Bruxa', Druid: 'Druida', Duelist: 'Duelista', Shadow: 'Sombra', Marauder: 'Bárbaro', Templar: 'Templário' };
@@ -188,13 +202,23 @@ window.listaGemas = (E, grupos, aberta, chave, bid) => {
   const rotProx = `<span class="g-prox">${window.L === 'en' ? 'NEXT' : 'PRÓXIMA'}</span>`;
   return grupos.map((g, i) => {
   const pegas = todasPegas, n = g.suportes.length, esc2 = window.esc;
+  // gema que faltou: a build mudou (outro planner ou atualizada) e esta gema é nova: slot vazio + X vermelho
+  const base = bid && ((E.cfg || {}).gemasBase || {})[bid], baseS = base ? new Set(base) : null;
+  const falta = x => !!baseS && !!x.id && !baseS.has(x.id) && !pegas.has(x.id);
+  const enF = window.L === 'en', tFalta = enF ? 'New gem in this build: get it and check it' : 'Gema nova nesta build: pegue e marque';
+  const icone = (x, cls) => falta(x) ? `<span class="${cls} vazio" title="${tFalta}"></span>` : `<span class="${cls}">${x.icone ? `<img src="${esc2(window.iconeGema(E, x.icone))}" alt="">` : ''}</span>`;
+  const xFalta = x => falta(x) ? `<span class="g-falta" title="${tFalta}">✕</span>` : '';
+  const faltaNoGrupo = g.suportes.some(falta);
   const proxAqui = ehProx(g), proxNoGrupo = !proxAqui && !proxFeita && g.suportes.some(s => s.id === prox);
-  const ck = x => bid ? `<button class="g-ck clicavel ${pegas.has(x.id) ? 'ok' : ''}" data-ck="${esc2(x.id)}" data-bid="${esc2(bid)}" title="${window.L === 'en' ? 'Got it' : 'Peguei'}">✓</button>` : '';
+  // no HUD, a bolinha só recebe clique com "Marcar gema clicando na bolinha" ligado (Ajustes → Mapeamento por jogo)
+  const cliqueHud = document.body.dataset.papel !== 'hud' || ((E.cfg || {}).hud || {}).marcarClique !== false;
+  const ck = x => bid ? (cliqueHud ? `<button class="g-ck clicavel ${pegas.has(x.id) ? 'ok' : ''}" data-ck="${esc2(x.id)}" data-bid="${esc2(bid)}" title="${window.L === 'en' ? 'Got it' : 'Peguei'}">✓</button>` : `<span class="g-ck ${pegas.has(x.id) ? 'ok' : ''}">✓</span>`) : '';
   const pronta = !!bid && pegas.has(g.id) && g.suportes.every(s => pegas.has(s.id));
   const ab = (aberta === 'todas' && !pronta) || aberta === i;
-  return `<div class="gema ${ab ? 'aberta' : ''} ${pronta ? 'pronta' : ''} ${proxNoGrupo ? 'tem-prox' : ''}"><div class="g-linha ${proxAqui ? 'prox' : ''}">${ck(g)}<button class="g-l" data-gema="${chave}:${i}"><span class="g-ic">${g.icone ? `<img src="${esc2(window.iconeGema(E, g.icone))}" alt="">` : ''}</span>
-    <span class="g-n">${window.duplo(g.nome, (E.ptGemas || {})[g.nome], esc2)}</span>${proxAqui ? rotProx : ''}${pronta ? `<span class="g-pronto">${window.L === 'en' ? 'READY' : 'PRONTO'}</span>` : ''}${n ? `<span class="g-q">${n} ${n === 1 ? (window.L === 'en' ? 'support' : 'suporte') : (window.L === 'en' ? 'supports' : 'suportes')}</span><span class="g-s">${ab ? '⌃' : '⌄'}</span>` : ''}</button></div>` +
-    (ab && n ? `<ul class="g-sup">${g.suportes.map(s => { const px = ehProx(s); return `<li class="${pegas.has(s.id) ? 'ok' : ''} ${px ? 'prox' : ''}">${ck(s)}<span class="s-ic">${s.icone ? `<img src="${esc2(window.iconeGema(E, s.icone))}" alt="">` : ''}</span>${window.duplo(s.nome, (E.ptGemas || {})[s.nome], esc2)}${px ? rotProx : ''}</li>`; }).join('')}</ul>` : '') + '</div>';
+  // completa: só o check no ícone da habilidade (sem o selo PRONTO)
+  return `<div class="gema ${ab ? 'aberta' : ''} ${pronta ? 'pronta' : ''} ${proxNoGrupo ? 'tem-prox' : ''} ${faltaNoGrupo ? 'tem-falta' : ''}"><div class="g-linha ${proxAqui ? 'prox' : ''}">${ck(g)}<button class="g-l" data-gema="${chave}:${i}">${icone(g, 'g-ic' + (pronta ? ' feito' : ''))}
+    <span class="g-n">${window.duplo(g.nome, (E.ptGemas || {})[g.nome], esc2)}</span>${xFalta(g)}${proxAqui ? rotProx : ''}${n ? `<span class="g-q">${n} ${n === 1 ? (window.L === 'en' ? 'support' : 'suporte') : (window.L === 'en' ? 'supports' : 'suportes')}</span><span class="g-s">${ab ? '⌃' : '⌄'}</span>` : ''}</button></div>` +
+    (ab && n ? `<ul class="g-sup">${g.suportes.map(s => { const px = ehProx(s); return `<li class="${pegas.has(s.id) ? 'ok' : ''} ${px ? 'prox' : ''}">${ck(s)}${icone(s, 's-ic')}${window.duplo(s.nome, (E.ptGemas || {})[s.nome], esc2)}${xFalta(s)}${px ? rotProx : ''}</li>`; }).join('')}</ul>` : '') + '</div>';
   }).join('');
 };
 window.etapasP = p => window.L === 'en' ? (p.etapas_en || []) : (p.etapas || []);

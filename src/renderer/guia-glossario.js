@@ -40,21 +40,22 @@
     regal: ['regal'], annul: ['annul', 'annulment', 'anulacao'], transmute: ['transmute', 'transmutation', 'transmutacao', 'transmut'], augment: ['aug', 'augmentation', 'ampliacao'],
     vaal: ['vaal'], fracture: ['fracture', 'fracturing', 'fratura', 'talhador'], 'gear:mirror-of-kalandra': ['mirror', 'espelho', 'kalandra'], 'gear:artificers-orb': ['artificer', 'artifice'] };
   const limpa = t => String(t || '').replace(/\[[^|\]]*\|([^\]]+)\]/g, '$1').replace(/\[([^\]]+)\]/g, '$1');
-  function criar({ craft, arvore, gemas, ptGemas }) {
+  function criar({ craft, arvore, gemas, ptGemas, descricoes }) {
+    const dPt = (descricoes || {}).pt || {}, dEn = (descricoes || {}).en || {};
     const termos = [];
     const add = (o) => { o.chaves = [o.en, o.pt].filter(Boolean).map(toks).filter(x => x.length); if (o.chaves.length) termos.push(o); };
     for (const a of (craft && craft.acoes) || []) {
       if (a.op === 'reroll-reveal' || !a.nome) continue;
       const tipo = a.cat === 'orb' || a.cat === 'special' || a.cat === 'socket' ? 'currency' : a.cat;
-      add({ en: a.nome.en, pt: a.nome.pt, icone: a.icone, tipo, exp: EXP[a.id] || CAT[a.cat], jogo: limpa((a.desc || {}).en) });
+      add({ en: a.nome.en, pt: a.nome.pt, icone: a.icone, tipo, exp: EXP[a.id] || CAT[a.cat], jogo: limpa((a.desc || {}).en), jogoPt: dPt[a.nome.en] || '' });
       if (APELIDOS[a.id]) termos[termos.length - 1].chaves.push(...APELIDOS[a.id].map(x => [x]));
     }
-    for (const o of (craft && craft.omens) || []) add({ en: o.nome.en, pt: o.nome.pt, icone: o.icone, tipo: 'omen', exp: CAT.omen, jogo: limpa((o.desc || {}).en) });
-    for (const r of (craft && craft.runas) || []) add({ en: r.nome.en, pt: r.nome.pt, icone: r.icone, tipo: 'rune', exp: CAT.rune, jogo: ((r.efeitos || [])[0] && (((r.efeitos[0].texto || {}).en) || []).join(' · ')) || '' });
+    for (const o of (craft && craft.omens) || []) add({ en: o.nome.en, pt: o.nome.pt, icone: o.icone, tipo: 'omen', exp: CAT.omen, jogo: limpa((o.desc || {}).en), jogoPt: dPt[o.nome.en] || '' });
+    for (const r of (craft && craft.runas) || []) add({ en: r.nome.en, pt: r.nome.pt, icone: r.icone, tipo: 'rune', exp: CAT.rune, jogo: ((r.efeitos || [])[0] && (((r.efeitos[0].texto || {}).en) || []).join(' · ')) || '', jogoPt: dPt[r.nome.en] || '' });
     const vistos = new Set();
     for (const g of gemas || []) {
       if (!g.n || vistos.has(g.n) || /^Coming Soon/.test(g.n)) continue; vistos.add(g.n);
-      add({ en: g.n, pt: (ptGemas || {})[g.n], icone: g.i, tipo: g.s ? 'suporte' : 'gema', exp: g.s ? ['Gema de suporte: encaixa numa habilidade e muda como ela funciona.', 'Support gem: socketed into a skill, it changes how that skill works.'] : ['Gema de habilidade: dá uma habilidade ao personagem; as gemas de suporte ligadas a ela mudam como funciona.', 'Skill gem: grants your character a skill; supports linked to it change how it works.'], jogo: '' });
+      add({ en: g.n, pt: (ptGemas || {})[g.n], icone: g.i, tipo: g.s ? 'suporte' : 'gema', exp: g.s ? ['Gema de suporte: encaixa numa habilidade e muda como ela funciona.', 'Support gem: socketed into a skill, it changes how that skill works.'] : ['Gema de habilidade: dá uma habilidade ao personagem; as gemas de suporte ligadas a ela mudam como funciona.', 'Skill gem: grants your character a skill; supports linked to it change how it works.'], jogo: dEn[g.n] || '', jogoPt: dPt[g.n] || '' });
     }
     if (arvore && arvore.nos) {
       const nomes = new Map();

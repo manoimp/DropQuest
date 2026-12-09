@@ -18,10 +18,20 @@ function lerZip(buf) {
 }
 
 // "Act 1 - ..." → a1 ... "Interlude - ..." → interludio; o resto é endgame (guardado para depois)
+// "Act 1", "Ato 1", "Act1 - ..." → a1 · "Interlude"/"Interlúdio" → interludio · outro nome → variante com o nome dela
 function variante(nome) {
-  const m = /^\s*act\s*(\d)/i.exec(nome); if (m) return 'a' + m[1];
-  if (/^\s*interlude/i.test(nome)) return 'interludio';
+  const m = /^\s*(act|ato)\s*(\d)/i.exec(nome); if (m) return 'a' + m[2];
+  if (/^\s*interl(u|ú)d(e|io)/i.test(nome)) return 'interludio';
   return null;
+}
+// o arquivo de cada variante tem o nome "<variante> - <nome da build>": o nome da build é o final que se repete em
+// todas; o resto é o nome que a pessoa deu à variante (ex.: "Nível 22 - Storm Wave + Hollow Palm")
+function separarNomes(titulos) {
+  const partes = titulos.map(t => t.split(' - '));
+  let n = 0;
+  if (titulos.length > 1) while (partes.every(p => p.length > n + 1) && partes.every(p => p[p.length - 1 - n] === partes[0][partes[0].length - 1 - n])) n++;
+  else if (partes[0].length > 1) n = 1;
+  return { build: n ? partes[0].slice(-n).join(' - ') : '', variantes: partes.map(p => (n ? p.slice(0, -n) : p).join(' - ').trim() || p.join(' - ')) };
 }
 
 function converter(arquivos, nomeBase, gemas) {
@@ -30,9 +40,10 @@ function converter(arquivos, nomeBase, gemas) {
     return { id: k, nome: g.n || k.replace(/^(SkillGem|SupportGem)/, '').replace(/([a-z])([A-Z])/g, '$1 $2'), icone: g.i || '' };
   };
   const build = { formato: 'atos', id: '', nome: nomeBase, autor: '', link: '', classe: '', ascendencia: '', atos: {}, arvore: {}, endgame: [] };
-  for (const a of arquivos) {
-    let j; try { j = JSON.parse(a.texto); } catch { continue; }
-    const titulo = String(j.name || a.nome).replace(/\.build$/i, '');
+  const lidos = arquivos.map(a => { try { return { a, j: JSON.parse(a.texto) }; } catch { return null; } }).filter(Boolean);
+  const nomes = separarNomes(lidos.map(({ a, j }) => String(j.name || a.nome).replace(/\.build$/i, '')));
+  for (const [i, { a, j }] of lidos.entries()) {
+    const titulo = nomes.variantes[i];
     build.autor = build.autor || j.author || ''; build.link = build.link || j.link || '';
     build.classe = build.classe || String(j.ascendancy || '').replace(/\d+$/, '');
     build.ascendencia = build.ascendencia || String(j.ascendancy || '');
@@ -40,9 +51,15 @@ function converter(arquivos, nomeBase, gemas) {
     const passivas = (j.passives || []).filter(p => p && p.id).map(p => [String(p.id), +p.weapon_set || 0]);
     const grupos = (j.skills || []).map(s => ({ ...gema(s.id), nivel: s.level_interval || null, suportes: (s.support_skills || []).map(x => gema(x.id)) }));
     const v = variante(titulo);
-    if (v) { build.atos[v] = grupos; build.arvore[v] = passivas; } else build.endgame.push({ titulo: titulo.split(' - ')[0].trim(), grupos, passivas });
-    if (!nomeBase) build.nome = titulo.replace(/^[^-]+-\s*/, '');
+    if (v) { build.atos[v] = grupos; build.arvore[v] = passivas; } else build.endgame.push({ titulo, grupos, passivas });
+    if (!nomeBase) build.nome = nomes.build || titulo;
+    void a;
   }
+  // ordem das variantes que não são de ato: pelo nível do nome ("Nível 22", "Level 40", "lvl 60"), as de endgame/mapas
+  // no fim, e as outras na ordem do arquivo
+  const nivelDe = t => { const m = /(n[ií]vel|level|lvl|lv)\s*(\d{1,3})/i.exec(t); return m ? +m[2] : null; };
+  const fimDe = t => /end ?game|mapping|mapas|maps|atlas|pinnacle|uber|late/i.test(t) ? 1 : 0;
+  build.endgame = build.endgame.map((e, i) => ({ e, i })).sort((x, y) => (fimDe(x.e.titulo) - fimDe(y.e.titulo)) || ((nivelDe(x.e.titulo) ?? (fimDe(x.e.titulo) ? 999 : 0)) - (nivelDe(y.e.titulo) ?? (fimDe(y.e.titulo) ? 999 : 0))) || (x.i - y.i)).map(x => x.e);
   build.id = 'importada-' + build.nome.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
   let host = ''; try { host = new URL(build.link).hostname.replace(/^www\./, ''); } catch {}
   build.fonte = 'Importada' + (host ? ' de ' + host : '') + (build.autor ? ' · ' + build.autor : '');
@@ -72,9 +89,10 @@ async function importar(caminhos, pastaBuilds, gemas, arvore) {
   }
   if (!arquivos.length) throw new Error('nenhum arquivo .build encontrado');
   const build = converter(arquivos, nomeBase, gemas);
-  if (!Object.keys(build.atos).length) throw new Error('a build não tem variantes de campanha (Act 1, Act 2... ou Interlude)');
+  // sem variante de ato tudo bem: as variantes entram com o nome que a pessoa deu (os atos, se houver, vêm primeiro)
+  if (!Object.keys(build.atos).length && !build.endgame.length) throw new Error('o arquivo não tem nenhuma variante de build');
   // ascendência: o arquivo traz um código (ex.: "Monk1"); o nome de verdade vem da árvore (ex.: "Martial Artist")
-  if (arvore) for (const lista of Object.values(build.arvore)) { const n = lista.map(([id]) => arvore.nos[arvore.ids[id]]).find(n => n && n[6]); if (n) { build.ascendencia = n[6]; break; } }
+  if (arvore) for (const lista of [...Object.values(build.arvore), ...build.endgame.map(e => e.passivas || [])]) { const n = lista.map(([id]) => arvore.nos[arvore.ids[id]]).find(n => n && n[6]); if (n) { build.ascendencia = n[6]; break; } }
   await baixarIcones(build, path.join(pastaBuilds, 'icones'), arvore);
   fs.mkdirSync(pastaBuilds, { recursive: true });
   fs.writeFileSync(path.join(pastaBuilds, build.id + '.json'), JSON.stringify(build, null, 1));

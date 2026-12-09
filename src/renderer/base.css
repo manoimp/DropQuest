@@ -83,3 +83,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .prox>.g-ck,.prox .g-ck{border-color:var(--vermelho);box-shadow:0 0 0 1px rgba(255,0,55,.4),0 0 8px rgba(255,0,55,.55)}
 .g-linha.prox{background:rgba(255,0,55,.06)}.g-sup li.prox{color:var(--gelo)}
 .gema.tem-prox>.g-linha .g-s{color:var(--vermelho)}
+
+/* habilidade completa: só o check no ícone (sem o selo PRONTO) */
+.g-ic{position:relative}
+.g-ic.feito::after{content:'✓';position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:var(--verde);color:#0b0807;font:800 10px/15px sans-serif;text-align:center;box-shadow:0 0 0 2px #0b0807}
+/* gema que faltou (a build mudou): slot vazio tracejado + X vermelho */
+.g-ic.vazio,.s-ic.vazio{display:inline-block;border-radius:50%;border:1.5px dashed rgba(255,0,55,.75);background:rgba(255,0,55,.06);box-sizing:border-box}
+.g-falta{flex:none;margin-left:6px;width:16px;height:16px;border-radius:50%;background:var(--vermelho);color:#fff;font:800 10px/16px sans-serif;text-align:center}
+.g-sup li .g-falta{display:inline-block;margin-left:8px}
+.gema.tem-falta>.g-linha .g-s{color:var(--vermelho)}

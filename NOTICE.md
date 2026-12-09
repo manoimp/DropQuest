@@ -9,6 +9,7 @@
 
 - **Path of Building Community (PoE2)** (https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2): posições, nomes, bônus e ligações da árvore de passivas (`data/arvore.json`, gerado por `scripts/gerar-arvore.py`). Licença MIT, texto em `data/LICENCA-PathOfBuilding.txt`.
 - **POE2WAY** (https://www.poe2way.com/db/pt-BR): nomes e bônus em português das gemas, passivas e ascendências (`data/traducoes-pt.json`, gerado por `scripts/gerar-traducoes.js`); os bônus das passivas pequenas são traduzidos pelas mesmas frases.
+- **POE2WAY** (https://www.poe2way.com/db): nomes das bases e linhas dos modificadores dos itens em português e inglês (`data/itens-pt.json`, gerado por `scripts/gerar-itens-pt.js`; o botão *Atualizar tradução* de Ajustes baixa de novo as mesmas páginas públicas).
 - **RePoE** (https://github.com/repoe-fork/repoe-fork): dados extraídos do jogo para os nomes e ícones das gemas (`data/gemas.json`) e os nomes internos das passivas que vêm nos arquivos .build.
 - Ícones de gemas e passivas das builds importadas: arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db e guardada na pasta de builds do usuário.
 
@@ -24,6 +25,9 @@
 - three.js (`src/renderer/lib/three`, licença MIT, © 2010-2024 three.js authors): desenha o Jarvimp, o guia do app, em 3D.
 - Jarvimp (guia do app, uma lanterna com um espírito de chama): personagem original do DropQuest, desenhada em código (voxel).
 - Pesquisa do Jarvimp (sem chave, só quando a pessoa pergunta): resumos da wiki do PoE2 (poe2wiki.net, conteúdo CC BY-NC-SA 3.0, com link para a página), link do poe2db.tw e títulos das notícias oficiais da Grinding Gear Games (RSS do pathofexile.com, com link).
+- Descrições de gemas, currencies, presságios e runas: em PT-BR, o texto oficial do jogo em português obtido pelo poe2db.tw (`data/descricoes-pt.json`, gerado por `scripts/baixar-descricoes-pt.js`); em inglês, dos dados do Path of Building PoE2, MIT (`data/descricoes-en.json`). Textos do jogo © Grinding Gear Games.
+- Retratos das ascendências e classes no centro da árvore de passivas: arquivos "<Nome> portrait.png" da wiki do PoE2 (poe2wiki.net), baixados uma vez por ascendência e guardados na pasta do usuário; arte de Path of Exile 2 © Grinding Gear Games.
+- Tags das gemas em PT-BR: nomes oficiais do jogo em português, pelo poe2db.tw (`data/tags-pt.json`, `scripts/baixar-tags-pt.js`).
 - Arte dos itens únicos no Drop Builder: arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db (uma vez por item) e guardada em `icones-unicos.json` na pasta do usuário.
 - Ícones dos prêmios (`assets/premios/`): arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db.
 - Ícones das mecânicas (`assets/mecanicas/`: Abismo, Poço das Almas, Essência, Ritual, Breach, Delirium): arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db.

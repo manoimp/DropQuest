@@ -18,7 +18,15 @@
   window.iconeArvore = (caminho, aoCarregar) => {
     if (!caminho) return null;
     let e = ICONES.get(caminho);
-    if (!e) { e = { img: new Image(), ok: false, esperando: [] }; ICONES.set(caminho, e); e.img.onload = () => { e.ok = true; e.esperando.splice(0).forEach(f => f()); }; e.img.src = 'https://cdn.poe2db.tw/image/' + caminho.replace(/\.dds$/i, '') + '.webp'; }
+    if (!e) {
+      e = { img: new Image(), ok: false, cinza: null, esperando: [] }; ICONES.set(caminho, e);
+      e.img.onload = () => {
+        // a versão apagada (cinza) é desenhada uma vez numa tela guardada: o filtro de cinza é lento e travava a árvore
+        try { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.filter = 'grayscale(1)'; g.drawImage(e.img, 0, 0, 64, 64); e.cinza = c; } catch { e.cinza = null; }
+        e.ok = true; e.esperando.splice(0).forEach(f => f());
+      };
+      e.img.src = 'https://cdn.poe2db.tw/image/' + caminho.replace(/\.dds$/i, '') + '.webp';
+    }
     if (e.ok) return e.img;
     if (aoCarregar && !e.esperando.includes(aoCarregar)) e.esperando.push(aoCarregar);
     return null;
@@ -29,8 +37,9 @@
     ctx.save();
     ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fillStyle = '#0b0807'; ctx.fill();
     if (img) {
-      ctx.clip(); ctx.globalAlpha *= aceso ? 1 : 0.32; if (!aceso) ctx.filter = 'grayscale(1)';
-      ctx.drawImage(img, x - r, y - r, r * 2, r * 2);
+      ctx.clip(); ctx.globalAlpha *= aceso ? 1 : 0.32;
+      const fonte = !aceso && ICONES.get(caminho) && ICONES.get(caminho).cinza || img;
+      ctx.drawImage(fonte, x - r, y - r, r * 2, r * 2);
     }
     ctx.restore();
     ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.lineWidth = larg; ctx.strokeStyle = anel; ctx.stroke();
@@ -122,7 +131,9 @@
     // enquadra a parte da árvore que a build usa (com folga); sem nada, a árvore inteira
     const alvo = [...pegos.keys()].filter(h => !nos[h][6]); const base = alvo.length ? alvo : normais;
     const xs = base.map(h => nos[h][0]), ys = base.map(h => nos[h][1]);
-    const caixa = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    // a visão inicial pega as passivas da build e o círculo do centro (onde fica o retrato da ascendência)
+    const rc0 = 1450;
+    const caixa = [Math.min(-rc0, ...xs), Math.min(-rc0, ...ys), Math.max(rc0, ...xs), Math.max(rc0, ...ys)];
     let W = 0, H = 0, esc0 = 1, cam = null;
     const enquadrar = () => {
       const fx = caixa[2] - caixa[0] + 1400, fy = caixa[3] - caixa[1] + 1400;
@@ -137,6 +148,14 @@
     let verWs = 0;   // seletor Todas · Arma I · Arma II (igual ao jogo): o outro conjunto fica apagado
     const visivel = h => { const ws = pegos.get(+h) || 0; return !verWs || !ws || ws === verWs; };
     let pedido = 0; const redesenhar = () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; desenhar(); }); };
+    // o retrato da ascendência (ou da classe) no círculo do centro da árvore, como no jogo
+    let retrato = null;
+    // a ascendência sai das passivas de ascendência que a build pegou (vale para qualquer build); sem ela, a classe
+    const ascPega = [...pegos.keys()].map(h => nos[h] && nos[h][6]).find(Boolean);
+    const nomeRetrato = b.ascendenciaNome || ascPega || String(b.classeNome || b.classe || '').replace(/\d+$/, '');
+    if (nomeRetrato && window.imp.retrato) window.imp.retrato(nomeRetrato).then(u => { if (!u) return; const im = new Image(); im.onload = () => { retrato = im; redesenhar(); }; im.src = u; });
+    // raio do círculo do centro: a passiva normal mais perto do meio da árvore
+    const raioCentro = Math.min(...normais.map(h => Math.hypot(nos[h][0], nos[h][1]))) * 0.92;
     function desenhar() {
       const dpr = window.devicePixelRatio || 1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -150,6 +169,12 @@
         ctx.stroke();
       };
       const lg = Math.max(1.2, Math.min(4, cam.s * 10));
+      if (retrato) {
+        const [cx, cy] = tela(0, 0), r = raioCentro * cam.s;
+        if (r > 6) { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.clip(); ctx.globalAlpha = 0.92;
+          const k = Math.max(2 * r / retrato.width, 2 * r / retrato.height); ctx.drawImage(retrato, cx - retrato.width * k / 2, cy - retrato.height * k / 2, retrato.width * k, retrato.height * k);
+          ctx.restore(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.lineWidth = Math.max(1, r * 0.03); ctx.strokeStyle = 'rgba(255,0,55,.55)'; ctx.stroke(); }
+      }
       for (const l of A.lig) if (!(pegos.has(l[0]) && pegos.has(l[1]))) traco(l, 'rgba(120,104,98,.28)', 1);
       for (const l of A.lig) {
         if (!(pegos.has(l[0]) && pegos.has(l[1]))) continue;

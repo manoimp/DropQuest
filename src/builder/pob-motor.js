@@ -44,7 +44,8 @@ function abrirMotor(pastaPob) {
   definir('DQ_VERSAO', info.tag);
   const t0 = Date.now(); let testesCarregados = false;
   rodar(fs.readFileSync(path.join(__dirname, 'ponte.lua'), 'utf8'), '@ponte.lua');
-  return { info, abriuEm: Date.now() - t0, calcular: xml => JSON.parse(chamar('dq_calcular', xml)), vazia: () => JSON.parse(chamar('dq_vazia')), xml: () => chamar('dq_xml'),
+  return { info, abriuEm: Date.now() - t0, calcular: xml => JSON.parse(chamar('dq_calcular', xml)), vazia: () => JSON.parse(chamar('dq_vazia')),
+    novaClasse: (classe, ascendencia) => { chamar('dq_vazia'); return JSON.parse(chamar('dq_classe', JSON.stringify({ classe, ascendencia }))); }, xml: () => chamar('dq_xml'),
     // testes do próprio PoB (spec/System) rodando neste motor
     testar: arquivos => { if (!testesCarregados) { rodar(fs.readFileSync(path.join(__dirname, 'teste-pob.lua'), 'utf8'), '@teste-pob.lua'); testesCarregados = true; } return JSON.parse(chamar('dq_testar', JSON.stringify({ arquivos }))); },
     classe: (classe, ascendencia) => JSON.parse(chamar('dq_classe', JSON.stringify({ classe, ascendencia }))),
@@ -62,7 +63,7 @@ if (process.parentPort) {
     try {
       if (m.cmd === 'abrir') { motor = abrirMotor(m.pasta); process.parentPort.postMessage({ id: m.id, ok: true, resultado: { versao: motor.info.tag, abriuEm: motor.abriuEm, vazia: motor.vazia() } }); return; }
       if (!motor) throw new Error('motor fechado');
-      const r = { calcular: () => motor.calcular(m.xml), vazia: () => motor.vazia(), xml: () => motor.xml(), testar: () => motor.testar(m.arquivos || []),
+      const r = { calcular: () => motor.calcular(m.xml), vazia: () => motor.vazia(), novaClasse: () => motor.novaClasse(m.classe, m.ascendencia), xml: () => motor.xml(), testar: () => motor.testar(m.arquivos || []),
         equipar: () => motor.equipar(m.texto, m.slot), nivel: () => motor.nivel(m.nivel), classe: () => motor.classe(m.classe, m.ascendencia),
         principal: () => motor.principal(m.grupo), atual: () => motor.atual(), paraHud: () => motor.paraHud(), tirar: () => motor.tirar(m.slot), classes: () => motor.classes() }[m.cmd];
       if (!r) throw new Error('pedido desconhecido: ' + m.cmd);

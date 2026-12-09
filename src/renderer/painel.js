@@ -13,7 +13,30 @@ window.irGuia = (g, secao) => {
   guia = g; window.__tela = g; desenhar(true);
   if (secao) setTimeout(() => { const el = document.getElementById(secao); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); el.classList.remove('realce'); void el.offsetWidth; el.classList.add('realce'); } }, 60);
 };
-document.querySelectorAll('.nav').forEach(b => b.onclick = () => irGuia(b.dataset.guia));
+// menu lateral por jogo: cada jogo tem um grupo (ícone + nome + setinha) com os menus dele; Ajustes e o Café são do
+// app todo. Clicar num menu de outro jogo troca o jogo; clicar no nome do jogo seleciona o jogo e abre o grupo.
+document.querySelectorAll('.grupo-itens').forEach(g => g.querySelectorAll('.nav').forEach(n => { n.dataset.grupoNav = n.dataset.grupoNav || g.dataset.pai; }));
+const jogoAtual = () => (E && E.cfg && E.cfg.jogo) || 'poe2';
+document.querySelectorAll('.nav').forEach(b => b.onclick = () => { const g = b.dataset.grupoNav; if (g && g !== jogoAtual()) window.imp.jogo(g); irGuia(b.dataset.guia); });
+// abrir/fechar o grupo de um jogo (a setinha); aberto ou fechado fica lembrado neste PC
+function submenu(pai, aberto) {
+  const seta = document.querySelector(`.nav-seta[data-sub="${pai}"]`); if (!seta) return;
+  seta.classList.toggle('fechado', !aberto); seta.setAttribute('aria-expanded', String(aberto));
+  document.querySelectorAll(`.grupo-itens[data-pai="${pai}"]`).forEach(s => s.classList.toggle('recolhido', !aberto));
+  try { localStorage.setItem('navSub:' + pai, aberto ? '1' : '0'); } catch {}
+}
+document.querySelectorAll('.nav-seta').forEach(seta => {
+  const alternar = ev => { ev.stopPropagation(); ev.preventDefault(); submenu(seta.dataset.sub, seta.classList.contains('fechado')); };
+  seta.addEventListener('click', alternar);
+  seta.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') alternar(ev); });
+  let salvo = null; try { salvo = localStorage.getItem('navSub:' + seta.dataset.sub); } catch {}
+  submenu(seta.dataset.sub, salvo === null ? seta.dataset.sub === 'poe2' : salvo !== '0');   // de início: o PoE2 aberto
+});
+document.querySelectorAll('.jogo-cab').forEach(c => c.onclick = () => {
+  const j = c.dataset.jogo; submenu(j, true);
+  if (j !== jogoAtual()) window.imp.jogo(j);
+  if (j === 'd4' || guia === 'ajustes' || guia === 'apoio') irGuia('campanha');
+});
 document.querySelectorAll('.bandeira').forEach(b => b.onclick = () => window.imp.idioma(b.dataset.lang));
 
 // estado muda a cada segundo; os dados grandes só são pedidos de novo quando a versão deles muda
@@ -28,7 +51,7 @@ function desenhar(forcar) {
   document.documentElement.lang = window.L === 'en' ? 'en' : 'pt-BR';
   document.querySelectorAll('.bandeira').forEach(b => { const on = b.dataset.lang === window.L; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), ajustes: t('navAjustes') };
-  document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia); if (nomesNav[b.dataset.guia] && !b.dataset.fixo) b.lastChild.textContent = nomesNav[b.dataset.guia]; });
+  document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia && (!b.dataset.grupoNav || b.dataset.grupoNav === jogoAtual())); if (nomesNav[b.dataset.guia] && !b.dataset.fixo) b.lastChild.textContent = nomesNav[b.dataset.guia]; });
   $('#apoio-nome').textContent = t('apoioNav'); $('#apoio-sub').textContent = t('apoioSub');
   { const sb = $('#selo-beta'); if (sb) { sb.textContent = t('seloBeta'); sb.title = t('seloBetaDica'); } }
   desenharRedes();
@@ -188,16 +211,19 @@ function telaMapas() {
       <div class="md-linha"><div><div class="md-nome">${esc(a.nome)}</div><div class="desc">${a.nivel ? t('mdNivel', a.nivel) + ' · ' : ''}${t('mdNumero', md.feitos + 1)}</div></div>
       <div class="md-dir"><b class="md-t ${a.cor === 'verde' ? 'sr-verde' : 'sr-vermelho'}" id="md-t">${tempo(a.tempo)}</b><div class="desc">${esc(refTexto(md.ref))}</div></div></div></div>`
     : `<div class="cartao md-agora vazio"><div class="rot">${t('mdAgora')}</div><p class="desc">${t('mdEspera')}</p></div>`;
+  // o HUD no jogo: reposicionar daqui mesmo (esquerda, meio, direita) ou abrir os ajustes do HUD
+  const h = E.cfg.hud, posHud = `<div class="md-hud"><span class="rot">${t('mdHudPos')}</span>${['esquerda', 'meio', 'direita'].map(p => `<button class="btn ${h.posicao === p && !h.manual ? 'prim' : ''}" data-pos="${p}">${t('pos_' + p)}</button>`).join('')}<button class="btn leve" data-md-hud>${t('mdHudMais')}</button></div>`;
   const medias = `<div class="md-medias">${md.medias.map(m => `<div class="md-media ${m.valor != null ? 'ok' : ''} ${md.ref && md.ref.tipo === 'media' && md.ref.n === m.n ? 'ativa' : ''}"><span>${t('mdMediaDe', m.n)}</span>
       <b>${m.valor != null ? tempo(m.valor) : '—'}</b><small>${m.valor != null ? (md.ref && md.ref.n === m.n && md.ref.tipo === 'media' ? t('mdEmUso') : t('mdFeita')) : t('mdFaltam', m.n - md.feitos)}</small></div>`).join('')}</div>`;
   const dif = r => r.ref == null ? '' : (r.tempo <= r.ref ? '−' : '+') + tempo(Math.abs(r.tempo - r.ref));
   const linhas = md.sessao.map(r => `<tr class="${r.cor}"><td>${r.n}</td><td>${esc(r.nome)}</td><td>${r.nivel || '—'}</td><td class="md-cor">${tempo(r.tempo)}</td>
       <td>${r.ref == null ? t('mdPrimeiroCurto') : (r.refTipo === 'media' ? t('mdMediaDe', r.refN) : t('mdAnterior')) + ' · ' + tempo(r.ref)}</td><td class="md-cor">${dif(r)}</td></tr>`).join('');
   return `<section><h1>${t('navMapas')}</h1><p class="sub">${t('mdSub')}</p>
-    ${agora}
+    ${agora}${posHud}
     <div class="rot" style="margin-top:18px">${t('mdMedias')}</div>${medias}
     <div class="cartao" style="margin-top:16px"><div class="cr-topo"><div class="rot">${t('mdSessao', md.feitos)}</div>
       <div class="linha-btn"><button class="btn" data-md="sessao">${t('mdNovaSessao')}</button><button class="btn leve" data-md="apagar">${t('mdApagar')}</button></div></div>
+      <p class="md-msg" id="md-msg" ${window.__mdMsg && window.__mdMsg.ate > Date.now() ? '' : 'hidden'}>${esc(window.__mdMsg && window.__mdMsg.ate > Date.now() ? window.__mdMsg.txt : '')}</p>
       ${linhas ? `<table class="tab-tm tab-md"><thead><tr><th>#</th><th>${t('mdMapa')}</th><th>${t('mdNivelCurto')}</th><th>${t('mdTempo')}</th><th>${t('mdComparado')}</th><th>Δ</th></tr></thead><tbody>${linhas}</tbody></table>` : `<p class="desc">${t('mdSemMapas')}</p>`}
       <p class="desc cr-dica">${t('mdDica')}</p></div></section>`;
 }
@@ -333,6 +359,7 @@ function telaBuilds() {
   }
   return `<section><h1>${t('navBuilds')}</h1>
     <p class="sub">${t('buildsSub', esc(E.cfg.atalhos.modo))}</p>
+    <p class="desc builds-como">${t('buildsComo')}</p>
     <div class="builds"><div class="lista-b">${lista}
       <button class="btn prim" id="importar-build" style="margin-top:8px">＋ ${t('importarBuild')}</button>
       ${window.__importMsg ? `<p class="desc" style="margin-top:6px">${esc(window.__importMsg)}</p>` : ''}
@@ -359,9 +386,12 @@ function telaAjustes() {
       <div class="campo"><div>${t('soJogo')}<div class="desc">${t('soJogoDica')}</div></div>${chave('h-sojogo', h.soJogo !== false)}</div>
       <div class="campo"><div>${t('travar')}<div class="desc">${t('travarDica')}</div></div>${chave('h-trava', h.travado)}</div>
       <div class="campo pares-campo"><div>${t('hudPar')}<div class="desc">${t('hudParDica', esc(at.modo || 'Ctrl+F4'))}</div></div>
-        <div class="pares-h">${['iniciante', 'correr'].map(p => `<button class="${(h.par || 'iniciante') === p ? 'on' : ''}" data-par-hud="${p}"><b>${t('par_' + p)}</b><small>${t('par_' + p + '_telas')}</small></button>`).join('')}</div></div>
+        <div class="pares-h">${['iniciante', 'correr', 'atlas'].map(p => `<button class="${(h.par || 'iniciante') === p ? 'on' : ''}" data-par-hud="${p}"><b>${t('par_' + p)}</b><small>${t('par_' + p + '_telas')}</small></button>`).join('')}</div></div>
+      <div class="campo"><div>${t('autoAtlas')}<div class="desc">${t('autoAtlasDica')}</div></div>${chave('h-autoatlas', !!h.autoAtlas)}</div>
       <div class="campo"><div>${t('opacidade')}</div><input type="range" id="h-op" min="0.5" max="1" step="0.02" value="${h.opacidade}"></div></div>
     ${secaoSR()}
+    ${secaoMapeamento()}
+    ${secaoTraducao()}
     ${window.guiaControle(E, t, esc)}
     <div class="secao cartao" id="sec-atalhos"><h2>${t('atalhos')}</h2><p class="desc" style="margin-bottom:6px">${t('teclasDica')}</p>
       <div class="campo"><div>${t('escSegurar')}<div class="desc">${t('escDica')}</div></div><kbd>ESC</kbd></div>
@@ -431,11 +461,22 @@ function ligar() {
     gemaAberta = gemaAberta && gemaAberta.k === b.id + ver && gemaAberta.i === i ? null : { k: b.id + ver, i };
     desenhar(true);
   });
-  on('[data-md]', el => { if (el.dataset.md !== 'apagar' || confirm(t('mdApagarConf'))) window.imp.mapDevice(el.dataset.md); });
+  on('[data-md]', el => {
+    const md = E.mapDevice || {}, vazio = !md.atual && !md.feitos, msg = txt => { window.__mdMsg = { txt, ate: Date.now() + 7000 }; const m = $('#md-msg'); if (!m) return; m.textContent = txt; m.hidden = false; clearTimeout(msg.t); msg.t = setTimeout(() => { const n = $('#md-msg'); if (n) n.hidden = true; }, 7000); };
+    if (el.dataset.md === 'sessao' && vazio) return msg(t('mdSemMapasSessao'));
+    if (el.dataset.md === 'apagar' && !md.total && !md.atual) return msg(t('mdSemHistorico'));
+    if (el.dataset.md !== 'apagar' || confirm(t('mdApagarConf'))) window.imp.mapDevice(el.dataset.md).then(() => setTimeout(() => msg(el.dataset.md === 'sessao' ? t('mdSessaoNova') : t('mdApagado')), 150));
+  });
+  on('[data-md-hud]', () => irGuia('ajustes', 'sec-hud'));
+  on('[data-map-jogo]', el => window.imp.mapeamento({ jogo: el.dataset.mapJogo }));
+  on('[data-map-modo]', el => window.imp.mapeamento({ modo: el.dataset.mapModo }));
+  on('[data-trad]', el => { tradEst = { rodando: true, idioma: el.dataset.trad, feito: 0, total: 34 }; const s = document.querySelector('#sec-traducao'); if (s) s.outerHTML = secaoTraducao(); window.imp.atualizarTraducao(el.dataset.trad); });
+  on('#map-clique', () => window.imp.hud({ marcarClique: E.cfg.hud.marcarClique === false }));
   on('#achar', () => window.imp.acharLog());
   on('#escolher', () => window.imp.escolherLog());
   on('#h-vis', () => window.imp.hud({ visivel: !E.cfg.hud.visivel }));
   on('#h-sojogo', () => window.imp.hud({ soJogo: !(E.cfg.hud.soJogo !== false) }));
+  on('#h-autoatlas', () => window.imp.hud({ autoAtlas: !E.cfg.hud.autoAtlas }));
   on('#h-trava', () => window.imp.hud({ travado: !E.cfg.hud.travado }));
   on('[data-par-hud]', el => window.imp.hud({ par: el.dataset.parHud }));
   on('[data-tmp]', el => { if (el.dataset.tmp !== 'apagar' || confirm(t('tmApagarConf'))) window.imp.timerMapa(el.dataset.tmp); });
@@ -534,6 +575,28 @@ function desenharSelo() {
   $('#selo-id').innerHTML = `${ESCUDO}<div><b>DROP<i>QUEST</i> © MANO IMP</b><small>${t('seloTxt')}</small></div>`;
   $('#selo-id').classList.toggle('nao-oficial', o.oficial === false);
 }
+// mapeamento por jogo: escolher o jogo que vai configurar e se o app troca sozinho pelo jogo aberto
+// tradução dos itens (nomes das bases e linhas de modificador): baixa de novo os textos em PT-BR e EN-US
+let tradEst = null;
+if (window.imp.aoTraducao) window.imp.aoTraducao(d => { tradEst = d; if (!d.rodando && d.fim && window.carregarItensPt) window.carregarItensPt(); const s = document.querySelector('#sec-traducao'); if (s) s.outerHTML = secaoTraducao(); });
+function secaoTraducao() {
+  const d = tradEst, msg = !d ? t('tradDica') : d.rodando ? t('tradBaixando', d.feito, d.total) : d.erro ? t('tradErro', d.erro) : d.fim ? t('tradPronta', d.fim.bases, d.fim.linhas) : t('tradDica');
+  const bt = (id, rot) => `<button class="btn ${d && d.rodando ? '' : 'prim'}" data-trad="${id}" ${d && d.rodando ? 'disabled' : ''}>${d && d.rodando && d.idioma === id ? '◌ ' : '⟳ '}${rot}</button>`;
+  return `<div class="secao cartao" id="sec-traducao"><h2>${t('tradTit')}</h2><p class="desc">${t('tradSub')}</p>
+    <div class="linha-btn">${bt('pt', t('tradPt'))}${bt('en', t('tradEn'))}</div>
+    <p class="desc ${d && d.erro ? 'erro' : ''}" style="margin-top:8px">${esc(msg)}</p></div>`;
+}
+function secaoMapeamento() {
+  const m = E.cfg.mapeamento || { modo: 'auto', jogo: 'poe2' }, ativo = E.cfg.perfilAtivo || 'poe2', frente = E.vivo.jogoFrente;
+  const jogos = [['poe2', 'Path of Exile 2', '../../assets/jogos/poe2.png'], ['d4', 'Diablo IV', '../../assets/jogos/d4.png']];
+  return `<div class="secao cartao" id="sec-mapeamento"><h2>${t('mapTit')}</h2><p class="desc">${t('mapDica')}</p>
+    <div class="campo"><div>${t('mapJogo')}<div class="desc">${t('mapJogoDica')}</div></div>
+      <div class="map-jogos">${jogos.map(([id, n, ic]) => `<button class="map-jogo ${ativo === id ? 'on' : ''}" data-map-jogo="${id}"><img src="${ic}" alt="">${n}${frente === id ? `<em>${t('mapAberto')}</em>` : ''}</button>`).join('')}</div></div>
+    <div class="campo"><div>${t('mapModo')}<div class="desc">${m.modo === 'manual' ? t('mapManualDica') : t('mapAutoDica')}</div></div>
+      <div class="map-modo">${['auto', 'manual'].map(k => `<button class="${m.modo === k ? 'on' : ''}" data-map-modo="${k}">${t(k === 'auto' ? 'mapAuto' : 'mapManual')}</button>`).join('')}</div></div>
+    <div class="campo"><div>${t('mapClique')}<div class="desc">${t('mapCliqueDica')}</div></div>${`<button class="chave ${E.cfg.hud.marcarClique !== false ? 'on' : ''}" id="map-clique" aria-pressed="${E.cfg.hud.marcarClique !== false}"></button>`}</div>
+    <p class="desc map-st">${t('mapEmUso', ativo === 'd4' ? 'Diablo IV' : 'Path of Exile 2')}</p></div>`;
+}
 function secaoSobre() {
   const o = E.origem || {};
   const status = o.oficial === true ? `<span class="oficial">${ESCUDO} ${t('oficialSim')}</span>`
@@ -582,11 +645,10 @@ const JOGOS = [{ id: 'poe2', nome: 'Path of Exile 2', icone: '../../assets/jogos
 let chaveJogos = '';
 function desenharJogos() {
   const atual = E.cfg.jogo || 'poe2', k = atual + window.L; if (k === chaveJogos) return; chaveJogos = k;
-  $('#jogos').innerHTML = JOGOS.map(g => `<button class="jogo ${g.id === atual ? 'on' : ''}" data-jogo="${g.id}" title="${g.nome}">
-    <img src="${g.icone}" alt=""><span>${g.nome}</span>${g.breve ? `<em>${t('emBreve')}</em>` : ''}</button>`).join('');
-  document.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => window.imp.jogo(b.dataset.jogo));
+  document.querySelectorAll('.jogo-cab').forEach(c => c.classList.toggle('on', c.dataset.jogo === atual));
+  const eb = $('#d4-breve'); if (eb) eb.textContent = t('emBreve');
+  const ei = $('#d4-item'); if (ei) ei.textContent = t('emBreve') + '…';
   $('#jogo-nome').textContent = (JOGOS.find(g => g.id === atual) || JOGOS[0]).nome;
-  document.querySelectorAll('.nav[data-guia="campanha"], .nav[data-guia="builds"]').forEach(n => n.classList.toggle('apagado', atual === 'd4'));
 }
 function telaEmBreve() {
   return `<section class="em-breve">
@@ -598,3 +660,6 @@ function telaEmBreve() {
     <button class="btn" data-jogo="poe2">${t('voltarPoe')}</button>
   </section>`;
 }
+
+// "estou viva" para o app: se a tela travar, ele percebe e recarrega só ela (sem precisar fechar o app)
+setInterval(() => { try { window.imp.batida(); } catch {} }, 2000);

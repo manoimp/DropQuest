@@ -110,7 +110,7 @@ function lerJsonCfg() {
 function lerCfg() {
   try { const c = lerJsonCfg(); if (!c) throw new Error('sem config'); cfg = { ...PADRAO, ...c, hud: { ...PADRAO.hud, ...c.hud }, atalhos: { ...PADRAO.atalhos, ...c.atalhos }, controle: { ...PADRAO.controle, ...c.controle }, speedrun: { ...PADRAO.speedrun, ...c.speedrun } }; migrarControle(); migrarHud();
     if (!cfg.speedrun.regraRegistro) { cfg.speedrun.regraRegistro = true; if (cfg.progresso) { cfg.progresso.inicio = null; cfg.progresso.temposAto = {}; cfg.progresso.marcas = {}; } } }
-  catch { cfg = JSON.parse(JSON.stringify(PADRAO)); }
+  catch { cfg = JSON.parse(JSON.stringify(PADRAO)); cfg.boasVindasPendente = true; }   // instalação nova: a tela de boas-vindas aparece
 }
 // mapeamento antigo (ação -> entrada crua) vira o layout da Steam: a entrada gravada para cada ação passa
 // a ser o botão físico onde aquela ação mora no padrão. O comportamento continua igual para o usuário.
@@ -301,7 +301,18 @@ async function noticiasOficiais() {
 ipcMain.handle('guia', async (_, acao, d = {}) => {
   try {
     if (acao === 'base') return lerGuia();
-    if (acao === 'pesquisar') return (await pesquisarWiki(String(d.q || '').slice(0, 120))) || { nada: true };
+    if (acao === 'boasVindas') return { mostrar: !!cfg.boasVindasPendente };
+    if (acao === 'boasVindasFeita') { delete cfg.boasVindasPendente; salvarCfg(); return { ok: true }; }
+    if (acao === 'pesquisar') {
+      const w = await pesquisarWiki(String(d.q || '').slice(0, 120)); if (!w) return { nada: true };
+      if (d.L !== 'en') {
+        // a mesma coisa no poe2db em português: o texto oficial do jogo em PT-BR (quando a página tem descrição)
+        const html = await pegarTexto('https://poe2db.tw/pt/' + encodeURIComponent(w.titulo.replace(/'/g, '').replace(/ /g, '_'))).catch(() => '');
+        const m = /<meta property="og:description" content="([^"]*)"/.exec(html);
+        if (m && m[1].trim()) return { ...w, texto: m[1].replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&').trim(), pt: true };
+      }
+      return w;
+    }
     if (acao === 'noticias') return { itens: await noticiasOficiais() };
     if (acao === 'ia') return { tem: !!chaveIA(), modelo: (cfg.guiaIA || {}).modelo || 'gpt-4o-mini', cripto: safeStorage.isEncryptionAvailable() };
     if (acao === 'salvarChave') {
@@ -317,7 +328,83 @@ ipcMain.handle('guia', async (_, acao, d = {}) => {
     return { erro: 'pedido desconhecido' };
   } catch (e) { return { erro: String(e && e.message || e).slice(0, 300) }; }
 });
-ipcMain.handle('craft', () => { if (!craftCache) { try { craftCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'craft.json'), 'utf8')); } catch { craftCache = null; } } return craftCache; });
+// descrições oficiais: PT-BR (poe2db, o texto do jogo em português) e EN (Path of Building). O app mostra a do idioma.
+let descCache = null;
+function lerDescricoes() {
+  if (!descCache) { const ler = f => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', f), 'utf8')); } catch { return {}; } }; descCache = { pt: ler('descricoes-pt.json'), en: ler('descricoes-en.json'), tags: ler('tags-pt.json') }; }
+  return descCache;
+}
+ipcMain.handle('descricoes', () => lerDescricoes());
+// retrato da ascendência (ou da classe) para o centro da árvore de passivas: o arquivo "<Nome> portrait.png" da wiki
+// do PoE2 (poe2wiki.net), baixado uma vez e guardado em <dados>/retratos; sem internet, a árvore fica sem ele
+const PASTA_RETRATOS = () => path.join(app.getPath('userData'), 'retratos');
+const pedindoRetrato = new Map();
+ipcMain.handle('retrato', async (_, nome) => {
+  nome = String(nome || '').trim(); if (!/^[A-Za-z' -]{2,40}$/.test(nome)) return null;
+  const arq = path.join(PASTA_RETRATOS(), nome.replace(/[^A-Za-z]/g, '_') + '.png');
+  if (fs.existsSync(arq)) return pathToFileURL(arq).href;
+  if (!pedindoRetrato.has(nome)) pedindoRetrato.set(nome, (async () => {
+    try {
+      const j = await pegarJson('https://www.poe2wiki.net/api.php?format=json&action=query&prop=imageinfo&iiprop=url&iiurlwidth=420&titles=' + encodeURIComponent('File:' + nome + ' portrait.png'));
+      const ii = (Object.values((j.query || {}).pages || {})[0] || {}).imageinfo; const url = ii && (ii[0].thumburl || ii[0].url);
+      if (!url || !/^https:\/\/(www\.)?poe2wiki\.net\//.test(url)) return null;
+      const r = await fetch(url, { headers: UA_GUIA }); if (!r.ok) return null;
+      fs.mkdirSync(PASTA_RETRATOS(), { recursive: true }); fs.writeFileSync(arq, Buffer.from(await r.arrayBuffer()));
+      return pathToFileURL(arq).href;
+    } catch { return null; } finally { pedindoRetrato.delete(nome); }
+  })());
+  return pedindoRetrato.get(nome);
+});
+// tradução dos itens (EN ↔ PT-BR): a baixada em Ajustes (dados do usuário) vale mais que a que vem com o app
+let itensPtCache = null;
+const ARQ_ITENS_PT = () => path.join(PASTA_DADOS(), 'itens-pt.json');
+function lerItensPt() {
+  if (!itensPtCache) { for (const f of [ARQ_ITENS_PT(), path.join(RAIZ, 'data', 'itens-pt.json')]) { try { itensPtCache = JSON.parse(fs.readFileSync(f, 'utf8')); break; } catch {} } }
+  return itensPtCache || { bases: {}, moldes: {} };
+}
+ipcMain.handle('itensPt', () => lerItensPt());
+// Ajustes → "Atualizar tradução PT-BR / EN-US": baixa de novo os textos dos itens nos dois idiomas (um só pacote:
+// o inglês reconhece a linha do item, o português é o que aparece) e guarda nos dados do usuário
+const tradAtual = { rodando: false, feito: 0, total: 0, erro: '', fim: null };
+ipcMain.handle('atualizarTraducao', async (_, idioma) => {
+  if (tradAtual.rodando) return { ...tradAtual };
+  Object.assign(tradAtual, { rodando: true, idioma, feito: 0, total: 34, erro: '', fim: null });
+  const avisar = () => { for (const w of [painel]) if (w && !w.isDestroyed()) w.webContents.send('traducao', { ...tradAtual }); };
+  avisar();
+  try {
+    const { gerarTraducaoItens } = require('./traducao-itens');
+    const craft = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'craft.json'), 'utf8'));
+    const r = await gerarTraducaoItens({ craft, pausa: 1500, aviso: a => { if (a.feito) { tradAtual.feito = a.feito; tradAtual.total = a.total; avisar(); } } });
+    fs.mkdirSync(PASTA_DADOS(), { recursive: true });
+    fs.writeFileSync(ARQ_ITENS_PT(), JSON.stringify(r));
+    itensPtCache = null; craftCache = null;
+    tradAtual.fim = { bases: Object.keys(r.bases).length, linhas: Object.keys(r.moldes).length, data: r.gerado };
+  } catch (e) { tradAtual.erro = String(e && e.message || e).slice(0, 300); }
+  tradAtual.rodando = false; avisar();
+  return { ...tradAtual };
+});
+ipcMain.handle('craft', () => {
+  if (!craftCache) {
+    try {
+      craftCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'craft.json'), 'utf8'));
+      // a descrição em PT-BR de cada currency e presságio vem do texto oficial do jogo em português
+      const pt = lerDescricoes().pt;
+      for (const o of [...(craftCache.acoes || []), ...(craftCache.omens || [])]) if (o.nome && pt[o.nome.en]) o.desc = { ...(o.desc || {}), pt: pt[o.nome.en] };
+      // runas e núcleos não têm texto de efeito: monta "Armas: ... · Armaduras: ..." com os efeitos de cada tipo de item
+      const runas = new Map(Object.values(craftCache.runas || {}).map(r => [r.id, r]));
+      const ARMAS = /swords|axes|maces|spears|daggers|quarterstaves|flails|bows|crossbows|talismans/;
+      const grupo = (cls, l) => cls.some(c => /wands|staves/.test(c) && !/quarterstaves/.test(c)) ? (l === 'pt' ? 'Cajados e varinhas' : 'Wands and staves')
+        : cls.some(c => ARMAS.test(c)) ? (l === 'pt' ? 'Armas' : 'Weapons') : cls.length ? (l === 'pt' ? 'Armaduras' : 'Armour') : '';
+      const efeito = (ef, l) => ((ef.mostra || {})[l] || []).map(x => x.text.replace(/\{(\d+)(:\+[^}]*)?\}/g, (m, i, sn) => { const st = ef.stats[x.stats[+i]] || ef.stats[+i]; const v = st ? (st[1] === st[2] ? st[1] : `(${st[1]}–${st[2]})`) : m; return sn && st && !(st[1] < 0) ? '+' + v : v; })).join(', ');
+      for (const o of craftCache.acoes || []) {
+        const r = o.gear && runas.get(o.gear.socketable); if (!r || (o.desc && o.desc.en)) continue;
+        const d = l => (r.efeitos || []).map(ef => { const t = efeito(ef, l), g = grupo(ef.classes || [], l); return t ? (g ? g + ': ' + t : t) : ''; }).filter(Boolean).join(' · ');
+        o.desc = { en: d('en'), pt: d('pt') || d('en') };
+      }
+    } catch { craftCache = null; }
+  }
+  return craftCache;
+});
 // inventário do Crafting (itens criados, clonados e equipados): arquivo próprio, gravado do mesmo jeito seguro dos
 // ajustes (temporário + troca de uma vez, com a versão anterior em .bak)
 const ARQ_INV = () => path.join(app.getPath('userData'), 'craft-inventario.json');
@@ -329,6 +416,7 @@ ipcMain.handle('craftInv', (_, acao, dadosInv) => {
   }
 });
 // Clonar item: o texto que o jogo copia com Ctrl+C (só quando o jogador aperta o botão; nada é lido sozinho)
+ipcMain.handle('copiarTexto', (_, t) => { clipboard.writeText(String(t || '').slice(0, 20000)); return true; });
 ipcMain.handle('itemCopiado', () => { const t = clipboard.readText() || ''; return /^Item Class:|^Rarity:/m.test(t) ? t.slice(0, 20000) : ''; });
 // importar build (arquivo .zip ou .build do planejador do jogo, ex.: "Download Build File" do Mobalytics)
 async function importarBuild(caminhos) {
@@ -351,6 +439,7 @@ ipcMain.handle('apagarBuild', async (_, id) => {
   // a fase escolhida e as gemas marcadas saem junto (uma build nova com o mesmo nome começa limpa)
   if (cfg.buildFase) delete cfg.buildFase[id];
   if (cfg.gemasPegas) delete cfg.gemasPegas[id];
+  if (cfg.gemasBase) delete cfg.gemasBase[id];
   buildsCache = lerBuilds(); dadosVer++; salvarCfg(); enviar();
   return { ok: true };
 });
@@ -383,6 +472,10 @@ log.on('evento', e => {
   if (e.tipo === 'area') { vivo.area = e.nome; const r = campanha.entrou(e.nome, e.hora); if (r === 'fim') fimDaCampanha(e.hora); else if (r) salvarCfg(); timerEntrou(e.nome); }
   else if (e.tipo === 'gerada') { vivo.nivelArea = e.nivelArea; vivo.areaId = e.id; }
   if (mapDevice) { if (e.tipo === 'gerada' && mapDevice.gerou(e.id, e.nivelArea, e.hora, e.seed)) salvarCfg(); else if (e.tipo === 'area') mapDevice.entrou(e.nome, e.hora); }
+  // entrou num mapa do Atlas com "HUD do Drop Atlas automático" ligado: o HUD passa para o par Drop Atlas
+  if (mapDevice && e.tipo === 'gerada' && cfg.hud.autoAtlas && cfg.hud.par !== 'atlas' && (mapDevice.estado() || {}).atual) {
+    cfg.hud.par = 'atlas'; cfg.hud.tela = 'atlas'; vivo.troca = { por: 'mouse', hora: Date.now() }; salvarCfg(); montarMenu();
+  }
   else if (e.tipo === 'nivel') { vivo.personagem = e.personagem; vivo.classe = e.classe; vivo.nivel = e.nivel; }
   enviar();
 });
@@ -403,7 +496,7 @@ function origemApp() {
 const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
-    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, jogo: cfg.jogo, idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, gemasPegas: cfg.gemasPegas || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun },
+    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, jogo: cfg.jogo, idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2' },
     parciais: campanha.parciais(), ultimaCorrida, treinos, timerMapa: timerMapa ? timerMapa.estado() : null, mapDevice: mapDevice ? mapDevice.estado() : null, builder: builder ? builder.estado() : null, temposMapa: cfg.temposMapa || {},
     campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
   };
@@ -470,7 +563,8 @@ ipcMain.handle('treino', (_, acao, id) => {
 // O tempo da campanha conta com o speedrun ligado ou no modo Só timer; sair do modo timer não apaga a corrida.
 // HUD: o jogador escolhe um par de telas e a troca alterna só entre as duas.
 //   iniciante = campanha + build      correr = build + corrida
-const PARES = { iniciante: ['campanha', 'build'], correr: ['build', 'corrida'] };
+// telas do HUD em pares (Ctrl+F4 troca entre as duas): o par Drop Atlas é o dos mapas do Atlas
+const PARES = { iniciante: ['campanha', 'build'], correr: ['build', 'corrida'], atlas: ['atlas', 'build'] };
 function telasDoPar() { return PARES[cfg.hud.par] || PARES.iniciante; }
 // troca para a outra tela do par; quem trocou (controle, teclado, mouse) vai junto: pelo controle as gemas já abrem
 function trocarTela(por, tela) {
@@ -574,7 +668,7 @@ async function levarParaHud(salvar, nome) {
   // os ícones das gemas e das passivas grandes ficam na pasta de builds (funciona sem internet depois)
   await require('./importar-build').baixarIcones(r.build, path.join(PASTA_BUILDS(), 'icones'), lerArvore()).catch(() => {});
   buildsCache = lerBuilds(); dadosVer++;
-  cfg.buildAtiva = r.build.id; cfg.buildFase = cfg.buildFase || {};
+  ativarBuild(r.build.id); cfg.buildFase = cfg.buildFase || {};
   if (r.faseInicial) cfg.buildFase[r.build.id] = r.faseInicial; else delete cfg.buildFase[r.build.id];
   salvarCfg(); enviar();
   return { ...resumo, salvo: true };
@@ -586,7 +680,7 @@ ipcMain.handle('iconesGemas', () => {
   if (!iconesGemas) { iconesGemas = {}; try { for (const g of Object.values(JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8')))) if (g.n && g.i && /^Art\//.test(g.i) && !iconesGemas[g.n]) iconesGemas[g.n] = g.i; } catch {} }
   return iconesGemas;
 });
-const ACOES_BUILDER = new Set(['atual', 'equipar', 'nivel', 'classe', 'principal', 'tirar', 'classes', 'vazia', 'testar']);
+const ACOES_BUILDER = new Set(['novaClasse', 'atual', 'equipar', 'nivel', 'classe', 'principal', 'tirar', 'classes', 'vazia', 'testar']);
 ipcMain.handle('builder', async (_, acao, dadosB = {}) => {
   if (!builder) return { erro: 'indisponível' };
   try {
@@ -602,6 +696,51 @@ ipcMain.handle('builder', async (_, acao, dadosB = {}) => {
     if (ACOES_BUILDER.has(acao)) return await builder.acao(acao, dadosB);
     return { erro: 'pedido desconhecido' };
   } catch (e) { return { erro: String(e && e.message || e).slice(0, 600) }; }
+});
+// Crafting → build do PoB: equipa o item da bancada na build aberta no Drop Builder, calcula e compara com antes.
+// Sem "manter", a build volta exatamente como estava (pelo código do PoB guardado antes do teste).
+const STATS_TESTE = ['CombinedDPS', 'TotalDPS', 'Life', 'EnergyShield', 'Mana', 'Spirit', 'TotalEHP', 'Armour', 'Evasion', 'Ward', 'FireResist', 'ColdResist', 'LightningResist', 'ChaosResist', 'Str', 'Dex', 'Int'];
+const pegarStats = s => Object.fromEntries(STATS_TESTE.map(k => [k, s && typeof s[k] === 'number' ? s[k] : null]));
+ipcMain.handle('testarNaBuild', async (_, d = {}) => {
+  if (!builder) return { erro: 'indisponível' };
+  try {
+    const antes = await builder.acao('atual');
+    if (!antes || antes.erro || !antes.saida || !((antes.itens && Object.keys(antes.itens).length) || (antes.grupos && antes.grupos.length))) return { erro: 'sem-build' };
+    const codigo = await builder.exportar();
+    const depois = await builder.acao('equipar', { texto: d.texto, slot: d.slot });
+    if (!depois || depois.erro) { await builder.calcular({ codigo }); return { erro: (depois && depois.erro) || 'não deu para equipar' }; }
+    if (!d.manter) await builder.calcular({ codigo });
+    const ativa = (cfg.dropBuilds || []).find(b => b.id === cfg.dropBuildAtiva);
+    return { build: ativa ? ativa.nome : '', classe: antes.classe, habilidade: antes.habilidade, slot: d.slot, trocado: (antes.itens && antes.itens[d.slot] && antes.itens[d.slot].nome) || '', antes: pegarStats(antes.saida), depois: pegarStats(depois.saida), manteve: !!d.manter };
+  } catch (e) { return { erro: String(e && e.message || e).slice(0, 300) }; }
+});
+// Minhas builds do Drop Builder: cada uma guarda o código do PoB (criada do zero ou importada), a classe e o nível;
+// uma delas pode ficar ligada ao equipamento do Crafting (ao abrir, os itens do Crafting entram nela)
+function listaDropBuilds() { return (cfg.dropBuilds || []).map(({ codigo, ...b }) => ({ ...b, ativa: b.id === cfg.dropBuildAtiva })); }
+ipcMain.handle('dropBuilds', async (_, acao, d = {}) => {
+  if (!Array.isArray(cfg.dropBuilds)) cfg.dropBuilds = [];
+  const L = cfg.dropBuilds, ach = id => L.find(b => b.id === id);
+  try {
+    if (acao === 'listar') return listaDropBuilds();
+    if (acao === 'salvar') {
+      if (!builder) return { erro: 'indisponível' };
+      const codigo = await builder.exportar(); if (typeof codigo !== 'string' || !codigo) return { erro: 'sem build' };
+      const info = { nome: String(d.nome || '').trim().slice(0, 60) || 'Build', classe: d.classe || '', ascendencia: d.ascendencia || '', nivel: d.nivel || 1, codigo, data: Date.now() };
+      let b = d.id && ach(d.id);
+      if (b) Object.assign(b, info); else { b = { id: 'b' + Date.now().toString(36), craft: false, ...info }; L.unshift(b); }
+      cfg.dropBuildAtiva = b.id; salvarCfg(); return { ok: true, id: b.id, lista: listaDropBuilds() };
+    }
+    if (acao === 'abrir') {
+      const b = ach(d.id); if (!b || !builder) return { erro: 'não achei a build' };
+      const r = await builder.calcular({ codigo: b.codigo }); if (r && !r.erro) { cfg.dropBuildAtiva = b.id; salvarCfg(); }
+      return { ...r, craft: !!b.craft };
+    }
+    if (acao === 'apagar') { cfg.dropBuilds = L.filter(b => b.id !== d.id); if (cfg.dropBuildAtiva === d.id) cfg.dropBuildAtiva = null; salvarCfg(); return listaDropBuilds(); }
+    if (acao === 'nova') { cfg.dropBuildAtiva = null; salvarCfg(); return listaDropBuilds(); }
+    // Crafting: liga o equipamento a uma build (só uma por vez; id vazio = nenhuma)
+    if (acao === 'ligarCraft') { for (const b of L) b.craft = b.id === d.id; salvarCfg(); return listaDropBuilds(); }
+    return { erro: 'pedido desconhecido' };
+  } catch (e) { return { erro: String(e && e.message || e).slice(0, 400) }; }
 });
 // Drop Atlas: nova sessão (recomeça a contagem 5/10/15/20) ou apagar o histórico
 ipcMain.handle('mapDevice', (_, acao) => {
@@ -638,6 +777,7 @@ function criarPainel() {
   // o painel não abre sozinho: só pela bandeja ou Ctrl+F2 (ou se o log do jogo não for achado)
   painel.on('focus', () => { const b = lerBuilds(); if (JSON.stringify(b) !== JSON.stringify(buildsCache)) { buildsCache = b; dadosVer++; enviar(); } });
   painel.webContents.on('render-process-gone', (_, d) => !app.saindo && d.reason !== 'killed' && modoResgate('tela do painel caiu: ' + d.reason));
+  vigiarTravamento(painel, 'painel');
   painel.webContents.on('did-fail-load', (_, c, desc) => modoResgate('painel não carregou: ' + desc));
   painel.on('close', e => { if (!app.saindo) { e.preventDefault(); esconderSobreJogo(); } });
 }
@@ -704,6 +844,7 @@ function criarHud() {
   hud.setAlwaysOnTop(true, 'screen-saver');
   hud.setVisibleOnAllWorkspaces(true);
   hud.loadFile(path.join(__dirname, 'renderer', 'hud.html'));
+  vigiarTravamento(hud, 'hud');
   hud.once('ready-to-show', () => { aplicarVisibilidade(); aplicarTrava(); });
   // arrastar o HUD com a mão guarda o lugar; escolher uma posição nos Ajustes volta para ela
   hud.on('moved', () => { if (movendoPorCodigo) return; const [x, y] = hud.getPosition(); Object.assign(cfg.hud, { x, y, manual: true }); salvarCfg(); });
@@ -803,6 +944,29 @@ function aplicarMouse(qual, sobreBarra) {
 // Então o próprio app olha onde está o cursor (só a posição, nada do jogo): em cima da janela acende a barrinha;
 // em cima da barrinha a janela passa a aceitar o clique, para ◀ ▶ ⚑ e os outros botões funcionarem.
 const BARRA_H = 34, mouseSobre = { hud: -1, arvore: -1 }, zonas = { hud: [], arvore: [] };
+// travou? Se uma janela do app fica sem responder (a tela presa num trabalho pesado), espera 8 s e recarrega só
+// aquela tela: o app continua aberto e volta ao normal sem precisar fechar. Cada caso vai para travamentos.log
+// (pasta de dados do app), com a hora e a tela, para achar a causa.
+function vigiarTravamento(w, nome) {
+  // a tela manda um "estou viva" a cada 2 s (ipc 'batida'); 15 s sem ele com a janela aberta = travou: recarrega
+  batidas[nome] = Date.now();
+  w.webContents.on('did-finish-load', () => { batidas[nome] = Date.now(); });
+  const t = setInterval(() => {
+    if (w.isDestroyed()) return clearInterval(t);
+    if (app.saindo || !w.isVisible() || w.webContents.isLoading()) { batidas[nome] = Date.now(); return; }
+    if (Date.now() - batidas[nome] > 15000) {
+      anotarTravamento(nome, 'travou (15 s sem responder): recarregou a tela');
+      batidas[nome] = Date.now() + 10000;   // dá tempo de recarregar
+      try { w.webContents.forcefullyCrashRenderer(); } catch {}
+      try { w.webContents.reload(); } catch {}
+    }
+  }, 3000);
+}
+const batidas = {};
+ipcMain.on('batida', ev => { for (const [nome, w] of [['painel', painel], ['hud', hud]]) if (w && !w.isDestroyed() && ev.sender === w.webContents) batidas[nome] = Date.now(); });
+function anotarTravamento(nome, oque) {
+  try { fs.appendFileSync(path.join(app.getPath('userData'), 'travamentos.log'), `${new Date().toISOString()} · ${nome} · ${oque}` + String.fromCharCode(10)); } catch {}
+}
 function vigiarMouse() {
   let p; try { p = screen.getCursorScreenPoint(); } catch { return; }
   for (const qual of ['hud', 'arvore']) {
@@ -893,6 +1057,7 @@ function vigiarFoco() {
       if (logJogo && logJogo.toLowerCase() !== String(cfg.logPath || '').toLowerCase()) { cfg.logPath = logJogo; salvarCfg(); log.iniciar(logJogo); }
     }
     if (cfg.jogo !== g) { cfg.jogo = g; salvarCfg(); }   // casa o separador com o jogo aberto
+    if (mapeamento().modo === 'auto' && usarPerfil(g)) { cfg.mapeamento = { ...mapeamento(), jogo: g }; salvarCfg(); enviar(); }
   } else if (foco === 'outro') vivo.jogoFrente = null;
   const antes = vivo.foco;
   vivo.foco = foco;
@@ -996,7 +1161,7 @@ function buildDoHud() { const vis = buildsCache.filter(b => !(cfg.buildsOcultas 
 function marcarGema(acao) {
   const b = buildDoHud(), hora = Date.now();
   if (!b || b.formato !== 'atos') { vivo.gemaAviso = { tipo: 'sem-build', hora }; return; }
-  cfg.gemasPegas = cfg.gemasPegas || {};
+  cfg.gemasPegas = cfg.gemasPegas || {}; garantirBase(b.id);
   const pegas = new Set(cfg.gemasPegas[b.id] || []), ordem = ordemGemas(b);
   let alvo = null;
   if (acao === 'proxima') {
@@ -1037,8 +1202,8 @@ function acaoControle(a) {
   salvarCfg(); enviar();
 }
 const MENU = {
-  pt: { abrir: 'Abrir painel', esconder: 'Esconder HUD', mostrar: 'Mostrar HUD', destravar: 'Destravar HUD (poder arrastar)', travar: 'Travar HUD (clique passa pelo HUD)', sair: 'Sair' },
-  en: { abrir: 'Open panel', esconder: 'Hide HUD', mostrar: 'Show HUD', destravar: 'Unlock HUD (drag it)', travar: 'Lock HUD (clicks go through)', sair: 'Quit' }
+  pt: { abrir: 'Abrir painel', esconder: 'Esconder HUD', mostrar: 'Mostrar HUD', destravar: 'Destravar HUD (poder arrastar)', travar: 'Travar HUD (clique passa pelo HUD)', recarregar: 'Recarregar a tela do app (se travou)', sair: 'Sair' },
+  en: { abrir: 'Open panel', esconder: 'Hide HUD', mostrar: 'Show HUD', destravar: 'Unlock HUD (drag it)', travar: 'Lock HUD (clicks go through)', recarregar: 'Reload the app screen (if it froze)', sair: 'Quit' }
 };
 function montarMenu() {
   if (!tray) return;
@@ -1052,10 +1217,40 @@ function montarMenu() {
     { label: cfg.hud.visivel ? T.esconder : T.mostrar, click: () => alternarHud() },
     { label: cfg.hud.travado ? T.destravar : T.travar, click: () => { cfg.hud.travado = !cfg.hud.travado; aplicarTrava(); salvarCfg(); enviar(); montarMenu(); } },
     { type: 'separator' },
+    // destravar sem fechar o app: recarrega a tela do painel e o HUD
+    { label: T.recarregar, click: () => { anotarTravamento('bandeja', 'recarregou pelo menu'); for (const w of [painel, hud]) if (w && !w.isDestroyed()) { try { w.webContents.reload(); } catch {} } } },
     { label: T.sair, click: () => { app.saindo = true; app.quit(); } }
   ]));
 }
 
+// ---------- mapeamento por jogo (atalhos do teclado e botões do controle) ----------
+// Cada jogo tem o seu: cfg.perfis[jogo] = { atalhos, botoes }. O que está em uso fica em cfg.atalhos e
+// cfg.controle.botoes (é o que os Ajustes mostram e editam). Automático: quando o app reconhece o executável do
+// jogo na frente, carrega o mapeamento dele. Manual: fica o jogo que a pessoa escolheu.
+function guardarPerfil() {
+  cfg.perfis = cfg.perfis || {};
+  cfg.perfis[cfg.perfilAtivo || 'poe2'] = { atalhos: { ...cfg.atalhos }, botoes: { ...((cfg.controle || {}).botoes || {}) } };
+}
+function usarPerfil(jogo) {
+  jogo = jogo === 'd4' ? 'd4' : 'poe2';
+  if ((cfg.perfilAtivo || 'poe2') === jogo) return false;
+  guardarPerfil();
+  const p = (cfg.perfis || {})[jogo];
+  cfg.atalhos = { ...PADRAO.atalhos, ...((p && p.atalhos) || {}) };
+  cfg.controle.botoes = p && p.botoes ? { ...p.botoes } : {};
+  cfg.perfilAtivo = jogo;
+  if (globalShortcut) registrarAtalhos();
+  return true;
+}
+const mapeamento = () => ({ modo: 'auto', jogo: 'poe2', ...(cfg.mapeamento || {}) });
+ipcMain.handle('mapeamento', (_, m = {}) => {
+  cfg.mapeamento = { ...mapeamento(), ...(m.modo ? { modo: m.modo === 'manual' ? 'manual' : 'auto' } : {}), ...(m.jogo ? { jogo: m.jogo === 'd4' ? 'd4' : 'poe2' } : {}) };
+  // escolher o jogo nos Ajustes já carrega o mapeamento dele para configurar
+  if (m.jogo) usarPerfil(cfg.mapeamento.jogo);
+  else if (cfg.mapeamento.modo === 'manual') usarPerfil(cfg.mapeamento.jogo);
+  else if (vivo.jogoFrente) usarPerfil(vivo.jogoFrente);
+  salvarCfg(); enviar(); montarMenu();
+});
 function registrarAtalhos() {
   globalShortcut.unregisterAll();
   const acoes = {
@@ -1115,13 +1310,43 @@ ipcMain.handle('zerar', () => { campanha.zerar(); salvarCfg(); enviar(); });
 ipcMain.handle('marcosVistos', () => { vivo.marcosNovos = 0; enviar(); });
 ipcMain.handle('jogo', (_, j) => { cfg.jogo = j === 'd4' ? 'd4' : 'poe2'; salvarCfg(); enviar(); });
 ipcMain.handle('idioma', (_, l) => { cfg.idioma = l === 'en' ? 'en' : 'pt'; salvarCfg(); enviar(); montarMenu(); });
-ipcMain.handle('build', (_, id) => { cfg.buildAtiva = id; salvarCfg(); enviar(); });
+ipcMain.handle('build', (_, id) => { ativarBuild(id); salvarCfg(); enviar(); });
 // fase da build no HUD e na árvore: 'auto' (o ato em que você está) ou uma variante fixa (a3, eg0 = Early...)
 ipcMain.handle('buildFase', (_, id, fase) => { cfg.buildFase = cfg.buildFase || {}; if (!fase || fase === 'auto') delete cfg.buildFase[id]; else cfg.buildFase[id] = String(fase); salvarCfg(); enviar(); });
 // gema pega: o check verde da gema (vale para a build inteira, em todos os atos)
+// ---------- gemas que você já tem (para avisar a gema que faltou quando a build muda) ----------
+// cfg.gemasBase[build] = as gemas que a build tinha quando você começou a marcar (ou as que você já tinha pegado
+// noutra build). Gema da build fora dessa lista e não marcada = gema NOVA (outro planner ou a build atualizada com
+// uma gema diferente): o HUD mostra o slot vazio com um X vermelho até você pegar e marcar.
+function idsDaBuild(b) {
+  const ids = new Set(), grupo = g => { if (!g) return; if (g.id) ids.add(g.id); for (const s of g.suportes || []) if (s.id) ids.add(s.id); };
+  for (const lista of Object.values((b && b.atos) || {})) for (const g of lista || []) grupo(g);
+  for (const e of (b && b.endgame) || []) for (const g of e.grupos || []) grupo(g);
+  return ids;
+}
+function garantirBase(bid) {
+  cfg.gemasBase = cfg.gemasBase || {};
+  if (cfg.gemasBase[bid]) return;
+  const b = buildsCache.find(x => x.id === bid); if (!b) return;
+  cfg.gemasBase[bid] = [...new Set([...idsDaBuild(b), ...((cfg.gemasPegas || {})[bid] || [])])];
+}
+// trocar a build do HUD: as gemas que você já pegou na build anterior e que a nova também usa já vêm marcadas;
+// as outras gemas da nova build ficam como "faltando" (slot vazio + X)
+function ativarBuild(id) {
+  const ant = cfg.buildAtiva;
+  if (id && ant && id !== ant) {
+    cfg.gemasPegas = cfg.gemasPegas || {}; cfg.gemasBase = cfg.gemasBase || {};
+    const nova = buildsCache.find(x => x.id === id), tinha = new Set((cfg.gemasPegas[ant] || []));
+    if (nova && !(cfg.gemasPegas[id] || []).length && tinha.size) {
+      const leva = [...idsDaBuild(nova)].filter(g => tinha.has(g));
+      if (leva.length) { cfg.gemasPegas[id] = leva; cfg.gemasBase[id] = leva; }
+    }
+  }
+  cfg.buildAtiva = id;
+}
 ipcMain.handle('gemaPega', (_, id, gema) => {
   cfg.gemasPegas = cfg.gemasPegas || {}; const l = new Set(cfg.gemasPegas[id] || []);
-  if (gema === '*limpar') l.clear(); else if (l.has(gema)) l.delete(gema); else l.add(String(gema));
+  if (gema === '*limpar') { l.clear(); if (cfg.gemasBase) delete cfg.gemasBase[id]; } else { garantirBase(id); if (l.has(gema)) l.delete(gema); else l.add(String(gema)); }
   cfg.gemasPegas[id] = [...l]; salvarCfg(); enviar();
 });
 ipcMain.handle('pausarAtalhos', (_, v) => { if (v) { globalShortcut.unregisterAll(); atalhosLigados = null; } else ajustarAtalhos(); });

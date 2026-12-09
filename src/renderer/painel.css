@@ -826,3 +826,154 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 .gm-wiki p{margin:0;color:var(--texto);font-size:12.5px;line-height:1.5}
 .gm-links{display:flex;gap:12px;margin-top:6px}.gm-links a,.gm-not{color:var(--vermelho);cursor:pointer;font-size:12px;text-decoration:none}.gm-links a:hover{text-decoration:underline}
 .gm-not{display:block;padding:5px 0;border-top:1px solid var(--linha)}.gm-not b{display:block;color:var(--gelo);font-size:12.5px;font-weight:500}.gm-not span{color:var(--texto3);font-size:11px}.gm-not:hover b{color:var(--vermelho)}
+
+/* menu lateral por jogo: cabeçalho do jogo (ícone + nome + setinha) e os menus dele numa trilha */
+.grupo-jogo{display:flex;flex-direction:column}
+.grupo-jogo+.grupo-jogo{margin-top:6px}
+.jogo-cab{display:flex;align-items:center;gap:9px;padding:7px 8px;border:1px solid var(--linha);border-radius:3px;text-align:left;font-size:13px;color:var(--texto2);background:none;cursor:pointer;transition:border-color .16s,background .16s,color .16s}
+.jogo-cab img{width:24px;height:24px;flex:none;border-radius:4px;filter:grayscale(.6) brightness(.8);transition:filter .16s}
+.jogo-cab .jogo-n{flex:1;font-weight:700;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jogo-cab em{display:block;width:max-content;margin-top:2px;font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.1em;color:var(--texto3);border:1px solid var(--linha2);padding:0 4px;line-height:1.5}
+.jogo-cab:hover{color:var(--texto);border-color:var(--linha2)}
+.jogo-cab.on{border-color:var(--acento);color:var(--gelo);background:var(--sup)}.jogo-cab.on img{filter:none}
+.grupo-itens{display:flex;flex-direction:column;gap:2px;margin:4px 0 0 12px;padding-left:8px;border-left:1px solid var(--linha);overflow:hidden;max-height:400px;transition:max-height .25s var(--ease,ease),opacity .2s,margin .25s}
+.grupo-itens.recolhido{max-height:0;opacity:0;margin-top:0;pointer-events:none}
+.grupo-jogo:has(.jogo-cab.on) .grupo-itens{border-left-color:rgba(255,0,55,.45)}
+.nav-breve{color:var(--texto3);font-size:13px}
+.lado-sep{height:1px;background:var(--linha);margin:10px 0 6px}
+/* setinha do grupo de cada jogo: para cima = aberto, para baixo = fechado */
+.nav-seta{margin-left:auto;display:grid;place-items:center;width:22px;height:22px;border-radius:3px;color:var(--texto3);transition:background .15s,color .15s}
+.nav-seta svg{width:12px;height:12px;transition:transform .22s var(--ease,ease)}
+.nav-seta.fechado svg{transform:rotate(180deg)}
+.nav-seta:hover{color:var(--gelo);background:rgba(255,255,255,.06)}.nav-seta:focus-visible{outline:1px solid var(--vermelho)}
+.jogo-cab .nav-seta{margin-left:2px;flex:none}
+
+/* Drop Atlas: posição do HUD no jogo e o aviso dos botões */
+.md-hud{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.md-hud .rot{margin:0 6px 0 0}.md-hud .btn{padding:6px 12px;font-size:12.5px}
+.md-msg{margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--vermelho);background:rgba(255,0,55,.06);font-size:12.5px;color:var(--texto)}
+.md-msg[hidden]{display:none}
+
+/* Ajustes → Mapeamento por jogo */
+.map-jogos,.map-modo{display:flex;flex-wrap:wrap;gap:6px}
+.map-jogo{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--linha);border-radius:3px;background:none;color:var(--texto2);font-size:13px;cursor:pointer}
+.map-jogo img{width:20px;height:20px;border-radius:3px;filter:grayscale(.6)}.map-jogo.on{border-color:var(--acento);color:var(--gelo);background:var(--sup)}.map-jogo.on img{filter:none}
+.map-jogo em{font-style:normal;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--verde);border:1px solid rgba(61,214,140,.4);padding:0 4px}
+.map-modo button{padding:7px 14px;border:1px solid var(--linha);border-radius:3px;background:none;color:var(--texto2);cursor:pointer;font-size:12.5px}.map-modo button.on{border-color:var(--acento);color:var(--gelo);background:var(--sup)}
+.map-st{margin-top:8px;color:var(--texto2)}
+
+/* boas-vindas (primeiro uso) e o cartão do tour do Jarvimp */
+#jarvimp-bv{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(5,4,3,.72);backdrop-filter:blur(3px)}
+#jarvimp-bv[hidden]{display:none!important}
+.jbv-caixa{width:min(480px,calc(100vw - 40px));padding:22px 24px;background:#0b0807;border:1px solid var(--linha2);border-left:3px solid var(--vermelho);box-shadow:0 20px 50px rgba(0,0,0,.7);animation:gm-abre .25s var(--ease,ease-out)}
+.jbv-caixa h2{margin:6px 0 8px;font:400 34px/1 'League Gothic',sans-serif;letter-spacing:.02em;color:var(--gelo)}.jbv-caixa p{margin:0 0 16px;color:var(--texto);line-height:1.5}
+.jbv-bts{display:flex;flex-wrap:wrap;gap:8px}
+#jarvimp-tour{position:fixed;right:138px;bottom:40px;width:min(360px,calc(100vw - 170px));z-index:62;padding:14px 16px;background:#0b0807;border:1px solid var(--linha2);border-left:3px solid #ff8a2a;box-shadow:0 18px 40px rgba(0,0,0,.65);animation:gm-abre .22s var(--ease,ease-out)}
+#jarvimp-tour[hidden]{display:none!important}
+.jt-cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.jt-cab b{font:400 24px/1 'League Gothic',sans-serif;letter-spacing:.03em;color:var(--gelo)}.jt-cab span{font-size:11px;color:var(--texto3)}
+#jarvimp-tour p{margin:8px 0 12px;color:var(--texto);font-size:13px;line-height:1.5}
+.jt-bts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.jt-bts .btn{padding:7px 12px;font-size:12px}
+.builds-como{margin:-4px 0 14px;padding:8px 12px;border-left:3px solid var(--vermelho);background:rgba(255,0,55,.05)}
+.db-hab li[data-grupo]{cursor:pointer;transition:background .15s}.db-hab li[data-grupo]:hover{background:rgba(255,0,55,.05)}.db-hab li.on{background:rgba(255,0,55,.07)}
+
+/* item copiado: o slot do tipo dele (e a aba Inventário) piscam até colar com Ctrl+V */
+@keyframes cf-pisca{0%,100%{box-shadow:0 0 0 1px rgba(255,0,55,.5)}50%{box-shadow:0 0 0 2px #FF0037,0 0 16px 3px rgba(255,0,55,.55)}}
+.cf-slot.piscando,.cf-vistas button.piscando,.cf-clonar.piscando{animation:cf-pisca 1.1s ease-in-out infinite}
+.cf-copiado{margin:0 0 10px;padding:8px 12px;border-left:3px solid var(--vermelho);background:rgba(255,0,55,.07);color:var(--gelo);font-size:13px}
+.db-ctrlc{margin-top:8px;padding-top:6px;border-top:1px solid #2a2321;color:var(--texto3);font-size:11px}
+.db-copiado{margin-top:6px;color:var(--verde);font-size:12px;font-weight:600}
+.cf-colar{display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:12px 14px;border:1px dashed #4a3f3c;background:rgba(255,255,255,.02);color:var(--texto2);font-size:13px;cursor:pointer;outline:none;transition:border-color .15s,background .15s,box-shadow .15s}
+.cf-colar b{padding:3px 8px;border:1px solid #4a3f3c;color:var(--gelo);font-size:12px;letter-spacing:.04em}
+.cf-colar:hover{border-color:rgba(255,0,55,.6)}
+.cf-colar.tem{border-color:rgba(255,0,55,.6);animation:cf-pisca 1.1s ease-in-out infinite}
+.cf-colar:focus{border:1px solid #FF0037;background:rgba(255,0,55,.14);color:var(--gelo);box-shadow:0 0 0 1px #FF0037,0 0 18px rgba(255,0,55,.35);animation:none}
+.cf-colar:focus b{background:#FF0037;border-color:#FF0037;color:#0b0b0b}
+
+/* Drop Builder: Minhas builds */
+.db-minhas .db-nova-build{width:100%;justify-content:center;margin-bottom:10px}
+.db-mb-salvar{display:flex;gap:8px}.db-mb-salvar input{flex:1;min-width:0}
+.db-mb-lista{list-style:none;margin:10px 0 0;padding:0;max-height:260px;overflow:auto}
+.db-mb-lista li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-left:2px solid transparent;border-bottom:1px solid #221c1a;cursor:pointer;transition:background .15s}
+.db-mb-lista li>div{flex:1;min-width:0}.db-mb-lista li b{display:block;color:var(--gelo);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-mb-lista li small{color:var(--texto3);font-size:11px}.db-mb-lista li small i{color:var(--vermelho);font-style:normal}
+.db-mb-lista li:hover{background:rgba(255,0,55,.05)}.db-mb-lista li.on{border-left-color:var(--vermelho);background:rgba(255,0,55,.08);cursor:default}
+/* Crafting: ligar o equipamento a uma build */
+.cf-ligar{margin:0 0 12px}.cf-ligar label{display:flex;flex-direction:column;gap:4px;max-width:360px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto3)}
+.cf-ligar .desc{margin:6px 0 0;font-size:12px}
+/* enquadramento: a arte do item sempre dentro da casa/slot (não estoura em itens compridos como punhais e cajados) */
+.cf-peca-ic{position:absolute;left:8%;top:8%;width:84%;height:84%;max-width:none;max-height:none;object-fit:contain}
+.cf-slot{overflow:visible;min-width:0;min-height:0}
+.cf-slot>span,.cf-slot>small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-amuleto>span,.s-anel1>span,.s-anel2>span{font-size:8px;letter-spacing:.06em}
+.cf-ligar select,.db-mb-salvar input{background:var(--sup);border:1px solid var(--linha2);color:var(--texto);padding:7px 10px;font:inherit;font-size:13px;text-transform:none;letter-spacing:0}
+
+/* Crafting em uma tela só: currency | item + modificadores | inventário compacto ao lado do item */
+.cf-grade.cf-uma{grid-template-columns:minmax(210px,270px) minmax(360px,1fr) minmax(290px,340px)}
+.cf-meio{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cf-meio .cf-col-lado{max-height:520px}
+.cf-uma .cf-col-inv{position:sticky;top:8px}
+.cf-uma .cf-boneco-grade{--c:30px;gap:4px;padding:18px 6px 10px}
+.cf-uma .cf-slot>small{font-size:7px}.cf-uma .cf-slot.vazio>span{font-size:8px;letter-spacing:.08em}
+.cf-uma .cf-bau{grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;padding:4px}
+.cf-uma .cf-peca-chips i{width:15px;height:15px}.cf-uma .cf-peca-chips i img{width:12px;height:12px}
+.cf-uma .cf-peca-chips.col{left:-10px}
+.cf-uma .cf-ligar label{max-width:none}
+.cf-uma .cf-conj{margin-top:12px}
+.cf-uma .cf-inv-dica{font-size:11px}
+@media (max-width:1250px){.cf-grade.cf-uma{grid-template-columns:minmax(200px,250px) 1fr}.cf-uma .cf-col-inv{grid-column:1/-1;position:static}}
+.cf-dica-moeda{width:300px;padding:12px 14px;background:#0d0a09;border:1px solid var(--linha2);border-left:3px solid var(--cor,#FF0037);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.cf-dica-moeda .cf-desc-topo{display:flex;gap:10px;align-items:center}.cf-dica-moeda .cf-desc-topo img{width:38px;height:38px;object-fit:contain}
+.cf-dica-moeda b{display:block;color:var(--gelo);font-size:13.5px}.cf-dica-moeda small{color:var(--texto3);font-size:11px}
+.cf-dica-moeda p{margin:8px 0 6px;color:var(--texto);font-size:12.5px;line-height:1.45}
+/* organização pedida: currency | item | inventário em cima e modificadores embaixo */
+.cf-grade.cf-uma{grid-template-columns:minmax(210px,270px) minmax(340px,1fr) minmax(360px,1fr)}
+.cf-dir{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cf-uma .cf-col-inv{position:static}
+.cf-dir .cf-col-lado{max-height:560px}
+.cf-uma .cf-boneco-grade{--c:34px}
+.cf-uma .cf-bau{grid-template-columns:repeat(10,minmax(0,1fr))}
+@media (max-width:1250px){.cf-grade.cf-uma{grid-template-columns:minmax(200px,250px) 1fr}.cf-dir{grid-column:1/-1}}
+/* resumo do equipamento: vida, escudo, ward e resistências (marca nos 75%) */
+.cf-resumo{margin:0 0 14px;padding:12px;border:1px solid var(--linha);background:#0d0a09}
+.cf-rs-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.cf-rs-n{padding:8px 10px;background:rgba(255,255,255,.025);border-left:3px solid var(--linha2)}
+.cf-rs-n span{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--texto3)}
+.cf-rs-n b{font-size:20px;color:var(--gelo);font-variant-numeric:tabular-nums}
+.cf-rs-n.vida{border-left-color:#e0483c}.cf-rs-n.es{border-left-color:#7fb6ff}.cf-rs-n.ward{border-left-color:#d8c89a}
+.cf-rs-tit{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--texto3)}
+.cf-rs-tit small{letter-spacing:0;text-transform:none;font-size:11px;color:var(--texto2)}
+.cf-rs-res{display:grid;grid-template-columns:18px 52px 1fr 44px;align-items:center;gap:8px;margin:5px 0;font-size:12px;color:var(--texto2)}
+.cf-rs-ok{font-style:normal;font-weight:800;font-size:13px;text-align:center}.cf-rs-ok.sim{color:var(--verde,#3DD68C)}.cf-rs-ok.nao{color:#FF0037}
+.cf-rs-b{position:relative;height:8px;background:rgba(255,255,255,.06)}
+.cf-rs-b>i{position:absolute;left:0;top:0;bottom:0;background:var(--rc,#999)}
+.cf-rs-b>u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--gelo);opacity:.8}
+.cf-rs-res b{text-align:right;color:var(--gelo);font-variant-numeric:tabular-nums}
+.cf-rs-res.res-fire{--rc:#ff7a3d}.cf-rs-res.res-cold{--rc:#6ab8ff}.cf-rs-res.res-light{--rc:#ffd84a}.cf-rs-res.res-chaos{--rc:#d06bff}
+/* Crafting: teste do item na build do PoB */
+.cf-teste{margin:12px 0;padding:12px;border:1px solid var(--linha2);border-left:3px solid #FF0037;background:#0d0a09}
+.cf-teste.erro{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--texto)}
+.cf-teste-cab{display:flex;justify-content:space-between;gap:10px}.cf-teste-cab b{display:block;color:var(--gelo);font-size:14px}.cf-teste-cab small{color:var(--texto3);font-size:11.5px}
+.cf-veredito{margin:10px 0 8px;font-weight:700;color:var(--gelo);font-size:13px}
+.cf-teste-tab{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.cf-teste-tab th{text-align:right;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--texto3);font-weight:600;padding:4px 6px}
+.cf-teste-tab td{text-align:right;padding:4px 6px;border-top:1px solid #221c1a;color:var(--texto2)}.cf-teste-tab td:first-child{text-align:left;color:var(--texto)}
+.cf-teste-tab tr.up td:last-child{color:var(--verde,#3DD68C)}.cf-teste-tab tr.down td:last-child{color:#FF0037}
+.cf-teste .btn.prim{margin-top:10px}.cf-teste .desc.ok{color:var(--verde,#3DD68C);margin-top:8px}
+/* bolinhas das currencies usadas: só aparecem com o mouse em cima do item */
+.cf-peca-chips{opacity:0;transform-origin:center;transition:opacity .15s ease}
+.cf-slot:hover .cf-peca-chips,.cf-casa:hover .cf-peca-chips{opacity:1}
+.cf-res{grid-template-columns:18px 54px 1fr auto auto}.cf-res .cf-rs-ok{font-style:normal}
+.cf-uma .cf-col-inv .cf-conj{margin:0 0 14px;padding:12px;border:1px solid var(--linha);background:#0d0a09}
+/* brasa atrás do item, pela última coisa que marcou a base: corrompido > Abismo > fraturado > raridade */
+.cf-peca.b-magic{background:radial-gradient(circle at 50% 55%,rgba(110,130,255,.3),transparent 70%)}
+.cf-peca.b-rare{background:radial-gradient(circle at 50% 55%,rgba(255,215,90,.28),transparent 70%)}
+.cf-peca.b-unique{background:radial-gradient(circle at 50% 55%,rgba(230,130,50,.34),transparent 70%)}
+.cf-peca.b-abismo{background:radial-gradient(circle at 50% 55%,rgba(61,214,140,.34),transparent 70%)}
+.cf-peca.b-frat{background:radial-gradient(circle at 50% 55%,rgba(235,235,235,.26),transparent 70%)}
+.cf-peca.b-corr{background:radial-gradient(circle at 50% 55%,rgba(255,0,55,.36),transparent 70%)}
+.cf-item .cf-cab img{border-radius:50%}
+.cf-item.b-magic .cf-cab img{background:radial-gradient(circle,rgba(110,130,255,.4),transparent 68%)}
+.cf-item.b-rare .cf-cab img{background:radial-gradient(circle,rgba(255,215,90,.36),transparent 68%)}
+.cf-item.b-unique .cf-cab img{background:radial-gradient(circle,rgba(230,130,50,.42),transparent 68%)}
+.cf-item.b-abismo .cf-cab img{background:radial-gradient(circle,rgba(61,214,140,.42),transparent 68%)}
+.cf-item.b-frat .cf-cab img{background:radial-gradient(circle,rgba(235,235,235,.34),transparent 68%)}
+.cf-item.b-corr .cf-cab img{background:radial-gradient(circle,rgba(255,0,55,.46),transparent 68%)}

@@ -5,7 +5,7 @@
 (function () {
   const esc = window.esc;
   const T = {
-    pt: { exFora: ['o que é a Witchhunter?', 'quando sai a nova liga?', 'como funciona o abismo?'], modoPerg: 'Oi, eu sou o Jarvimp! Você quer saber algo do DropQuest ou de fora (do jogo)?', mApp: 'Do DropQuest', mFora: 'De fora (Path of Exile 2)', mAppOk: 'Show! Pergunta como usar qualquer parte do app (ex.: “como importo uma build?”).', mForaOk: 'Fechou! Pergunta qualquer coisa do Path of Exile 2: classe, currency, mecânica, liga nova… Se eu não souber de cabeça, eu pesquiso rapidinho nos sites de confiança.', espera: 'Espera aí, vou dar uma pesquisada rapidinho…', achei: 'Olha, pesquisei rapidinho aqui e encontrei isso:', emIngles: 'Resumo da wiki do PoE2 (em inglês):', naoAchei: 'Ei, essa palavra em PT-BR não consegui ainda encontrar, tente escrever ela em inglês, vamos testar!', noticiasTit: 'Notícias oficiais mais recentes (pathofexile.com):', diablo: 'Por enquanto eu só conheço o Path of Exile 2. O Diablo IV chega no DropQuest em breve (o menu já está lá, marcado como “em breve”).', verWiki: 'Wiki do PoE2', verDb: 'poe2db', verNoticia: 'Abrir notícia', fonteOff: 'sem internet agora',
+    pt: { exFora: ['o que é a Witchhunter?', 'quando sai a nova liga?', 'como funciona o abismo?'], tourBt: 'Fazer o tour do app', tourTxt: 'Bora! Eu te levo tela por tela e mostro o que cada uma faz.', modoPerg: 'Oi, eu sou o Jarvimp! Você quer saber algo do DropQuest ou de fora (do jogo)?', mApp: 'Do DropQuest', mFora: 'De fora (Path of Exile 2)', mAppOk: 'Show! Pergunta como usar qualquer parte do app (ex.: “como importo uma build?”).', mForaOk: 'Fechou! Pergunta qualquer coisa do Path of Exile 2: classe, currency, mecânica, liga nova… Se eu não souber de cabeça, eu pesquiso rapidinho nos sites de confiança.', espera: 'Espera aí, vou dar uma pesquisada rapidinho…', achei: 'Olha, pesquisei rapidinho aqui e encontrei isso:', emIngles: 'Resumo da wiki do PoE2 (em inglês):', doPoe2db: 'Do poe2db (texto oficial em PT-BR):', naoAchei: 'Ei, essa palavra em PT-BR não consegui ainda encontrar, tente escrever ela em inglês, vamos testar!', noticiasTit: 'Notícias oficiais mais recentes (pathofexile.com):', diablo: 'Por enquanto eu só conheço o Path of Exile 2. O Diablo IV chega no DropQuest em breve (o menu já está lá, marcado como “em breve”).', verWiki: 'Wiki do PoE2', verDb: 'poe2db', verNoticia: 'Abrir notícia', fonteOff: 'sem internet agora',
       nome: 'Jarvimp', sub: 'guia do DropQuest', subIA: 'guia do DropQuest · ChatGPT ligado', ola: 'Oi, eu sou o Jarvimp! Tá com alguma dúvida? Me pergunta como usar qualquer parte do app ou o que é alguma coisa do jogo (tipo “o que é uma Orbe Divina?”) que eu te ajudo!', chama: 'Oi, eu sou o Jarvimp! Tá com alguma dúvida? Me acende que te ajudo!',
       ph: 'Pergunte algo…', enviar: 'Enviar', ir: 'Me leve lá', naoSei: 'Hmm, não entendi essa. Me ajuda escolhendo uma opção ou perguntando de outro jeito:', quis: 'Você quis dizer:', menus: 'Ir direto para um menu:', comoPerg: 'Pergunte com o nome do menu ou da coisa. Exemplos (clique para testar):', exemplos: ['como importo uma build?', 'onde vejo o tempo dos mapas?', 'como marco a gema que peguei?', 'o que é uma Orbe Divina?'], dicaIA: 'Dica: com a sua chave da OpenAI em Ajustes → Guia, eu respondo qualquer pergunta.',
       pensando: 'Pensando…', erroIA: 'Não consegui falar com o ChatGPT agora', noJogo: 'No jogo', tipos: { currency: 'Currency', essence: 'Essência', alloy: 'Liga', liquid: 'Emoção líquida', catalyst: 'Catalisador', quality: 'Qualidade', augment: 'Aumento', abyss: 'Osso do Abismo', omen: 'Presságio', rune: 'Runa', gema: 'Gema de habilidade', suporte: 'Gema de suporte', notavel: 'Passiva notável', pedra: 'Pedra angular' },
@@ -13,7 +13,7 @@
       ajTit: 'Guia (Jarvimp)', ajDica: 'O Jarvimp responde pelo próprio vocabulário, sem internet. Se quiser que ele responda qualquer pergunta, coloque a sua chave da API da OpenAI (platform.openai.com → API keys). A chave fica guardada criptografada neste PC e só a pergunta vai para a OpenAI; o uso é cobrado na sua conta da OpenAI (à parte da assinatura do ChatGPT).',
       ajChave: 'Chave da API da OpenAI', ajModelo: 'Modelo', ajSalvar: 'Testar e salvar', ajTirar: 'Tirar a chave', ajLigada: 'ChatGPT ligado ao guia ✓', ajDesligada: 'Sem chave: o Jarvimp usa só o vocabulário dele.', ajTestando: 'Testando a chave…',
       erros: { 'chave-invalida': 'Essa chave não parece uma chave da OpenAI (começa com sk-).', 'sem-cripto': 'O Windows não liberou a criptografia para guardar a chave.', 'sem-chave': 'Sem chave da OpenAI.' } },
-    en: { exFora: ['what is the Witchhunter?', 'when is the new league?', 'how does the abyss work?'], modoPerg: 'Hi, I\'m Jarvimp! Do you want to know something about DropQuest or from outside (the game)?', mApp: 'About DropQuest', mFora: 'Outside (Path of Exile 2)', mAppOk: 'Cool! Ask how to use any part of the app (e.g. “how do I import a build?”).', mForaOk: 'Deal! Ask anything about Path of Exile 2: class, currency, mechanic, new league… If I don\'t know it by heart, I\'ll quickly search trusted sites.', espera: 'Hold on, let me do a quick search…', achei: 'Look, I did a quick search and found this:', emIngles: 'Summary from the PoE2 wiki:', naoAchei: "Hey, I couldn’t find that one in my database yet. The word may be misspelled, or it’s not there yet: check the spelling and try again!", noticiasTit: 'Latest official news (pathofexile.com):', diablo: 'For now I only know Path of Exile 2. Diablo IV is coming to DropQuest soon (its menu is already there, marked “soon”).', verWiki: 'PoE2 wiki', verDb: 'poe2db', verNoticia: 'Open news', fonteOff: 'offline right now',
+    en: { exFora: ['what is the Witchhunter?', 'when is the new league?', 'how does the abyss work?'], tourBt: 'Take the app tour', tourTxt: 'Let’s go! I’ll take you screen by screen and show what each one does.', modoPerg: 'Hi, I\'m Jarvimp! Do you want to know something about DropQuest or from outside (the game)?', mApp: 'About DropQuest', mFora: 'Outside (Path of Exile 2)', mAppOk: 'Cool! Ask how to use any part of the app (e.g. “how do I import a build?”).', mForaOk: 'Deal! Ask anything about Path of Exile 2: class, currency, mechanic, new league… If I don\'t know it by heart, I\'ll quickly search trusted sites.', espera: 'Hold on, let me do a quick search…', achei: 'Look, I did a quick search and found this:', emIngles: 'Summary from the PoE2 wiki:', doPoe2db: 'From poe2db:', naoAchei: "Hey, I couldn’t find that one in my database yet. The word may be misspelled, or it’s not there yet: check the spelling and try again!", noticiasTit: 'Latest official news (pathofexile.com):', diablo: 'For now I only know Path of Exile 2. Diablo IV is coming to DropQuest soon (its menu is already there, marked “soon”).', verWiki: 'PoE2 wiki', verDb: 'poe2db', verNoticia: 'Open news', fonteOff: 'offline right now',
       nome: 'Jarvimp', sub: 'DropQuest guide', subIA: 'DropQuest guide · ChatGPT on', ola: 'Hi, I\'m Jarvimp! Got a question? Ask me how to use any part of the app or what something in the game is (like “what is a Divine Orb?”) and I\'ll help!', chama: 'Hi, I\'m Jarvimp! Got a question? Light me up and I\'ll help!',
       ph: 'Ask something…', enviar: 'Send', ir: 'Take me there', naoSei: 'Hmm, I didn\'t get that one. Help me by picking an option or asking another way:', quis: 'Did you mean:', menus: 'Go straight to a menu:', comoPerg: 'Ask with the menu name or the thing. Examples (click to try):', exemplos: ['how do I import a build?', 'where is my map time?', 'how do I check a gem I got?', 'what is a Divine Orb?'], dicaIA: 'Tip: with your OpenAI key in Settings → Guide, I can answer anything.',
       pensando: 'Thinking…', erroIA: 'Couldn\'t reach ChatGPT right now', noJogo: 'In game', tipos: { currency: 'Currency', essence: 'Essence', alloy: 'Alloy', liquid: 'Liquid emotion', catalyst: 'Catalyst', quality: 'Quality', augment: 'Augment', abyss: 'Abyss bone', omen: 'Omen', rune: 'Rune', gema: 'Skill gem', suporte: 'Support gem', notavel: 'Notable passive', pedra: 'Keystone' },
@@ -47,9 +47,9 @@
 
   async function carregar() {
     if (busca) return;
-    const [b, A, d, C, I] = await Promise.all([window.imp.guia('base'), window.imp.arvore().catch(() => null), window.imp.dados().catch(() => ({})), window.imp.craft().catch(() => null), window.imp.guia('ia')]);
+    const [b, A, d, C, I, DS] = await Promise.all([window.imp.guia('base'), window.imp.arvore().catch(() => null), window.imp.dados().catch(() => ({})), window.imp.craft().catch(() => null), window.imp.guia('ia'), window.imp.descricoes().catch(() => null)]);
     busca = window.GuiaBusca.criar(b.guia);
-    gloss = window.GuiaGlossario.criar({ craft: C, arvore: A, gemas: b.gemas, ptGemas: (d || {}).ptGemas });
+    gloss = window.GuiaGlossario.criar({ craft: C, arvore: A, gemas: b.gemas, ptGemas: (d || {}).ptGemas, descricoes: DS });
     if (I && !I.erro) ia = I;
     // nomes de classe e ascendência (PT e EN) → o nome em inglês, que é o que a wiki usa
     const add = (en, pt) => { if (!en) return; classesEn[window.GuiaBusca.norm(en)] = en; if (pt) classesEn[window.GuiaBusca.norm(pt)] = en; };
@@ -67,6 +67,71 @@
   function fechar() { aberto = false; caixa.classList.remove('on'); chat.hidden = true; humor('dormindo'); }
   window.abrirGuia = abrir;
 
+  // ---------- boas-vindas (primeira vez) e o tour do Jarvimp pelas telas ----------
+  const TOUR = {
+    pt: { bvTit: 'Vamos começar juntos!', bvTxt: 'Temos o Jarvimp, que te mostra o app tela por tela, ou você pode ir no manual. Como quer fazer?', bvJarvimp: 'Com o Jarvimp', bvManual: 'Vou no manual',
+      prox: 'Próximo', volta: 'Voltar', sair: 'Sair do tour', fim: 'Bora jogar!', passo: (i, n) => `${i} de ${n}`,
+      passos: [
+        ['campanha', '#avancar', 'Campanha', 'Aqui fica o roteiro de cada ato: onde ir, o que fazer e os chefes. Ele avança sozinho lendo o log do jogo, e o HUD mostra o passo por cima do jogo.'],
+        ['builds', '#importar-build', 'Builds do canal', 'As builds do canal e as suas. O recomendado aqui é importar o arquivo do Mobalytics (Download Build File): vêm as gemas de cada ato e a árvore de passivas. Depois é só Usar no HUD.'],
+        ['mapas', '.md-agora', 'Drop Atlas', 'No endgame, o Drop Atlas mede o tempo de cada mapa do Atlas, compara com o anterior e faz as médias de 5, 10, 15 e 20 mapas. Também dá para ligar o HUD do Drop Atlas.'],
+        ['builder', '#db-codigo, .db-instalar, .db-motor', 'Drop Builder', 'O planejador com o motor do Path of Building: cole o código ou link do PoB e veja DPS, vida, defesas, a árvore de passivas e a do Atlas.'],
+        ['craft', '.cf-cats', 'Crafting', 'Simulador de craft: escolha a base, clique numa currency e use no item (botão direito ou arrastando). Ctrl+C no jogo traz o seu item para cá.'],
+        ['ajustes', '#sec-mapeamento', 'Ajustes', 'Aqui ficam o HUD, os atalhos, o controle (mapeamento por jogo, automático pelo jogo aberto) e a chave do ChatGPT para mim.'],
+        [null, '#lanterninha', 'Eu, o Jarvimp', 'Sempre que tiver dúvida, é só me acender aqui no canto. E se quiser ver este tour de novo, me pede: “fazer o tour”.']
+      ] },
+    en: { bvTit: 'Let’s start together!', bvTxt: 'Jarvimp can show you the app screen by screen, or you can go manual. How do you want to do it?', bvJarvimp: 'With Jarvimp', bvManual: 'I’ll go manual',
+      prox: 'Next', volta: 'Back', sair: 'Leave tour', fim: 'Let’s play!', passo: (i, n) => `${i} of ${n}`,
+      passos: [
+        ['campanha', '#avancar', 'Campaign', 'Each act’s route: where to go, what to do and the bosses. It moves on by itself reading the game log, and the HUD shows the step over the game.'],
+        ['builds', '#importar-build', 'Channel builds', 'The channel builds and yours. The recommended import here is the Mobalytics file (Download Build File): it brings each act’s gems and the passive tree. Then just Use on HUD.'],
+        ['mapas', '.md-agora', 'Drop Atlas', 'In the endgame, Drop Atlas times each Atlas map, compares it with the previous one and averages 5, 10, 15 and 20 maps. You can also turn on the Drop Atlas HUD.'],
+        ['builder', '#db-codigo, .db-instalar, .db-motor', 'Drop Builder', 'The planner running the Path of Building engine: paste a PoB code or link and see DPS, life, defences, the passive tree and the Atlas tree.'],
+        ['craft', '.cf-cats', 'Crafting', 'Crafting simulator: pick the base, click a currency and use it on the item (right-click or drag). Ctrl+C in game brings your item here.'],
+        ['ajustes', '#sec-mapeamento', 'Settings', 'HUD, shortcuts, controller (mapping per game, automatic by the open game) and the ChatGPT key for me.'],
+        [null, '#lanterninha', 'Me, Jarvimp', 'Whenever you have a question, just light me up here in the corner. To see this tour again, ask me: “take the tour”.']
+      ] }
+  };
+  const tt = k => (TOUR[window.L] || TOUR.pt)[k];
+  const cartaoTour = document.createElement('div'); cartaoTour.id = 'jarvimp-tour'; cartaoTour.hidden = true; document.body.appendChild(cartaoTour);
+  let passoTour = -1;
+  function acenderTour(sel) {
+    document.querySelectorAll('.guia-neon').forEach(e => e.classList.remove('guia-neon'));
+    let n = 0; const tenta = () => { const el = sel.split(',').map(x => document.querySelector(x.trim())).find(Boolean); if (!el) { if (n++ < 6) setTimeout(tenta, 400); return; } el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('guia-neon'); };
+    tenta();
+  }
+  function mostrarPasso() {
+    const ps = tt('passos'), p = ps[passoTour]; if (!p) return fimTour();
+    if (p[0]) window.irGuia(p[0], p[1] && p[1].startsWith('#sec-') ? p[1].slice(1) : undefined);
+    setTimeout(() => acenderTour(p[1]), p[0] ? 450 : 0);
+    humor(passoTour === ps.length - 1 ? 'comemorar' : 'falar', 2.4);
+    const ult = passoTour === ps.length - 1;
+    cartaoTour.innerHTML = `<div class="jt-cab"><b>${esc(p[2])}</b><span>${tt('passo')(passoTour + 1, ps.length)}</span></div><p>${esc(p[3])}</p>
+      <div class="jt-bts">${passoTour ? `<button class="btn leve" data-tour="volta">${tt('volta')}</button>` : ''}<button class="btn leve" data-tour="sair">${tt('sair')}</button><button class="btn prim" data-tour="prox">${ult ? tt('fim') : tt('prox')}</button></div>`;
+    cartaoTour.hidden = false;
+  }
+  function iniciarTour() { fechar(); passoTour = 0; caixa.classList.add('on'); humor('acesa'); mostrarPasso(); }
+  function fimTour() { passoTour = -1; cartaoTour.hidden = true; document.querySelectorAll('.guia-neon').forEach(e => e.classList.remove('guia-neon')); caixa.classList.remove('on'); humor('dormindo'); }
+  cartaoTour.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-tour]'); if (!b) return;
+    if (b.dataset.tour === 'prox') { passoTour++; mostrarPasso(); } else if (b.dataset.tour === 'volta') { passoTour = Math.max(0, passoTour - 1); mostrarPasso(); } else fimTour();
+  });
+  window.iniciarTour = iniciarTour;
+  // boas-vindas: só na primeira vez (instalação nova), logo depois que o app carrega
+  const bv = document.createElement('div'); bv.id = 'jarvimp-bv'; bv.hidden = true; document.body.appendChild(bv);
+  function boasVindas() {
+    bv.innerHTML = `<div class="jbv-caixa"><div class="rot"><span class="los"></span>DropQuest</div><h2>${tt('bvTit')}</h2><p>${tt('bvTxt')}</p>
+      <div class="jbv-bts"><button class="btn prim" data-bv="jarvimp">${tt('bvJarvimp')}</button><button class="btn" data-bv="manual">${tt('bvManual')}</button></div></div>`;
+    bv.hidden = false; humor('espiar');
+  }
+  bv.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-bv]'); if (!b) return;
+    bv.hidden = true; window.imp.guia('boasVindasFeita');
+    if (b.dataset.bv === 'jarvimp') iniciarTour(); else humor('dormindo');
+  });
+  window.abrirBoasVindas = boasVindas;
+  setTimeout(() => window.imp.guia('boasVindas').then(r => { if (r && r.mostrar) boasVindas(); }).catch(() => {}), 1500);
+
   // ---------- a conversa ----------
   const tipoTxt = t => (tx('tipos') || {})[t] || t;
   // os menus do app (o "Me leve lá" de cada um abre a tela)
@@ -80,8 +145,9 @@
         ${t.exp ? `<p>${esc(t.exp[window.L === 'en' ? 1 : 0])}</p>` : ''}
         ${(window.L !== 'en' && t.jogoPt) ? `<p class="gm-jogo"><span>${tx('noJogo')}</span>${esc(t.jogoPt)}</p>` : t.jogo ? `<p class="gm-jogo"><span>${tx('noJogo')}</span>${esc(t.jogo)}</p>` : ''}`;
     }
-    if (m.escolha) h += `<div class="gm-modo"><button class="btn prim" data-guia-modo="app">${tx('mApp')}</button><button class="btn" data-guia-modo="fora">${tx('mFora')}</button></div>`;
-    if (m.wiki) h += `<div class="gm-wiki"><b>${esc(m.wiki.titulo)}</b><small>${tx('emIngles')}</small><p>${esc(m.wiki.texto)}</p><div class="gm-links"><a data-link="${esc(m.wiki.wiki)}">${tx('verWiki')} ↗</a><a data-link="${esc(m.wiki.poe2db)}">${tx('verDb')} ↗</a></div></div>`;
+    if (m.escolha) h += `<div class="gm-modo"><button class="btn prim" data-guia-modo="app">${tx('mApp')}</button><button class="btn" data-guia-modo="fora">${tx('mFora')}</button><button class="btn leve" data-guia-tour>${tx('tourBt')}</button></div>`;
+    if (m.tour) h += `<button class="gm-ir" data-guia-tour>➜ ${tx('tourBt')}</button>`;
+    if (m.wiki) h += `<div class="gm-wiki"><b>${esc(m.wiki.titulo)}</b><small>${m.wiki.pt ? tx('doPoe2db') : tx('emIngles')}</small><p>${esc(m.wiki.texto)}</p><div class="gm-links"><a data-link="${esc(m.wiki.wiki)}">${tx('verWiki')} ↗</a><a data-link="${esc(m.wiki.poe2db)}">${tx('verDb')} ↗</a></div></div>`;
     if (m.noticias) h += `<div class="gm-wiki"><small>${tx('noticiasTit')}</small>${m.noticias.map(n => `<a class="gm-not" data-link="${esc(n.url)}"><b>${esc(n.titulo)}</b><span>${esc(new Date(n.data).toLocaleDateString(window.L === 'en' ? 'en-US' : 'pt-BR'))}</span></a>`).join('')}</div>`;
     if (m.ir) h += `<button class="gm-ir" data-guia-ir="${esc(m.ir)}">➜ ${tx('ir')}</button>`;
     if (m.sug && m.sug.length) h += `<div class="gm-sug"><span>${tx('quis')}</span>${m.sug.map(s => `<button data-guia-perg="${esc(s.q)}">${esc(s.q)}</button>`).join('')}</div>`;
@@ -120,7 +186,7 @@
   const paraIngles = q => { let x = ' ' + q + ' '; for (const [pt, en] of PT_EN) x = x.replace(new RegExp(' ' + pt + ' ', 'g'), ' ' + en + ' '); return x.trim(); };
   async function pesquisar(q) {
     ocupado = true; msgs.push({ de: 'ela', txt: tx('espera') }); humor('pensar'); desenhar();
-    let r = null; try { r = await window.imp.guia('pesquisar', { q }); } catch { r = null; }
+    let r = null; try { r = await window.imp.guia('pesquisar', { q, L: window.L }); } catch { r = null; }
     ocupado = false;
     if (r && r.titulo) { msgs.push({ de: 'ela', txt: tx('achei'), wiki: r }); humor('falar', 2.6); }
     else { msgs.push({ de: 'ela', txt: tx('naoAchei') + (r && r.erro ? ` (${tx('fonteOff')})` : ''), ajuda: true }); humor('acesa'); }
@@ -131,6 +197,8 @@
     await carregar();
     msgs.push({ de: 'eu', txt: q });
     const n = window.GuiaBusca.norm(q);
+    // pedir o tour de novo ("fazer o tour", "tutorial", "me mostra o app")
+    if (/\b(tour|tutorial|passo a passo|me mostra o app|me ensina|aprender a usar|guia do app|show me the app|walkthrough)\b/.test(n)) { msgs.push({ de: 'ela', txt: tx('tourTxt'), tour: true }); humor('falar', 2); return desenhar(); }
     // 0) o jogo pela palavra-chave: Diablo (ainda não) · Path of Exile 2 / PoE2 = de fora
     if (RE_DIABLO.test(n)) { msgs.push({ de: 'ela', txt: tx('diablo') }); humor('falar', 2); return desenhar(); }
     const doJogo = RE_POE2.test(n) || modo === 'fora';
@@ -198,6 +266,7 @@
     if (b.hasAttribute('data-guia-fechar')) return fechar();
     if (b.dataset.guiaPerg) return perguntar(b.dataset.guiaPerg);
     if (b.dataset.guiaIr) return levar(b.dataset.guiaIr);
+    if (b.hasAttribute('data-guia-tour')) return iniciarTour();
     if (b.dataset.guiaModo) { modo = b.dataset.guiaModo; msgs.push({ de: 'eu', txt: modo === 'app' ? tx('mApp') : tx('mFora') }, { de: 'ela', txt: modo === 'app' ? tx('mAppOk') : tx('mForaOk') }); humor('falar', 2); return desenhar(); }
   });
   // links dos sites (wiki, poe2db, notícias): abrem no navegador

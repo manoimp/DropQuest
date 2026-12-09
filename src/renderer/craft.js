@@ -21,6 +21,12 @@
       corrompido: 'Corrompido', espelhado: 'Espelhado', fraturado: 'fraturado', profano: 'profano', qualidade: 'Qualidade', soquetes: 'Soquetes', req: 'Requer nível', implicito: 'Implícito',
       normal: 'Normal', magic: 'Mágico', rare: 'Raro', unique: 'Único', pesos: 'Chances estimadas pela comunidade (poe2db, Krakenbul, Prohibited Library) · dados do jogo', vaal: { nada: 'O Vaal não mudou nada (mas corrompeu).', encanto: 'O Vaal deu um encantamento de corrupção.', valores: 'O Vaal sorteou os valores de novo.', soquete: 'O Vaal deu um soquete a mais.' },
       vBancada: 'Bancada', vInventario: 'Inventário', clonar: 'Clonar item', clonarDica: 'No jogo, passe o mouse em cima do item e aperte Ctrl+C. Depois clique aqui: o item aparece no inventário com os mesmos modificadores.',
+      copiadoAviso: (n, s) => `Item copiado: ${n} (${s}). Aperte Ctrl+V para colar no slot.`, colado: s => `Item colado em ${s}.`, semLugar: 'Sem lugar: o slot e o inventário estão cheios. Libere uma casa.',
+      ligarTit: 'Ligar este equipamento a uma build', ligarNenhuma: '— Nenhuma —', ligarDica: 'Escolha uma build do Drop Builder: ao abrir ela lá, os itens equipados aqui entram nela.', ligarSim: n => `Ligado a "${n}": ao abrir essa build no Drop Builder, este equipamento entra nela.`, ligarSem: 'Salve uma build no Drop Builder (Minhas builds) para poder ligar este equipamento a ela.',
+      testar: 'Testar na build', testarDica: 'Coloca este item na build aberta no Drop Builder (no PoB) e compara DPS, vida e resistências com o item atual.', testando: 'Calculando na build...', testarSemBuild: 'Nenhuma build aberta no Drop Builder. Abra ou importe uma build lá e teste de novo.', testarSemSlot: 'Este tipo de item não tem slot na build.', testeTit: 'Teste na build (PoB)', buildAberta: 'Build aberta no Drop Builder', testeSlot: (s, n) => `Slot: ${s}${n ? ' · no lugar de ' + n : ''}`, testeAntes: 'Antes', testeCom: 'Com este item', testeDif: 'Diferença', testeUsar: 'Usar este item na build', testeMantido: 'Item colocado na build do Drop Builder.', melhor: '▲ Fica melhor: mais dano sem perder vida.', pior: '▼ Fica pior: menos dano e menos vida.', igual: '= Quase igual ao item atual.', troca: '◆ Troca: ganha num lado e perde no outro. Veja a tabela.', ehp: 'Vida efetiva', addCopia: 'Cópia no inventário', addCopiaDica: 'Guarda uma cópia deste item, do jeito que está craftado, no inventário (para trocar e testar depois).', addBranco: 'Item branco no inventário', addBrancoDica: 'Guarda esta base, sem nenhum modificador, no inventário.', addCopiaOk: 'Cópia guardada no inventário.', addBrancoOk: 'Item branco guardado no inventário.', compPob: 'Comparar com os itens do PoB (build do Drop Builder)', compPobOk: n => `Segure Shift em cima de um item: ele é comparado com o item da build no mesmo slot (${n} itens lidos).`, compPobSem: 'Nenhum item na build aberta no Drop Builder: abra ou importe uma build lá.',
+      resTit: 'Resistências', resAlvo: '75% é o necessário', apagarCurto: 'Apagar item', apagarConf: 'Apagar o item da bancada? Não dá para desfazer.',
+      colarAqui: 'Clique aqui e aperte Ctrl+V para colar um item copiado (do jogo ou do Drop Builder)', colarTem: n => `Item copiado: ${n}. Clique aqui e aperte Ctrl+V para abrir na Bancada`,
+      paraBancada: 'Copiar item para a Bancada', bancadaDica: 'Passe o mouse num item (no jogo ou no Drop Builder) e aperte Ctrl+C. Depois clique aqui (ou Ctrl+V): o item abre na Bancada para você craftar, tirar e trocar modificadores.', naBancada: n => `${n} aberto na Bancada: pode craftar à vontade.`,
       clonado: 'Item clonado do jogo.', clonarNada: 'Nada de item copiado. No jogo, passe o mouse em cima do item e aperte Ctrl+C, depois clique em Clonar item.', clonarBase: 'Não achei a base deste item nos dados do Crafting.', clonarExtras: n => `${n} linha${n === 1 ? '' : 's'} sem modificador conhecido (ficam como texto).`,
       usar: 'Usar no item', ativar: 'Ativar', desativar: 'Desativar', podeUsar: 'Dá para usar no item agora', naoPode: 'Não dá para usar no item agora', comoUsar: 'Clique = ver · botão direito = usar no item · segure e arraste até um item',
       minNivel: n => `Só modificadores de nível ${n}+`, semDesc: 'Sem descrição nos dados do jogo.',
@@ -50,6 +56,12 @@
       corrompido: 'Corrupted', espelhado: 'Mirrored', fraturado: 'fractured', profano: 'desecrated', qualidade: 'Quality', soquetes: 'Sockets', req: 'Requires level', implicito: 'Implicit',
       normal: 'Normal', magic: 'Magic', rare: 'Rare', unique: 'Unique', pesos: 'Chances estimated by the community (poe2db, Krakenbul, Prohibited Library) · game data', vaal: { nada: 'The Vaal changed nothing (but corrupted it).', encanto: 'The Vaal added a corruption enchantment.', valores: 'The Vaal rerolled the values.', soquete: 'The Vaal added an extra socket.' },
       vBancada: 'Bench', vInventario: 'Inventory', clonar: 'Clone item', clonarDica: 'In game, hover the item and press Ctrl+C. Then click here: the item shows up in the inventory with the same modifiers.',
+      copiadoAviso: (n, s) => `Item copied: ${n} (${s}). Press Ctrl+V to paste it into the slot.`, colado: s => `Item pasted into ${s}.`, semLugar: 'No room: the slot and the inventory are full. Free a space.',
+      ligarTit: 'Link this gear to a build', ligarNenhuma: '— None —', ligarDica: 'Pick a Drop Builder build: when you open it there, the items equipped here go into it.', ligarSim: n => `Linked to "${n}": opening that build in Drop Builder puts this gear in it.`, ligarSem: 'Save a build in Drop Builder (My builds) to link this gear to it.',
+      testar: 'Test on build', testarDica: 'Puts this item on the build open in Drop Builder (PoB) and compares DPS, life and resistances with the current item.', testando: 'Calculating on the build...', testarSemBuild: 'No build open in Drop Builder. Open or import one there and try again.', testarSemSlot: 'This item type has no slot on the build.', testeTit: 'Build test (PoB)', buildAberta: 'Build open in Drop Builder', testeSlot: (s, n) => `Slot: ${s}${n ? ' · replacing ' + n : ''}`, testeAntes: 'Before', testeCom: 'With this item', testeDif: 'Difference', testeUsar: 'Use this item on the build', testeMantido: 'Item put on the Drop Builder build.', melhor: '▲ Better: more damage without losing life.', pior: '▼ Worse: less damage and less life.', igual: '= About the same as the current item.', troca: '◆ Trade-off: gains on one side, loses on the other. See the table.', ehp: 'Effective life', addCopia: 'Copy to inventory', addCopiaDica: 'Stores a copy of this item, as crafted, in the inventory (to swap and test later).', addBranco: 'Blank item to inventory', addBrancoDica: 'Stores this base, with no modifiers, in the inventory.', addCopiaOk: 'Copy stored in the inventory.', addBrancoOk: 'Blank item stored in the inventory.', compPob: 'Compare with the PoB items (Drop Builder build)', compPobOk: n => `Hold Shift over an item: it is compared with the build item in the same slot (${n} items read).`, compPobSem: 'No items on the build open in Drop Builder: open or import one there.',
+      resTit: 'Resistances', resAlvo: '75% is what you need', apagarCurto: 'Delete item', apagarConf: 'Delete the item on the bench? This cannot be undone.',
+      colarAqui: 'Click here and press Ctrl+V to paste a copied item (from the game or Drop Builder)', colarTem: n => `Item copied: ${n}. Click here and press Ctrl+V to open it on the Bench`,
+      paraBancada: 'Copy item to the Bench', bancadaDica: 'Hover an item (in game or in Drop Builder) and press Ctrl+C. Then click here (or Ctrl+V): the item opens on the Bench so you can craft, remove and swap modifiers.', naBancada: n => `${n} opened on the Bench: craft away.`,
       clonado: 'Item cloned from the game.', clonarNada: 'No item copied. In game, hover the item and press Ctrl+C, then click Clone item.', clonarBase: 'Could not find this item base in the crafting data.', clonarExtras: n => `${n} line${n === 1 ? '' : 's'} without a known modifier (kept as text).`,
       usar: 'Use on the item', ativar: 'Activate', desativar: 'Deactivate', podeUsar: 'Usable on the item now', naoPode: 'Not usable on the item now', comoUsar: 'Click = view · right click = use on the item · hold and drag onto an item',
       minNivel: n => `Only modifiers of level ${n}+`, semDesc: 'No description in the game data.',
@@ -263,7 +275,8 @@
       <label>${tx('classe')}<select id="cf-cls">${classes.map(([c, n]) => `<option value="${c}" ${c === st.cls ? 'selected' : ''}>${esc(nmTxt(n))}</option>`).join('')}</select></label>
       <label>${tx('base')}<select id="cf-base">${bases.map(([i, b]) => `<option value="${i}" ${i === st.base ? 'selected' : ''}>${esc(nmTxt(b.nome))}${b.req.level ? ' · ' + b.req.level : ''}</option>`).join('')}</select></label>
       <label>${tx('nivel')}<input id="cf-ilvl" type="number" min="1" max="100" value="${st.ilvl}"></label>
-      <button class="btn prim" id="cf-novo">${tx('novo')}</button></div>`;
+      <button class="btn prim" id="cf-novo">${tx('novo')}</button></div>
+      <div class="cf-colar ${st.copiado ? 'tem' : ''}" id="cf-colar" tabindex="0" role="textbox" aria-label="${esc(tx('colarAqui'))}"><b>Ctrl+V</b><span>${esc(st.copiado ? tx('colarTem')(st.copiado.nome) : tx('colarAqui'))}</span></div>`;
   }
   function iconeCat(k, mec) {
     if (mec) return MEC(mec);
@@ -348,6 +361,7 @@
       ${linhas.length ? `<table>${linhas.join('')}</table>` : ''}${extra.length ? `<div class="cf-calc-g">${extra.join('')}</div>` : ''}</div>`;
   }
   // cartão do item (o "tooltip" do jogo); opções: editar (montar à mão), calculo, anterior (para o Δ do último passo), solta (alvo de currency)
+  const brasaDe = it => it.corrompido ? 'b-corr' : it.mods.some(m => m.oculto || m.profano) ? 'b-abismo' : it.mods.some(m => m.fraturado) ? 'b-frat' : 'b-' + (it.raridade || 'normal');
   function cartao(it, op = {}) {
     const b = D.bases[it.base], L = LG(), rot = D.rotulos[L] || D.rotulos.en;
     const c = C.item(it), props = [];
@@ -365,14 +379,14 @@
     const ladoDe = m => m.lado || (M.MODS[m.id] || {}).lado;
     const ordem = it.mods.map((m, i) => [m, i]).sort((x, y) => (ladoDe(x[0]) === 'prefix' ? 0 : 1) - (ladoDe(y[0]) === 'prefix' ? 0 : 1));
     const abismo = it.mods.some(m => m.oculto || m.profano);
-    return `<div class="cf-item r-${it.raridade} ${it.corrompido ? 'corr' : ''} ${abismo ? 'abismo' : ''}" ${op.solta ? 'data-solta="atual"' : ''}>
+    return `<div class="cf-item r-${it.raridade} ${it.corrompido ? 'corr' : ''} ${abismo ? 'abismo' : ''} ${brasaDe(it)}" ${op.solta ? 'data-solta="atual"' : ''}>
       <div class="cf-cab"><img src="${ICONE(b.icone)}" alt="" draggable="false"><div>${it.nomeJogo ? `<b>${esc(it.nomeJogo)}</b>` : ''}<b>${esc(nmTxt(b.nome))}</b><small>${esc(nmTxt(b.classe))} · ${tx(it.raridade)} · ${tx('nivel')} ${it.ilvl}</small></div></div>
       ${props.length || it.qualidade ? `<div class="cf-props">${it.qualidade ? `<div>${tx('qualidade')}: <b class="aum">+${it.qualidade}%</b>${qTipo}</div>` : ''}${props.join('')}</div>` : ''}
       ${b.req.level ? `<div class="cf-req">${tx('req')} ${b.req.level}</div>` : ''}
       ${ench.length ? `<div class="cf-ench">${ench.map(esc).join('<br>')}</div>` : ''}
-      ${imp.length ? `<div class="cf-imp"><small>${tx('implicito')}</small>${imp.map(esc).join('<br>')}</div>` : ''}
+      ${imp.length ? `<div class="cf-imp"><small>${tx('implicito')}</small>${imp.map(l => esc(window.trLinha ? window.trLinha(l) : l)).join('<br>')}</div>` : ''}
       ${it.soquetes ? `<div class="cf-soq">${tx('soquetes')}: ${'◆'.repeat(it.runas.length)}${'◇'.repeat(Math.max(0, it.soquetes - it.runas.length))}${it.runas.map(r => `<div>${M.runaTexto(r, it, L).map(esc).join('<br>')}</div>`).join('')}</div>` : ''}
-      <ul class="cf-mods">${ordem.map(([m, i]) => linhaMod(it, m, i, op.editar)).join('') || '<li class="cf-mod vazio">—</li>'}${(it.extras || []).map(l => `<li class="cf-mod extra"><span>${esc(l)}</span></li>`).join('')}</ul>
+      <ul class="cf-mods">${ordem.map(([m, i]) => linhaMod(it, m, i, op.editar)).join('') || '<li class="cf-mod vazio">—</li>'}${(it.extras || []).map(l => `<li class="cf-mod extra"><span>${esc(window.trLinha ? window.trLinha(l) : l)}</span></li>`).join('')}</ul>
       ${it.corrompido ? `<div class="cf-flag">${tx('corrompido')}</div>` : ''}${it.espelhado ? `<div class="cf-flag esp">${tx('espelhado')}</div>` : ''}
       ${op.calculo !== false ? htmlCalc(it, op.anterior) : ''}
     </div>`;
@@ -386,9 +400,9 @@
     <div class="cf-cont"><span>${PS('prefix')} ${tx('prefixos')} <b>${conta('prefix')} / ${lim.prefix}</b></span><span>${PS('suffix')} ${tx('sufixos')} <b>${conta('suffix')} / ${lim.suffix}</b></span></div>
     ${oc ? `<div class="cf-poco"><div class="rot"><img class="cf-mec" src="${MEC('AbyssWellOfSouls')}" alt="">${tx('poco')}</div>${oc.opcoes.map(id => `<button class="cf-opc" data-escolher="${esc(id)}">${M.linhas(M.MODS[id], M.MODS[id].stats.map(s => Math.round((s[1] + s[2]) / 2)), L).map(esc).join('<br>')}<small>${esc(M.faixa(M.MODS[id], L).join(' · '))}${M.MODS[id].faccao ? ' · ' + esc(tx('fac')[M.MODS[id].faccao] || '') : ''}</small></button>`).join('')}
       ${oc.eco ? `<button class="btn" data-usar="reroll-reveal">${tx('sortear')}</button>` : ''}</div>` : ''}
-    <div class="cf-msg ${st.msgErro ? 'erro' : ''}">${esc(st.msg || '')}</div>
+    <div class="cf-msg ${st.msgErro ? 'erro' : ''}">${esc(st.msg || '')}</div>${htmlTeste()}
     <div class="cf-botoes"><button class="btn" id="cf-desfazer" ${st.hist.length ? '' : 'disabled'} title="Ctrl+Z">↶ ${tx('desfazer')}</button><button class="btn" id="cf-refazer" ${(st.refazer || []).length ? '' : 'disabled'} title="Ctrl+Y">↷ ${tx('refazer')}</button><button class="btn" id="cf-recomecar">↺ ${tx('recomecar')}</button>
-      <button class="btn ${st.montar ? 'prim' : ''}" id="cf-montar">✎ ${tx('montar')}</button></div>
+      <button class="btn ${st.montar ? 'prim' : ''}" id="cf-montar">✎ ${tx('montar')}</button><button class="btn prim" id="cf-testar" title="${esc(tx('testarDica'))}">⚖ ${tx('testar')}</button><button class="btn" id="cf-add-copia" title="${esc(tx('addCopiaDica'))}">＋ ${tx('addCopia')}</button><button class="btn" id="cf-add-branco" title="${esc(tx('addBrancoDica'))}">＋ ${tx('addBranco')}</button><button class="btn" id="cf-apagar-atual" title="${esc(tx('apagarItem'))}">✕ ${tx('apagarCurto')}</button></div>
     ${st.montar ? `<p class="desc">${tx('montarDica')}</p>` : ''}
     <div class="cf-omens"><span>${tx('omensAtivos')}:</span> ${st.omens.length ? st.omens.map(o => `<button class="cf-chip" data-omen-bt="${esc(o)}">${esc(nomeAcao(o))} ✕</button>`).join('') : `<i>${tx('nenhum')}</i>`}</div>
     <div class="cf-gastos"><span>${tx('gastos')}:</span> ${Object.keys(it.gastos || {}).length ? Object.entries(it.gastos).map(([id, n]) => `<span class="cf-chip">${esc(nomeAcao(id))} ×${n}</span>`).join('') : `<i>${tx('gastoNada')}</i>`}</div>`;
@@ -471,9 +485,9 @@
   // dentro do slot: o item com a cor da raridade e uma faixa com a cor de cada currency usada, em ordem;
   // em volta (na lateral da arma, em cima dos outros): os ícones das currencies usadas, em sequência
   function htmlPeca(uid, slot) {
-    const r = reg(uid), it = r.item, b = D.bases[it.base], us = usadas(r), abismo = it.mods.some(m => m.oculto || m.profano);
+    const r = reg(uid), it = r.item, b = D.bases[it.base], us = [...new Set(usadas(r).slice().reverse())].reverse(), abismo = it.mods.some(m => m.oculto || m.profano);
     const ics = us.slice(-8).map(id => { const a = M.ACOES[id] || M.OMENS[id], ic = a && iconeAcao(a); return `<i style="--cor:${corDe(id)}">${ic ? `<img src="${ic}" alt="" draggable="false">` : ''}</i>`; }).join('');
-    return `<div class="cf-peca r-${it.raridade} ${abismo ? 'abismo' : ''} ${it.corrompido ? 'corr' : ''} ${uid === st.inv.atual ? 'atual' : ''}" data-arrasta="item" data-id="${uid}" data-uid="${uid}">
+    return `<div class="cf-peca r-${it.raridade} ${abismo ? 'abismo' : ''} ${it.corrompido ? 'corr' : ''} ${brasaDe(it)} ${uid === st.inv.atual ? 'atual' : ''}" data-arrasta="item" data-id="${uid}" data-uid="${uid}">
       <img class="cf-peca-ic" src="${ICONE(b.icone)}" alt="" draggable="false">
       ${us.length ? `<div class="cf-peca-faixa">${us.map(id => `<i style="background:${corDe(id)}"></i>`).join('')}</div>` : ''}
       ${us.length && slot ? `<div class="cf-peca-chips ${/^(arma|sec)/.test(slot) ? 'col' : ''}">${ics}${us.length > 8 ? `<b>+${us.length - 8}</b>` : ''}</div>` : ''}
@@ -481,37 +495,98 @@
   }
   function htmlSlot(k) {
     const uid = st.inv.equip[k], tipo = SLOTS[k];
-    return `<div class="cf-slot s-${k.replace(/^(arma|sec)\d$/, '$1')} ${uid ? 'equipado' : 'vazio'}" data-solta="slot" data-k="${k}">${uid ? htmlPeca(uid, k) : `<span>${tx('vazio')}</span>`}<small>${esc(tx('slots')[tipo])}</small></div>`;
+    return `<div class="cf-slot s-${k.replace(/^(arma|sec)\d$/, '$1')} ${uid ? 'equipado' : 'vazio'} ${st.copiado && st.copiado.tipo === tipo ? 'piscando' : ''}" data-solta="slot" data-k="${k}">${uid ? htmlPeca(uid, k) : `<span>${tx('vazio')}</span>`}<small>${esc(tx('slots')[tipo])}</small></div>`;
   }
   function htmlInventario() {
     const sw = st.inv.swap, s = k => htmlSlot(k);
     const boneco = `<div class="cf-boneco"><div class="cf-swap">${[1, 2].map(n => `<button class="${sw === n ? 'on' : ''}" data-swap="${n}">${tx('swap')} ${n === 1 ? 'I' : 'II'}</button>`).join('')}</div>
       <div class="cf-boneco-grade">${s('arma' + sw)}${s('elmo')}${s('amuleto')}${s('anel1')}${s('corpo')}${s('anel2')}${s('sec' + sw)}${s('luvas')}${s('cinto')}${s('botas')}</div></div>`;
     const bau = `<div class="cf-bau">${st.inv.bau.map((uid, i) => `<div class="cf-casa" data-solta="bau" data-i="${i}">${uid ? htmlPeca(uid) : ''}</div>`).join('')}</div>`;
-    return `<div class="rot">${tx('boneco')}</div>${boneco}<div class="rot" style="margin-top:14px">${tx('guardados')}</div>${bau}<p class="desc cf-inv-dica">${tx('invDica')} ${tx('shiftDica')}</p>`;
+    const bs = st.dropBuilds || [], lig = bs.find(b => b.craft);
+    const ligar = `<div class="cf-ligar"><label>${tx('ligarTit')}<select id="cf-ligar"><option value="">${esc(tx('ligarNenhuma'))}</option>${bs.map(b => `<option value="${esc(b.id)}" ${b.craft ? 'selected' : ''}>${esc(b.nome)}</option>`).join('')}</select></label>
+      <p class="desc">${bs.length ? (lig ? tx('ligarSim')(lig.nome) : tx('ligarDica')) : tx('ligarSem')}</p></div>`;
+    const aviso = st.copiado ? `<div class="cf-copiado">${esc(tx('copiadoAviso')(st.copiado.nome, tx('slots')[st.copiado.tipo] || ''))}</div>` : '';
+    const comp = `<label class="cf-check cf-comp-pob"><input type="checkbox" id="cf-comp-pob" ${st.compPob ? 'checked' : ''}> ${tx('compPob')}</label>${st.compPob ? `<p class="desc">${pobItens ? tx('compPobOk')(Object.keys(pobItens).length) : tx('compPobSem')}</p>` : ''}`;
+    return `${aviso}${htmlConjunto()}${ligar}${comp}<div class="rot">${tx('boneco')}</div>${boneco}<div class="rot" style="margin-top:14px">${tx('guardados')}</div>${bau}<p class="desc cf-inv-dica">${tx('invDica')} ${tx('shiftDica')}</p>`;
   }
   // o conjunto equipado: vida e defesas, resistências (barra até o máximo) e a legenda das cores
+  // ---------- testar o item da bancada na build do Drop Builder (PoB) ----------
+  const SLOT_POB = { arma1: 'Weapon 1', sec1: 'Weapon 2', arma2: 'Weapon 1 Swap', sec2: 'Weapon 2 Swap', elmo: 'Helmet', corpo: 'Body Armour', luvas: 'Gloves', botas: 'Boots', cinto: 'Belt', amuleto: 'Amulet', anel1: 'Ring 1', anel2: 'Ring 2' };
+  function slotDoTeste() {
+    const o = st.inv.atual && onde(st.inv.atual); if (o && o.tipo === 'slot' && SLOT_POB[o.k]) return SLOT_POB[o.k];
+    const tipo = TIPO(D.bases[st.item.base].cls); const k = Object.keys(SLOTS).find(s => SLOTS[s] === tipo && /1$|^[a-z]+$/.test(s));
+    return SLOT_POB[k] || null;
+  }
+  async function testarNaBuild(manter) {
+    const slot = slotDoTeste(); if (!slot) { st.msg = tx('testarSemSlot'); st.msgErro = true; return desenhar(); }
+    st.teste = { carregando: true }; desenhar();
+    const r = await window.imp.testarNaBuild({ texto: X.escrever(st.item), slot, manter });
+    st.teste = r && r.erro ? { erro: r.erro === 'sem-build' ? tx('testarSemBuild') : r.erro } : r; desenhar();
+  }
+  function htmlTeste() {
+    const t = st.teste; if (!t) return '';
+    if (t.carregando) return `<div class="cf-teste"><p class="desc">◌ ${tx('testando')}</p></div>`;
+    if (t.erro) return `<div class="cf-teste erro"><p>${esc(t.erro)}</p><button class="btn" data-teste-fechar>✕</button></div>`;
+    const L = [['CombinedDPS', 'DPS'], ['Life', tx('life')], ['EnergyShield', tx('es')], ['Ward', tx('ward')], ['Mana', tx('mana')], ['TotalEHP', tx('ehp')], ['Armour', tx('armour')], ['Evasion', tx('evasion')], ['FireResist', tx('fire')], ['ColdResist', tx('cold')], ['LightningResist', tx('light')], ['ChaosResist', tx('chaos')]];
+    const fmt = v => v == null ? '—' : Math.abs(v) >= 100 ? Math.round(v).toLocaleString(window.L === 'en' ? 'en-US' : 'pt-BR') : (Math.round(v * 10) / 10).toLocaleString(window.L === 'en' ? 'en-US' : 'pt-BR');
+    const linhas = L.map(([k, n]) => { let a = t.antes[k], d = t.depois[k]; if (k === 'CombinedDPS' && !a && !d) { a = t.antes.TotalDPS; d = t.depois.TotalDPS; } if (a == null && d == null) return ''; if (!a && !d && k !== 'CombinedDPS') return '';
+      const dif = (d || 0) - (a || 0), cls = Math.abs(dif) < 0.05 ? '' : dif > 0 ? 'up' : 'down';
+      return `<tr class="${cls}"><td>${esc(n)}</td><td>${fmt(a)}</td><td><b>${fmt(d)}</b></td><td>${cls ? (dif > 0 ? '▲ +' : '▼ ') + fmt(dif) : '='}</td></tr>`; }).join('');
+    const dps = ((t.depois.CombinedDPS || t.depois.TotalDPS || 0) - (t.antes.CombinedDPS || t.antes.TotalDPS || 0)), vida = (t.depois.Life || 0) + (t.depois.EnergyShield || 0) - (t.antes.Life || 0) - (t.antes.EnergyShield || 0);
+    const veredito = dps > 0.5 && vida >= 0 ? tx('melhor') : dps < -0.5 && vida <= 0 ? tx('pior') : Math.abs(dps) <= 0.5 && Math.abs(vida) < 1 ? tx('igual') : tx('troca');
+    return `<div class="cf-teste"><div class="cf-teste-cab"><div><div class="rot">${tx('testeTit')}</div><b>${esc(t.build || tx('buildAberta'))}</b><small>${esc(tx('testeSlot')(t.slot, t.trocado))}</small></div><button class="btn" data-teste-fechar title="${esc(tx('fechar'))}">✕</button></div>
+      <div class="cf-veredito">${esc(veredito)}</div>
+      <table class="cf-teste-tab"><thead><tr><th></th><th>${tx('testeAntes')}</th><th>${tx('testeCom')}</th><th>${tx('testeDif')}</th></tr></thead><tbody>${linhas}</tbody></table>
+      ${t.manteve ? `<p class="desc ok">✓ ${tx('testeMantido')}</p>` : `<button class="btn prim" data-teste-usar>${tx('testeUsar')}</button>`}</div>`;
+  }
+  // itens equipados na build do Drop Builder (PoB), lidos no formato do jogo, por slot do Crafting
+  let pobItens = null;
+  const POB_SLOT = { 'Weapon 1': 'arma1', 'Weapon 2': 'sec1', Helmet: 'elmo', 'Body Armour': 'corpo', Gloves: 'luvas', Boots: 'botas', Belt: 'cinto', Amulet: 'amuleto', 'Ring 1': 'anel1', 'Ring 2': 'anel2' };
+  async function lerPob() {
+    pobItens = null;
+    try {
+      const r = await window.imp.builder('atual'); const its = (r && r.itens) || {}, out = {};
+      for (const [slot, it] of Object.entries(its)) { const k = POB_SLOT[slot]; if (!k || !window.textoDoJogoPob) continue; const x = X.ler(window.textoDoJogoPob(it)); if (x.ok) out[k] = x.item; }
+      if (Object.keys(out).length) pobItens = out;
+    } catch {}
+    desenhar();
+  }
   function htmlConjunto() {
     const itens = Object.entries(st.inv.equip).filter(([k]) => doSwap(k, st.inv.swap)).map(([, uid]) => reg(uid) && reg(uid).item);
     const t = C.conjunto(itens);
     const num = (k, v) => `<div class="cf-tot"><span>${tx(k)}</span><b>${v}</b></div>`;
-    const barra = k => { const v = t.res[k], m = t.resMax[k], w = Math.max(0, Math.min(100, (Math.min(v, m) / m) * 100)); return `<div class="cf-res res-${k}"><span>${tx(k)}</span><div class="cf-res-b"><i style="width:${w}%"></i></div><b class="${v >= m ? 'max' : ''}">${Math.min(v, m)}%${v > m ? `<small>+${v - m}</small>` : ''}</b><em>/${m}</em></div>`; };
+    const barra = k => { const v = t.res[k], m = t.resMax[k], w = Math.max(0, Math.min(100, (Math.min(v, m) / m) * 100)); return `<div class="cf-res res-${k}"><i class="cf-rs-ok ${v >= 75 ? 'sim' : 'nao'}">${v >= 75 ? '✓' : '✕'}</i><span>${tx(k)}</span><div class="cf-res-b"><i style="width:${w}%"></i></div><b class="${v >= m ? 'max' : ''}">${Math.min(v, m)}%${v > m ? `<small>+${v - m}</small>` : ''}</b><em>/${m}</em></div>`; };
     return `<div class="cf-conj"><div class="rot">${tx('corBrasa')}</div>
       <div class="cf-legenda"><span class="l-magic">${tx('magic')}</span><span class="l-rare">${tx('rare')}</span><span class="l-unique">${tx('unique')}</span><span class="l-corr">${tx('corrCor')}</span><span class="l-abismo">${tx('abismoCor')}</span></div>
       <div class="rot" style="margin-top:12px">${tx('defesas')}</div><div class="cf-tots">${num('life', t.life)}${num('armour', t.armour)}${num('evasion', t.evasion)}${num('es', t.es)}${num('ward', t.ward)}${num('mana', t.mana)}${t.spirit ? num('spirit', t.spirit) : ''}</div>
-      <div class="rot" style="margin-top:12px">${tx('resists')}</div>${['fire', 'cold', 'light', 'chaos'].map(barra).join('')}
+      <div class="cf-rs-tit" style="margin-top:12px"><span>${tx('resists')}</span><small>${tx('resAlvo')}</small></div>${['fire', 'cold', 'light', 'chaos'].map(barra).join('')}
       <div class="rot" style="margin-top:12px">${tx('atributos')}</div><div class="cf-tots">${num('str', t.str)}${num('dex', t.dex)}${num('int', t.int)}${t.move ? num('move', t.move + '%') : ''}</div></div>`;
   }
   // a dica que segue o mouse: o item; com Shift, ao lado do equipado no mesmo tipo de slot, com as setas da diferença
   let hoverUid = null, shift = false, arr = null;
+  let hoverMoeda = null;
+  function dicaMoeda(id) {
+    const a = M.ACOES[id], o = M.OMENS[id], x = a || o; if (!x) return '';
+    const cat = CATS.find(c => c[0] === (o ? 'omen' : a.cat)) || [], d = descTxt(x), ic = iconeAcao(x);
+    const pode = o ? null : a.op === 'reveal' ? !!st.item.mods.find(m => m.oculto) : M.podeUsar(st.item, id);
+    return `<div class="cf-dica-moeda" style="--cor:${corDe(id)}"><div class="cf-desc-topo">${ic ? `<img src="${ic}" alt="">` : ''}<div><b>${esc(nmTxt(x.nome))}</b><small>${esc(cat.length ? (window.L === 'en' ? cat[1] : cat[2]) : '')}${a && a.min ? ' · ' + esc(tx('minNivel')(a.min)) : ''}</small></div></div>
+      <p>${d ? esc(d) : `<i>${tx('semDesc')}</i>`}</p>${pode == null ? '' : `<div class="cf-desc-pode ${pode ? 'sim' : 'nao'}">${pode ? '✓ ' + tx('podeUsar') : '✕ ' + tx('naoPode')}</div>`}</div>`;
+  }
   function desenharDica(x, y) {
+    if (hoverMoeda && !hoverUid && st && !arr) {
+      const h = dicaMoeda(hoverMoeda); if (!h) { dicaEl.hidden = true; return; }
+      dicaEl.innerHTML = h; dicaEl.hidden = false;
+      const w = dicaEl.offsetWidth, hh = dicaEl.offsetHeight;
+      dicaEl.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 18)) + 'px'; dicaEl.style.top = Math.max(8, Math.min(innerHeight - hh - 8, y + 14)) + 'px';
+      return;
+    }
     if (!hoverUid || !st || !reg(hoverUid) || arr) { dicaEl.hidden = true; return; }
     const r = reg(hoverUid), o = onde(hoverUid);
     let html = cartao(r.item, { calculo: true });
     if (shift && (!o || o.tipo === 'bau')) {
       const tipo = TIPO(D.bases[r.item.base].cls);
       const k = Object.keys(SLOTS).find(s => SLOTS[s] === tipo && st.inv.equip[s] && doSwap(s, st.inv.swap));
-      const eq = k && reg(st.inv.equip[k]);
+      const eq = st.compPob ? (k && pobItens && pobItens[k.replace(/2$/, '1')] ? { item: pobItens[k.replace(/2$/, '1')] } : null) : k && reg(st.inv.equip[k]);
       const dif = eq ? C.dif(C.item(eq.item), C.item(r.item)) : null;
       const nome = k2 => k2.startsWith('g_') || k2.startsWith('r_') ? tx(k2.slice(2)) + (k2.startsWith('r_') ? ' %' : '') : tx(k2);
       const lista = dif ? Object.entries(dif).filter(([, v]) => v.d).map(([k2, v]) => `<li class="${v.d > 0 ? 'up' : 'down'}"><span>${esc(nome(k2))}</span><b>${v.d > 0 ? '▲ +' : '▼ '}${Math.round(v.d * 100) / 100}</b></li>`).join('') : '';
@@ -539,15 +614,14 @@
     const rolam = ['.cf-col-lado', '.cf-moedas'], y = rolam.map(s => { const e = raiz.querySelector(s); return e ? e.scrollTop : 0; });
     // a busca que estava sendo digitada continua com o cursor no mesmo lugar depois de redesenhar
     const foco = document.activeElement && (raiz.contains(document.activeElement) || guiaEl.contains(document.activeElement)) && document.activeElement.id ? [document.activeElement.id, document.activeElement.selectionStart] : null;
-    const inv = st.vista === 'inventario';
+    st.vista = 'bancada';   // Bancada e Inventário são uma tela só
     raiz.innerHTML = `<div class="cf-topo"><h1>${tx('tit')}</h1>
-        <div class="cf-vistas">${[['bancada', tx('vBancada')], ['inventario', tx('vInventario')]].map(([k, n]) => `<button class="${st.vista === k ? 'on' : ''}" data-vista="${k}">${n}</button>`).join('')}</div>
-        <button class="btn cf-clonar" id="cf-clonar" title="${esc(tx('clonarDica'))}">${CLONE}${tx('clonar')}</button>
+        <button class="btn cf-clonar ${st.copiado ? 'piscando' : ''}" id="cf-clonar" title="${esc(tx('bancadaDica'))}">${CLONE}${tx('paraBancada')}</button>
         <button class="btn cf-guia-btn" id="cf-guia" title="${esc(tx('guiaTit'))}">${LIVRO}${tx('guia')}</button></div>
-      <p class="sub">${tx('sub')}</p>${inv ? '' : htmlEscolha()}
-      <div class="cf-grade ${inv ? 'inv' : ''}"><div class="cf-col cf-col-moeda"><div class="rot">${tx('moeda')}</div>${htmlMoedas()}</div>
-        ${inv ? `<div class="cf-col cf-col-inv">${htmlInventario()}</div><div class="cf-col cf-col-lado"><div class="rot">${tx('atual')}</div>${htmlItem()}${htmlConjunto()}</div>`
-        : `<div class="cf-col cf-col-item">${htmlItem()}</div><div class="cf-col cf-col-lado">${htmlLado()}</div>`}</div>
+      <p class="sub">${tx('sub')}</p>${htmlEscolha()}
+      <div class="cf-grade cf-uma"><div class="cf-col cf-col-moeda"><div class="rot">${tx('moeda')}</div>${htmlMoedas()}</div>
+        <div class="cf-col cf-col-item">${htmlItem()}</div>
+        <div class="cf-dir"><div class="cf-col cf-col-inv">${htmlInventario()}</div><div class="cf-col cf-col-lado">${htmlLado()}</div></div></div>
       <p class="cf-fonte">${tx('pesos')} · ${esc(D.versaoJogo)}</p>`;
     // o guia fica direto na página (fora da área com animação), para cobrir a janela toda
     guiaEl.innerHTML = st.guia ? htmlGuia() : '';
@@ -592,6 +666,8 @@
     if (!raiz || !raiz.isConnected) return;
     const p = ev.target.closest && ev.target.closest('.cf-peca[data-uid]');
     hoverUid = p ? p.dataset.uid : null;
+    const mo = !p && ev.target.closest && ev.target.closest('.cf-moeda[data-id]');
+    hoverMoeda = mo ? mo.dataset.id : null;
     desenharDica(ev.clientX, ev.clientY);
   });
   document.addEventListener('pointerup', ev => {
@@ -614,13 +690,14 @@
     if (t.dataset.arrasta === 'item') { equiparOuGuardar(t.dataset.id); return desenhar(); }
   }
 
-  async function clonar() {
-    const txt = await window.imp.itemCopiado();
+  async function clonar(dado) {
+    const txt = dado != null ? (/^Item Class:|^Rarity:/m.test(dado) ? dado : '') : await window.imp.itemCopiado();
     if (!txt) { st.msg = tx('clonarNada'); st.msgErro = true; return desenhar(); }
     const r = X.ler(txt);
     if (!r.ok) { st.msg = r.msg === 'base-desconhecida' ? tx('clonarBase') : tx('clonarNada'); st.msgErro = true; return desenhar(); }
     if (cheio()) { st.msg = tx('bauCheio'); st.msgErro = true; st.vista = 'inventario'; return desenhar(); }
-    const n = novoRegistro(r.item); carregar(n.uid);
+    const n = novoRegistro(r.item); carregar(n.uid); usadoTxt = txt; st.copiado = null;
+    if (st.vista === 'bancada') { st.msg = tx('naBancada')(r.item.nomeJogo || nmTxt(D.bases[r.item.base].nome)); st.msgErro = false; salvarInv(); return desenhar(); }
     st.msg = tx('clonado') + (r.item.extras.length ? ' ' + tx('clonarExtras')(r.item.extras.length) : ''); st.msgErro = false;
     st.vista = 'inventario'; salvarInv(); desenhar();
   }
@@ -659,6 +736,16 @@
     if ((e = q('[data-fraturar]'))) return trocarItem(M.fraturarMod(st.item, +e.dataset.fraturar).item, '🔒');
     if ((e = q('[data-escolher]'))) { const r = M.escolherReveal(st.item, e.dataset.escolher); if (r.ok) trocarItem(r.item, '◈'); return; }
     if ((e = q('[data-voltar]'))) { voltarPara(+e.dataset.voltar); return desenhar(); }
+    if (q('#cf-add-copia') || q('#cf-add-branco')) {
+      if (cheio()) { st.msg = tx('bauCheio'); st.msgErro = true; return desenhar(); }
+      const copia = !!q('#cf-add-copia'), item = copia ? JSON.parse(JSON.stringify(st.item)) : M.novo(st.base, st.ilvl);
+      const n = novoRegistro(item, copia ? JSON.parse(JSON.stringify(st.hist || [])) : []); salvarInv();
+      st.msg = tx(copia ? 'addCopiaOk' : 'addBrancoOk'); st.msgErro = false; void n; return desenhar();
+    }
+    if (q('#cf-testar')) return testarNaBuild(false);
+    if (q('[data-teste-usar]')) return testarNaBuild(true);
+    if (q('[data-teste-fechar]')) { st.teste = null; return desenhar(); }
+    if (q('#cf-apagar-atual')) { if (st.inv.atual && confirm(tx('apagarConf'))) { apagar(st.inv.atual); hoverUid = null; dicaEl.hidden = true; } return desenhar(); }
     if (q('#cf-desfazer')) { desfazer(); return desenhar(); }
     if (q('#cf-refazer')) { refazer(); return desenhar(); }
     // recomeçar também pode ser desfeito (antes apagava o histórico sem volta)
@@ -675,6 +762,8 @@
     st.item = st.original = M.novo(i, st.ilvl); st.hist = []; st.msg = ''; guardar(); desenhar();
   }
   function mudancas(ev) {
+    if (ev.target.id === 'cf-comp-pob') { st.compPob = ev.target.checked; if (st.compPob) lerPob(); else desenhar(); return; }
+    if (ev.target.id === 'cf-ligar') { window.imp.dropBuilds('ligarCraft', { id: ev.target.value }).then(l => { if (Array.isArray(l)) st.dropBuilds = l; desenhar(); }); return; }
     const t = ev.target;
     if (t.id === 'cf-cls') { st.cls = t.value; return novaBase(D.bases.findIndex(b => b.cls === st.cls && b.mods.length)); }
     if (t.id === 'cf-base') return novaBase(+t.value);
@@ -687,6 +776,34 @@
     const t = ev.target, k = { 'cf-busca-moeda': 'buscaMoeda', 'cf-busca-mod': 'buscaMod', 'cf-busca-guia': 'buscaGuia' }[t.id];
     if (k) { st[k] = t.value; desenhar(); }
   }
+  // item copiado (Ctrl+C no Drop Builder ou no jogo): o Crafting confere a área de transferência e mostra o slot do
+  // tipo do item piscando; Ctrl+V cola o item nele (o que estava no slot vai para o inventário)
+  let usadoTxt = '';
+  async function verCopiado() {
+    if (!st || !raiz || !raiz.isConnected || !X) return;
+    let txt = ''; try { txt = await window.imp.itemCopiado(); } catch {}
+    let novo = null;
+    if (txt && txt !== usadoTxt) { const r = X.ler(txt); if (r.ok) { const b = D.bases[r.item.base], tipo = TIPO(b.cls); if (tipo) novo = { txt, item: r.item, tipo, nome: r.item.nomeJogo || nmTxt(b.nome) }; } }
+    const antes = st.copiado ? st.copiado.txt : '', agora = novo ? novo.txt : '';
+    if (antes !== agora) { st.copiado = novo; desenhar(); }
+  }
+  setInterval(verCopiado, 1500); window.addEventListener('focus', verCopiado);
+  function colar() {
+    const c = st && st.copiado; if (!c) return false;
+    const ks = Object.keys(SLOTS).filter(k => SLOTS[k] === c.tipo && doSwap(k, st.inv.swap));
+    const livre = ks.find(k => !st.inv.equip[k]), alvo = livre || ks[0];
+    if (!alvo || (cheio() && !livre)) { st.msg = tx('semLugar'); st.msgErro = true; return true; }
+    const uid = 'i' + (st.inv.prox++);
+    st.inv.itens[uid] = { item: c.item, original: c.item, hist: [] };
+    mover(uid, { tipo: 'slot', k: alvo }); carregar(uid);
+    usadoTxt = c.txt; st.copiado = null;
+    st.msg = tx('colado')(tx('slots')[c.tipo] || alvo); st.msgErro = false; salvarInv();
+    return true;
+  }
+  document.addEventListener('keydown', ev => {
+    if (!st || !raiz || !raiz.isConnected || !ev.ctrlKey || ev.key.toLowerCase() !== 'v' || (ev.target && ev.target.id === 'cf-colar') || /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target || {}).tagName || '')) return;
+    if (st.copiado) { ev.preventDefault(); colar(); desenhar(); }
+  });
   // Ctrl+Z desfaz e Ctrl+Y (ou Ctrl+Shift+Z) refaz, com a tela de Crafting aberta e fora dos campos de texto
   document.addEventListener('keydown', ev => {
     if (!st || !raiz || !raiz.isConnected || !ev.ctrlKey || /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target || {}).tagName || '')) return;
@@ -707,6 +824,8 @@
     raiz.addEventListener('click', cliques); raiz.addEventListener('change', mudancas); raiz.addEventListener('input', digitou);
     raiz.addEventListener('pointerdown', inicioArrasto); raiz.addEventListener('contextmenu', direito);
     raiz.addEventListener('dragstart', ev => ev.preventDefault());
+    // campo "Ctrl+V" da Bancada: clicou, fica vermelho; colou, o item abre na Bancada
+    raiz.addEventListener('paste', ev => { if (!ev.target.closest('#cf-colar')) return; ev.preventDefault(); clonar((ev.clipboardData && ev.clipboardData.getData('text')) || ''); });
     for (const x of [guiaEl, dicaEl, fantasma]) if (!x.isConnected) document.body.appendChild(x);
     if (!guiaEl.dataset.ok) { guiaEl.dataset.ok = '1'; guiaEl.addEventListener('click', cliques); guiaEl.addEventListener('input', digitou); }
     if (!D) {
@@ -714,6 +833,8 @@
       D = await window.imp.craft(); M = window.CraftMotor(D); C = window.CraftCalc(D, M); X = window.CraftTexto(D, M);
     }
     if (!st) estadoInicial(await window.imp.craftInv('ler'));
+    try { const l = await window.imp.dropBuilds('listar'); if (Array.isArray(l)) st.dropBuilds = l; } catch {}
+    if (st.compPob) lerPob();   // a build do Drop Builder pode ter mudado
     desenhar();
   };
 })();

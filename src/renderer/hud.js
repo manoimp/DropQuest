@@ -95,6 +95,15 @@ function tmBloco(E, faixa) {
 const MD_T = { pt: { tit: 'Drop Atlas', num: n => `${n}º mapa`, pausa: 'esconderijo · pausado', ant: 'anterior', media: n => `média ${n}`, prim: 'primeiro mapa' },
   en: { tit: 'Drop Atlas', num: n => `map #${n}`, pausa: 'hideout · paused', ant: 'previous', media: n => `${n}-map avg`, prim: 'first map' } };
 const mdT = (k, ...a) => { const v = (MD_T[window.L] || MD_T.pt)[k]; return typeof v === 'function' ? v(...a) : v; };
+// tela Drop Atlas do HUD: o mapa de agora em destaque, os últimos mapas da sessão e as médias
+const MDA_T = { pt: { vazio: 'Entre num mapa do Atlas: o tempo começa sozinho.', ultimos: 'Últimos mapas', sessao: n => `${n} mapa${n === 1 ? '' : 's'} nesta sessão`, melhor: 'melhor' },
+  en: { vazio: 'Enter an Atlas map: the timer starts by itself.', ultimos: 'Last maps', sessao: n => `${n} map${n === 1 ? '' : 's'} this session`, melhor: 'best' } };
+function telaAtlas(E) {
+  const T = MDA_T[window.L] || MDA_T.pt, md = E.mapDevice || {}, s = (md.sessao || []).slice(0, 8);
+  const melhor = s.length ? Math.min(...s.map(r => r.tempo)) : null;
+  const lista = s.length ? `<div class="mda-rot">${T.ultimos} · ${T.sessao(md.feitos || 0)}</div><ul class="mda-lista">${s.map(r => `<li class="${r.tempo === melhor ? 'melhor' : ''}"><i>${r.n}</i><span>${esc(r.nome || '')}</span><b>${tempo(r.tempo)}</b>${r.tempo === melhor ? `<em>${T.melhor}</em>` : ''}</li>`).join('')}</ul>` : '';
+  return `<div class="mda">${mdBloco(E) || `<div class="tm md tm-quieto"><div class="tm-l1"><span>◈ ${mdT('tit')}</span></div><p class="mda-vazio">${T.vazio}</p></div>`}${lista}</div>`;
+}
 function mdBloco(E) {
   const md = E.mapDevice, a = md && md.atual; if (!a) return '';
   const r = md.ref, ref = !r || r.valor == null ? mdT('prim') : (r.tipo === 'media' ? mdT('media', r.n) : mdT('ant')) + ' ' + tempo(r.valor);
@@ -189,10 +198,10 @@ function treinosH(E) {
   return tr.map(x => `<span class="clicavel ${x.desde ? '' : 'pausado'}" data-treino-h="${x.id}" data-rodando="${x.desde ? 1 : ''}" title="${x.desde ? (window.L === 'en' ? 'Click to pause' : 'Clique para pausar') : (window.L === 'en' ? 'Click to resume' : 'Clique para continuar')}">${x.desde ? '' : '❚❚ '}${esc(x.nome)} <b>${tempo(x.acumulado + (x.desde ? E.agora - x.desde : 0))}</b></span>`).join('');
 }
 // partes do HUD: a faixa fixa de cronômetro e as duas telas do par (cada uma só é refeita quando o conteúdo dela muda)
-const PARES = { iniciante: ['campanha', 'build'], correr: ['build', 'corrida'] };
+const PARES = { iniciante: ['campanha', 'build'], correr: ['build', 'corrida'], atlas: ['atlas', 'build'] };
 const parDe = E => PARES[E.cfg.hud.par] ? E.cfg.hud.par : 'iniciante';
 const telaDe = E => { const par = PARES[parDe(E)]; return par.includes(E.cfg.hud.tela) ? E.cfg.hud.tela : par[0]; };
-caixa.innerHTML = '<div id="gema-aviso" hidden></div><div id="faixa-t"></div><div class="tela" data-tela="campanha" hidden></div><div class="tela" data-tela="build" hidden></div><div class="tela" data-tela="corrida" hidden></div>';
+caixa.innerHTML = '<div id="gema-aviso" hidden></div><div id="faixa-t"></div><div class="tela" data-tela="campanha" hidden></div><div class="tela" data-tela="build" hidden></div><div class="tela" data-tela="corrida" hidden></div><div class="tela" data-tela="atlas" hidden></div>';
 const parte = id => caixa.querySelector(id);
 const chaves = {};
 function trocarParte(el, chave, html) {
@@ -211,14 +220,17 @@ function desenhar(E) {
   // faixa fixa
   const fx = parte('#faixa-t');
   const mdA = E.mapDevice && E.mapDevice.atual, mdK = mdA && [mdA.nome, mdA.rodando, E.mapDevice.feitos, E.mapDevice.ref];
-  if (par === 'correr') mudou = trocarParte(fx, JSON.stringify([...base, 'correr', !!c.inicio, !!c.pausa, !!c.parado, mdK]), faixaCorrida(E) + mdBloco(E)) || mudou;
+  // par Drop Atlas: a faixa de cima fica vazia (o mapa já está grande na tela)
+  if (par === 'atlas') mudou = trocarParte(fx, JSON.stringify([...base, 'atlas']), '') || mudou;
+  else if (par === 'correr') mudou = trocarParte(fx, JSON.stringify([...base, 'correr', !!c.inicio, !!c.pausa, !!c.parado, mdK]), faixaCorrida(E) + mdBloco(E)) || mudou;
   else mudou = trocarParte(fx, JSON.stringify([...base, 'ini', mdK, E.cfg.speedrun && E.cfg.speedrun.ativo, !!c.inicio, !!c.pausa, !!c.parado, (E.treinos || []).map(x => !!x.desde), tm && [tm.area, tm.pausado, tm.parado, tm.zerado, tm.naCidade, tm.ref, tm.ultimo && tm.ultimo.hora]]),
     (mdA ? mdBloco(E) : tmBloco(E)) + srLinha(E) + ((E.treinos || []).length ? `<div class="treinos-h" id="treinos-h">${treinosH(E)}</div>` : '')) || mudou;
   // as duas telas do par (a escondida também fica pronta)
   for (const t of PARES[par]) {
     const el = parte(`[data-tela="${t}"]`);
     if (t === 'campanha') mudou = trocarParte(el, JSON.stringify([...base, m0 && E.agora - m0.hora <= 8000 ? m0.hora : 0, c.ato, c.passo]), campanha(E)) || mudou;
-    else if (t === 'build') mudou = trocarParte(el, JSON.stringify([...base, E.cfg.buildAtiva, E.vivo.nivel, c.ato, hudGema, E.cfg.buildFase, (E.cfg.gemasPegas || {})[E.cfg.buildAtiva]]), build(E)) || mudou;
+    else if (t === 'build') mudou = trocarParte(el, JSON.stringify([...base, E.cfg.hud.marcarClique, E.cfg.buildAtiva, E.vivo.nivel, c.ato, hudGema, E.cfg.buildFase, (E.cfg.gemasPegas || {})[E.cfg.buildAtiva]]), build(E)) || mudou;
+    else if (t === 'atlas') mudou = trocarParte(el, JSON.stringify([...base, 'atlas', mdK, E.mapDevice && [E.mapDevice.feitos, E.mapDevice.total, (E.mapDevice.medias || []).map(m => m.valor)]]), telaAtlas(E)) || mudou;
     else mudou = trocarParte(el, JSON.stringify([...base, 'corrida']), telaCorrida(E)) || mudou;
   }
   caixa.querySelectorAll('.tela').forEach(el => { el.hidden = el.dataset.tela !== tela; });
@@ -251,3 +263,6 @@ caixa.addEventListener('click', ev => {
   const i = +g.dataset.gema.split(':')[1]; hudGema = hudGema === i ? -1 : i;
   window.imp.estado().then(e => receber(e));
 });
+
+// "estou viva" para o app: se a tela travar, ele percebe e recarrega só ela (sem precisar fechar o app)
+setInterval(() => { try { window.imp.batida(); } catch {} }, 2000);
