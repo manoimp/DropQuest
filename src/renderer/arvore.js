@@ -152,7 +152,8 @@
     let retrato = null;
     // a ascendência sai das passivas de ascendência que a build pegou (vale para qualquer build); sem ela, a classe
     const ascPega = [...pegos.keys()].map(h => nos[h] && nos[h][6]).find(Boolean);
-    const nomeRetrato = b.ascendenciaNome || ascPega || String(b.classeNome || b.classe || '').replace(/\d+$/, '');
+    const ascArq = b.ascendencia && !/\d$/.test(b.ascendencia) && b.ascendencia !== 'None' ? b.ascendencia : '';
+    const nomeRetrato = b.ascendenciaNome || ascPega || ascArq || String(b.classeNome || b.classe || '').replace(/\d+$/, '');
     if (nomeRetrato && window.imp.retrato) window.imp.retrato(nomeRetrato).then(u => { if (!u) return; const im = new Image(); im.onload = () => { retrato = im; redesenhar(); }; im.src = u; });
     // raio do círculo do centro: a passiva normal mais perto do meio da árvore
     // um pouco menor, para não cobrir as passivas de início que ficam em volta do círculo
@@ -178,7 +179,9 @@
         const [cx, cy] = tela(0, 0), r = raioCentro * cam.s;
         if (r > 6) { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.clip(); ctx.globalAlpha = 0.92;
           const k = Math.max(2 * r / retrato.width, 2 * r / retrato.height), w2 = retrato.width * k, h2 = retrato.height * k;
-          ctx.drawImage(retrato, cx - w2 / 2, cy - h2 / 2 + Math.max(0, (h2 - 2 * r) * 0.35), w2, h2);
+          // a arte inteira, centralizada: o personagem (no meio da arte) aparece de corpo todo dentro do círculo
+          ctx.fillStyle = '#0b0909'; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+          ctx.drawImage(retrato, cx - w2 / 2, cy - h2 / 2, w2, h2);
           ctx.restore(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.lineWidth = Math.max(1, r * 0.03); ctx.strokeStyle = 'rgba(255,0,55,.55)'; ctx.stroke(); }
       }
       for (const l of A.lig) if (!(pegos.has(l[0]) && pegos.has(l[1]))) traco(l, 'rgba(120,104,98,.28)', 1);
@@ -228,6 +231,8 @@
       cam.x = n[0]; cam.y = n[1]; cam.s = Math.max(cam.s, esc0 * 4.5);
       foco = { h: String(h), ate: performance.now() + 3200 }; desenhar();
     };
+    // ir até o círculo do centro (o retrato da ascendência)
+    palco.focarCentro = () => { if (!cam) return; cam.x = 0; cam.y = 0; cam.s = Math.max(cam.s, (H * 0.42) / Math.max(1, raioCentro)); desenhar(); };
     palco.querySelectorAll('[data-ws]').forEach(bt => bt.addEventListener('click', () => {
       verWs = +bt.dataset.ws; palco.querySelectorAll('[data-ws]').forEach(x => x.classList.toggle('on', x === bt)); desenhar();
     }));
@@ -256,7 +261,8 @@
       if (!melhor) { tip.hidden = true; return; }
       const n = nos[melhor], pego = pegos.has(+melhor), jo = joias[melhor];
       const icT = window.iconeArvore(n[5]);
-      tip.innerHTML = `${jo && jo.nome ? `<div class="av-tip-joia">${jo.ic ? `<img src="${esc(jo.ic)}" alt="">` : ''}<span><b>${esc(jo.nome)}</b><small>${esc(jo.base || '')}</small></span></div>` : ''}${icT ? `<img class="av-tip-ic" src="${esc(icT.src)}" alt="">` : ''}<b>${nomeNo(melhor)}</b>${tipoTxt(n[2]) ? `<em>${tipoTxt(n[2])}</em>` : ''}${n[4].length ? `<small>${bonus(melhor).map(esc).join('<br>')}</small>` : ''}${pego ? `<i>${novos.has(+melhor) ? tx('legNovo') : tx('legPego')}${pegos.get(+melhor) ? ' · ' + tx('legArma')(pegos.get(+melhor)) : ''}</i>` : ''}`;
+      tip.classList.toggle('com-joia', !!(jo && jo.html));
+      tip.innerHTML = jo && jo.html ? `<div class="av-tip-card">${jo.html}</div><small class="av-tip-enc">${nomeNo(melhor)}${pego ? ' · ' + tx('legPego') : ''}</small>` : `${jo && jo.nome ? `<div class="av-tip-joia">${jo.ic ? `<img src="${esc(jo.ic)}" alt="">` : ''}<span><b>${esc(jo.nome)}</b><small>${esc(jo.base || '')}</small></span></div>` : ''}${icT ? `<img class="av-tip-ic" src="${esc(icT.src)}" alt="">` : ''}<b>${nomeNo(melhor)}</b>${tipoTxt(n[2]) ? `<em>${tipoTxt(n[2])}</em>` : ''}${n[4].length ? `<small>${bonus(melhor).map(esc).join('<br>')}</small>` : ''}${pego ? `<i>${novos.has(+melhor) ? tx('legNovo') : tx('legPego')}${pegos.get(+melhor) ? ' · ' + tx('legArma')(pegos.get(+melhor)) : ''}</i>` : ''}`;
       tip.hidden = false;
       const tw = tip.offsetWidth, th = tip.offsetHeight;
       tip.style.left = Math.min(W - tw - 8, px + 16) + 'px'; tip.style.top = Math.min(H - th - 8, py + 16) + 'px';

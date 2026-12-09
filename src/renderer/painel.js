@@ -5,6 +5,9 @@ const esc = window.esc;
 const tempo = window.tempo;
 
 let E = null, guia = 'campanha', verAto = null, verBuild = null, chaveAnt = '', ctlAnt = '', abaAnt = '';
+// Drop Atlas tem duas subcategorias: Mapas (tempos dos mapas) e Passivas do Atlas (árvores do Maxroll, atlas-passivas.js)
+let mapasAba = 'mapas';
+window.irMapas = a => { mapasAba = a === 'passivas' ? 'passivas' : 'mapas'; desenhar(true); };
 
 // ir para uma aba e, se pedido, rolar até uma seção (a engrenagem das janelinhas usa isso)
 window.irGuia = (g, secao) => {
@@ -81,7 +84,7 @@ function desenhar(forcar) {
   const c = E.campanha;
   // Sem piscar: a tela inteira só é refeita quando o conteúdo muda, e a animação de entrada só roda ao trocar de aba.
   // Botões do controle (Ajustes) refazem só o cartão do controle. A rolagem fica onde estava.
-  const chave = JSON.stringify([atlasVar, E.cfg.buildFase, E.campanha.ato, E.cfg.buildAtiva, atoBuild, vistaBuild, gemaAberta, window.__importMsg, (E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, E.campanha.parado, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.zerado, E.timerMapa.ref], Object.keys(E.temposMapa || {}).length, E.timerMapa && E.timerMapa.ultimo && E.timerMapa.ultimo.hora, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id), E.mapDevice && [E.mapDevice.total, E.mapDevice.feitos, E.mapDevice.atual && [E.mapDevice.atual.nome, E.mapDevice.atual.rodando]], guia === 'builder' && E.builder]);
+  const chave = JSON.stringify([E.cfg.buildFase, E.campanha.ato, E.cfg.buildAtiva, atoBuild, vistaBuild, gemaAberta, window.__importMsg, (E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, E.campanha.parado, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.zerado, E.timerMapa.ref], Object.keys(E.temposMapa || {}).length, E.timerMapa && E.timerMapa.ultimo && E.timerMapa.ultimo.hora, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id), E.mapDevice && [E.mapDevice.total, E.mapDevice.feitos, E.mapDevice.atual && [E.mapDevice.atual.nome, E.mapDevice.atual.rodando]], guia === 'builder' && E.builder]);
   const chaveCtl = JSON.stringify([window.__ident && window.__ident.passo, window.__autoFim, window.__slotSel, window.__tecla, guia === 'ajustes' ? E.vivo.controle : 0]);
   const m = $('#conteudo');
   if (forcar || chave !== chaveAnt) {
@@ -91,6 +94,7 @@ function desenhar(forcar) {
     // Crafting: montado uma vez por visita (a tela cuida dela mesma; não acompanha o relógio do app)
     // Drop Builder: montado uma vez por visita (a tela conversa com o motor sozinha); o estado só atualiza o cartão do motor
     if (guia === 'builder' && !d4) { const bd = $('#builder'); if (novaAba || !bd || bd.dataset.l !== window.L) { window.montarBuilder(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } else window.atualizarBuilder(E.builder); relogios(); return; }
+    if (guia === 'mapas' && mapasAba === 'passivas' && !d4) { const ap = $('#atlas-passivas'); if (novaAba || !ap || ap.dataset.l !== window.L) { window.montarAtlasPassivas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'craft' && !d4) { const cr = $('#craft'); if (novaAba || !cr || cr.dataset.l !== window.L) { window.montarCraft(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     const rol = novaAba ? null : [m.scrollTop, ($('.foco') || {}).scrollTop];
     m.innerHTML = d4 ? telaEmBreve() : guia === 'campanha' ? telaCampanha() : guia === 'builds' ? telaBuilds() : guia === 'mapas' ? telaMapas() : guia === 'apoio' ? telaApoio() : telaAjustes();
@@ -219,6 +223,7 @@ function telaMapas() {
   const linhas = md.sessao.map(r => `<tr class="${r.cor}"><td>${r.n}</td><td>${esc(r.nome)}</td><td>${r.nivel || '—'}</td><td class="md-cor">${tempo(r.tempo)}</td>
       <td>${r.ref == null ? t('mdPrimeiroCurto') : (r.refTipo === 'media' ? t('mdMediaDe', r.refN) : t('mdAnterior')) + ' · ' + tempo(r.ref)}</td><td class="md-cor">${dif(r)}</td></tr>`).join('');
   return `<section><h1>${t('navMapas')}</h1><p class="sub">${t('mdSub')}</p>
+    ${window.abasDropAtlas ? window.abasDropAtlas('mapas') : ''}
     ${agora}${posHud}
     <div class="rot" style="margin-top:18px">${t('mdMedias')}</div>${medias}
     <div class="cartao" style="margin-top:16px"><div class="cr-topo"><div class="rot">${t('mdSessao', md.feitos)}</div>
@@ -325,20 +330,12 @@ function telaBuildAtos(b) {
     ${egs.length ? '' : `<p class="desc">${t('bSemEndgame')}</p>`}
     ${((E.cfg.gemasPegas || {})[b.id] || []).length ? `<button class="btn leve" data-limpar-gemas="${esc(b.id)}" style="margin-top:10px">${t('bLimparGemas')}</button>` : ''}</div>`;
   window.__av = { b, ver };
-  const vistas = `<div class="vistas-b"><button class="${vistaBuild === 'gemas' ? 'on' : ''}" data-vista-build="gemas">${t('vGemas')}</button><button class="${vistaBuild === 'arvore' ? 'on' : ''}" data-vista-build="arvore">${t('vArvore')}</button><button class="${vistaBuild === 'atlas' ? 'on' : ''}" data-vista-build="atlas">${t('vAtlas')}</button></div>`;
+  const vistas = `<div class="vistas-b"><button class="${vistaBuild === 'gemas' ? 'on' : ''}" data-vista-build="gemas">${t('vGemas')}</button><button class="${vistaBuild === 'arvore' ? 'on' : ''}" data-vista-build="arvore">${t('vArvore')}</button></div>`;
   return `${conf}<div class="rot" style="margin-top:16px">${t('gemasPorAto', rotAtoBuild(atual, b))}</div><div class="abas-b">${abas}</div>${vistas}
-    ${vistaBuild === 'arvore' ? htmlArvore(E, b, ver) : vistaBuild === 'atlas' ? htmlAtlasCanal(b) : `<div class="cartao">${listaGemas(E, b.atos[ver], gemaAberta && gemaAberta.k === b.id + ver ? gemaAberta.i : -1, 'p', b.id)}</div>
+    ${vistaBuild === 'arvore' ? htmlArvore(E, b, ver) : `<div class="cartao">${listaGemas(E, b.atos[ver], gemaAberta && gemaAberta.k === b.id + ver ? gemaAberta.i : -1, 'p', b.id)}</div>
     <p class="dica">${t('gemasDica')}</p>`}`;
 }
 // Árvore do Atlas da build do canal (veio no arquivo do Mobalytics): uma aba por variante do arquivo
-let atlasVar = 0;
-function htmlAtlasCanal(b) {
-  const vs = b.atlas || [];
-  if (!vs.length) return `<div class="cartao"><p class="desc">${t('atlasSem')}</p></div>`;
-  if (!window.atlasPronto || !window.atlasPronto()) { window.carregarAtlas && window.carregarAtlas().then(() => desenhar(true)); return `<div class="cartao"><p class="desc">◆ ${t('carregandoAtlas')}</p></div>`; }
-  const v = vs[Math.min(atlasVar, vs.length - 1)];
-  return `${vs.length > 1 ? `<div class="abas-b">${vs.map((x, i) => `<button class="aba-b ${x === v ? 'on' : ''}" data-atlas-var="${i}">${esc(x.nome || t('vAtlas') + ' ' + (i + 1))}</button>`).join('')}</div>` : ''}<div class="cartao bd-atlas">${window.htmlAtlas(v)}</div>`;
-}
 // ascendência da build no idioma do app; o código cru do arquivo ("Monk1") não aparece
 const ascTxt = b => !b.ascendencia || /\d$/.test(b.ascendencia) || b.ascendencia === 'None' ? '' : window.duploTxt(b.ascendencia, (E.ascPt || {})[b.ascendencia]);
 function telaBuilds() {
@@ -357,8 +354,7 @@ function telaBuilds() {
         <div class="linha-btn" style="margin-top:14px">
           <button class="btn ${b.id === E.cfg.buildAtiva ? '' : 'prim'}" data-usar="${esc(b.id)}">${b.id === E.cfg.buildAtiva ? t('estaNoHud') : t('usarNoHud')}</button>
           ${b.video?.url ? `<button class="btn leve" data-link="${esc(b.video.url)}">${t('verVideo')}</button>` : ''}
-          ${b.pob ? `<button class="btn leve" data-abrir-db="${esc(b.id)}">${t('abrirDb')}</button>` : ''}
-          ${b.pob ? `<button class="btn" data-pob-builder="${esc(b.id)}" title="${esc(t('abrirBuilderDica'))}">⚙ ${t('abrirBuilder')}</button>` : ''}
+          <button class="btn" data-jogar-builder="${esc(b.id)}" title="${esc(t('jogarBuilderDica'))}">${t('jogarBuilder')}</button>
           <button class="btn apagar-b" data-apagar-build="${esc(b.id)}" title="${t('apagarBuildDica')}">🗑 ${t('apagarBuild')}</button>
         </div></div>
       ${b.formato === 'atos' ? telaBuildAtos(b) : ''}
@@ -471,7 +467,15 @@ function ligar() {
     desenhar(true);
   });
   // build que veio do Drop Builder: volta para ele (o código do PoB está guardado nela)
-  on('[data-pob-builder]', el => { const b = (E.builds || []).find(x => x.id === el.dataset.pobBuilder); if (b && b.pob) { window.__pobPendente = { codigo: b.pob, nome: b.nome }; irGuia('builder'); } });
+  on('[data-da-aba]', el => window.irMapas(el.dataset.daAba));
+  // Jogar essa build para o Drop Builder: com o código do PoB (veio de lá) ou montada da classe, árvore e gemas de cada fase
+  on('[data-jogar-builder]', async el => {
+    const rot = el.textContent; el.disabled = true; el.textContent = t('jogarBuilderAbrindo');
+    const r = await window.imp.builder('daBuildImportada', { id: el.dataset.jogarBuilder }).catch(e => ({ erro: String(e) }));
+    el.disabled = false; el.textContent = rot;
+    if (!r || r.erro || !r.codigo) { window.__importMsg = t('jogarBuilderErro') + (r && r.erro ? ': ' + r.erro : ''); return desenhar(true); }
+    window.__pobPendente = { codigo: r.codigo, nome: r.nome }; irGuia('builder');
+  });
   on('[data-apagar-build]', async el => {
     const b = E.builds.find(x => x.id === el.dataset.apagarBuild); if (!b) return;
     if (!confirm(t(b._usuario ? 'apagarBuildConf' : 'apagarBuildConfApp', b.nome))) return;
@@ -481,9 +485,7 @@ function ligar() {
   });
   on('[data-arvore-jogo]', el => { window.imp.build(window.__av.b.id); window.imp.arvoreJogo('ato', el.dataset.arvoreJogo); window.imp.arvoreJogo('alternar', true); });
   on('[data-vista-build]', el => { vistaBuild = el.dataset.vistaBuild; desenhar(true); });
-  { const at = document.querySelector('.bd-atlas .av'); if (at && window.__av && window.ligarAtlas) { const vs = window.__av.b.atlas || []; window.ligarAtlas(at, (vs[Math.min(atlasVar, vs.length - 1)] || {}).nos || []); }
-    else { const av = document.querySelector('.av'); if (av && window.__av) ligarArvore(av, window.__av.b, window.__av.ver); } }
-  on('[data-atlas-var]', el => { atlasVar = +el.dataset.atlasVar; desenhar(true); });
+  { const av = document.querySelector('.av'); if (av && window.__av) ligarArvore(av, window.__av.b, window.__av.ver); }
   on('[data-ato-build]', el => { atoBuild = el.dataset.atoBuild; gemaAberta = null; desenhar(true); });
   on('[data-fase-build]', el => { atoBuild = null; window.imp.buildFase(window.__av.b.id, el.dataset.faseBuild); });
   on('[data-ck]', el => window.imp.gemaPega(el.dataset.bid, el.dataset.ck));

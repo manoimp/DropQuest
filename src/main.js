@@ -64,6 +64,25 @@ function avisoResgate(temVersao) {
     detail: en ? 'Download the latest version on GitHub and install it over this one. Your settings are kept.' : 'Baixe a versão mais nova no GitHub e instale por cima desta. As suas configurações ficam guardadas.' })
     .then(r => { if (r.response === 0) shell.openExternal('https://github.com/manoimp/DropQuest/releases/latest'); });
 }
+// Depois de instalar a versão nova, o app abre de novo sozinho, com o painel na tela. O instalador já tenta
+// abrir; esta vigia (um PowerShell solto, escondido) garante: espera o DropQuest.exe ser trocado e, se ninguém
+// abriu o app em até 3 min, abre ele.
+function reabrirDepoisDeInstalar() {
+  try {
+    cfg.abrirPainelAoIniciar = true; salvarCfg();
+    const exe = process.execPath.replace(/'/g, "''"), antes = Date.now();
+    const ps = `$exe='${exe}'; $ate=(Get-Date).AddMinutes(3); Start-Sleep 3; while((Get-Date) -lt $ate){ Start-Sleep 2; if(Get-Process -Name 'DropQuest' -ErrorAction SilentlyContinue){ if(((Get-Item $exe).LastWriteTime) -gt [DateTime]::FromFileTimeUtc(${(antes + 11644473600000) * 10000}).ToLocalTime()){ exit } else { continue } }; if(Get-Process | Where-Object { $_.Name -like 'DropQuest-Setup*' -or $_.Name -like 'Un_*' -or $_.Name -like '__uninstaller*' }){ continue }; if(((Get-Item $exe).LastWriteTime) -gt [DateTime]::FromFileTimeUtc(${(antes + 11644473600000) * 10000}).ToLocalTime()){ Start-Process $exe; exit } }`;
+    require('child_process').spawn('powershell.exe', ['-NoProfile', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-Command', ps], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  } catch {}
+}
+// Procurar atualização pela bandeja: abre o painel (o cartão Atualizar mostra o resultado) e avisa se já está na mais nova
+function procurarAtualizacaoBandeja() {
+  criarPainel(); if (painel && !painel.isDestroyed()) { painel.show(); painel.focus(); }
+  if (!updater) return;
+  updater.checkForUpdates().then(res => {
+    if (!res || !res.isUpdateAvailable) { if (tray) tray.displayBalloon({ title: 'DropQuest', content: cfg.idioma === 'en' ? 'You already have the latest version (v' + app.getVersion() + ').' : 'Você já está na versão mais nova (v' + app.getVersion() + ').' }); }
+  }).catch(() => {});
+}
 function iniciarAtualizador() {
   if (!app.isPackaged || PRINT) return;
   try { updater = require('electron-updater').autoUpdater; } catch { return; }
@@ -81,7 +100,7 @@ function iniciarAtualizador() {
   updater.on('update-not-available', () => muda({ estado: 'nada', erro: '' }));
   updater.on('download-progress', p => muda({ estado: 'baixando', pct: Math.round(p.percent || 0) }));
   updater.autoInstallOnAppQuit = true; // se o app fechar com a versão já baixada, ela instala ao sair
-  updater.on('update-downloaded', () => { muda({ estado: 'instalando' }); setTimeout(() => { app.saindo = true; updater.quitAndInstall(true, true); }, 800); });
+  updater.on('update-downloaded', () => { muda({ estado: 'instalando' }); setTimeout(() => { reabrirDepoisDeInstalar(); app.saindo = true; updater.quitAndInstall(true, true); }, 800); });
   updater.on('error', e => muda({ estado: appAtual.estado === 'baixando' ? 'erro' : 'nada', erro: String(e && e.message || e).slice(0, 160) }));
   const conferir = () => updater.checkForUpdates().catch(() => {});
   setTimeout(conferir, 4000);
@@ -360,14 +379,15 @@ const PASTA_RETRATOS = () => path.join(app.getPath('userData'), 'retratos');
 const pedindoRetrato = new Map();
 ipcMain.handle('retrato', async (_, nome) => {
   nome = String(nome || '').trim(); if (!/^[A-Za-z' -]{2,40}$/.test(nome)) return null;
-  const arq = path.join(PASTA_RETRATOS(), nome.replace(/[^A-Za-z]/g, '_') + '-v2.png');   // v2: busca o busto maior
+  const arq = path.join(PASTA_RETRATOS(), nome.replace(/[^A-Za-z]/g, '_') + '-v3.jpg');   // v3: a arte oficial inteira (personagem de corpo todo)
   if (fs.existsSync(arq)) return pathToFileURL(arq).href;
   if (!pedindoRetrato.has(nome)) pedindoRetrato.set(nome, (async () => {
     try {
-      // o busto do diálogo (maior, sem fundo) quando existe; senão o retrato pequeno da ascendência
+      // a arte oficial da ascendência (a cena inteira, com o personagem de corpo todo); classe sem ascendência usa a
+      // arte da classe; por último o retrato pequeno
       let url = null;
-      for (const arqWiki of [nome + ' dialogue portrait.png', nome + ' portrait.png']) {
-        const j = await pegarJson('https://www.poe2wiki.net/api.php?format=json&action=query&prop=imageinfo&iiprop=url&iiurlwidth=440&titles=' + encodeURIComponent('File:' + arqWiki));
+      for (const arqWiki of [nome + ' official art.jpg', nome + ' character class.jpg', nome + ' portrait.png']) {
+        const j = await pegarJson('https://www.poe2wiki.net/api.php?format=json&action=query&prop=imageinfo&iiprop=url&iiurlwidth=640&titles=' + encodeURIComponent('File:' + arqWiki));
         const ii = (Object.values((j.query || {}).pages || {})[0] || {}).imageinfo; url = ii && (ii[0].thumburl || ii[0].url); if (url) break;
       }
       if (!url || !/^https:\/\/(www\.)?poe2wiki\.net\//.test(url)) return null;
@@ -433,10 +453,19 @@ ipcMain.handle('craft', () => {
 // inventário do Crafting (itens criados, clonados e equipados): arquivo próprio, gravado do mesmo jeito seguro dos
 // ajustes (temporário + troca de uma vez, com a versão anterior em .bak)
 const ARQ_INV = () => path.join(app.getPath('userData'), 'craft-inventario.json');
+// o inventário vale só para a sessão: ao abrir o DropQuest, o da sessão anterior vai para craft-inventario-ultima-sessao.json
+// e o Crafting começa vazio (fechar só a janela não apaga: o app continua aberto na bandeja)
+let invSessaoNova = false;
+function novaSessaoInv() {
+  if (invSessaoNova) return; invSessaoNova = true;
+  try { if (fs.existsSync(ARQ_INV())) fs.copyFileSync(ARQ_INV(), path.join(app.getPath('userData'), 'craft-inventario-ultima-sessao.json')); } catch {}
+  for (const a of [ARQ_INV(), ARQ_INV() + '.bak', ARQ_INV() + '.tmp']) { try { fs.rmSync(a, { force: true }); } catch {} }
+}
 ipcMain.handle('craftInv', (_, acao, dadosInv) => {
   if (acao === 'backup') { try { if (fs.existsSync(ARQ_INV())) fs.copyFileSync(ARQ_INV(), path.join(app.getPath('userData'), 'craft-inventario-backup.json')); return true; } catch { return false; } }
-  if (acao === 'ler') { for (const a of [ARQ_INV(), ARQ_INV() + '.bak']) { try { return JSON.parse(fs.readFileSync(a, 'utf8')); } catch {} } return null; }
+  if (acao === 'ler') { novaSessaoInv(); for (const a of [ARQ_INV(), ARQ_INV() + '.bak']) { try { return JSON.parse(fs.readFileSync(a, 'utf8')); } catch {} } return null; }
   if (acao === 'gravar' && dadosInv && typeof dadosInv === 'object') {
+    novaSessaoInv();
     const txt = JSON.stringify(dadosInv); if (txt.length > 20e6) return false;
     try { fs.writeFileSync(ARQ_INV() + '.tmp', txt); if (fs.existsSync(ARQ_INV())) fs.copyFileSync(ARQ_INV(), ARQ_INV() + '.bak'); fs.renameSync(ARQ_INV() + '.tmp', ARQ_INV()); return true; } catch { return false; }
   }
@@ -621,14 +650,26 @@ function sincronizarCronometro() { if (cronometroLigado() && !campanha.cronometr
 // cronômetro do mapa: pausar, continuar, parar (grava agora) e recomeçar; apagar todos os recordes
 // ---------- Drop Builder: árvore do Atlas da build ----------
 // O código do PoB não traz a árvore do Atlas: ela vem dos sites (planner do Maxroll) ou do arquivo .build do
-// Mobalytics. Fica guardada em dropbuilder-atlas.json (uma por vez, a da build aberta no Drop Builder).
+// Mobalytics. Ficam guardadas numa lista (dropbuilder-atlas-lista.json, "Árvores do Atlas"): cada uma com nome, link
+// e as variantes; a escolhida é a que a aba mostra.
 // Dados da árvore: data/atlas.json (ExileData, dados do jogo).
 const ARQ_ATLAS_DB = () => path.join(app.getPath('userData'), 'dropbuilder-atlas.json');
 let atlasDados = null;
 const lerAtlas = () => atlasDados || (atlasDados = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'atlas.json'), 'utf8')));
 ipcMain.handle('atlas', () => lerAtlas());
-function guardarAtlasDb(a) { fs.writeFileSync(ARQ_ATLAS_DB(), JSON.stringify(a)); return a; }
-function lerAtlasDb() { try { return JSON.parse(fs.readFileSync(ARQ_ATLAS_DB(), 'utf8')); } catch { return null; } }
+const ARQ_ATLAS_LISTA = () => path.join(app.getPath('userData'), 'dropbuilder-atlas-lista.json');
+function lerAtlasLista() {
+  let L; try { L = JSON.parse(fs.readFileSync(ARQ_ATLAS_LISTA(), 'utf8')); } catch { L = null; }
+  if (!L || !Array.isArray(L.lista)) {
+    // a árvore única de antes vira o primeiro item da lista
+    L = { ativa: null, lista: [] };
+    try { const a = JSON.parse(fs.readFileSync(ARQ_ATLAS_DB(), 'utf8')); if (a && (a.variantes || []).length) { const id = 'at' + Date.now().toString(36); L.lista.push({ id, nome: String(a.fonte || 'Atlas').replace(/^Maxroll · /, ''), ...a }); L.ativa = id; } } catch {}
+  }
+  return L;
+}
+function guardarAtlasLista(L) { fs.writeFileSync(ARQ_ATLAS_LISTA(), JSON.stringify(L)); return L; }
+function resumoAtlasLista(L) { return { ativa: L.ativa, lista: L.lista.map(a => ({ id: a.id, nome: a.nome, link: a.link || '', fonte: a.fonte || '', quando: a.quando || 0, passivas: Math.max(0, ...(a.variantes || []).map(v => (v.nos || []).length)) })) }; }
+function lerAtlasDb() { const L = lerAtlasLista(); return L.lista.find(a => a.id === L.ativa) || null; }
 // lista de passivas do Atlas → ids da árvore (número ou nome interno); o que não existe na árvore atual é contado
 function resolverAtlas(lista) {
   const A = lerAtlas(), porCod = new Map(Object.entries(A.nos).map(([h, n]) => [n[6], +h])), nos = new Set(); let fora = 0;
@@ -637,7 +678,7 @@ function resolverAtlas(lista) {
 }
 // Maxroll: maxroll.gg/poe2/planner/<id> → cada perfil e cada variante do Atlas ("history": números somam; {add, remove} muda)
 async function atlasDoMaxroll(link) {
-  const m = /maxroll\.gg\/poe2\/planner\/([a-z0-9]+)/i.exec(String(link)); if (!m) throw new Error('atlas-link');
+  const m = /maxroll\.gg\/poe2\/[a-z0-9-]*planner\/([a-z0-9]+)/i.exec(String(link)); if (!m) throw new Error('atlas-link');
   const r = await fetch('https://planners.maxroll.gg/profiles/poe2/' + m[1], { headers: { 'User-Agent': 'DropQuest (github.com/manoimp/DropQuest)' } }).catch(() => null);
   if (!r || !r.ok) throw new Error('link-falhou');
   const j = await r.json(), d = JSON.parse(j.data || '{}'), variantes = [];
@@ -648,7 +689,7 @@ async function atlasDoMaxroll(link) {
     const res = resolverAtlas([...s]);
     variantes.push({ nome: [p.name, v.name].filter(Boolean).join(' · '), ...res });
   }
-  return { fonte: 'Maxroll · ' + (j.name || m[1]), link: 'https://maxroll.gg/poe2/planner/' + m[1], variantes };
+  return { nome: j.name || m[1], fonte: 'Maxroll · ' + (j.name || m[1]), link: String(link).trim(), variantes };
 }
 // Mobalytics / planejador do jogo: arquivo .build (JSON) ou .zip com vários; a árvore do Atlas, quando vem, fica num
 // campo "atlas..." (lista de passivas por número ou nome interno)
@@ -670,7 +711,11 @@ function atlasDosArquivos(caminhos) {
 }
 async function acaoAtlas(acao, dados) {
   if (acao === 'atlasLer') return lerAtlasDb();
-  if (acao === 'atlasLimpar') { try { fs.unlinkSync(ARQ_ATLAS_DB()); } catch {} return null; }
+  if (acao === 'atlasLista') return resumoAtlasLista(lerAtlasLista());
+  // tirar da tela (build nova): a lista fica, só nenhuma escolhida
+  if (acao === 'atlasLimpar') { const L = lerAtlasLista(); L.ativa = null; guardarAtlasLista(L); return null; }
+  if (acao === 'atlasAbrir') { const L = lerAtlasLista(); if (L.lista.some(a => a.id === dados.id)) { L.ativa = dados.id; guardarAtlasLista(L); } return lerAtlasDb(); }
+  if (acao === 'atlasApagar') { const L = lerAtlasLista(); L.lista = L.lista.filter(a => a.id !== dados.id); if (L.ativa === dados.id) L.ativa = null; guardarAtlasLista(L); return lerAtlasDb(); }
   let r;
   if (acao === 'atlasLink') r = await atlasDoMaxroll(dados.link);
   else {
@@ -679,7 +724,14 @@ async function acaoAtlas(acao, dados) {
     r = atlasDosArquivos(e.filePaths);
   }
   if (!r.variantes.length) throw new Error('atlas-vazio');
-  return guardarAtlasDb({ ...r, quando: Date.now() });
+  // Atualizar (com id): o link novo substitui a árvore escolhida; sem id: entra na lista (o mesmo link não repete)
+  const L = lerAtlasLista(), item = { nome: r.nome || String(r.fonte || 'Atlas').replace(/^(Maxroll|Mobalytics) · /, ''), ...r, quando: Date.now() };
+  // nome repetido (o Maxroll chama quase tudo de "Endgame Variant 1"): leva o código do link junto, para diferenciar na lista
+  { const cod = (/\/([a-z0-9]+)\/?$/i.exec(item.link || '') || [])[1]; if (cod && L.lista.some(a => a.nome === item.nome && a.link !== item.link && (!dados || a.id !== dados.id))) item.nome += ' · ' + cod; }
+  const igual = (dados && dados.id && L.lista.find(a => a.id === dados.id)) || (item.link && L.lista.find(a => a.link === item.link));
+  if (igual) Object.assign(igual, item); else L.lista.unshift({ id: 'at' + Date.now().toString(36), ...item });
+  L.ativa = (igual || L.lista[0]).id; guardarAtlasLista(L);
+  return lerAtlasDb();
 }
 // árvore de passivas da build aberta no Drop Builder, no mesmo formato das builds do HUD (para a mesma tela de árvore)
 async function arvoreDaBuild() {
@@ -716,7 +768,23 @@ ipcMain.handle('iconesGemas', () => {
   if (!iconesGemas) { iconesGemas = {}; try { for (const g of Object.values(JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8')))) if (g.n && g.i && /^Art\//.test(g.i) && !iconesGemas[g.n]) iconesGemas[g.n] = g.i; } catch {} }
   return iconesGemas;
 });
-const ACOES_BUILDER = new Set(['novaClasse', 'atual', 'equipar', 'nivel', 'classe', 'principal', 'tirar', 'classes', 'vazia', 'testar']);
+// Builds Importadas → Drop Builder: a build do canal/Mobalytics vira build do PoB (com o código, se veio do Drop Builder;
+// senão a classe, a árvore e as gemas de cada fase), e o código vai para a tela do Drop Builder
+const NOME_FASE = { a1: 'Ato 1', a2: 'Ato 2', a3: 'Ato 3', a4: 'Ato 4', interludio: 'Interlúdio', a5: 'Ato 5', a6: 'Ato 6', endgame: 'Endgame' };
+async function buildParaPob(id) {
+  const b = lerBuilds().find(x => x.id === id); if (!b) throw new Error('build não encontrada');
+  if (b.pob) return { codigo: b.pob, nome: b.nome };
+  if (!b.classe) throw new Error('a build não diz a classe');
+  const A = lerArvore(), hash = i => (A.ids || {})[i];
+  const fases = [...new Set([...ORDEM_ATOS, ...Object.keys(b.arvore || {}), ...Object.keys(b.atos || {})])];
+  const arvores = fases.filter(k => (b.arvore || {})[k] && b.arvore[k].length).map(k => ({ titulo: NOME_FASE[k] || k, nos: b.arvore[k].map(x => hash(Array.isArray(x) ? x[0] : x)).filter(h => h != null) }));
+  const grupo = g => [g.nome, ...(g.suportes || []).map(s => s.nome)].filter(Boolean);
+  const gemas = fases.filter(k => (b.atos || {})[k] && b.atos[k].length).map(k => ({ titulo: NOME_FASE[k] || k, grupos: b.atos[k].map(grupo) }));
+  for (const e of Array.isArray(b.endgame) ? b.endgame : []) if ((e.grupos || []).length) gemas.push({ titulo: e.titulo || 'Endgame', grupos: e.grupos.map(grupo) });
+  await builder.acao('daBuild', { entrada: JSON.stringify({ classe: b.classe, ascendencia: b.ascendencia || 'None', nivel: gemas.length > arvores.length ? 90 : 60, arvores, gemas }) });
+  return { codigo: await builder.exportar(), nome: b.nome };
+}
+const ACOES_BUILDER = new Set(['novaClasse', 'atual', 'equipar', 'nivel', 'classe', 'principal', 'tirar', 'classes', 'vazia', 'testar', 'daBuild']);
 ipcMain.handle('builder', async (_, acao, dadosB = {}) => {
   if (!builder) return { erro: 'indisponível' };
   try {
@@ -729,6 +797,7 @@ ipcMain.handle('builder', async (_, acao, dadosB = {}) => {
     if (acao === 'previaHud' || acao === 'paraHud') return await levarParaHud(acao === 'paraHud', dadosB.nome);
     if (/^atlas/.test(acao)) return await acaoAtlas(acao, dadosB);
     if (acao === 'arvoreBuild') return await arvoreDaBuild();
+    if (acao === 'daBuildImportada') return await buildParaPob(dadosB.id);
     if (ACOES_BUILDER.has(acao)) return await builder.acao(acao, dadosB);
     return { erro: 'pedido desconhecido' };
   } catch (e) { return { erro: String(e && e.message || e).slice(0, 600) }; }
@@ -1168,7 +1237,7 @@ ipcMain.handle('janela', (_, qual, acao, valor) => {
 // ==============================================================================================================
 // ---------- dentro do jogo: quem está na frente? ----------
 // 'jogo' = PoE2 ou Diablo IV na frente (casado pelo executável); 'app' = o próprio DropQuest; 'outro' = qualquer outro programa
-let painelSobreJogo = false, abertoEm = 0;
+let painelSobreJogo = false, abertoEm = 0, altTab = null;
 function vigiarFoco() {
   let f = null; try { f = janelaNaFrente(); } catch {}
   if (!f) return;
@@ -1191,6 +1260,14 @@ function vigiarFoco() {
   // clicou de volta no jogo (saiu do DropQuest e voltou para o jogo): o painel que estava por cima some.
   // Logo depois de abrir (1,5 s) não esconde, para dar tempo do Windows passar o foco para o painel.
   if (foco === 'jogo' && painelSobreJogo && antes === 'app' && Date.now() - abertoEm > 1500) esconderSobreJogo();
+  // Alt+Tab com o jogo aberto: saiu do jogo/painel para outro programa → o painel vai para a bandeja (guardando
+  // como estava); voltou para o jogo → o painel volta do mesmo jeito (por cima do jogo ou janela normal)
+  if (foco === 'outro' && antes !== 'outro' && vivo.jogo && painel && !painel.isDestroyed() && painel.isVisible() && !painel.isMinimized()) {
+    altTab = { sobre: painelSobreJogo }; if (painelSobreJogo) esconderSobreJogo(); else painel.hide();
+  } else if (foco === 'jogo' && altTab) {
+    const a = altTab; altTab = null;
+    if (a.sobre) abrirSobreJogo(); else { criarPainel(); painel.show(); }
+  } else if (foco === 'app') altTab = null;
   if (mudou) { aplicarVisibilidade(); ajustarAtalhos(); enviar(); }
 }
 // atalhos do teclado só valem dentro do jogo (fora dele, Ctrl+F1 etc. ficam livres para os outros programas)
@@ -1337,8 +1414,8 @@ function montarMenu() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: T.abrir, click: criarPainel },
     appAtual.estado === 'disponivel'
-      ? { label: (cfg.idioma === 'en' ? 'Update to v' : 'Atualizar para v') + appAtual.versao, click: () => baixarAtualizacao() }
-      : { label: cfg.idioma === 'en' ? 'Check for updates' : 'Procurar atualização', enabled: !!updater, click: () => updater && updater.checkForUpdates().catch(() => {}) },
+      ? { label: (cfg.idioma === 'en' ? 'Update to v' : 'Atualizar para v') + appAtual.versao, click: () => { criarPainel(); if (painel && !painel.isDestroyed()) painel.show(); baixarAtualizacao(); } }
+      : { label: cfg.idioma === 'en' ? 'Check for updates' : 'Procurar atualização', click: procurarAtualizacaoBandeja },
     { type: 'separator' },
     { label: cfg.hud.visivel ? T.esconder : T.mostrar, click: () => alternarHud() },
     { label: cfg.hud.travado ? T.destravar : T.travar, click: () => { cfg.hud.travado = !cfg.hud.travado; aplicarTrava(); salvarCfg(); enviar(); montarMenu(); } },
@@ -1575,6 +1652,7 @@ app.whenReady().then(async () => {
   montarMenu(); if (PRINT) registrarAtalhos();
   log.iniciar(cfg.logPath);
   if (!PRINT) rodarIntro();
+  if (cfg.abrirPainelAoIniciar) { delete cfg.abrirPainelAoIniciar; salvarCfg(); setTimeout(() => { criarPainel(); if (painel && !painel.isDestroyed()) { painel.show(); painel.focus(); } }, 3500); }
   salvarCfg();
   } catch (e) { modoResgate('erro ao abrir: ' + (e && e.message || e)); if (!tray) { try { tray = new Tray(nativeImage.createFromPath(path.join(RAIZ, 'assets', 'icone-bandeja.png')).resize({ width: 16, height: 16 })); montarMenu(); } catch {} } return; }
   // vigia: se o painel não desenhar em 20 s, entra o resgate

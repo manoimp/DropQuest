@@ -124,6 +124,25 @@ local function joiasDaArvore()
 	return o
 end
 
+-- os efeitos da gema no nível e qualidade dela, como o PoB escreve na janela da gema ("40% more Area of Effect",
+-- "25% less Damage", "Critical Hit Chance: 5.00%"...): cada conjunto de estatísticas descrito pelo próprio PoB
+local function efeitosDaGema(gi, ge)
+	if not (ge and ge.statSets and build.data and build.data.describeStats and calcLib and calcLib.buildSkillInstanceStats) then return nil end
+	local ok, linhas = pcall(function()
+		local o = { }
+		for _, statSet in ipairs(ge.statSets) do
+			local nv = statSet.levels and (statSet.levels[gi.level or 1] or statSet.levels[1]) or { }
+			if nv.critChance then o[#o + 1] = string.format("Critical Hit Chance: %.2f%%", nv.critChance) end
+			if nv.baseMultiplier then o[#o + 1] = string.format("Attack Damage: %d%%", nv.baseMultiplier * 100) end
+			local stats = calcLib.buildSkillInstanceStats(gi, ge, statSet, false)
+			local desc = build.data.describeStats(stats, statSet.statDescriptionScope)
+			for _, l in ipairs(desc or { }) do o[#o + 1] = l end
+		end
+		return o
+	end)
+	if ok and linhas and #linhas > 0 then return linhas end
+	return nil
+end
 -- grupos de gemas de uma lista de grupos do PoB: nome de cada gema, nível e se é suporte
 function gruposDe(lista, marcarPrincipal)
 	local grupos = { }
@@ -135,7 +154,7 @@ function gruposDe(lista, marcarPrincipal)
 			local sup = (gi.gemData and gi.gemData.grantedEffect and gi.gemData.grantedEffect.support) or (ge and ge.support) or false
 			local gd = gi.gemData
 			gemas[#gemas + 1] = { nome = (gd and gd.name) or (ge and ge.name) or gi.nameSpec, nivel = gi.level, qualidade = gi.quality, ativa = gi.enabled ~= false, suporte = sup and true or false,
-				descricao = ge and ge.description or nil, lineage = (gd and gd.tags and gd.tags.lineage) and true or nil, tags = gd and gd.tagString ~= "" and gd.tagString or nil }
+				descricao = ge and ge.description or nil, efeitos = efeitosDaGema(gi, ge), lineage = (gd and gd.tags and gd.tags.lineage) and true or nil, tags = gd and gd.tagString ~= "" and gd.tagString or nil }
 		end
 		-- fonte: o grupo vem de um item (habilidade da arma, como Bow Shot) e não de gemas colocadas pelo jogador
 		grupos[#grupos + 1] = { rotulo = g.label, ativo = g.enabled ~= false, principal = marcarPrincipal and (i == build.mainSocketGroup) or nil, fonte = g.source, gemas = gemas }
@@ -174,6 +193,41 @@ function dq_calcular(xml)
 		error("build-nao-abriu")
 	end
 	return json.encode(resumo())
+end
+-- build importada sem código do PoB (Mobalytics): a classe, a árvore de cada fase (números das passivas) e as gemas de
+-- cada fase viram o XML do PoB, com os números de classe e a versão da árvore deste motor, e abrem como qualquer build
+local function xmlEsc(s) return (tostring(s or ""):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"):gsub('"', "&quot;")) end
+function dq_daBuild(entrada)
+	local p = json.decode(entrada)
+	newBuild()
+	local tree = build.spec.tree
+	local classId, ascId = nil, 0
+	for id, c in pairs(tree.classes) do
+		if c.name == p.classe then classId = id for aid, a in pairs(c.classes or { }) do if a.name == p.ascendencia then ascId = aid end end end
+	end
+	if not classId then error("classe desconhecida: " .. tostring(p.classe)) end
+	local ver = build.spec.treeVersion or latestTreeVersion
+	-- habilidade principal: na última fase (a que abre), o grupo com mais suportes
+	local principal, ultimo = 1, (p.gemas or { })[#(p.gemas or { })]
+	if ultimo then local mais = -1 for i, g in ipairs(ultimo.grupos or { }) do if #g > mais then mais = #g principal = i end end end
+	local t = { '<?xml version="1.0" encoding="UTF-8"?>', '<PathOfBuilding2>' }
+	t[#t + 1] = string.format('<Build level="%d" className="%s" ascendClassName="%s" mainSocketGroup="' .. principal .. '" viewMode="TREE" characterLevelAutoMode="false"/>', tonumber(p.nivel) or 90, xmlEsc(p.classe), xmlEsc(p.ascendencia or "None"))
+	t[#t + 1] = string.format('<Tree activeSpec="%d">', math.max(1, #(p.arvores or { })))
+	for _, a in ipairs(p.arvores or { }) do t[#t + 1] = string.format('<Spec title="%s" treeVersion="%s" classId="%d" ascendClassId="%d" nodes="%s"/>', xmlEsc(a.titulo), ver, classId, ascId, table.concat(a.nos or { }, ",")) end
+	t[#t + 1] = '</Tree>'
+	t[#t + 1] = string.format('<Skills activeSkillSet="%d" defaultGemLevel="normalMaximum" defaultGemQuality="0">', math.max(1, #(p.gemas or { })))
+	for i, g in ipairs(p.gemas or { }) do
+		t[#t + 1] = string.format('<SkillSet id="%d" title="%s">', i, xmlEsc(g.titulo))
+		for _, grupo in ipairs(g.grupos or { }) do
+			t[#t + 1] = '<Skill enabled="true" mainActiveSkill="1">'
+			for j, nome in ipairs(grupo) do t[#t + 1] = string.format('<Gem nameSpec="%s" level="%d" quality="0" enabled="true"/>', xmlEsc(nome), j == 1 and 20 or 1) end
+			t[#t + 1] = '</Skill>'
+		end
+		t[#t + 1] = '</SkillSet>'
+	end
+	t[#t + 1] = '</Skills>'
+	t[#t + 1] = '</PathOfBuilding2>'
+	return dq_calcular(table.concat(t, "\n"))
 end
 -- build vazia (só a classe no nível 1): para conferir que o motor abriu
 function dq_vazia()

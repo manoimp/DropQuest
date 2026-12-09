@@ -11,11 +11,11 @@
       validado: (v, n) => `Path of Building PoE2 ${v} · validado com ${n} testes do próprio PoB`, nova: v => `Nova versão do Path of Building: ${v}`, atualizar: 'Atualizar o Drop Builder', procurar: 'Procurar atualização',
       mbImportada: n => `Build importada e guardada em Minhas builds: ${n}. Troque o nome e clique em Salvar alterações se quiser.`, mbTit: 'Minhas builds', mbNova: 'Criar nova build', mbNome: 'Nome da build', mbSalvar: 'Salvar build', mbAtualizar: 'Salvar alterações', mbVazio: 'Nenhuma build salva ainda. Crie do zero ou importe um código do PoB e clique em Salvar build.', mbApagar: 'Apagar esta build', mbConfirma: n => `Apagar a build "${n}"? Não dá para desfazer.`, mbSalva: n => `Build "${n}" salva.`, mbPadrao: c => `Minha build de ${c}`, mbCraft: 'ligada ao Crafting', mbNovaDica: 'Build nova: escolha a classe, o nível, equipe itens (do Crafting ou Ctrl+V) e clique em Salvar build.',
       joiasTit: n => `Joias na árvore (${n})`, raioJ: 'Raio', limitado: n => `Limitado a: ${n}`, joiaSemNo: 'encaixe não alocado',
-      suportes: 'Suportes',
+      suportes: 'Suportes', gEfeitos: 'Efeitos neste nível (verde ganha · vermelho perde)', slotVazio: 'vazio · clique e Ctrl+V', slotColarAgora: 'aperte Ctrl+V para colar o item', slotVazioDica: 'Copie um item no jogo ou no Crafting (Ctrl+C), clique aqui e aperte Ctrl+V: ele entra na build e os cálculos mostram como fica', slotColou: s => `Item colado em ${s}: os cálculos já são com ele.`, slotSemItem: 'Nada copiado: copie um item no jogo ou no Crafting (Ctrl+C) e aperte Ctrl+V de novo.', compCraft: 'No Crafting', compPob: 'Na build (Drop Builder)', compDica: 'ALT: comparando com o item do mesmo encaixe no Crafting · em vermelho o que só um dos dois tem', compSem: 'ALT: nenhum item equipado neste encaixe no Crafting',
       importadaDe: c => `Build importada · ${c}`, personagem: 'Personagem', classe: 'Classe', ascendencia: 'Ascendência', semAsc: 'Sem ascendência', semBuild: '— Nenhuma build aberta —', nivel: 'Nível',
       importar: 'Importar build', importarDica: 'Cole o código do Path of Building ou o link do pobb.in, poe.ninja, Maxroll ou Pastebin.',
       abaBuild: 'Build', abaPassivas: 'Árvore de passivas', abaAtlas: 'Árvore do Atlas', conjunto: 'Conjunto da árvore', semPassivas: 'A build ainda não tem passivas: importe um código do Path of Building.',
-      atlasDica: 'O código do Path of Building não traz a árvore do Atlas: ela vem dos sites. Cole o link do planner do Maxroll desta build ou escolha o arquivo .build/.zip do Mobalytics.', atlasImportar: 'Importar link', atlasArquivo: 'Arquivo do Mobalytics', atlasVazio: 'Nenhuma árvore do Atlas nesta build ainda.', atlasVariante: 'Variante', atlasLimpar: 'Tirar a árvore do Atlas', atlasDoPlanner: 'Esse link do Maxroll trouxe a árvore do Atlas (aba Árvore do Atlas). Para os cálculos, cole o código do Path of Building.',
+      atlasDica: 'O código do Path of Building não traz a árvore do Atlas: ela vem dos sites. Cole o link do planner do Maxroll desta build ou escolha o arquivo .build/.zip do Mobalytics.', atlasImportar: 'Importar link', atlasArquivo: 'Arquivo do Mobalytics', atlasVazio: 'Nenhuma árvore do Atlas nesta build ainda.', atlasVariante: 'Variante', atlasLimpar: 'Tirar a árvore do Atlas', atlasDoPlanner: 'Esse link do Maxroll trouxe a árvore do Atlas: ela ficou guardada em Drop Atlas › Passivas do Atlas. Para os cálculos, cole o código do Path of Building.',
       gSuporte: 'Suporte', gHabilidade: 'Habilidade', gNivel: 'Nível', gQual: 'Qualidade', gLineage: 'Gema Lineage', gPrincipal: 'Habilidade principal (o DPS é dela)', gTornar: 'Clique no ◇ para tornar principal', gClique: 'Clique para ver o DPS desta habilidade nos Cálculos',
       erros2: { 'atlas-vazio': 'Esse link ou arquivo não traz árvore do Atlas preenchida.', 'atlas-link': 'Cole um link do planner do Maxroll (maxroll.gg/poe2/planner/…).', 'nao-poe2': 'Esse código não é do Path of Building PoE2. O Drop Builder é só para Path of Exile 2: abra a build no Path of Building PoE2 e copie o código de lá.', 'build-nao-abriu': 'O Path of Building não conseguiu abrir essa build (código cortado ou de uma versão que ele não reconhece). A build anterior continua aberta.', 'link-planner': 'Link do planner do Maxroll não traz o código do PoB: no Maxroll, use Exportar → Path of Building e cole o código ou o link maxroll.gg/poe2/pob/…' },
       confere: (i, t) => `Igual ao Path of Building: ${i} de ${t} números conferidos com os que o PoB salvou neste código`, confereDif: (i, t) => `${i} de ${t} números iguais aos que o PoB salvou neste código. Os diferentes:`, confereDica: 'Diferença costuma ser código salvo numa versão anterior do PoB ou com outra configuração.',
@@ -40,7 +40,7 @@
       validado: (v, n) => `Path of Building PoE2 ${v} · validated with ${n} of PoB’s own tests`, nova: v => `New Path of Building version: ${v}`, atualizar: 'Update Drop Builder', procurar: 'Check for updates',
       mbImportada: n => `Build imported and saved to My builds: ${n}. Rename it and click Save changes if you want.`, mbTit: 'My builds', mbNova: 'Create new build', mbNome: 'Build name', mbSalvar: 'Save build', mbAtualizar: 'Save changes', mbVazio: 'No saved builds yet. Start from scratch or import a PoB code and click Save build.', mbApagar: 'Delete this build', mbConfirma: n => `Delete the build "${n}"? This cannot be undone.`, mbSalva: n => `Build "${n}" saved.`, mbPadrao: c => `My ${c} build`, mbCraft: 'linked to Crafting', mbNovaDica: 'New build: pick the class and level, equip items (from Crafting or Ctrl+V) and click Save build.',
       joiasTit: n => `Jewels in the tree (${n})`, raioJ: 'Radius', limitado: n => `Limited to: ${n}`, joiaSemNo: 'socket not allocated',
-      suportes: 'Supports',
+      suportes: 'Supports', gEfeitos: 'Effects at this level (green gains · red loses)', slotVazio: 'empty · click and Ctrl+V', slotColarAgora: 'press Ctrl+V to paste the item', slotVazioDica: 'Copy an item in game or in Crafting (Ctrl+C), click here and press Ctrl+V: it goes into the build and the calculations show the result', slotColou: s => `Item pasted in ${s}: the calculations now use it.`, slotSemItem: 'Nothing copied: copy an item in game or in Crafting (Ctrl+C) and press Ctrl+V again.', compCraft: 'In Crafting', compPob: 'In the build (Drop Builder)', compDica: 'ALT: comparing with the item in the same slot in Crafting · red = only one of the two has it', compSem: 'ALT: no item equipped in this slot in Crafting',
       importadaDe: c => `Imported build · ${c}`, personagem: 'Character', classe: 'Class', ascendencia: 'Ascendancy', semAsc: 'No ascendancy', semBuild: '— No build open —', nivel: 'Level',
       importar: 'Import build', importarDica: 'Paste a Path of Building code or a pobb.in, poe.ninja, Maxroll or Pastebin link.',
       abaBuild: 'Build', abaPassivas: 'Passive tree', abaAtlas: 'Atlas tree', conjunto: 'Tree set', semPassivas: 'The build has no passives yet: import a Path of Building code.',
@@ -174,10 +174,12 @@
       ${e.novaVersao ? `<b class="db-nova">${esc(tx('nova')(e.ultima))}</b><button class="btn prim" data-db="instalar">${tx('atualizar')}</button>` : `<button class="btn leve" data-db="verificar">${tx('procurar')}</button>`}
       ${e.abrindo ? `<em>${tx('abrindo')}</em>` : ''}${e.erro ? `<p class="db-erro">${esc(e.erro)}</p>` : ''}</div>`;
   }
+  let slotColar = null;   // encaixe vazio escolhido para colar um item (Ctrl+V)
   function htmlLado() {
     const r = res || {};
     const classeTxt = c => window.duploTxt ? window.duploTxt(c, CLASSES_PT[c]) : c;
-    const itens = ORDEM_SLOTS.filter(s => (r.itens || {})[s]).map(s => { const it = r.itens[s]; return `<li class="r-${esc(String(it.raridade || '').toLowerCase())}" data-item="${esc(s)}"><span>${icoSlot(s)}${esc(SLOT_NOME[s] ? SLOT_NOME[s][window.L === 'en' ? 1 : 0] : s)}</span><b>${esc(it.nome || it.base)}</b><button class="cf-mini" data-tirar="${esc(s)}" title="${tx('tirar')}">✕</button></li>`; }).join('');
+    const rotSlot = s => `<span>${icoSlot(s)}${esc(SLOT_NOME[s] ? SLOT_NOME[s][window.L === 'en' ? 1 : 0] : s)}</span>`;
+    const itens = !r.saida ? '' : ORDEM_SLOTS.map(s => { const it = (r.itens || {})[s]; if (!it) return `<li class="db-slot-vazio ${slotColar === s ? 'on' : ''}" data-colar-slot="${esc(s)}" tabindex="0" title="${esc(tx('slotVazioDica'))}">${rotSlot(s)}<em>${esc(slotColar === s ? tx('slotColarAgora') : tx('slotVazio'))}</em></li>`; return `<li class="r-${esc(String(it.raridade || '').toLowerCase())}" data-item="${esc(s)}"><span>${icoSlot(s)}${esc(SLOT_NOME[s] ? SLOT_NOME[s][window.L === 'en' ? 1 : 0] : s)}</span><b>${esc(it.nome || it.base)}</b><button class="cf-mini" data-tirar="${esc(s)}" title="${tx('tirar')}">✕</button></li>`; }).join('');
     const ativa = minhas.find(b => b.ativa);
     const lista = minhas.map(b => `<li class="${b.ativa ? 'on' : ''}" data-mb="${esc(b.id)}"><div><b>${esc(b.nome)}</b><small>${esc([b.classe ? classeTxt(b.classe) : '', b.ascendencia && b.ascendencia !== 'None' ? b.ascendencia : '', tx('nivel') + ' ' + (b.nivel || 1)].filter(Boolean).join(' · '))}${b.craft ? ` · <i>${esc(tx('mbCraft'))}</i>` : ''}</small></div>
       <button class="db-lixo" data-mb-apagar="${esc(b.id)}" title="${esc(tx('mbApagar'))}" aria-label="${esc(tx('mbApagar'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button></li>`).join('');
@@ -214,7 +216,14 @@
       <em>${x.suporte ? tx('gSuporte') : tx('gHabilidade')}${x.lineage ? ` · <i class="db-lin">${tx('gLineage')}</i>` : ''}</em></div></div>
       ${x.tags ? `<div class="db-gc-tags">${esc(window.L !== 'en' ? x.tags.split(', ').map(t => (descricoes.tags || {})[t] || t).join(', ') : x.tags)}</div>` : ''}
       <div class="db-gc-n">${x.nivel ? `${tx('gNivel')} <b>${x.nivel}</b>` : ''}${x.qualidade ? ` · ${tx('gQual')} <b>+${x.qualidade}%</b>` : ''}</div>
-      ${descGema(x) ? `<p>${esc(descGema(x))}</p>` : ''}</div>`;
+      ${descGema(x) ? `<p>${esc(descGema(x))}</p>` : ''}${htmlEfeitos(x)}</div>`;
+  }
+  // efeitos da gema (do PoB): o que ganha em verde, o que perde em vermelho ("less", "reduced", número negativo)
+  function htmlEfeitos(x) {
+    const ls = (x.efeitos || []).filter(l => l && !/^\s*$/.test(l)); if (!ls.length) return '';
+    const neg = l => /\b(less|reduced|lower|slower)\b/i.test(l) || /(^|\s)-\d/.test(l) || /^(Cost|Cooldown)/i.test(l);
+    const pos = l => /\b(more|increased|additional|gains?|grants?)\b/i.test(l) || /(^|\s)\+\d/.test(l);
+    return `<div class="db-gc-ef"><small>${tx('gEfeitos')}</small><ul>${ls.map(l => `<li class="${neg(l) ? 'neg' : pos(l) ? 'pos' : ''}">${esc(window.trLinha ? window.trLinha(l) : l)}</li>`).join('')}</ul></div>`;
   }
   function htmlCalculos() {
     if (!res) return `<p class="desc">${ocupado === 'abrindo' ? '◆ ' + tx('abrindo') : tx('vazio')}</p>`;
@@ -248,12 +257,11 @@
     const pronto = est && est.ativa && est.baixando == null && !est.testando;
     raiz.innerHTML = `<div class="db-topo"><div><div class="rot db-rot"><span class="los"></span>${tx('jogo')}</div><h1>${tx('tit')}</h1></div></div>
       <p class="sub">${tx('sub')}</p><div id="db-motor-c">${htmlMotor()}</div>
-      ${pronto ? `<div class="db-abas">${[['build', 'abaBuild'], ['passivas', 'abaPassivas'], ['atlas', 'abaAtlas']].map(([k, r]) => `<button data-aba="${k}" class="${aba === k ? 'on' : ''}">${tx(r)}</button>`).join('')}</div>
-      ${aba === 'build' ? `<div class="db-corpo ${ocupado ? 'ocupado' : ''}"><div class="db-col">${htmlLado()}</div><div class="db-col db-calc"><div class="rot">${tx('calculos')}</div>${htmlCalculos()}</div></div>` : aba === 'passivas' ? htmlJoias(true) + htmlPassivas() : htmlAtlasAba()}
+      ${pronto ? `<div class="db-abas">${[['build', 'abaBuild'], ['passivas', 'abaPassivas']].map(([k, r]) => `<button data-aba="${k}" class="${aba === k ? 'on' : ''}">${tx(r)}</button>`).join('')}</div>
+      ${aba === 'build' ? `<div class="db-corpo ${ocupado ? 'ocupado' : ''}"><div class="db-col">${htmlLado()}</div><div class="db-col db-calc"><div class="rot">${tx('calculos')}</div>${htmlCalculos()}</div></div>` : htmlJoias(true) + htmlPassivas()}
       <div class="cf-msg ${msgErro ? 'erro' : ''}">${esc(msg)}</div><p class="cf-fonte">${tx('fonte')}${res && res.pob ? ' · ' + esc(res.pob) : ''}</p>` : ''}`;
     linksPob(raiz);
     if (pronto && aba === 'passivas') ligarPassivas();
-    if (pronto && aba === 'atlas') ligarAtlasAba();
   }
   // ---------- aba Árvore de passivas: a mesma tela de árvore das Builds, com as passivas da build aberta ----------
   let aba = 'build', arvB = null, arvSel = '', arvPedida = false;
@@ -273,32 +281,10 @@
     const joias = {};
     for (const j of (res && res.joias) || []) {
       const rar = String(j.raridade || '').toLowerCase(), ic = (/unique|relic/.test(rar) && unicos[j.nome]) || ((basesIco || {})[j.base] || {}).ic;
-      if (j.no) joias[j.no] = { rar, ic: srcIco(ic), nome: j.nome || j.base, base: j.base };
+      // o cartão completo da joia (modificadores) vai junto: aparece no mouse em cima do encaixe na árvore
+      if (j.no) joias[j.no] = { rar, ic: srcIco(ic), nome: j.nome || j.base, base: j.base, html: cartaoPob(j) };
     }
     window.ligarArvore(av, { semNovos: true, atos: { [arvSel]: [] }, arvore: { [arvSel]: arvB.arvore[arvSel] }, joias }, arvSel);
-  }
-  // ---------- aba Árvore do Atlas: do planner do Maxroll ou do arquivo do Mobalytics ----------
-  let atlasB = undefined, atlasSel = 0, atlasLink = '', atlasPedido = false;
-  function htmlAtlasAba() {
-    if (atlasB === undefined || !window.atlasPronto()) { if (!atlasPedido) { atlasPedido = true; Promise.all([window.imp.builder('atlasLer'), window.carregarAtlas()]).then(([r]) => { atlasB = r && !r.erro ? r : null; desenhar(); }); } return `<div class="cartao"><p class="desc">◆ ${tx('abrindo')}</p></div>`; }
-    const vs = (atlasB && atlasB.variantes) || [], v = vs[Math.min(atlasSel, vs.length - 1)];
-    return `<div class="db-at-imp"><p class="desc">${tx('atlasDica')}</p>
-        <div class="linha-btn"><input id="db-atlas-link" type="text" spellcheck="false" placeholder="https://maxroll.gg/poe2/planner/…" value="${esc(atlasLink)}"><button class="btn prim" data-db="atlasLink">${tx('atlasImportar')}</button><button class="btn" data-db="atlasArquivo">${tx('atlasArquivo')}</button>${atlasB ? `<button class="btn leve" data-db="atlasLimpar">${tx('atlasLimpar')}</button>` : ''}</div></div>
-      ${msg ? `<div class="cf-msg ${msgErro ? 'erro' : ''}">${esc(msg)}</div>` : ''}
-      ${!v ? `<div class="cartao"><p class="desc">${tx('atlasVazio')}</p></div>` : `
-      <div class="db-arv-sel"><span class="rot">${esc(atlasB.fonte || '')}</span>${vs.length > 1 ? vs.map((x, i) => `<button class="aba-b ${x === v ? 'on' : ''}" data-atsel="${i}">${esc(x.nome || tx('atlasVariante') + ' ' + (i + 1))}</button>`).join('') : `<span class="aba-b on">${esc(v.nome || '')}</span>`}</div>
-      <div class="db-arv db-atlas">${window.htmlAtlas(v)}</div>`}`;
-  }
-  function ligarAtlasAba() {
-    const av = raiz.querySelector('.db-atlas .av'), vs = (atlasB && atlasB.variantes) || []; if (!av || !vs.length) return;
-    window.ligarAtlas(av, vs[Math.min(atlasSel, vs.length - 1)].nos);
-  }
-  async function pedirAtlas(acao, dados) {
-    msg = ''; msgErro = false;
-    const r = await window.imp.builder(acao, dados);
-    if (r && r.erro) { msg = { ...(tx('erros') || {}), ...(tx('erros2') || {}) }[r.erro] || tx('erro') + ': ' + r.erro; msgErro = true; }
-    else { atlasB = r; atlasSel = 0; }
-    desenhar(); return r;
   }
   // pedido ao motor: mostra "ocupado", guarda o resultado e redesenha
   async function pedir(acao, dados) {
@@ -433,6 +419,22 @@
     return bl.map(b => b.join('\n')).join('\n--------\n');
   }
   window.textoDoJogoPob = textoDoJogo;   // o Crafting usa para comparar com os itens do PoB
+  document.addEventListener('click', ev => {
+    if (!raiz || !raiz.isConnected) return;
+    const v = ev.target.closest && ev.target.closest('[data-colar-slot]');
+    if (v) { slotColar = v.dataset.colarSlot; desenhar(); const n = raiz.querySelector(`[data-colar-slot="${slotColar}"]`); if (n) n.focus(); return; }
+    if (slotColar && raiz.contains(ev.target)) { slotColar = null; desenhar(); }
+  });
+  document.addEventListener('keydown', async ev => {
+    if (!slotColar || !ev.ctrlKey || ev.key.toLowerCase() !== 'v' || !raiz || !raiz.isConnected) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((ev.target || {}).tagName || '')) return;
+    ev.preventDefault();
+    const slot = slotColar, texto = await window.imp.itemCopiado();
+    if (!texto) { msg = tx('slotSemItem'); msgErro = true; return desenhar(); }
+    slotColar = null;
+    const r = await pedir('equipar', { texto, slot });
+    if (r && !r.erro) { msg = tx('slotColou')(SLOT_NOME[slot] ? SLOT_NOME[slot][window.L === 'en' ? 1 : 0] : slot); msgErro = false; desenhar(); }
+  });
   document.addEventListener('keydown', ev => {
     if (!ev.ctrlKey || ev.key.toLowerCase() !== 'c' || dicaEl.hidden || !res || !res.itens) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test((ev.target || {}).tagName || '')) return;
@@ -442,6 +444,48 @@
     let av = dicaEl.querySelector('.db-copiado'); if (!av) { av = document.createElement('div'); av.className = 'db-copiado'; (dicaEl.firstElementChild || dicaEl).appendChild(av); }
     av.textContent = tx('itemCopiado');
   });
+  // ALT com o mouse num item do Equipamento: compara com o item do mesmo encaixe equipado no Crafting (lado a lado;
+  // as linhas que só um dos dois tem ficam destacadas). Solta o ALT e volta a janela normal.
+  let altComp = false, ultimoMouse = null;
+  document.addEventListener('mousemove', ev => { ultimoMouse = ev; }, { passive: true });
+  async function itemDoCrafting(slotPob) {
+    const [D, inv] = await Promise.all([window.imp.craft(), window.imp.craftInv('ler')]);
+    if (!D || !inv) return null;
+    const k = Object.keys(SLOT_POB).find(s => SLOT_POB[s] === slotPob); if (!k) return null;
+    // o Crafting guarda as armas do Swap I em arma1/sec1 e as do Swap II em arma2/sec2, que no PoB são os encaixes "Swap"
+    const reg = inv.itens && inv.itens[(inv.equip || {})[k]]; if (!reg) return null;
+    const M = window.CraftMotor(D), X = window.CraftTexto(D, M), base = D.bases.findIndex(b => b.id === reg.item.base); if (base < 0) return null;
+    return X.escrever({ ...reg.item, base });
+  }
+  // cartão a partir do texto do jogo (Ctrl+C): nome, base e as linhas; "outras" = linhas do outro item, para destacar a diferença
+  function cartaoTexto(texto, titulo, outras) {
+    const blocos = String(texto || '').split(/\n-{4,}\n/).map(b => b.split('\n').filter(Boolean));
+    const cab = blocos.shift() || [], rar = ((cab.find(l => /^Rarity:/.test(l)) || '').split(':')[1] || 'Normal').trim().toLowerCase();
+    const nomes = cab.filter(l => !/^(Item Class|Rarity):/.test(l)), ign = /^(Item Level|Requires|Corrupted|Sockets)/;
+    // propriedades ("Armour: 45") aparecem, mas só os modificadores entram na diferença
+    const linhas = blocos.flat().filter(l => !ign.test(l)), so = new Set(outras || []), prop = l => /^[A-Za-z][A-Za-z ]+: [-+0-9]/.test(l);
+    const lin = l => `<li class="cf-mod ${outras && !prop(l) && !so.has(l) ? 'db-dif' : ''}"><span>${esc(window.trLinha ? window.trLinha(l.replace(/ \((implicit|enchant|rune)\)$/, '')) : l)}</span></li>`;
+    return `<div class="db-comp-lado"><div class="rot">${esc(titulo)}</div><div class="cf-item r-${esc(rar === 'unique' ? 'unique' : rar)}"><div class="cf-cab"><div>${nomes.map(n => `<b>${esc(n)}</b>`).join('')}</div></div><ul class="cf-mods">${linhas.map(lin).join('')}</ul></div></div>`;
+  }
+  const linhasDe = t => String(t || '').split('\n').filter(l => l && !/^-{4,}$/.test(l));
+  async function mostrarComparacao() {
+    const slot = dicaEl.dataset.slot, it = slot && !/^(g|j:)/.test(slot) && itemDe(slot); if (!it || dicaEl.hidden) return;
+    altComp = true;
+    const tPob = textoDoJogo(it), tCraft = await itemDoCrafting(slot);
+    if (!altComp || dicaEl.dataset.slot !== slot) return;
+    dicaEl.classList.add('comp');
+    dicaEl.innerHTML = tCraft
+      ? `<div class="db-comp">${cartaoTexto(tCraft, tx('compCraft'), linhasDe(tPob))}${cartaoTexto(tPob, tx('compPob'), linhasDe(tCraft))}</div><div class="db-ctrlc">${tx('compDica')}</div>`
+      : `<div class="db-comp">${cartaoTexto(tPob, tx('compPob'))}</div><div class="db-ctrlc">${tx('compSem')}</div>`;
+    if (ultimoMouse) posicionarDica(ultimoMouse);
+  }
+  function tirarComparacao() {
+    if (!altComp) return; altComp = false; dicaEl.classList.remove('comp');
+    const it = itemDe(dicaEl.dataset.slot); if (it && !dicaEl.hidden) { dicaEl.innerHTML = cartaoPob(it); if (ultimoMouse) posicionarDica(ultimoMouse); }
+  }
+  document.addEventListener('keydown', ev => { if (ev.key !== 'Alt' || !raiz || !raiz.isConnected) return; ev.preventDefault(); if (!altComp) mostrarComparacao(); });
+  document.addEventListener('keyup', ev => { if (ev.key !== 'Alt') return; ev.preventDefault(); tirarComparacao(); });
+  window.addEventListener('blur', tirarComparacao);
   function posicionarDica(ev) {
     const w = dicaEl.offsetWidth, h = dicaEl.offsetHeight, m = 16;
     let x = ev.clientX + m, y = ev.clientY - 24;
@@ -470,7 +514,7 @@
     const li = ev.target.closest && ev.target.closest('.db-itens li[data-item], .db-joias li[data-item]');
     const it = li && itemDe(li.dataset.item);
     if (!it || ev.target.closest('[data-tirar]')) { dicaEl.hidden = true; return; }
-    if (dicaEl.dataset.slot !== li.dataset.item || dicaEl.hidden) { dicaEl.dataset.slot = li.dataset.item; dicaEl.innerHTML = cartaoPob(it); dicaEl.hidden = false; }
+    if (dicaEl.dataset.slot !== li.dataset.item || dicaEl.hidden) { dicaEl.dataset.slot = li.dataset.item; dicaEl.innerHTML = cartaoPob(it); dicaEl.hidden = false; if (altComp || ev.altKey) { altComp = false; mostrarComparacao(); } }
     if (/UNIQUE|RELIC/i.test(it.raridade || '') && !(it.nome in unicos)) {
       unicos[it.nome] = null;
       window.imp.iconeUnico(it.nome, it.base).then(ic => { unicos[it.nome] = ic; if (ic && !dicaEl.hidden && dicaEl.dataset.slot === li.dataset.item) { dicaEl.innerHTML = cartaoPob(it); } });
@@ -482,17 +526,14 @@
     if ((e = q('a[data-link]'))) { ev.preventDefault(); return window.imp.abrirLink(e.dataset.link); }
     if ((e = q('[data-aba]'))) { aba = e.dataset.aba; msg = ''; return desenhar(); }
     if ((e = q('[data-arvsel]'))) { arvSel = e.dataset.arvsel; return desenhar(); }
-    if ((e = q('[data-atsel]'))) { atlasSel = +e.dataset.atsel; return desenhar(); }
     if ((e = q('[data-db]'))) {
       const a = e.dataset.db;
-      if (a === 'atlasLink') { atlasLink = (raiz.querySelector('#db-atlas-link') || {}).value || ''; if (atlasLink.trim()) await pedirAtlas('atlasLink', { link: atlasLink.trim() }); return; }
-      if (a === 'atlasArquivo' || a === 'atlasLimpar') { await pedirAtlas(a); return; }
       if (a === 'instalar') { await window.imp.builder('instalar'); classes = null; res = null; return preparar(); }
       if (a === 'verificar') { est = await window.imp.builder('verificar'); return desenhar(); }
       if (a === 'calcular') {
         codigo = (raiz.querySelector('#db-codigo') || {}).value || '';
         // link do planner do Maxroll: não traz o código do PoB, mas traz a árvore do Atlas
-        if (/maxroll\.gg\/poe2\/planner\//i.test(codigo)) { const r = await window.imp.builder('atlasLink', { link: codigo.trim() }); if (r && !r.erro) { atlasB = r; atlasSel = 0; msg = tx('atlasDoPlanner'); msgErro = false; return desenhar(); } }
+        if (/maxroll\.gg\/poe2\/[a-z0-9-]*planner\//i.test(codigo)) { const r = await window.imp.builder('atlasLink', { link: codigo.trim() }); if (r && !r.erro) { msg = tx('atlasDoPlanner'); msgErro = false; return desenhar(); } }
         if (codigo.trim()) { const r = await pedir('calcular', { codigo }); if (r && !r.erro) { await window.imp.dropBuilds('nova'); const nm = [r.ascendencia && r.ascendencia !== 'None' ? r.ascendencia : (CLASSES_PT[r.classe] && window.L !== 'en' ? CLASSES_PT[r.classe] : r.classe), tx('nivel') + ' ' + (r.nivel || 1)].filter(Boolean).join(' · '); const sv = await window.imp.dropBuilds('salvar', { nome: nm, classe: r.classe, ascendencia: r.ascendencia, nivel: r.nivel }); if (sv && sv.lista) minhas = sv.lista; codigo = ''; msg = tx('mbImportada')(nm); msgErro = false; desenhar(); } } return;
       }
       if (a === 'exportar') { const c = await window.imp.builder('exportar'); if (typeof c === 'string') { await navigator.clipboard.writeText(c).catch(() => {}); msg = tx('copiado'); msgErro = false; desenhar(); } return; }
@@ -502,7 +543,7 @@
     if ((e = q('[data-tirar]'))) return pedir('tirar', { slot: e.dataset.tirar });
     if ((e = q('.db-joias.faixa li[data-item]'))) { const j = itemDe(e.dataset.item), pal = raiz.querySelector('.db-arv .av-palco, .db-arv .av'); const alvo = raiz.querySelector('.db-arv canvas'); const palco = alvo && alvo.parentElement; if (j && palco && palco.focarNo) { palco.focarNo(j.no); palco.scrollIntoView({ block: 'center', behavior: 'smooth' }); } void pal; return; }
     if ((e = q('[data-mb-apagar]'))) { const b = minhas.find(x => x.id === e.dataset.mbApagar); if (b && confirm(tx('mbConfirma')(b.nome))) { minhas = await window.imp.dropBuilds('apagar', { id: b.id }); desenhar(); } return; }
-    if ((e = q('[data-mb-nova]'))) { minhas = await window.imp.dropBuilds('nova'); codigo = ''; nomeBuild = ''; atlasB = null; window.imp.builder('atlasLimpar').catch(() => {}); await pedir('vazia'); msg = tx('mbNovaDica'); msgErro = false; return desenhar(); }
+    if ((e = q('[data-mb-nova]'))) { minhas = await window.imp.dropBuilds('nova'); codigo = ''; nomeBuild = ''; await pedir('vazia'); msg = tx('mbNovaDica'); msgErro = false; return desenhar(); }
     if ((e = q('[data-mb-salvar]'))) return salvarMinha();
     if ((e = q('[data-mb]'))) return abrirMinha(e.dataset.mb);   // sempre abre (a marcada também: o motor pode ter começado vazio)
     if ((e = q('[data-principal]'))) return pedir('principal', { grupo: +e.dataset.principal });
@@ -512,7 +553,7 @@
   async function mudancas(ev) {
     const t = ev.target;
     // outra classe: começa uma build NOVA e limpa daquela classe (nada da build importada fica: itens, gemas, árvore)
-    if (t.id === 'db-classe') { if (!t.value) return; window.imp.dropBuilds('nova').then(l => { if (Array.isArray(l)) minhas = l; }); codigo = ''; atlasB = null; window.imp.builder('atlasLimpar').catch(() => {}); return pedir('novaClasse', { classe: t.value }); }
+    if (t.id === 'db-classe') { if (!t.value) return; window.imp.dropBuilds('nova').then(l => { if (Array.isArray(l)) minhas = l; }); codigo = ''; return pedir('novaClasse', { classe: t.value }); }
     if (t.id === 'db-asc') return pedir('classe', { classe: (res || {}).classe, ascendencia: t.value || undefined });
     if (t.id === 'db-nivel') return pedir('nivel', { nivel: Math.max(1, Math.min(100, +t.value || 1)) });
   }
