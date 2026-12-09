@@ -256,9 +256,53 @@ ${manual}`;
   let out = {}; try { out = JSON.parse(j.choices[0].message.content); } catch { out = { resposta: (j.choices && j.choices[0] && j.choices[0].message.content) || '' }; }
   return { resposta: String(out.resposta || '').slice(0, 1200), intencao: String(out.intencao || '') };
 }
+// Pesquisa sem chave, só em sites de confiança do Path of Exile 2:
+//   wiki do PoE2 (poe2wiki.net, MediaWiki: busca + resumo da página) · poe2db.tw (link da mesma coisa) ·
+//   notícias oficiais da GGG (RSS do pathofexile.com: liga nova, patch, anúncios). Resultados guardados por 1 h.
+const UA_GUIA = { 'User-Agent': 'DropQuest (github.com/manoimp/DropQuest)' };
+const cachePesq = new Map();
+const pegarJson = async (url, ms = 8000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(url, { headers: UA_GUIA, signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(t); } };
+const pegarTexto = async (url, ms = 8000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(url, { headers: UA_GUIA, signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.text(); } finally { clearTimeout(t); } };
+function resumoWiki(titulo, extract) {
+  // o primeiro parágrafo que fala da coisa (a wiki às vezes abre com a fala do personagem); no máximo 3 frases
+  const pars = String(extract || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const nome = String(titulo).toLowerCase().split(' ')[0];
+  const par = pars.find(x => x.toLowerCase().includes(nome) && / (is|are|was) /i.test(x)) || pars[0] || '';
+  const frases = par.match(/[^.!?]+[.!?]+/g) || [par];
+  return frases.slice(0, 3).join(' ').replace(/\s+/g, ' ').trim().slice(0, 600);
+}
+async function pesquisarWiki(q) {
+  const k = 'w:' + q.toLowerCase(); const c = cachePesq.get(k); if (c && Date.now() - c.t < 3600e3) return c.v;
+  const api = 'https://www.poe2wiki.net/api.php?format=json&';
+  // 1) a página com esse nome exato (redireciona variações) · 2) senão, a busca da wiki
+  let pag = null;
+  const direto = await pegarJson(api + 'action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=' + encodeURIComponent(q));
+  pag = Object.values((direto.query || {}).pages || {}).find(x => x.extract && !x.missing);
+  if (!pag) {
+    const b = await pegarJson(api + 'action=query&list=search&srlimit=1&srsearch=' + encodeURIComponent(q));
+    const t = (((b.query || {}).search || [])[0] || {}).title;
+    if (t) { const e = await pegarJson(api + 'action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=' + encodeURIComponent(t)); pag = Object.values((e.query || {}).pages || {}).find(x => x.extract); }
+  }
+  const v = pag ? { titulo: pag.title, texto: resumoWiki(pag.title, pag.extract), wiki: 'https://www.poe2wiki.net/wiki/' + encodeURIComponent(pag.title.replace(/ /g, '_')), poe2db: 'https://poe2db.tw/us/' + encodeURIComponent(pag.title.replace(/'/g, '').replace(/ /g, '_')) } : null;
+  cachePesq.set(k, { t: Date.now(), v }); return v;
+}
+async function noticiasOficiais() {
+  const c = cachePesq.get('rss'); if (c && Date.now() - c.t < 3600e3) return c.v;
+  const xml = await pegarTexto('https://www.pathofexile.com/news/rss');
+  const tag = (s, n) => { const a = s.indexOf('<' + n + '>'), b = s.indexOf('</' + n + '>', a); if (a < 0 || b < 0) return ''; return s.slice(a + n.length + 2, b).replace(/^<!\[CDATA\[/, '').replace(/\]\]>$/, '').trim(); };
+  const itens = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(m => ({ titulo: tag(m[1], 'title'), url: tag(m[1], 'link'), data: tag(m[1], 'pubDate') }))
+    .filter(x => x.titulo && /^https:\/\/(www\.)?pathofexile\.com\//.test(x.url));
+  // Path of Exile 2 primeiro (o RSS da GGG traz o PoE1 junto)
+  const e2 = x => /Path of Exile 2|PoE ?2\b|Dawn of the Hunt|Fate of the Vaal|0\.\d+\.\d/i.test(x.titulo), e1 = x => /Path of Exile 1|PoE ?1\b|Path of Exile:/i.test(x.titulo) && !e2(x);
+  const recente = (a, b) => (Date.parse(b.data) || 0) - (Date.parse(a.data) || 0);
+  const v = [...itens.filter(e2).sort(recente), ...itens.filter(x => !e2(x) && !e1(x)).sort(recente), ...itens.filter(e1).sort(recente)].slice(0, 5);
+  cachePesq.set('rss', { t: Date.now(), v }); return v;
+}
 ipcMain.handle('guia', async (_, acao, d = {}) => {
   try {
     if (acao === 'base') return lerGuia();
+    if (acao === 'pesquisar') return (await pesquisarWiki(String(d.q || '').slice(0, 120))) || { nada: true };
+    if (acao === 'noticias') return { itens: await noticiasOficiais() };
     if (acao === 'ia') return { tem: !!chaveIA(), modelo: (cfg.guiaIA || {}).modelo || 'gpt-4o-mini', cripto: safeStorage.isEncryptionAvailable() };
     if (acao === 'salvarChave') {
       const chave = String(d.chave || '').trim(), modelo = String(d.modelo || 'gpt-4o-mini').trim().slice(0, 60);

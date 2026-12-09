@@ -23,6 +23,7 @@
 - Árvore do Atlas do Drop Builder (`data/atlas.json`): dados do jogo extraídos pelo ExileData (data.exiledata.dev), Path of Exile 2 0.5.5.10, © Grinding Gear Games. A lista de passivas de cada build vem do planner do Maxroll ou do arquivo do Mobalytics que o usuário importa.
 - three.js (`src/renderer/lib/three`, licença MIT, © 2010-2024 three.js authors): desenha o Jarvimp, o guia do app, em 3D.
 - Jarvimp (guia do app, uma lanterna com um espírito de chama): personagem original do DropQuest, desenhada em código (voxel).
+- Pesquisa do Jarvimp (sem chave, só quando a pessoa pergunta): resumos da wiki do PoE2 (poe2wiki.net, conteúdo CC BY-NC-SA 3.0, com link para a página), link do poe2db.tw e títulos das notícias oficiais da Grinding Gear Games (RSS do pathofexile.com, com link).
 - Arte dos itens únicos no Drop Builder: arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db (uma vez por item) e guardada em `icones-unicos.json` na pasta do usuário.
 - Ícones dos prêmios (`assets/premios/`): arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db.
 - Ícones das mecânicas (`assets/mecanicas/`: Abismo, Poço das Almas, Essência, Ritual, Breach, Delirium): arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db.

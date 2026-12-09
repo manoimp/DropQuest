@@ -4,7 +4,6 @@
  "intencoes": [
   {
    "id": "campanha",
-   "tela": "campanha",
    "k": [
     "campanha",
     "campaign",
@@ -34,12 +33,12 @@
    ],
    "se": [
     "how does the campaign work?"
-   ]
+   ],
+   "tela": "campanha",
+   "alvo": "#avancar"
   },
   {
    "id": "hud",
-   "tela": "ajustes",
-   "secao": "sec-hud",
    "k": [
     "hud",
     "overlay",
@@ -62,12 +61,13 @@
    ],
    "se": [
     "how do I show the HUD?"
-   ]
+   ],
+   "tela": "ajustes",
+   "secao": "sec-hud",
+   "alvo": "#sec-hud"
   },
   {
    "id": "log",
-   "tela": "ajustes",
-   "alvo": "#achar",
    "k": [
     "log",
     "client.txt",
@@ -91,11 +91,12 @@
    ],
    "se": [
     "the app does not detect the game"
-   ]
+   ],
+   "tela": "ajustes",
+   "alvo": "#achar"
   },
   {
    "id": "builds",
-   "tela": "builds",
    "k": [
     "builds",
     "build do canal",
@@ -116,12 +117,12 @@
    ],
    "se": [
     "how do I use a build on the HUD?"
-   ]
+   ],
+   "tela": "builds",
+   "alvo": "[data-usar]"
   },
   {
    "id": "importar-build",
-   "tela": "builds",
-   "alvo": "#importar-build",
    "k": [
     "importar build",
     "importar",
@@ -141,12 +142,12 @@
    ],
    "se": [
     "how do I import a Mobalytics build?"
-   ]
+   ],
+   "tela": "builds",
+   "alvo": "#importar-build"
   },
   {
    "id": "gemas-build",
-   "tela": "builds",
-   "alvo": "[data-vista-build=\"gemas\"]",
    "k": [
     "gema",
     "gemas",
@@ -168,12 +169,13 @@
    ],
    "se": [
     "where are the build gems?"
-   ]
+   ],
+   "tela": "builds",
+   "abrir": "[data-vista-build=\"gemas\"]",
+   "alvo": ".vistas-b"
   },
   {
    "id": "marcar-gema",
-   "tela": "ajustes",
-   "secao": "sec-atalhos",
    "k": [
     "marcar gema",
     "marcar proxima gema",
@@ -195,12 +197,13 @@
    ],
    "se": [
     "how do I check a gem I got?"
-   ]
+   ],
+   "tela": "ajustes",
+   "secao": "sec-atalhos",
+   "alvo": "#sec-atalhos"
   },
   {
    "id": "fase-build",
-   "tela": "builds",
-   "alvo": "[data-fase-build=\"auto\"]",
    "k": [
     "fase",
     "early",
@@ -218,12 +221,12 @@
    ],
    "se": [
     "how do I switch to Endgame?"
-   ]
+   ],
+   "tela": "builds",
+   "alvo": "[data-fase-build=\"auto\"]"
   },
   {
    "id": "arvore-hud",
-   "tela": "builds",
-   "alvo": "[data-vista-build=\"arvore\"]",
    "k": [
     "arvore",
     "arvore de passivas",
@@ -255,11 +258,13 @@
    ],
    "se": [
     "where is the passive tree?"
-   ]
+   ],
+   "tela": "builds",
+   "abrir": "[data-vista-build=\"arvore\"]",
+   "alvo": ".av-palco"
   },
   {
    "id": "drop-atlas",
-   "tela": "mapas",
    "k": [
     "drop atlas",
     "atlas",
@@ -287,11 +292,12 @@
    ],
    "se": [
     "where is my map time?"
-   ]
+   ],
+   "tela": "mapas",
+   "alvo": "[data-md=\"sessao\"]"
   },
   {
    "id": "cronometro",
-   "tela": "campanha",
    "k": [
     "cronometro",
     "timer",
@@ -312,12 +318,12 @@
    ],
    "se": [
     "how do I use the timer?"
-   ]
+   ],
+   "tela": "campanha",
+   "alvo": "#cr-corrida, [data-treino=\"adicionar\"]"
   },
   {
    "id": "speedrun",
-   "tela": "ajustes",
-   "secao": "sec-speedrun",
    "k": [
     "speedrun",
     "speed run",
@@ -334,11 +340,13 @@
    ],
    "se": [
     "how do I turn on speedrun?"
-   ]
+   ],
+   "tela": "ajustes",
+   "secao": "sec-speedrun",
+   "alvo": "#sec-speedrun"
   },
   {
    "id": "drop-builder",
-   "tela": "builder",
    "k": [
     "drop builder",
     "builder",
@@ -369,12 +377,13 @@
    ],
    "se": [
     "how do I calculate my DPS?"
-   ]
+   ],
+   "tela": "builder",
+   "abrir": "[data-aba=\"build\"]",
+   "alvo": "[data-db=\"calcular\"]"
   },
   {
    "id": "pob-codigo",
-   "tela": "builder",
-   "alvo": "#db-codigo",
    "k": [
     "codigo do pob",
     "codigo pob",
@@ -398,12 +407,13 @@
    ],
    "se": [
     "where do I paste the PoB code?"
-   ]
+   ],
+   "tela": "builder",
+   "abrir": "[data-aba=\"build\"]",
+   "alvo": "#db-codigo"
   },
   {
    "id": "builder-hud",
-   "tela": "builder",
-   "alvo": "[data-db=\"hud\"]",
    "k": [
     "levar para o hud",
     "builder para hud",
@@ -419,12 +429,13 @@
    ],
    "se": [
     "send the PoB build to the HUD"
-   ]
+   ],
+   "tela": "builder",
+   "abrir": "[data-aba=\"build\"]",
+   "alvo": "[data-db=\"hud\"]"
   },
   {
    "id": "builder-atlas",
-   "tela": "builder",
-   "alvo": "[data-aba=\"atlas\"]",
    "k": [
     "arvore do atlas",
     "atlas tree",
@@ -439,11 +450,13 @@
    ],
    "se": [
     "where is the Atlas tree?"
-   ]
+   ],
+   "tela": "builder",
+   "abrir": "[data-aba=\"atlas\"]",
+   "alvo": "#db-atlas-link"
   },
   {
    "id": "builder-itens",
-   "tela": "builder",
    "k": [
     "equipamento",
     "itens da build",
@@ -461,11 +474,13 @@
    ],
    "se": [
     "how do I see the build items?"
-   ]
+   ],
+   "tela": "builder",
+   "abrir": "[data-aba=\"build\"]",
+   "alvo": ".db-itens"
   },
   {
    "id": "crafting",
-   "tela": "craft",
    "k": [
     "crafting",
     "craft",
@@ -497,12 +512,13 @@
    ],
    "se": [
     "how does crafting work?"
-   ]
+   ],
+   "tela": "craft",
+   "abrir": "[data-vista=\"bancada\"]",
+   "alvo": ".cf-cats"
   },
   {
    "id": "clonar",
-   "tela": "craft",
-   "alvo": "#cf-clonar",
    "k": [
     "clonar",
     "clone",
@@ -519,11 +535,12 @@
    ],
    "se": [
     "how do I bring an item from the game?"
-   ]
+   ],
+   "tela": "craft",
+   "alvo": "#cf-clonar"
   },
   {
    "id": "inventario",
-   "tela": "craft",
    "k": [
     "inventario",
     "inventory",
@@ -543,11 +560,13 @@
    ],
    "se": [
     "how do I compare two items?"
-   ]
+   ],
+   "tela": "craft",
+   "abrir": "[data-vista=\"inventario\"]",
+   "alvo": ".cf-vistas"
   },
   {
    "id": "abismo",
-   "tela": "craft",
    "k": [
     "abismo",
     "abyss",
@@ -570,11 +589,13 @@
    ],
    "se": [
     "how does Abyss crafting work?"
-   ]
+   ],
+   "tela": "craft",
+   "abrir": "[data-vista=\"bancada\"]",
+   "alvo": ".cf-cats"
   },
   {
    "id": "calc-item",
-   "tela": "craft",
    "k": [
     "calculo do item",
     "dps da arma",
@@ -593,12 +614,13 @@
    ],
    "se": [
     "where is the weapon DPS?"
-   ]
+   ],
+   "tela": "craft",
+   "abrir": "[data-vista=\"bancada\"]",
+   "alvo": ".cf-calc, .cf-item"
   },
   {
    "id": "atalhos",
-   "tela": "ajustes",
-   "secao": "sec-atalhos",
    "k": [
     "atalho",
     "atalhos",
@@ -619,12 +641,13 @@
    ],
    "se": [
     "how do I change a shortcut?"
-   ]
+   ],
+   "tela": "ajustes",
+   "secao": "sec-atalhos",
+   "alvo": "#sec-atalhos"
   },
   {
    "id": "controle",
-   "tela": "ajustes",
-   "secao": "sec-controle",
    "k": [
     "controle",
     "controller",
@@ -649,11 +672,13 @@
    ],
    "se": [
     "how do I set up a controller?"
-   ]
+   ],
+   "tela": "ajustes",
+   "secao": "sec-controle",
+   "alvo": "#sec-controle"
   },
   {
    "id": "idioma",
-   "tela": "ajustes",
    "k": [
     "idioma",
     "lingua",
@@ -671,12 +696,12 @@
    ],
    "se": [
     "switch to Portuguese"
-   ]
+   ],
+   "tela": null,
+   "alvo": ".idiomas"
   },
   {
    "id": "atualizar",
-   "tela": "ajustes",
-   "alvo": "#atualizar",
    "k": [
     "atualizar",
     "atualizacao",
@@ -693,11 +718,12 @@
    ],
    "se": [
     "how do I update the app?"
-   ]
+   ],
+   "tela": "ajustes",
+   "alvo": "#atualizar"
   },
   {
    "id": "apoio",
-   "tela": "apoio",
    "k": [
     "apoiar",
     "apoio",
@@ -717,12 +743,11 @@
    ],
    "se": [
     "how can I support the project?"
-   ]
+   ],
+   "tela": "apoio"
   },
   {
    "id": "seguranca",
-   "tela": "ajustes",
-   "alvo": "#sec-sobre",
    "k": [
     "ban",
     "banir",
@@ -744,12 +769,13 @@
    ],
    "se": [
     "can the app get me banned?"
-   ]
+   ],
+   "tela": "ajustes",
+   "secao": "sec-sobre",
+   "alvo": "#sec-sobre"
   },
   {
    "id": "guia-ia",
-   "tela": "ajustes",
-   "secao": "sec-guia",
    "k": [
     "chatgpt",
     "openai",
@@ -770,6 +796,51 @@
    ],
    "se": [
     "how do I connect ChatGPT?"
+   ],
+   "tela": "ajustes",
+   "secao": "sec-guia",
+   "alvo": "#sec-guia"
+  },
+  {
+   "id": "menu-ajustes",
+   "tela": "ajustes",
+   "k": [
+    "ajustes",
+    "configuracoes",
+    "configuracao",
+    "config",
+    "opcoes",
+    "settings",
+    "preferencias"
+   ],
+   "p": "Ajustes é onde ficam o HUD, os atalhos do teclado, o controle, o log do jogo, o speedrun, o guia (chave do ChatGPT) e a atualização do app.",
+   "e": "Settings holds the HUD, keyboard shortcuts, controller, game log, speedrun, the guide (ChatGPT key) and app updates.",
+   "s": [
+    "o que tem nos Ajustes?"
+   ],
+   "se": [
+    "what is in Settings?"
+   ]
+  },
+  {
+   "id": "builder-passivas",
+   "tela": "builder",
+   "abrir": "[data-aba=\"passivas\"]",
+   "alvo": ".db-arv .av-palco, .db-arv, .db-abas",
+   "k": [
+    "arvore do drop builder",
+    "passivas do pob",
+    "arvore do pob",
+    "arvore da build do pob",
+    "passive tree pob"
+   ],
+   "p": "No Drop Builder, a aba Árvore de passivas mostra as passivas da build do PoB, com Força, Destreza e Inteligência que a árvore dá e as cores de Arma I e Arma II.",
+   "e": "In Drop Builder, the Passive tree tab shows the PoB build's passives, with the Strength, Dexterity and Intelligence the tree gives and the Weapon I / II colours.",
+   "s": [
+    "árvore do PoB no Drop Builder"
+   ],
+   "se": [
+    "PoB passive tree in Drop Builder"
    ]
   }
  ]

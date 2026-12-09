@@ -63,6 +63,6 @@
     const sugestoesDaTela = (tela, L) => ints.filter(it => it.tela === tela).flatMap(it => (L === 'en' ? it.se : it.s) || []).slice(0, 3);
     return { buscar, sugestoesDaTela, intencoes: ints, porId: id => ints.find(i => i.id === id) };
   }
-  const api = { criar, norm };
+  const api = { criar, norm, casa };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.GuiaBusca = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -817,3 +817,12 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 #jarvimp-balao[hidden]{display:none!important}
 #jarvimp-balao.sai{opacity:0;transform:translateX(6px);transition:opacity .2s,transform .2s}
 @keyframes balao-entra{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+.gm-sug button.gm-menu{border-color:rgba(255,0,55,.45);color:var(--gelo)}.gm-sug button.gm-menu:hover{background:rgba(255,0,55,.12)}
+
+/* Jarvimp: escolha DropQuest / de fora, resumo da wiki e notícias */
+.gm-modo{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gm-modo .btn{padding:7px 12px;font-size:12px}
+.gm-wiki{margin-top:6px;padding:8px 10px;border-left:2px solid #ff8a2a;background:rgba(255,138,42,.05)}
+.gm-wiki b{display:block;color:#ffcf6a;font-size:14px}.gm-wiki small{display:block;color:var(--texto3);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;margin:2px 0 4px}
+.gm-wiki p{margin:0;color:var(--texto);font-size:12.5px;line-height:1.5}
+.gm-links{display:flex;gap:12px;margin-top:6px}.gm-links a,.gm-not{color:var(--vermelho);cursor:pointer;font-size:12px;text-decoration:none}.gm-links a:hover{text-decoration:underline}
+.gm-not{display:block;padding:5px 0;border-top:1px solid var(--linha)}.gm-not b{display:block;color:var(--gelo);font-size:12.5px;font-weight:500}.gm-not span{color:var(--texto3);font-size:11px}.gm-not:hover b{color:var(--vermelho)}

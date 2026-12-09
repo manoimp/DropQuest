@@ -5,15 +5,17 @@
 (function () {
   const esc = window.esc;
   const T = {
-    pt: { nome: 'Jarvimp', sub: 'guia do DropQuest', subIA: 'guia do DropQuest · ChatGPT ligado', ola: 'Oi, eu sou o Jarvimp! Tá com alguma dúvida? Me pergunta como usar qualquer parte do app ou o que é alguma coisa do jogo (tipo “o que é uma Orbe Divina?”) que eu te ajudo!', chama: 'Oi, eu sou o Jarvimp! Tá com alguma dúvida? Me acende que te ajudo!',
-      ph: 'Pergunte algo…', enviar: 'Enviar', ir: 'Me leve lá', naoSei: 'Hmm, isso não está no meu vocabulário.', quis: 'Você quis dizer:', dicaIA: 'Dica: com a sua chave da OpenAI em Ajustes → Guia, eu respondo qualquer pergunta.',
+    pt: { exFora: ['o que é a Witchhunter?', 'quando sai a nova liga?', 'como funciona o abismo?'], modoPerg: 'Oi, eu sou o Jarvimp! Você quer saber algo do DropQuest ou de fora (do jogo)?', mApp: 'Do DropQuest', mFora: 'De fora (Path of Exile 2)', mAppOk: 'Show! Pergunta como usar qualquer parte do app (ex.: “como importo uma build?”).', mForaOk: 'Fechou! Pergunta qualquer coisa do Path of Exile 2: classe, currency, mecânica, liga nova… Se eu não souber de cabeça, eu pesquiso rapidinho nos sites de confiança.', espera: 'Espera aí, vou dar uma pesquisada rapidinho…', achei: 'Olha, pesquisei rapidinho aqui e encontrei isso:', emIngles: 'Resumo da wiki do PoE2 (em inglês):', naoAchei: 'Ei, essa palavra em PT-BR não consegui ainda encontrar, tente escrever ela em inglês, vamos testar!', noticiasTit: 'Notícias oficiais mais recentes (pathofexile.com):', diablo: 'Por enquanto eu só conheço o Path of Exile 2. O Diablo IV chega no DropQuest em breve (o menu já está lá, marcado como “em breve”).', verWiki: 'Wiki do PoE2', verDb: 'poe2db', verNoticia: 'Abrir notícia', fonteOff: 'sem internet agora',
+      nome: 'Jarvimp', sub: 'guia do DropQuest', subIA: 'guia do DropQuest · ChatGPT ligado', ola: 'Oi, eu sou o Jarvimp! Tá com alguma dúvida? Me pergunta como usar qualquer parte do app ou o que é alguma coisa do jogo (tipo “o que é uma Orbe Divina?”) que eu te ajudo!', chama: 'Oi, eu sou o Jarvimp! Tá com alguma dúvida? Me acende que te ajudo!',
+      ph: 'Pergunte algo…', enviar: 'Enviar', ir: 'Me leve lá', naoSei: 'Hmm, não entendi essa. Me ajuda escolhendo uma opção ou perguntando de outro jeito:', quis: 'Você quis dizer:', menus: 'Ir direto para um menu:', comoPerg: 'Pergunte com o nome do menu ou da coisa. Exemplos (clique para testar):', exemplos: ['como importo uma build?', 'onde vejo o tempo dos mapas?', 'como marco a gema que peguei?', 'o que é uma Orbe Divina?'], dicaIA: 'Dica: com a sua chave da OpenAI em Ajustes → Guia, eu respondo qualquer pergunta.',
       pensando: 'Pensando…', erroIA: 'Não consegui falar com o ChatGPT agora', noJogo: 'No jogo', tipos: { currency: 'Currency', essence: 'Essência', alloy: 'Liga', liquid: 'Emoção líquida', catalyst: 'Catalisador', quality: 'Qualidade', augment: 'Aumento', abyss: 'Osso do Abismo', omen: 'Presságio', rune: 'Runa', gema: 'Gema de habilidade', suporte: 'Gema de suporte', notavel: 'Passiva notável', pedra: 'Pedra angular' },
       fechar: 'Fechar', abrir: 'Jarvimp · guia do DropQuest (clique para acender)',
       ajTit: 'Guia (Jarvimp)', ajDica: 'O Jarvimp responde pelo próprio vocabulário, sem internet. Se quiser que ele responda qualquer pergunta, coloque a sua chave da API da OpenAI (platform.openai.com → API keys). A chave fica guardada criptografada neste PC e só a pergunta vai para a OpenAI; o uso é cobrado na sua conta da OpenAI (à parte da assinatura do ChatGPT).',
       ajChave: 'Chave da API da OpenAI', ajModelo: 'Modelo', ajSalvar: 'Testar e salvar', ajTirar: 'Tirar a chave', ajLigada: 'ChatGPT ligado ao guia ✓', ajDesligada: 'Sem chave: o Jarvimp usa só o vocabulário dele.', ajTestando: 'Testando a chave…',
       erros: { 'chave-invalida': 'Essa chave não parece uma chave da OpenAI (começa com sk-).', 'sem-cripto': 'O Windows não liberou a criptografia para guardar a chave.', 'sem-chave': 'Sem chave da OpenAI.' } },
-    en: { nome: 'Jarvimp', sub: 'DropQuest guide', subIA: 'DropQuest guide · ChatGPT on', ola: 'Hi, I\'m Jarvimp! Got a question? Ask me how to use any part of the app or what something in the game is (like “what is a Divine Orb?”) and I\'ll help!', chama: 'Hi, I\'m Jarvimp! Got a question? Light me up and I\'ll help!',
-      ph: 'Ask something…', enviar: 'Send', ir: 'Take me there', naoSei: 'Hmm, that\'s not in my vocabulary.', quis: 'Did you mean:', dicaIA: 'Tip: with your OpenAI key in Settings → Guide, I can answer anything.',
+    en: { exFora: ['what is the Witchhunter?', 'when is the new league?', 'how does the abyss work?'], modoPerg: 'Hi, I\'m Jarvimp! Do you want to know something about DropQuest or from outside (the game)?', mApp: 'About DropQuest', mFora: 'Outside (Path of Exile 2)', mAppOk: 'Cool! Ask how to use any part of the app (e.g. “how do I import a build?”).', mForaOk: 'Deal! Ask anything about Path of Exile 2: class, currency, mechanic, new league… If I don\'t know it by heart, I\'ll quickly search trusted sites.', espera: 'Hold on, let me do a quick search…', achei: 'Look, I did a quick search and found this:', emIngles: 'Summary from the PoE2 wiki:', naoAchei: "Hey, I couldn’t find that one in my database yet. The word may be misspelled, or it’s not there yet: check the spelling and try again!", noticiasTit: 'Latest official news (pathofexile.com):', diablo: 'For now I only know Path of Exile 2. Diablo IV is coming to DropQuest soon (its menu is already there, marked “soon”).', verWiki: 'PoE2 wiki', verDb: 'poe2db', verNoticia: 'Open news', fonteOff: 'offline right now',
+      nome: 'Jarvimp', sub: 'DropQuest guide', subIA: 'DropQuest guide · ChatGPT on', ola: 'Hi, I\'m Jarvimp! Got a question? Ask me how to use any part of the app or what something in the game is (like “what is a Divine Orb?”) and I\'ll help!', chama: 'Hi, I\'m Jarvimp! Got a question? Light me up and I\'ll help!',
+      ph: 'Ask something…', enviar: 'Send', ir: 'Take me there', naoSei: 'Hmm, I didn\'t get that one. Help me by picking an option or asking another way:', quis: 'Did you mean:', menus: 'Go straight to a menu:', comoPerg: 'Ask with the menu name or the thing. Examples (click to try):', exemplos: ['how do I import a build?', 'where is my map time?', 'how do I check a gem I got?', 'what is a Divine Orb?'], dicaIA: 'Tip: with your OpenAI key in Settings → Guide, I can answer anything.',
       pensando: 'Thinking…', erroIA: 'Couldn\'t reach ChatGPT right now', noJogo: 'In game', tipos: { currency: 'Currency', essence: 'Essence', alloy: 'Alloy', liquid: 'Liquid emotion', catalyst: 'Catalyst', quality: 'Quality', augment: 'Augment', abyss: 'Abyss bone', omen: 'Omen', rune: 'Rune', gema: 'Skill gem', suporte: 'Support gem', notavel: 'Notable passive', pedra: 'Keystone' },
       fechar: 'Close', abrir: 'Jarvimp · DropQuest guide (click to light up)',
       ajTit: 'Guide (Jarvimp)', ajDica: 'Jarvimp answers from his own vocabulary, offline. If you want him to answer anything, add your OpenAI API key (platform.openai.com → API keys). The key is stored encrypted on this PC and only the question goes to OpenAI; usage is billed to your OpenAI account (separate from a ChatGPT subscription).',
@@ -21,6 +23,7 @@
       erros: { 'chave-invalida': 'That doesn\'t look like an OpenAI key (it starts with sk-).', 'sem-cripto': 'Windows did not allow encryption to store the key.', 'sem-chave': 'No OpenAI key.' } }
   };
   const tx = k => (T[window.L] || T.pt)[k];
+  let modo = '', classesEn = {};   // modo: 'app' (DropQuest) ou 'fora' (o jogo); classes/ascendências PT → EN
   let busca = null, gloss = null, ia = { tem: false, modelo: 'gpt-4o-mini' }, avatar = null, aberto = false, msgs = [], ocupado = false;
 
   // ---------- o Jarvimp solto no canto ----------
@@ -48,12 +51,16 @@
     busca = window.GuiaBusca.criar(b.guia);
     gloss = window.GuiaGlossario.criar({ craft: C, arvore: A, gemas: b.gemas, ptGemas: (d || {}).ptGemas });
     if (I && !I.erro) ia = I;
+    // nomes de classe e ascendência (PT e EN) → o nome em inglês, que é o que a wiki usa
+    const add = (en, pt) => { if (!en) return; classesEn[window.GuiaBusca.norm(en)] = en; if (pt) classesEn[window.GuiaBusca.norm(pt)] = en; };
+    for (const [en, pt] of Object.entries(window.CLASSES_PT || {})) add(en, pt);
+    for (const [en, pt] of Object.entries((d || {}).ascPt || {})) if (!/\d$/.test(en)) add(en, pt);
   }
   const tela = () => window.__tela || 'campanha';
   function abrir() {
     aberto = true; caixa.classList.add('on'); humor('acesa'); caixa.title = ''; esconderBalao();
     chat.hidden = false;
-    if (!msgs.length) msgs.push({ de: 'ela', txt: tx('ola') });
+    if (!msgs.length) msgs.push({ de: 'ela', txt: tx('modoPerg'), escolha: true });
     desenhar(); carregar().then(desenhar);
     setTimeout(() => { const i = chat.querySelector('input'); i && i.focus(); }, 60);
   }
@@ -62,6 +69,8 @@
 
   // ---------- a conversa ----------
   const tipoTxt = t => (tx('tipos') || {})[t] || t;
+  // os menus do app (o "Me leve lá" de cada um abre a tela)
+  const MENUS = [['campanha', 'Campanha', 'Campaign'], ['builds', 'Builds do canal', 'Channel builds'], ['drop-atlas', 'Drop Atlas', 'Drop Atlas'], ['drop-builder', 'Drop Builder', 'Drop Builder'], ['crafting', 'Crafting', 'Crafting'], ['menu-ajustes', 'Ajustes', 'Settings']];
   function htmlMsg(m) {
     if (m.de === 'eu') return `<div class="gm eu">${esc(m.txt)}</div>`;
     let h = `<div class="gm ela">${m.txt ? `<p>${esc(m.txt)}</p>` : ''}`;
@@ -71,14 +80,21 @@
         ${t.exp ? `<p>${esc(t.exp[window.L === 'en' ? 1 : 0])}</p>` : ''}
         ${(window.L !== 'en' && t.jogoPt) ? `<p class="gm-jogo"><span>${tx('noJogo')}</span>${esc(t.jogoPt)}</p>` : t.jogo ? `<p class="gm-jogo"><span>${tx('noJogo')}</span>${esc(t.jogo)}</p>` : ''}`;
     }
+    if (m.escolha) h += `<div class="gm-modo"><button class="btn prim" data-guia-modo="app">${tx('mApp')}</button><button class="btn" data-guia-modo="fora">${tx('mFora')}</button></div>`;
+    if (m.wiki) h += `<div class="gm-wiki"><b>${esc(m.wiki.titulo)}</b><small>${tx('emIngles')}</small><p>${esc(m.wiki.texto)}</p><div class="gm-links"><a data-link="${esc(m.wiki.wiki)}">${tx('verWiki')} ↗</a><a data-link="${esc(m.wiki.poe2db)}">${tx('verDb')} ↗</a></div></div>`;
+    if (m.noticias) h += `<div class="gm-wiki"><small>${tx('noticiasTit')}</small>${m.noticias.map(n => `<a class="gm-not" data-link="${esc(n.url)}"><b>${esc(n.titulo)}</b><span>${esc(new Date(n.data).toLocaleDateString(window.L === 'en' ? 'en-US' : 'pt-BR'))}</span></a>`).join('')}</div>`;
     if (m.ir) h += `<button class="gm-ir" data-guia-ir="${esc(m.ir)}">➜ ${tx('ir')}</button>`;
     if (m.sug && m.sug.length) h += `<div class="gm-sug"><span>${tx('quis')}</span>${m.sug.map(s => `<button data-guia-perg="${esc(s.q)}">${esc(s.q)}</button>`).join('')}</div>`;
+    if (m.ajuda) {
+      const menus = MENUS.map(([id, pt, en]) => `<button class="gm-menu" data-guia-ir="${id}">${esc(window.L === 'en' ? en : pt)}</button>`).join('');
+      h += `<div class="gm-sug"><span>${tx('menus')}</span>${menus}</div><div class="gm-sug"><span>${tx('comoPerg')}</span>${tx('exemplos').map(q => `<button data-guia-perg="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
+    }
     if (m.dica) h += `<p class="gm-dica">${esc(m.dica)}</p>`;
     return h + '</div>';
   }
   function desenhar() {
     if (!aberto) return;
-    const sugs = busca ? busca.sugestoesDaTela(tela(), window.L) : [];
+    const sugs = modo === 'fora' ? tx('exFora') : busca ? busca.sugestoesDaTela(tela(), window.L) : [];
     chat.innerHTML = `<header><div><b>${tx('nome')}</b><small>${ia.tem ? tx('subIA') : tx('sub')}</small></div><button class="gm-x" data-guia-fechar title="${tx('fechar')}">✕</button></header>
       <div class="gm-lista">${msgs.map(htmlMsg).join('')}${ocupado ? `<div class="gm ela pensa">${tx('pensando')}</div>` : ''}</div>
       ${sugs.length ? `<div class="gm-chips">${sugs.map(s => `<button data-guia-perg="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}
@@ -86,45 +102,106 @@
     const l = chat.querySelector('.gm-lista'); l.scrollTop = l.scrollHeight;
   }
   const textoDe = it => (window.L === 'en' ? it.e : it.p);
+  // palavras-chave: o jogo, as notícias oficiais e o que é do app
+  const RE_DIABLO = /\b(diablo|d4|diablo ?iv|diablo ?4)\b/;
+  const RE_POE2 = /\b(path of exile ?2|poe ?2|poe2)\b/;
+  const RE_NOTICIA = /\b(liga|ligas|league|leagues|lancamento|lanca|launch|release|patch|patch notes|notas de atualizacao|novidade|novidades|noticia|noticias|news|anuncio|anuncios|announcement|temporada|season|quando sai|data|evento|expansao|expansion|proxima liga|nova liga|next league|new league)\b/;
+  const LIMPA_Q = /\b(o que e|o que sao|oque|que e|qual|quais|como|onde|quando|me fala|explica|explique|sobre|what is|what are|what s|how|where|when|tell me about|explain|about|o|a|os|as|um|uma|de|do|da|no|na|em|the|a|an|of|in|on|is|e|funciona|funcionam|funcionamento|work|works|working|does|do|did|can|i|my|me|you|is there|tem|ter|existe|path of exile ?2|poe ?2|poe2|no jogo|in game|pra|para|serve|faz)\b/g;
+  // palavras principais do jogo em PT → o termo em inglês que a wiki usa (frases antes das palavras soltas)
+  const PT_EN = [['arvore de passivas', 'passive skill tree'], ['arvore do atlas', 'atlas passive tree'], ['escudo de energia', 'energy shield'], ['carga de furia', 'frenzy charge'], ['carga de poder', 'power charge'],
+    ['carga de vigor', 'endurance charge'], ['carga de resistencia', 'endurance charge'], ['chance de critico', 'critical hit chance'], ['dano critico', 'critical damage bonus'], ['pedra angular', 'keystone'],
+    ['abismo', 'abyss'], ['fenda', 'breach'], ['delirio', 'delirium'], ['expedicao', 'expedition'], ['incursao', 'incursion'], ['ritual', 'ritual'], ['mapa', 'map'], ['mapas', 'map'], ['chefe', 'boss'], ['chefes', 'boss'],
+    ['ascendencia', 'ascendancy'], ['ascendencias', 'ascendancy'], ['gema', 'gem'], ['gemas', 'gem'], ['suporte', 'support gem'], ['espirito', 'spirit'], ['armadura', 'armour'], ['evasao', 'evasion'],
+    ['resistencia', 'resistance'], ['resistencias', 'resistance'], ['vida', 'life'], ['critico', 'critical hit'], ['sangramento', 'bleeding'], ['veneno', 'poison'], ['ignicao', 'ignite'], ['congelamento', 'freeze'],
+    ['congelar', 'freeze'], ['choque', 'shock'], ['eletrificar', 'shock'], ['atordoamento', 'stun'], ['lacaio', 'minion'], ['lacaios', 'minion'], ['moeda', 'currency'], ['essencia', 'essence'], ['pressagio', 'omen'],
+    ['runa', 'rune'], ['joia', 'jewel'], ['joias', 'jewel'], ['frasco', 'flask'], ['frascos', 'flask'], ['amuleto', 'amulet'], ['anel', 'ring'], ['cinto', 'belt'], ['elmo', 'helmet'], ['luvas', 'gloves'], ['botas', 'boots'],
+    ['arco', 'bow'], ['besta', 'crossbow'], ['lanca', 'spear'], ['cajado', 'staff'], ['varinha', 'wand'], ['escudo', 'shield'], ['espada', 'sword'], ['machado', 'axe'], ['maca', 'mace'], ['bordao', 'quarterstaff'],
+    ['corrupcao', 'corrupted'], ['corrompido', 'corrupted'], ['qualidade', 'quality'], ['nivel do item', 'item level'], ['santuario', 'sanctum'], ['provacao', 'trial'], ['provacoes', 'trial'], ['torre', 'tower'], ['pedra de caminho', 'waystone'], ['tabua', 'tablet']];
+  const paraIngles = q => { let x = ' ' + q + ' '; for (const [pt, en] of PT_EN) x = x.replace(new RegExp(' ' + pt + ' ', 'g'), ' ' + en + ' '); return x.trim(); };
+  async function pesquisar(q) {
+    ocupado = true; msgs.push({ de: 'ela', txt: tx('espera') }); humor('pensar'); desenhar();
+    let r = null; try { r = await window.imp.guia('pesquisar', { q }); } catch { r = null; }
+    ocupado = false;
+    if (r && r.titulo) { msgs.push({ de: 'ela', txt: tx('achei'), wiki: r }); humor('falar', 2.6); }
+    else { msgs.push({ de: 'ela', txt: tx('naoAchei') + (r && r.erro ? ` (${tx('fonteOff')})` : ''), ajuda: true }); humor('acesa'); }
+    desenhar();
+  }
   async function perguntar(q) {
     q = String(q || '').trim(); if (!q || ocupado) return;
     await carregar();
     msgs.push({ de: 'eu', txt: q });
-    // 1) "o que é X" do jogo · 2) uma tela/função do app · 3) IA (se tiver chave) · 4) sugestões
+    const n = window.GuiaBusca.norm(q);
+    // 0) o jogo pela palavra-chave: Diablo (ainda não) · Path of Exile 2 / PoE2 = de fora
+    if (RE_DIABLO.test(n)) { msgs.push({ de: 'ela', txt: tx('diablo') }); humor('falar', 2); return desenhar(); }
+    const doJogo = RE_POE2.test(n) || modo === 'fora';
+    // 1) notícias oficiais (liga nova, lançamento, patch)
+    if (RE_NOTICIA.test(n) && (doJogo || !busca.buscar(q, tela()).melhor)) {
+      ocupado = true; msgs.push({ de: 'ela', txt: tx('espera') }); humor('pensar'); desenhar();
+      let r = null; try { r = await window.imp.guia('noticias'); } catch { r = null; }
+      ocupado = false;
+      if (r && r.itens && r.itens.length) { msgs.push({ de: 'ela', txt: tx('achei'), noticias: r.itens }); humor('falar', 2.4); }
+      else { msgs.push({ de: 'ela', txt: tx('naoAchei') + ` (${tx('fonteOff')})`, ajuda: true }); humor('acesa'); }
+      return desenhar();
+    }
+    // 2) "o que é X" com o glossário do jogo (sem internet)
     const termo = gloss.buscar(q), r = busca.buscar(q, tela());
-    if (termo && (gloss.pedeDefinicao(q) || !r.melhor)) { msgs.push({ de: 'ela', termo }); humor('falar', 2.2); return desenhar(); }
-    if (r.melhor) { msgs.push({ de: 'ela', txt: textoDe(r.melhor), ir: r.melhor.id }); humor('falar', 2.4); return desenhar(); }
+    if (termo && (gloss.pedeDefinicao(q) || doJogo || !r.melhor)) { msgs.push({ de: 'ela', termo }); humor('falar', 2.2); return desenhar(); }
+    // 3) classe ou ascendência pela palavra principal → resumo da wiki do PoE2
+    // aceita gênero e erro de digitação ("Mercenária" = Mercenário = Mercenary)
+    const palavrasQ = n.split(' '), semGenero = w => w.replace(/(a|o|as|os)$/, '');
+    // o nome mais longo primeiro (Witchhunter antes de Witch); erro de digitação vale, prefixo não
+    const classe = Object.keys(classesEn).sort((x, y) => y.length - x.length).find(k => k.split(' ').every(p => palavrasQ.some(w => w === p || (p.length >= 5 && semGenero(w) === semGenero(p)) || window.GuiaBusca.casa(w, p) === 1)));
+    if (classe && (doJogo || gloss.pedeDefinicao(q) || !r.melhor)) return pesquisar(classesEn[classe]);
+    // 4) uma tela/função do app (a menos que a pessoa escolheu "de fora")
+    if (r.melhor && !(modo === 'fora' && !r.melhor.tela)) { if (!(modo === 'fora' && r.nota < 4)) { msgs.push({ de: 'ela', txt: textoDe(r.melhor), ir: (r.melhor.tela || r.melhor.alvo) ? r.melhor.id : null }); humor('falar', 2.4); return desenhar(); } }
     const sug = r.sugestoes.map(s => ({ q: ((window.L === 'en' ? s.se : s.s) || [])[0] })).filter(s => s.q);
+    // 5) com a chave da OpenAI: a IA responde
     if (ia.tem) {
       ocupado = true; humor('pensar'); desenhar();
       // as últimas mensagens da conversa (só desta sessão) vão junto, para ele lembrar do que já foi falado
-      const historico = msgs.slice(0, -1).filter(m => m.txt && m.txt !== tx('ola')).slice(-6).map(m => ({ de: m.de, txt: String(m.txt).slice(0, 400) }));
+      const historico = msgs.slice(0, -1).filter(m => m.txt && !m.escolha).slice(-6).map(m => ({ de: m.de, txt: String(m.txt).slice(0, 400) }));
       const resp = await window.imp.guia('perguntar', { pergunta: q, tela: tela(), historico });
       ocupado = false;
-      if (resp && !resp.erro && resp.resposta) { const it = resp.intencao && busca.porId(resp.intencao); msgs.push({ de: 'ela', txt: resp.resposta, ir: it ? it.id : null }); humor('falar', 2.6); }
-      else { msgs.push({ de: 'ela', txt: tx('naoSei'), sug, dica: `${tx('erroIA')}: ${(resp && resp.erro) || '—'}` }); humor('acesa'); }
-      return desenhar();
+      if (resp && !resp.erro && resp.resposta) { const it = resp.intencao && busca.porId(resp.intencao); msgs.push({ de: 'ela', txt: resp.resposta, ir: it ? it.id : null }); humor('falar', 2.6); return desenhar(); }
     }
-    msgs.push({ de: 'ela', txt: tx('naoSei'), sug, dica: tx('dicaIA') }); humor('acesa'); desenhar();
+    // 6) do jogo e sem resposta pronta: pesquisa nos sites de confiança (wiki do PoE2 + poe2db)
+    const chave = n.replace(LIMPA_Q, ' ').replace(/\s+/g, ' ').trim();
+    if ((doJogo || !r.melhor) && chave.length >= 3 && modo !== 'app') return pesquisar(paraIngles(chave));
+    msgs.push({ de: 'ela', txt: tx('naoSei'), sug, ajuda: true, dica: ia.tem ? '' : tx('dicaIA') }); humor('acesa'); desenhar();
   }
   // "Me leve lá": abre a tela e acende o botão/campo com neon (ou a seção)
   function levar(id) {
     const it = busca && busca.porId(id); if (!it) return;
     humor('comemorar', 1.6);
-    window.irGuia(it.tela, it.secao);
-    if (it.alvo) setTimeout(() => {
-      const el = document.querySelector(it.alvo); if (!el) return;
+    if (it.tela) window.irGuia(it.tela, it.secao);
+    document.querySelectorAll('.guia-neon').forEach(e => e.classList.remove('guia-neon'));
+    // o botão pode demorar a aparecer (tela que carrega dados): tenta de novo algumas vezes antes de acender o título
+    const acender = (tentativa = 0) => {
+      // vários alvos separados por vírgula: o primeiro da lista que existir (ordem de preferência)
+      const alvo = (it.alvo && it.alvo.split(',').map(x => document.querySelector(x.trim())).find(Boolean)) || (it.secao && document.getElementById(it.secao));
+      if (!alvo && it.alvo && tentativa < 4) return setTimeout(() => acender(tentativa + 1), 450);
+      const el = alvo || (it.tela && document.querySelector('#conteudo h1, .corpo h1, section h1'));
+      if (!el) return;
       el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.remove('guia-neon'); void el.offsetWidth; el.classList.add('guia-neon');
       setTimeout(() => el.classList.remove('guia-neon'), 3600);
-    }, 450);
+    };
+    // a aba ou vista certa (Drop Builder: Build/Árvore/Atlas · Builds: Gemas/Árvore · Crafting: Bancada/Inventário)
+    setTimeout(() => {
+      const ab = it.abrir && document.querySelector(it.abrir);
+      if (ab && !ab.classList.contains('on')) { ab.click(); setTimeout(() => acender(), 500); } else acender();
+    }, it.tela ? 380 : 0);
   }
+  window.__guiaLevar = levar;
   chat.addEventListener('submit', ev => { ev.preventDefault(); const i = chat.querySelector('input'); const q = i.value; i.value = ''; perguntar(q).then(() => { const n = chat.querySelector('input'); n && n.focus(); }); });
   chat.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-guia-fechar')) return fechar();
     if (b.dataset.guiaPerg) return perguntar(b.dataset.guiaPerg);
     if (b.dataset.guiaIr) return levar(b.dataset.guiaIr);
+    if (b.dataset.guiaModo) { modo = b.dataset.guiaModo; msgs.push({ de: 'eu', txt: modo === 'app' ? tx('mApp') : tx('mFora') }, { de: 'ela', txt: modo === 'app' ? tx('mAppOk') : tx('mForaOk') }); humor('falar', 2); return desenhar(); }
   });
+  // links dos sites (wiki, poe2db, notícias): abrem no navegador
+  chat.addEventListener('click', ev => { const a = ev.target.closest('a[data-link]'); if (a) { ev.preventDefault(); window.imp.abrirLink(a.dataset.link); } });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && aberto) fechar(); });
   // trocou o idioma: os textos fixos acompanham
   window.atualizarGuia = () => { if (!balao.hidden) balao.textContent = tx('chama'); desenhar(); };
