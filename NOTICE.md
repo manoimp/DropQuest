@@ -11,6 +11,7 @@
 - **POE2WAY** (https://www.poe2way.com/db/pt-BR): nomes e bônus em português das gemas, passivas e ascendências (`data/traducoes-pt.json`, gerado por `scripts/gerar-traducoes.js`); os bônus das passivas pequenas são traduzidos pelas mesmas frases.
 - **POE2WAY** (https://www.poe2way.com/db): nomes das bases e linhas dos modificadores dos itens em português e inglês (`data/itens-pt.json`, gerado por `scripts/gerar-itens-pt.js`; o botão *Atualizar tradução* de Ajustes baixa de novo as mesmas páginas públicas).
 - **Joias únicas** (`data/unicos.json`, gerado por `scripts/gerar-unicos.js`): modificadores do **Path of Building PoE2** (MIT), nome e textos em português do **POE2WAY**, arte do item pelo **RePoE** (servida pelo CDN do poe2db).
+- **Desenhos dos itens únicos** (`data/unicos-icones.json`, gerado por `scripts/gerar-icones-unicos.js`): a imagem de cada único vem do banco de dados do **POE2WAY** (https://www.poe2way.com/db); o app baixa só quando precisa mostrar o item e guarda nos dados do usuário. Sem ela, a arte do poe2db.
 - **RePoE** (https://github.com/repoe-fork/repoe-fork): dados extraídos do jogo para os nomes e ícones das gemas (`data/gemas.json`) e os nomes internos das passivas que vêm nos arquivos .build.
 - Ícones de gemas e passivas das builds importadas: arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db e guardada na pasta de builds do usuário.
 

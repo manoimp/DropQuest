@@ -24,7 +24,7 @@
       copiadoAviso: (n, s) => `Item copiado: ${n} (${s}). Aperte Ctrl+V para colar no slot.`, colado: s => `Item colado em ${s}.`, semLugar: 'Sem lugar: o slot e o inventário estão cheios. Libere uma casa.',
       ligarTit: 'Ligar este equipamento a uma build', ligarNenhuma: '— Nenhuma —', ligarDica: 'Escolha uma build do Drop Builder: ao abrir ela lá, os itens equipados aqui entram nela.', ligarSim: n => `Ligado a "${n}": ao abrir essa build no Drop Builder, este equipamento entra nela.`, ligarSem: 'Salve uma build no Drop Builder (Minhas builds) para poder ligar este equipamento a ela.',
       testar: 'Testar na build', testarDica: 'Coloca este item na build aberta no Drop Builder (no PoB) e compara DPS, vida e resistências com o item atual.', testando: 'Calculando na build...', testarSemBuild: 'Nenhuma build aberta no Drop Builder. Abra ou importe uma build lá e teste de novo.', testarSemSlot: 'Este tipo de item não tem slot na build.', testeTit: 'Teste na build (PoB)', buildAberta: 'Build aberta no Drop Builder', testeSlot: (s, n) => `Slot: ${s}${n ? ' · no lugar de ' + n : ''}`, testeAntes: 'Antes', testeCom: 'Com este item', testeDif: 'Diferença', testeUsar: 'Usar este item na build', testeMantido: 'Item colocado na build do Drop Builder.', melhor: '▲ Fica melhor: mais dano sem perder vida.', pior: '▼ Fica pior: menos dano e menos vida.', igual: '= Quase igual ao item atual.', troca: '◆ Troca: ganha num lado e perde no outro. Veja a tabela.', ehp: 'Vida efetiva', addCopia: 'Cópia no inventário', addCopiaDica: 'Guarda uma cópia deste item, do jeito que está craftado, no inventário (para trocar e testar depois).', addBranco: 'Item branco no inventário', addBrancoDica: 'Guarda esta base, sem nenhum modificador, no inventário.', addCopiaOk: 'Cópia guardada no inventário.', addBrancoOk: 'Item branco guardado no inventário.', compPob: 'Comparar com os itens do PoB (build do Drop Builder)', compPobOk: n => `Segure Shift em cima de um item: ele é comparado com o item da build no mesmo slot (${n} itens lidos).`, compPobSem: 'Nenhum item na build aberta no Drop Builder: abra ou importe uma build lá.',
-      soqVazio: 'Soquete vazio', soqNenhum: 'Esta base não tem soquetes no jogo.', soqMax: (m, c) => `máximo ${m} nesta base${c ? ' (corrompido: +1)' : ''}`, buscaBase: 'Buscar base ou joia única pelo nome (ex.: Diamante, Anel de Ouro, Megalomaniac)', unicaDe: b => `Única · ${b}`, unicaCriada: 'Joia única criada NÃO identificada. Use o Pergaminho de Sabedoria (em Orbes) para identificar; a Orbe Vaal funciona mesmo sem identificar.', naoId: 'Não identificado', naoIdDica: 'Use o Pergaminho de Sabedoria para revelar os modificadores.', resTit: 'Resistências', resAlvo: '75% é o necessário', apagarCurto: 'Apagar item', apagarConf: 'Apagar o item da bancada? Não dá para desfazer.',
+      soqVazio: 'Soquete vazio', soqNenhum: 'Esta base não tem soquetes no jogo.', soqMax: (m, c) => `máximo ${m} nesta base${c ? ' (corrompido: +1)' : ''}`, buscaBase: 'Buscar base ou joia única pelo nome (ex.: Diamante, Anel de Ouro, Megalomaniac)', unicaDe: b => `Única · ${b}`, unicaCriada: 'Joia única criada NÃO identificada. Use o Pergaminho de Sabedoria (em Orbes) para identificar; a Orbe Vaal funciona mesmo sem identificar.', naoId: 'Não identificado', naoIdDica: 'Use o Pergaminho de Sabedoria para revelar os modificadores.', naBuild: 'Na build (Drop Builder)', lendoBuild: 'Lendo a build do Drop Builder...', semNaBuild: 'A build aberta no Drop Builder não tem item nesse tipo de slot.', altDica: 'Segure Shift em cima de um item para comparar com o equipado aqui; segure Alt para comparar com o item da build do Drop Builder.', espelhoCopia: 'Mirror of Kalandra: a cópia espelhada foi para o inventário (o item da bancada continua igual).', tirarMod: 'Tirar este modificador (Desfazer volta)', cmpEste: 'este item é melhor', cmpBuild: 'o da build é melhor', cmpEquip: 'o equipado é melhor', afixosTit: 'Afixos', afixosSub: 'Clique no tier ou segure e arraste até o item', afixoDica: 'Clique para pôr no item · segure e arraste até o item', afixoGrupoDica: 'Arraste até o item: entra o maior tier que o nível do item permite · clique para ver os tiers', afixoCheio: 'Sem espaço: tire um modificador (✕ no item) para pôr outro.', resTit: 'Resistências', resAlvo: '75% é o necessário', apagarCurto: 'Apagar item', apagarConf: 'Apagar o item da bancada? Não dá para desfazer.',
       colarAqui: 'Clique aqui e aperte Ctrl+V para colar um item copiado (do jogo ou do Drop Builder)', colarTem: n => `Item copiado: ${n}. Clique aqui e aperte Ctrl+V para abrir na Bancada`,
       paraBancada: 'Copiar item para a Bancada', bancadaDica: 'Passe o mouse num item (no jogo ou no Drop Builder) e aperte Ctrl+C. Depois clique aqui (ou Ctrl+V): o item abre na Bancada para você craftar, tirar e trocar modificadores.', naBancada: n => `${n} aberto na Bancada: pode craftar à vontade.`,
       clonado: 'Item clonado do jogo.', clonarNada: 'Nada de item copiado. No jogo, passe o mouse em cima do item e aperte Ctrl+C, depois clique em Clonar item.', clonarBase: 'Não achei a base deste item nos dados do Crafting.', clonarExtras: n => `${n} linha${n === 1 ? '' : 's'} sem modificador conhecido (ficam como texto).`,
@@ -59,7 +59,7 @@
       copiadoAviso: (n, s) => `Item copied: ${n} (${s}). Press Ctrl+V to paste it into the slot.`, colado: s => `Item pasted into ${s}.`, semLugar: 'No room: the slot and the inventory are full. Free a space.',
       ligarTit: 'Link this gear to a build', ligarNenhuma: '— None —', ligarDica: 'Pick a Drop Builder build: when you open it there, the items equipped here go into it.', ligarSim: n => `Linked to "${n}": opening that build in Drop Builder puts this gear in it.`, ligarSem: 'Save a build in Drop Builder (My builds) to link this gear to it.',
       testar: 'Test on build', testarDica: 'Puts this item on the build open in Drop Builder (PoB) and compares DPS, life and resistances with the current item.', testando: 'Calculating on the build...', testarSemBuild: 'No build open in Drop Builder. Open or import one there and try again.', testarSemSlot: 'This item type has no slot on the build.', testeTit: 'Build test (PoB)', buildAberta: 'Build open in Drop Builder', testeSlot: (s, n) => `Slot: ${s}${n ? ' · replacing ' + n : ''}`, testeAntes: 'Before', testeCom: 'With this item', testeDif: 'Difference', testeUsar: 'Use this item on the build', testeMantido: 'Item put on the Drop Builder build.', melhor: '▲ Better: more damage without losing life.', pior: '▼ Worse: less damage and less life.', igual: '= About the same as the current item.', troca: '◆ Trade-off: gains on one side, loses on the other. See the table.', ehp: 'Effective life', addCopia: 'Copy to inventory', addCopiaDica: 'Stores a copy of this item, as crafted, in the inventory (to swap and test later).', addBranco: 'Blank item to inventory', addBrancoDica: 'Stores this base, with no modifiers, in the inventory.', addCopiaOk: 'Copy stored in the inventory.', addBrancoOk: 'Blank item stored in the inventory.', compPob: 'Compare with the PoB items (Drop Builder build)', compPobOk: n => `Hold Shift over an item: it is compared with the build item in the same slot (${n} items read).`, compPobSem: 'No items on the build open in Drop Builder: open or import one there.',
-      soqVazio: 'Empty socket', soqNenhum: 'This base has no sockets in the game.', soqMax: (m, c) => `max ${m} on this base${c ? ' (corrupted: +1)' : ''}`, buscaBase: 'Search a base or unique jewel by name (e.g. Diamond, Gold Ring, Megalomaniac)', unicaDe: b => `Unique · ${b}`, unicaCriada: 'Unique jewel created UNIDENTIFIED. Use a Scroll of Wisdom (in Orbs) to identify it; a Vaal Orb works even unidentified.', naoId: 'Unidentified', naoIdDica: 'Use a Scroll of Wisdom to reveal the modifiers.', resTit: 'Resistances', resAlvo: '75% is what you need', apagarCurto: 'Delete item', apagarConf: 'Delete the item on the bench? This cannot be undone.',
+      soqVazio: 'Empty socket', soqNenhum: 'This base has no sockets in the game.', soqMax: (m, c) => `max ${m} on this base${c ? ' (corrupted: +1)' : ''}`, buscaBase: 'Search a base or unique jewel by name (e.g. Diamond, Gold Ring, Megalomaniac)', unicaDe: b => `Unique · ${b}`, unicaCriada: 'Unique jewel created UNIDENTIFIED. Use a Scroll of Wisdom (in Orbs) to identify it; a Vaal Orb works even unidentified.', naoId: 'Unidentified', naoIdDica: 'Use a Scroll of Wisdom to reveal the modifiers.', naBuild: 'On the build (Drop Builder)', lendoBuild: 'Reading the Drop Builder build...', semNaBuild: 'The build open in Drop Builder has no item in this slot type.', altDica: 'Hold Shift over an item to compare with the one equipped here; hold Alt to compare with the Drop Builder build item.', espelhoCopia: 'Mirror of Kalandra: the mirrored copy went to the inventory (the bench item stays the same).', tirarMod: 'Remove this modifier (Undo brings it back)', cmpEste: 'this item is better', cmpBuild: 'the build one is better', cmpEquip: 'the equipped one is better', afixosTit: 'Affixes', afixosSub: 'Click a tier or hold and drag it onto the item', afixoDica: 'Click to add to the item · hold and drag onto the item', afixoGrupoDica: 'Drag onto the item: adds the highest tier the item level allows · click to see the tiers', afixoCheio: 'No room: remove a modifier (✕ on the item) to add another.', resTit: 'Resistances', resAlvo: '75% is what you need', apagarCurto: 'Delete item', apagarConf: 'Delete the item on the bench? This cannot be undone.',
       colarAqui: 'Click here and press Ctrl+V to paste a copied item (from the game or Drop Builder)', colarTem: n => `Item copied: ${n}. Click here and press Ctrl+V to open it on the Bench`,
       paraBancada: 'Copy item to the Bench', bancadaDica: 'Hover an item (in game or in Drop Builder) and press Ctrl+C. Then click here (or Ctrl+V): the item opens on the Bench so you can craft, remove and swap modifiers.', naBancada: n => `${n} opened on the Bench: craft away.`,
       clonado: 'Item cloned from the game.', clonarNada: 'No item copied. In game, hover the item and press Ctrl+C, then click Clone item.', clonarBase: 'Could not find this item base in the crafting data.', clonarExtras: n => `${n} line${n === 1 ? '' : 's'} without a known modifier (kept as text).`,
@@ -209,7 +209,7 @@
     return inv;
   }
   function estadoInicial(salvo) {
-    st = { omens: [], sel: 'exalt', descSel: 'exalt', cat: 'orb', soUteis: false, aba: 'pool', lado: 'all', soPodem: true, agrupar: true, buscaMoeda: '', buscaMod: '', buscaGuia: '', guia: false, regexMsg: '', abertos: [], alvos: [], montar: false, msg: '', msgErro: false, vista: 'bancada', inv: lerInv(salvo) };
+    st = { omens: [], sel: 'exalt', descSel: 'exalt', cat: 'orb', soUteis: false, aba: 'pool', lado: 'all', soPodem: false, agrupar: true, buscaMoeda: '', buscaMod: '', buscaGuia: '', guia: false, regexMsg: '', abertos: [], alvos: [], montar: false, msg: '', msgErro: false, vista: 'bancada', inv: lerInv(salvo) };
     const a = st.inv.atual; st.inv.atual = null;
     if (a) carregar(a);
     else { st.base = Math.max(0, D.bases.findIndex(b => b.nome.en === 'Gold Ring')); st.ilvl = 82; carregar(novoRegistro(M.novo(st.base, 82)).uid); }
@@ -251,6 +251,13 @@
   const descTxt = o => ((o.desc || {})[LG()] || (o.desc || {}).en || '').replace(/\[[^|\]]*\|([^\]]+)\]/g, '$1').replace(/\[([^\]]+)\]/g, '$1');
   function aplicar(id) {
     // único: só identificar, corromper (Vaal) e sortear valores (Divina), como no jogo; o resto não se usa em único
+    if ((M.ACOES[id] || {}).op === 'mirror') {
+      if (st.item.espelhado) { st.msg = tx('erros').espelhado; st.msgErro = true; return desenhar(); }
+      if (cheio()) { st.msg = tx('bauCheio'); st.msgErro = true; return desenhar(); }
+      const copia = JSON.parse(JSON.stringify(st.item)); copia.espelhado = true; copia.gastos = { ...(copia.gastos || {}), [id]: 1 };
+      novoRegistro(copia, JSON.parse(JSON.stringify(st.hist || []))); salvarInv();
+      st.msg = tx('espelhoCopia'); st.msgErro = false; return desenhar();
+    }
     if (st.item.raridade === 'unique' && !(st.item.unico && ['identify', 'vaal', 'divine'].includes((M.ACOES[id] || {}).op))) { st.msg = tx('erros').unico; st.msgErro = true; return desenhar(); }
     const r = M.aplicar(st.item, id, { omens: st.omens });
     if (!r.ok) { st.msg = (tx('erros')[r.msg] || r.msg); st.msgErro = true; return desenhar(); }
@@ -335,13 +342,13 @@
 
   // ---------- o item (no estilo do jogo): implícito no topo, 3 prefixos, depois 3 sufixos, e o cálculo ----------
   const PS = lado => `<b class="cf-ps ${lado === 'prefix' ? 'p' : 's'}" title="${lado === 'prefix' ? tx('prefixo') : tx('sufixo')}">${lado === 'prefix' ? 'P' : 'S'}</b>`;
-  function linhaMod(it, m, i, editar) {
+  function linhaMod(it, m, i, editar, tirar) {
     if (m.oculto) return `<li class="cf-mod oculto">${PS(m.lado)}<img class="cf-mec" src="${MEC('AbyssWellOfSouls')}" alt=""><span>${tx('oculto')}${m.faccao ? ' · ' + esc(tx('fac')[m.faccao] || m.faccao) : ''}</span></li>`;
     const d = M.MODS[m.id], L = LG(), lin = M.linhas(d, m.v, L);
     const cls = [m.fraturado ? 'frat' : '', m.profano ? 'prof' : '', d.tipo === 'essence' ? 'ess' : '', m.liga ? 'liga' : '', m.criado ? 'criado' : ''].join(' ');
     return `<li class="cf-mod ${cls}" title="${esc(M.faixa(d, L).join(' · '))}">${PS(d.lado)}<em class="cf-t">T${tier(it.base, m.id)}</em>
       <span>${lin.map(esc).join('<br>')}${m.fraturado ? ` <i>(${tx('fraturado')})</i>` : ''}${m.profano ? ` <i>(${tx('profano')})</i>` : ''}</span>
-      ${editar ? `<button class="cf-mini" data-fraturar="${i}" title="🔒">🔒</button><button class="cf-mini" data-tirar="${i}" title="✕">✕</button>` : ''}</li>`;
+      ${editar ? `<button class="cf-mini" data-fraturar="${i}" title="🔒">🔒</button><button class="cf-mini" data-tirar="${i}" title="✕">✕</button>` : tirar ? `<button class="cf-mini cf-tirar" data-tirar="${i}" title="${esc(tx('tirarMod'))}">✕</button>` : ''}</li>`;
   }
   const seta = (v, ref) => v > ref + 1e-9 ? '<i class="cf-up">▲</i>' : v < ref - 1e-9 ? '<i class="cf-down">▼</i>' : '';
   const fx = (v, casas) => casas ? (Math.round(v * 10 ** casas) / 10 ** casas).toFixed(casas) : String(Math.round(v));
@@ -392,7 +399,19 @@
     const L = LG(), tr = t => window.trLinha ? window.trLinha(t) : t;
     return `<ul class="cf-mods cf-uni">${(it.uLinhas || []).map(l => `<li class="cf-mod ${l.profano ? 'profano' : ''} ${l.encanto ? 'encanto' : ''}"><span>${esc(L === 'pt' && l.pt ? l.pt : L === 'pt' ? tr(l.en) : l.en)}</span></li>`).join('')}</ul>`;
   }
+  const icoUni = {};
+  function icoItem(it, b) {
+    const u = uniDe(it), nome = u ? u.nome.en : it.raridade === 'unique' ? it.nomeJogo : '';
+    if (!nome) return ICONE(b.icone);
+    const k = nome + '|' + b.nome.en;
+    if (!(k in icoUni)) { icoUni[k] = null; window.imp.iconeUnico(nome, b.nome.en).then(v => { if (v) { icoUni[k] = v; desenhar(); } }).catch(() => {}); }
+    return icoUni[k] || ICONE(u ? u.icone : b.icone);
+  }
   const brasaDe = it => it.corrompido ? 'b-corr' : it.mods.some(m => m.oculto || m.profano) ? 'b-abismo' : it.mods.some(m => m.fraturado) ? 'b-frat' : 'b-' + (it.raridade || 'normal');
+  // nome de uma propriedade do texto do jogo no idioma do app
+  const PROP_PT = { 'Armour': 'Armadura', 'Evasion Rating': 'Evasão', 'Energy Shield': 'Escudo de energia', 'Ward': 'Salvaguarda Rúnica', 'Runic Ward': 'Salvaguarda Rúnica', 'Block chance': 'Chance de bloqueio', 'Spirit': 'Espírito',
+    'Physical Damage': 'Dano físico', 'Elemental Damage': 'Dano elemental', 'Chaos Damage': 'Dano de caos', 'Critical Hit Chance': 'Chance de crítico', 'Attacks per Second': 'Ataques por segundo', 'Reload Time': 'Tempo de recarga', 'Charm Slots': 'Espaços de amuleto', 'Limited to': 'Limitado a', 'Radius': 'Raio' };
+  const propNome = n => LG() === 'pt' ? PROP_PT[n.trim()] || n : n;
   function cartao(it, op = {}) {
     const b = D.bases[it.base], L = LG(), rot = D.rotulos[L] || D.rotulos.en;
     const c = C.item(it), props = [];
@@ -403,23 +422,26 @@
       if (el.length) props.push(`<div>${esc(rot.elemental || 'Elemental')}: ${el.join(', ')}</div>`);
       props.push(`<div>${esc(rot.crit || 'Critical Hit Chance')}: <b class="${a.crit !== c.armaBase.crit ? 'aum' : ''}">${fx(a.crit, 2)}%</b></div><div>${esc(rot.aps || 'Attacks per Second')}: <b class="${a.aps !== c.armaBase.aps ? 'aum' : ''}">${fx(a.aps, 2)}</b></div>`);
     }
-    for (const k of ['block', 'armour', 'evasion', 'es', 'spirit']) if (c.defesa[k]) props.push(`<div>${esc(rot[k] || tx(k))}: <b class="${c.defesa[k] !== c.defesaBase[k] ? 'aum' : ''}">${c.defesa[k]}${k === 'block' ? '%' : ''}</b></div>`);
-    const imp = M.implicitosTexto(it, L), ench = (it.enchants || []).flatMap(e => M.linhas(D.enchants[e.id], e.v, L));
+    // item colado/copiado e ainda não mexido: os valores exatamente como vieram (o cálculo não conhece tudo do único)
+    if (it.propsTexto && it.propsTexto.length) { props.length = 0; for (const l of it.propsTexto) { const [n, v] = [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]; props.push(`<div>${esc(propNome(n))}: <b>${esc(v)}</b></div>`); } }
+    else for (const k of ['block', 'armour', 'evasion', 'es', 'spirit']) if (c.defesa[k]) props.push(`<div>${esc(rot[k] || tx(k))}: <b class="${c.defesa[k] !== c.defesaBase[k] ? 'aum' : ''}">${c.defesa[k]}${k === 'block' ? '%' : ''}</b></div>`);
+    const fx = it.fixas || [], deFx = k => fx.filter(x => x.k === k).map(x => x.t);
+    const imp = fx.length ? deFx('implicito') : M.implicitosTexto(it, L), ench = [...(it.enchants || []).flatMap(e => M.linhas(D.enchants[e.id], e.v, L)), ...deFx('encant'), ...deFx('runa')];
     const qTipo = it.tipoQualidade ? ' · ' + esc(((D.qualidades.find(q => q.id === it.tipoQualidade) || {}).tags || []).join('/')) : '';
     // ordem do jogo: prefixos primeiro, depois sufixos (o índice original fica para ✕ e 🔒)
     const ladoDe = m => m.lado || (M.MODS[m.id] || {}).lado;
     const ordem = it.mods.map((m, i) => [m, i]).sort((x, y) => (ladoDe(x[0]) === 'prefix' ? 0 : 1) - (ladoDe(y[0]) === 'prefix' ? 0 : 1));
     const abismo = it.mods.some(m => m.oculto || m.profano);
     return `<div class="cf-item r-${it.raridade} ${it.corrompido ? 'corr' : ''} ${abismo ? 'abismo' : ''} ${brasaDe(it)}" ${op.solta ? 'data-solta="atual"' : ''}>
-      <div class="cf-cab"><span class="cf-cab-ic"><img src="${ICONE(uniDe(it) ? uniDe(it).icone : b.icone)}" alt="" draggable="false">${soqArte(it)}</span><div>${uniDe(it) ? `<b>${esc(nmTxt(uniDe(it).nome))}</b>` : it.nomeJogo ? `<b>${esc(it.nomeJogo)}</b>` : ''}<b>${esc(nmTxt(b.nome))}</b><small>${esc(nmTxt(b.classe))} · ${tx(it.raridade)} · ${tx('nivel')} ${it.ilvl}</small></div></div>
+      <div class="cf-cab"><span class="cf-cab-ic"><img src="${icoItem(it, b)}" alt="" draggable="false">${soqArte(it)}</span><div>${uniDe(it) ? `<b>${esc(nmTxt(uniDe(it).nome))}</b>` : it.nomeJogo ? `<b>${esc(it.nomeJogo)}</b>` : ''}<b>${esc(nmTxt(b.nome))}</b><small>${esc(nmTxt(b.classe))} · ${tx(it.raridade)} · ${tx('nivel')} ${it.ilvl}</small></div></div>
       ${props.length || it.qualidade ? `<div class="cf-props">${it.qualidade ? `<div>${tx('qualidade')}: <b class="aum">+${it.qualidade}%</b>${qTipo}</div>` : ''}${props.join('')}</div>` : ''}
-      ${b.req.level ? `<div class="cf-req">${tx('req')} ${b.req.level}</div>` : ''}
-      ${ench.length ? `<div class="cf-ench">${ench.map(esc).join('<br>')}</div>` : ''}
+      ${it.reqTexto || b.req.level ? `<div class="cf-req">${tx('req')} ${it.reqTexto || b.req.level}</div>` : ''}
+      ${ench.length ? `<div class="cf-ench">${ench.map(l => esc(window.trLinha ? window.trLinha(l) : l)).join('<br>')}</div>` : ''}
       ${imp.length ? `<div class="cf-imp"><small>${tx('implicito')}</small>${imp.map(l => esc(window.trLinha ? window.trLinha(l) : l)).join('<br>')}</div>` : ''}
       ${it.soquetes ? `<div class="cf-soq"><div class="cf-soq-l"><span>${tx('soquetes')}</span>${Array.from({ length: it.soquetes }, (_, i) => { const rn = it.runas[i] && M.RUNAS[it.runas[i]]; return `<i class="cf-soq-b ${rn ? 'cheio' : ''}" title="${esc(rn ? nmTxt(rn.nome) : tx('soqVazio'))}">${rn && rn.icone ? `<img src="${ICONE(rn.icone)}" alt="">` : ''}</i>`; }).join('')}</div>${it.runas.map(r => `<div>${M.runaTexto(r, it, L).map(esc).join('<br>')}</div>`).join('')}</div>` : ''}
-      ${uniDe(it) ? htmlUnico(it) : ''}<ul class="cf-mods">${ordem.map(([m, i]) => linhaMod(it, m, i, op.editar)).join('') || (uniDe(it) ? '' : '<li class="cf-mod vazio">—</li>')}${(it.extras || []).map(l => `<li class="cf-mod extra"><span>${esc(window.trLinha ? window.trLinha(l) : l)}</span></li>`).join('')}</ul>
+      ${uniDe(it) ? htmlUnico(it) : ''}<ul class="cf-mods">${ordem.map(([m, i]) => linhaMod(it, m, i, op.editar, op.solta)).join('') || (uniDe(it) || (it.extras || []).length ? '' : '<li class="cf-mod vazio">—</li>')}${(it.extras || []).map(l => `<li class="cf-mod extra"><span>${esc(window.trLinha ? window.trLinha(l) : l)}</span></li>`).join('')}</ul>
       ${it.corrompido ? `<div class="cf-flag">${tx('corrompido')}</div>` : ''}${it.espelhado ? `<div class="cf-flag esp">${tx('espelhado')}</div>` : ''}
-      ${op.calculo !== false ? htmlCalc(it, op.anterior) : ''}
+      ${op.calculo !== false && !(it.propsTexto && it.propsTexto.length) ? htmlCalc(it, op.anterior) : ''}
     </div>`;
   }
   function htmlItem() {
@@ -488,10 +510,11 @@
         <label class="cf-check"><input type="checkbox" id="cf-agrupar" ${st.agrupar ? 'checked' : ''}> ${tx('agrupar')}</label>
         <ul class="cf-pool">${(st.agrupar ? grupos(ids, ch) : ids.map(id => ({ chave: id, ids: [id], chance: ch[id] || 0 }))).slice(0, 250).map(g => {
           const id = g.ids[0], d = M.MODS[id], aberto = st.agrupar && st.abertos.includes(g.chave), varios = g.ids.length > 1;
-          const linhaTier = x => `<li class="cf-tier ${ch[x] ? '' : 'nao'} ${st.montar ? 'clicavel' : ''}" ${st.montar ? `data-por="${esc(x)}"` : ''}><button class="cf-estrela ${st.alvos.includes(x) ? 'on' : ''}" data-alvo="${esc(x)}">${st.alvos.includes(x) ? '★' : '☆'}</button><em class="cf-t">T${tier(it.base, x)}</em><span>${M.faixa(M.MODS[x], L).map(esc).join('<br>')}<small>${tx('nivelMod')} ${M.MODS[x].nivel}</small></span><b class="cf-pct">${ch[x] ? (ch[x] * 100).toFixed(ch[x] < 0.01 ? 2 : 1) + '%' : '—'}</b></li>`;
+          const linhaTier = x => `<li class="cf-tier ${ch[x] ? '' : 'nao'} clicavel" data-por="${esc(x)}" data-arrasta="afixo" data-id="${esc(x)}" title="${esc(tx('afixoDica'))}"><button class="cf-estrela ${st.alvos.includes(x) ? 'on' : ''}" data-alvo="${esc(x)}">${st.alvos.includes(x) ? '★' : '☆'}</button><em class="cf-t">T${tier(it.base, x)}</em><span>${M.faixa(M.MODS[x], L).map(esc).join('<br>')}<small>${tx('nivelMod')} ${M.MODS[x].nivel}</small></span><b class="cf-pct">${ch[x] ? (ch[x] * 100).toFixed(ch[x] < 0.01 ? 2 : 1) + '%' : '—'}</b></li>`;
           if (st.agrupar && varios) {
             const todosAlvo = g.ids.every(x => st.alvos.includes(x));
-            return `<li class="cf-grupo ${g.chance ? '' : 'nao'}"><button class="cf-estrela ${todosAlvo ? 'on' : ''}" data-alvo-grupo="${esc(g.ids.join(','))}">${todosAlvo ? '★' : '☆'}</button>${PS(d.lado)}
+            const melhor = g.ids.filter(x => M.MODS[x].nivel <= it.ilvl).sort((x, y) => M.MODS[y].nivel - M.MODS[x].nivel)[0] || g.ids[0];
+            return `<li class="cf-grupo ${g.chance ? '' : 'nao'}" data-arrasta="afixo" data-id="${esc(melhor)}" title="${esc(tx('afixoGrupoDica'))}"><button class="cf-estrela ${todosAlvo ? 'on' : ''}" data-alvo-grupo="${esc(g.ids.join(','))}">${todosAlvo ? '★' : '☆'}</button>${PS(d.lado)}
               <span data-abrir="${esc(g.chave)}" class="cf-abrir">${esc(g.texto)}<small>${aberto ? '▾' : '▸'} ${g.ids.length} tiers · ${tx('nivelMod')} ${Math.min(...g.ids.map(x => M.MODS[x].nivel))}–${Math.max(...g.ids.map(x => M.MODS[x].nivel))}</small></span><b class="cf-pct">${g.chance ? (g.chance * 100).toFixed(g.chance < 0.01 ? 2 : 1) + '%' : '—'}</b></li>${aberto ? g.ids.map(linhaTier).join('') : ''}`;
           }
           return linhaTier(id).replace('cf-tier', '');
@@ -520,7 +543,7 @@
     const r = reg(uid), it = r.item, b = D.bases[it.base], us = [...new Set(usadas(r).slice().reverse())].reverse(), abismo = it.mods.some(m => m.oculto || m.profano);
     const ics = us.slice(-8).map(id => { const a = M.ACOES[id] || M.OMENS[id], ic = a && iconeAcao(a); return `<i style="--cor:${corDe(id)}">${ic ? `<img src="${ic}" alt="" draggable="false">` : ''}</i>`; }).join('');
     return `<div class="cf-peca r-${it.raridade} ${abismo ? 'abismo' : ''} ${it.corrompido ? 'corr' : ''} ${brasaDe(it)} ${uid === st.inv.atual ? 'atual' : ''}" data-arrasta="item" data-id="${uid}" data-uid="${uid}">
-      <img class="cf-peca-ic" src="${ICONE(uniDe(it) ? uniDe(it).icone : b.icone)}" alt="" draggable="false">${soqArte(it)}
+      <img class="cf-peca-ic" src="${icoItem(it, b)}" alt="" draggable="false">${soqArte(it)}
       ${us.length ? `<div class="cf-peca-faixa">${us.map(id => `<i style="background:${corDe(id)}"></i>`).join('')}</div>` : ''}
       ${us.length && slot ? `<div class="cf-peca-chips ${/^(arma|sec)/.test(slot) ? 'col' : ''}">${ics}${us.length > 8 ? `<b>+${us.length - 8}</b>` : ''}</div>` : ''}
       <button class="cf-x" data-apagar="${uid}" title="${esc(tx('apagarItem'))}">✕</button></div>`;
@@ -538,8 +561,8 @@
     const ligar = `<div class="cf-ligar"><label>${tx('ligarTit')}<select id="cf-ligar"><option value="">${esc(tx('ligarNenhuma'))}</option>${bs.map(b => `<option value="${esc(b.id)}" ${b.craft ? 'selected' : ''}>${esc(b.nome)}</option>`).join('')}</select></label>
       <p class="desc">${bs.length ? (lig ? tx('ligarSim')(lig.nome) : tx('ligarDica')) : tx('ligarSem')}</p></div>`;
     const aviso = st.copiado ? `<div class="cf-copiado">${esc(tx('copiadoAviso')(st.copiado.nome, tx('slots')[st.copiado.tipo] || ''))}</div>` : '';
-    const comp = `<label class="cf-check cf-comp-pob"><input type="checkbox" id="cf-comp-pob" ${st.compPob ? 'checked' : ''}> ${tx('compPob')}</label>${st.compPob ? `<p class="desc">${pobItens ? tx('compPobOk')(Object.keys(pobItens).length) : tx('compPobSem')}</p>` : ''}`;
-    return `${aviso}${htmlConjunto()}${ligar}${comp}<div class="rot">${tx('boneco')}</div>${boneco}<div class="rot" style="margin-top:14px">${tx('guardados')}</div>${bau}<p class="desc cf-inv-dica">${tx('invDica')} ${tx('shiftDica')}</p>`;
+    const comp = `<p class="desc cf-alt-dica">${tx('altDica')}</p>`;
+    return `${aviso}<div class="rot">${tx('boneco')}</div>${boneco}<div class="rot cf-inv-tit">${tx('guardados')}</div>${bau}${ligar}${comp}<p class="desc cf-inv-dica">${tx('invDica')} ${tx('shiftDica')}</p>`;
   }
   // o conjunto equipado: vida e defesas, resistências (barra até o máximo) e a legenda das cores
   // ---------- testar o item da bancada na build do Drop Builder (PoB) ----------
@@ -595,7 +618,7 @@
       <div class="rot" style="margin-top:12px">${tx('atributos')}</div><div class="cf-tots">${num('str', t.str)}${num('dex', t.dex)}${num('int', t.int)}${t.move ? num('move', t.move + '%') : ''}</div></div>`;
   }
   // a dica que segue o mouse: o item; com Shift, ao lado do equipado no mesmo tipo de slot, com as setas da diferença
-  let hoverUid = null, shift = false, arr = null;
+  let hoverUid = null, shift = false, alt = false, lendoPob = false, arr = null;
   let hoverMoeda = null;
   function dicaMoeda(id) {
     const a = M.ACOES[id], o = M.OMENS[id], x = a || o; if (!x) return '';
@@ -615,14 +638,16 @@
     if (!hoverUid || !st || !reg(hoverUid) || arr) { dicaEl.hidden = true; return; }
     const r = reg(hoverUid), o = onde(hoverUid);
     let html = cartao(r.item, { calculo: true });
-    if (shift && (!o || o.tipo === 'bau')) {
+    if (alt && !pobItens && !lendoPob) { lendoPob = true; lerPob().then(() => { lendoPob = false; if (hoverUid) desenharDica(...ultimo); }); }
+    if (alt || (shift && (!o || o.tipo === 'bau'))) {
       const tipo = TIPO(D.bases[r.item.base].cls);
-      const k = Object.keys(SLOTS).find(s => SLOTS[s] === tipo && st.inv.equip[s] && doSwap(s, st.inv.swap));
-      const eq = st.compPob ? (k && pobItens && pobItens[k.replace(/2$/, '1')] ? { item: pobItens[k.replace(/2$/, '1')] } : null) : k && reg(st.inv.equip[k]);
+      const k = alt ? Object.keys(SLOTS).find(s => SLOTS[s] === tipo && /^[a-z]+1?$/.test(s)) : Object.keys(SLOTS).find(s => SLOTS[s] === tipo && st.inv.equip[s] && doSwap(s, st.inv.swap));
+      const eq = alt ? (k && pobItens && pobItens[k] ? { item: pobItens[k] } : null) : k && reg(st.inv.equip[k]);
       const dif = eq ? C.dif(C.item(eq.item), C.item(r.item)) : null;
       const nome = k2 => k2.startsWith('g_') || k2.startsWith('r_') ? tx(k2.slice(2)) + (k2.startsWith('r_') ? ' %' : '') : tx(k2);
-      const lista = dif ? Object.entries(dif).filter(([, v]) => v.d).map(([k2, v]) => `<li class="${v.d > 0 ? 'up' : 'down'}"><span>${esc(nome(k2))}</span><b>${v.d > 0 ? '▲ +' : '▼ '}${Math.round(v.d * 100) / 100}</b></li>`).join('') : '';
-      html = `<div class="cf-comp"><div><div class="rot">${tx('equipado')}</div>${eq ? cartao(eq.item, { calculo: false }) : `<p class="desc">${tx('semEquipado')}</p>`}</div>
+      const outro = alt ? tx('cmpBuild') : tx('cmpEquip');
+      const lista = dif ? Object.entries(dif).filter(([, v]) => v.d).map(([k2, v]) => `<li class="${v.d > 0 ? 'up' : 'down'} pisca"><span>${esc(nome(k2))}</span><em>${esc(v.d > 0 ? tx('cmpEste') : outro)}</em><b>${v.d > 0 ? '▲ +' : '▼ '}${Math.round(v.d * 100) / 100}</b></li>`).join('') : '';
+      html = `<div class="cf-comp"><div><div class="rot">${alt ? tx('naBuild') : tx('equipado')}</div>${eq ? cartao(eq.item, { calculo: false }) : `<p class="desc">${alt ? (lendoPob ? tx('lendoBuild') : tx('semNaBuild')) : tx('semEquipado')}</p>`}</div>
         <div><div class="rot">${tx('esteItem')}</div>${cartao(r.item, { calculo: false })}${lista ? `<ul class="cf-difs">${lista}</ul>` : ''}</div></div>`;
     }
     dicaEl.innerHTML = html; dicaEl.hidden = false;
@@ -651,9 +676,9 @@
         <button class="btn cf-clonar ${st.copiado ? 'piscando' : ''}" id="cf-clonar" title="${esc(tx('bancadaDica'))}">${CLONE}${tx('paraBancada')}</button>
         <button class="btn cf-guia-btn" id="cf-guia" title="${esc(tx('guiaTit'))}">${LIVRO}${tx('guia')}</button></div>
       <p class="sub">${tx('sub')}</p>${htmlEscolha()}
-      <div class="cf-grade cf-uma"><div class="cf-col cf-col-moeda"><div class="rot">${tx('moeda')}</div>${htmlMoedas()}</div>
-        <div class="cf-col cf-col-item">${htmlItem()}</div>
-        <div class="cf-dir"><div class="cf-col cf-col-inv">${htmlInventario()}</div><div class="cf-col cf-col-lado">${htmlLado()}</div></div></div>
+      <div class="cf-grade cf-uma"><div class="cf-esq"><div class="cf-col cf-col-moeda"><div class="rot">${tx('moeda')}</div>${htmlMoedas()}</div><div class="cf-col cf-col-lado cf-afixos"><div class="cf-afixos-cab"><div class="rot">${tx('afixosTit')}</div><small>${tx('afixosSub')}</small></div>${htmlLado()}</div></div>
+        <div class="cf-meio"><div class="cf-col cf-col-item">${htmlItem()}</div><div class="cf-col cf-col-info">${htmlConjunto()}</div></div>
+        <div class="cf-dir"><div class="cf-col cf-col-inv">${htmlInventario()}</div></div></div>
       <p class="cf-fonte">${tx('pesos')} · ${esc(D.versaoJogo)}</p>`;
     // o guia fica direto na página (fora da área com animação), para cobrir a janela toda
     guiaEl.innerHTML = st.guia ? htmlGuia() : '';
@@ -662,17 +687,25 @@
   }
 
   // ---------- arrastar: currency até um item (usa nele) · item até um slot ou casa do inventário ----------
-  let soltouAgora = false, alvoAceso = null, ultimo = [0, 0];
+  let soltouAgora = false, alvoAceso = null, ultimo = [0, 0], fixado = false;
+  // clique fora da janela presa (e fora de um item): ela fecha
+  document.addEventListener('pointerdown', ev => {
+    if (!fixado) return;
+    if (dicaEl.contains(ev.target) || (ev.target.closest && ev.target.closest('.cf-peca[data-uid]'))) return;
+    fixado = false; dicaEl.classList.remove('fixa'); hoverUid = null; dicaEl.hidden = true;
+  }, true);
   const alvoDe = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest('[data-solta],[data-uid]'); };
   // onde a currency/o item cai: currency = um item (no inventário ou o da bancada); item = um slot que aceita ou uma casa
   function destino(a, el) {
     if (!el) return null;
+    if (a.tipo === 'afixo') return el.closest('[data-solta="atual"]');
     if (a.tipo === 'moeda' || a.tipo === 'omen') { const p = el.closest('[data-uid]'); if (p) return p; const c = el.closest('[data-solta]'); return c && (c.dataset.solta === 'atual' || c.querySelector('[data-uid]')) ? c : null; }
     const casa = el.closest('[data-solta]'); if (!casa || casa.dataset.solta === 'atual') return null;
     return casa.dataset.solta === 'bau' || cabe(casa.dataset.k, reg(a.id).item) ? casa : null;
   }
   function acender(el) { if (alvoAceso === el) return; if (alvoAceso) alvoAceso.classList.remove('cf-alvo-on'); alvoAceso = el; if (el) el.classList.add('cf-alvo-on'); }
   function soltar(a, alvo) {
+    if (a.tipo === 'afixo') { const rr = M.porMod(st.item, a.id); if (rr.ok) trocarItem(rr.item, '✎'); else { st.msg = tx('erros')[rr.msg] || tx('afixoCheio'); st.msgErro = true; desenhar(); } return; }
     if (a.tipo === 'item') { mover(a.id, alvo.dataset.solta === 'slot' ? { tipo: 'slot', k: alvo.dataset.k } : { tipo: 'bau', i: +alvo.dataset.i }); return desenhar(); }
     const p = alvo.dataset.uid ? alvo : alvo.querySelector('[data-uid]'), uid = p ? p.dataset.uid : st.inv.atual;
     if (uid && uid !== st.inv.atual) carregar(uid);
@@ -692,16 +725,30 @@
         arr.ativo = true; dicaEl.hidden = true;
         fantasma.innerHTML = arr.img ? `<img src="${arr.img}" alt="">` : '✦'; fantasma.hidden = false; document.body.classList.add('cf-arrastando');
       }
-      if (arr.ativo) { fantasma.style.left = ev.clientX - 22 + 'px'; fantasma.style.top = ev.clientY - 22 + 'px'; acender(destino(arr, alvoDe(ev.clientX, ev.clientY))); }
+      if (arr.ativo) { fantasma.style.left = ev.clientX - 22 + 'px'; fantasma.style.top = ev.clientY - 22 + 'px'; acender(destino(arr, alvoDe(ev.clientX, ev.clientY))); rolarNaBorda(ev.clientY); }
       return;
     }
     if (!raiz || !raiz.isConnected) return;
+    if (fixado) return;   // janela do item presa: fica onde está até clicar fora
     const p = ev.target.closest && ev.target.closest('.cf-peca[data-uid]');
     hoverUid = p ? p.dataset.uid : null;
     const mo = !p && ev.target.closest && ev.target.closest('.cf-moeda[data-id]');
     hoverMoeda = mo ? mo.dataset.id : null;
     desenharDica(ev.clientX, ev.clientY);
   });
+  // arrastando perto da borda de cima/baixo da janela: a tela rola sozinha (para alcançar o item lá em cima)
+  let rolando = null, rolarY = 0;
+  function rolarNaBorda(y) {
+    rolarY = y;
+    if (rolando) return;
+    const passo = () => {
+      const caixa = document.getElementById('conteudo') || document.scrollingElement, borda = 70;
+      const v = !arr || !arr.ativo ? 0 : rolarY < borda ? -Math.ceil((borda - rolarY) / 4) : rolarY > innerHeight - borda ? Math.ceil((rolarY - innerHeight + borda) / 4) : 0;
+      if (!v) { rolando = null; return; }
+      caixa.scrollTop += v; acender(destino(arr, alvoDe(...ultimo))); rolando = requestAnimationFrame(passo);
+    };
+    rolando = requestAnimationFrame(passo);
+  }
   document.addEventListener('pointerup', ev => {
     if (!arr) return;
     const a = arr; arr = null; fantasma.hidden = true; document.body.classList.remove('cf-arrastando'); acender(null);
@@ -712,6 +759,10 @@
   });
   document.addEventListener('keydown', ev => { if (ev.key === 'Shift' && !shift) { shift = true; if (hoverUid) desenharDica(...ultimo); } });
   document.addEventListener('keyup', ev => { if (ev.key === 'Shift') { shift = false; if (hoverUid) desenharDica(...ultimo); } });
+  // Alt segurado: compara com o item da build do Drop Builder (o Alt não abre menu nenhum aqui)
+  document.addEventListener('keydown', ev => { if (ev.key === 'Alt') { ev.preventDefault(); if (!alt) { alt = true; if (hoverUid) desenharDica(...ultimo); } } });
+  document.addEventListener('keyup', ev => { if (ev.key === 'Alt') { ev.preventDefault(); alt = false; if (hoverUid) desenharDica(...ultimo); } });
+  window.addEventListener('blur', () => { if (alt) { alt = false; if (hoverUid) desenharDica(...ultimo); } });
 
   // botão direito: currency = usa no item da bancada (omen liga/desliga) · item = equipa ou guarda
   function direito(ev) {
@@ -756,14 +807,14 @@
     if ((e = q('[data-usar]'))) return aplicar(e.dataset.usar);
     if ((e = q('[data-omen-bt]'))) { alternarOmen(e.dataset.omenBt); return desenhar(); }
     // item do inventário: o clique leva para a bancada (é o item em que a currency vai)
-    if ((e = q('[data-arrasta="item"]'))) { carregar(e.dataset.id); return desenhar(); }
+    if ((e = q('[data-arrasta="item"]'))) { carregar(e.dataset.id); desenhar(); hoverUid = e.dataset.id; fixado = true; dicaEl.classList.add('fixa'); desenharDica(...ultimo); return; }
     if ((e = q('[data-cat]'))) { st.cat = e.dataset.cat; return desenhar(); }
     if ((e = q('[data-aba]'))) { st.aba = e.dataset.aba; return desenhar(); }
     if ((e = q('[data-lado]'))) { st.lado = e.dataset.lado; return desenhar(); }
     if ((e = q('[data-alvo-grupo]'))) { const ids = e.dataset.alvoGrupo.split(','), todos = ids.every(x => st.alvos.includes(x)); st.alvos = todos ? st.alvos.filter(x => !ids.includes(x)) : [...new Set([...st.alvos, ...ids])]; return desenhar(); }
     if ((e = q('[data-abrir]'))) { const k = e.dataset.abrir; st.abertos = st.abertos.includes(k) ? st.abertos.filter(x => x !== k) : [...st.abertos, k]; return desenhar(); }
     if ((e = q('[data-alvo]'))) { const id = e.dataset.alvo; st.alvos = st.alvos.includes(id) ? st.alvos.filter(x => x !== id) : [...st.alvos, id]; ev.stopPropagation(); return desenhar(); }
-    if ((e = q('[data-por]')) && st.montar) { const r = M.porMod(st.item, e.dataset.por); if (r.ok) trocarItem(r.item, '✎'); else { st.msg = tx('erros')[r.msg] || r.msg; st.msgErro = true; desenhar(); } return; }
+    if ((e = q('[data-por]')) && !q('.cf-estrela')) { const r = M.porMod(st.item, e.dataset.por); if (r.ok) trocarItem(r.item, '✎'); else { st.msg = tx('erros')[r.msg] || r.msg; st.msgErro = true; desenhar(); } return; }
     if ((e = q('[data-tirar]'))) return trocarItem(M.tirarMod(st.item, +e.dataset.tirar).item, '✕');
     if ((e = q('[data-fraturar]'))) return trocarItem(M.fraturarMod(st.item, +e.dataset.fraturar).item, '🔒');
     if ((e = q('[data-escolher]'))) { const r = M.escolherReveal(st.item, e.dataset.escolher); if (r.ok) trocarItem(r.item, '◈'); return; }
@@ -873,7 +924,7 @@
     }
     if (!st) estadoInicial(await window.imp.craftInv('ler'));
     try { const l = await window.imp.dropBuilds('listar'); if (Array.isArray(l)) st.dropBuilds = l; } catch {}
-    if (st.compPob) lerPob();   // a build do Drop Builder pode ter mudado
+    lerPob();   // para o Alt (comparar com a build do Drop Builder): a build pode ter mudado
     desenhar();
   };
 })();

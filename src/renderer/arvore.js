@@ -155,7 +155,12 @@
     const nomeRetrato = b.ascendenciaNome || ascPega || String(b.classeNome || b.classe || '').replace(/\d+$/, '');
     if (nomeRetrato && window.imp.retrato) window.imp.retrato(nomeRetrato).then(u => { if (!u) return; const im = new Image(); im.onload = () => { retrato = im; redesenhar(); }; im.src = u; });
     // raio do círculo do centro: a passiva normal mais perto do meio da árvore
-    const raioCentro = Math.min(...normais.map(h => Math.hypot(nos[h][0], nos[h][1]))) * 0.92;
+    // um pouco menor, para não cobrir as passivas de início que ficam em volta do círculo
+    const raioCentro = Math.min(...normais.map(h => Math.hypot(nos[h][0], nos[h][1]))) * 0.8;
+    // joias encaixadas (b.joias = { nó: { ic, rar } }): a imagem de cada uma desenhada dentro do encaixe
+    const joias = b.joias || {}, imgJoia = {};
+    for (const [h, j] of Object.entries(joias)) if (j.ic) { const im = new Image(); im.onload = () => { imgJoia[h] = im; redesenhar(); }; im.src = j.ic; }
+    let foco = null;   // nó em destaque (clicou na joia da lista): pulsa por alguns segundos
     function desenhar() {
       const dpr = window.devicePixelRatio || 1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -172,7 +177,8 @@
       if (retrato) {
         const [cx, cy] = tela(0, 0), r = raioCentro * cam.s;
         if (r > 6) { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.clip(); ctx.globalAlpha = 0.92;
-          const k = Math.max(2 * r / retrato.width, 2 * r / retrato.height); ctx.drawImage(retrato, cx - retrato.width * k / 2, cy - retrato.height * k / 2, retrato.width * k, retrato.height * k);
+          const k = Math.max(2 * r / retrato.width, 2 * r / retrato.height), w2 = retrato.width * k, h2 = retrato.height * k;
+          ctx.drawImage(retrato, cx - w2 / 2, cy - h2 / 2 + Math.max(0, (h2 - 2 * r) * 0.35), w2, h2);
           ctx.restore(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.lineWidth = Math.max(1, r * 0.03); ctx.strokeStyle = 'rgba(255,0,55,.55)'; ctx.stroke(); }
       }
       for (const l of A.lig) if (!(pegos.has(l[0]) && pegos.has(l[1]))) traco(l, 'rgba(120,104,98,.28)', 1);
@@ -199,7 +205,26 @@
         window.desenharNo(ctx, x, y, r, n[5], pego ? COR[ws] : 'rgba(120,104,98,.55)', pego ? (grande ? 3 : 2) : 1, pego, redesenhar);
         ctx.shadowBlur = 0; ctx.globalAlpha = 1;
       }
+      const CORJ = { unique: '#e6823c', relic: '#e6823c', rare: '#ffd45a', magic: '#8db4ff', normal: '#F2F2F2' };
+      for (const [h, j] of Object.entries(joias)) {
+        const n = nos[h]; if (!n) continue; const [x, y] = tela(n[0], n[1]); if (x < -60 || y < -60 || x > W + 60 || y > H + 60) continue;
+        const r = Math.max(7, RAIO[3] * cam.s * 1.05), cor = CORJ[j.rar] || '#F2F2F2';
+        ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fillStyle = '#0b0807'; ctx.fill(); ctx.clip();
+        if (imgJoia[h]) ctx.drawImage(imgJoia[h], x - r * 0.95, y - r * 0.95, r * 1.9, r * 1.9);
+        ctx.restore(); ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.lineWidth = Math.max(1.5, r * 0.12); ctx.strokeStyle = cor; ctx.shadowColor = cor; ctx.shadowBlur = 8; ctx.stroke(); ctx.shadowBlur = 0;
+      }
+      if (foco && nos[foco.h] && performance.now() < foco.ate) {
+        const n = nos[foco.h], [x, y] = tela(n[0], n[1]), t = (performance.now() % 900) / 900, r = Math.max(10, RAIO[3] * cam.s * 1.05) * (1.4 + t);
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,0,55,${1 - t})`; ctx.stroke();
+        redesenhar();
+      }
     }
+    // clicar numa joia da lista: a árvore vai até o encaixe dela e ele pulsa
+    palco.focarNo = h => {
+      const n = nos[h]; if (!n || !cam) return;
+      cam.x = n[0]; cam.y = n[1]; cam.s = Math.max(cam.s, esc0 * 4.5);
+      foco = { h: String(h), ate: performance.now() + 3200 }; desenhar();
+    };
     palco.querySelectorAll('[data-ws]').forEach(bt => bt.addEventListener('click', () => {
       verWs = +bt.dataset.ws; palco.querySelectorAll('[data-ws]').forEach(x => x.classList.toggle('on', x === bt)); desenhar();
     }));

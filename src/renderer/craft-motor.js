@@ -99,7 +99,7 @@
       if (it.naoId && !['identify', 'vaal'].includes(a.op)) return ERR('nao-identificado');
       const os = omensDaAcao(a, o.omens), usados = os.map(x => x.id);
       const min = a.min || 0;
-      const fim = (extra) => { it.gastos[acaoId] = (it.gastos[acaoId] || 0) + 1; return { ok: true, item: it, usados, ...(extra || {}) }; };
+      const fim = (extra) => { it.gastos[acaoId] = (it.gastos[acaoId] || 0) + 1; delete it.propsTexto; return { ok: true, item: it, usados, ...(extra || {}) }; };
       switch (a.op) {
         case 'identify':
           if (!it.naoId) return ERR('ja-identificado');

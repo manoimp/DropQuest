@@ -9,8 +9,9 @@
       motor: 'Motor', instalar: 'Instalar o motor', instalarDica: 'Baixa o Path of Building PoE2 (código aberto, licença MIT) direto do GitHub oficial: cerca de 36 MB, uma vez só. Depois funciona sem internet.',
       baixando: p => `Baixando o motor… ${Math.round(p * 100)}%`, testando: 'Conferindo o motor com os testes do próprio Path of Building…', abrindo: 'Abrindo o motor…',
       validado: (v, n) => `Path of Building PoE2 ${v} · validado com ${n} testes do próprio PoB`, nova: v => `Nova versão do Path of Building: ${v}`, atualizar: 'Atualizar o Drop Builder', procurar: 'Procurar atualização',
-      mbTit: 'Minhas builds', mbNova: 'Criar nova build', mbNome: 'Nome da build', mbSalvar: 'Salvar build', mbAtualizar: 'Salvar alterações', mbVazio: 'Nenhuma build salva ainda. Crie do zero ou importe um código do PoB e clique em Salvar build.', mbApagar: 'Apagar esta build', mbConfirma: n => `Apagar a build "${n}"? Não dá para desfazer.`, mbSalva: n => `Build "${n}" salva.`, mbPadrao: c => `Minha build de ${c}`, mbCraft: 'ligada ao Crafting', mbNovaDica: 'Build nova: escolha a classe, o nível, equipe itens (do Crafting ou Ctrl+V) e clique em Salvar build.',
+      mbImportada: n => `Build importada e guardada em Minhas builds: ${n}. Troque o nome e clique em Salvar alterações se quiser.`, mbTit: 'Minhas builds', mbNova: 'Criar nova build', mbNome: 'Nome da build', mbSalvar: 'Salvar build', mbAtualizar: 'Salvar alterações', mbVazio: 'Nenhuma build salva ainda. Crie do zero ou importe um código do PoB e clique em Salvar build.', mbApagar: 'Apagar esta build', mbConfirma: n => `Apagar a build "${n}"? Não dá para desfazer.`, mbSalva: n => `Build "${n}" salva.`, mbPadrao: c => `Minha build de ${c}`, mbCraft: 'ligada ao Crafting', mbNovaDica: 'Build nova: escolha a classe, o nível, equipe itens (do Crafting ou Ctrl+V) e clique em Salvar build.',
       joiasTit: n => `Joias na árvore (${n})`, raioJ: 'Raio', limitado: n => `Limitado a: ${n}`, joiaSemNo: 'encaixe não alocado',
+      suportes: 'Suportes',
       importadaDe: c => `Build importada · ${c}`, personagem: 'Personagem', classe: 'Classe', ascendencia: 'Ascendência', semAsc: 'Sem ascendência', semBuild: '— Nenhuma build aberta —', nivel: 'Nível',
       importar: 'Importar build', importarDica: 'Cole o código do Path of Building ou o link do pobb.in, poe.ninja, Maxroll ou Pastebin.',
       abaBuild: 'Build', abaPassivas: 'Árvore de passivas', abaAtlas: 'Árvore do Atlas', conjunto: 'Conjunto da árvore', semPassivas: 'A build ainda não tem passivas: importe um código do Path of Building.',
@@ -37,8 +38,9 @@
       motor: 'Engine', instalar: 'Install the engine', instalarDica: 'Downloads Path of Building PoE2 (open source, MIT licence) straight from the official GitHub: about 36 MB, once. It works offline afterwards.',
       baixando: p => `Downloading the engine… ${Math.round(p * 100)}%`, testando: 'Checking the engine against Path of Building’s own tests…', abrindo: 'Opening the engine…',
       validado: (v, n) => `Path of Building PoE2 ${v} · validated with ${n} of PoB’s own tests`, nova: v => `New Path of Building version: ${v}`, atualizar: 'Update Drop Builder', procurar: 'Check for updates',
-      mbTit: 'My builds', mbNova: 'Create new build', mbNome: 'Build name', mbSalvar: 'Save build', mbAtualizar: 'Save changes', mbVazio: 'No saved builds yet. Start from scratch or import a PoB code and click Save build.', mbApagar: 'Delete this build', mbConfirma: n => `Delete the build "${n}"? This cannot be undone.`, mbSalva: n => `Build "${n}" saved.`, mbPadrao: c => `My ${c} build`, mbCraft: 'linked to Crafting', mbNovaDica: 'New build: pick the class and level, equip items (from Crafting or Ctrl+V) and click Save build.',
+      mbImportada: n => `Build imported and saved to My builds: ${n}. Rename it and click Save changes if you want.`, mbTit: 'My builds', mbNova: 'Create new build', mbNome: 'Build name', mbSalvar: 'Save build', mbAtualizar: 'Save changes', mbVazio: 'No saved builds yet. Start from scratch or import a PoB code and click Save build.', mbApagar: 'Delete this build', mbConfirma: n => `Delete the build "${n}"? This cannot be undone.`, mbSalva: n => `Build "${n}" saved.`, mbPadrao: c => `My ${c} build`, mbCraft: 'linked to Crafting', mbNovaDica: 'New build: pick the class and level, equip items (from Crafting or Ctrl+V) and click Save build.',
       joiasTit: n => `Jewels in the tree (${n})`, raioJ: 'Radius', limitado: n => `Limited to: ${n}`, joiaSemNo: 'socket not allocated',
+      suportes: 'Supports',
       importadaDe: c => `Imported build · ${c}`, personagem: 'Character', classe: 'Class', ascendencia: 'Ascendancy', semAsc: 'No ascendancy', semBuild: '— No build open —', nivel: 'Level',
       importar: 'Import build', importarDica: 'Paste a Path of Building code or a pobb.in, poe.ninja, Maxroll or Pastebin link.',
       abaBuild: 'Build', abaPassivas: 'Passive tree', abaAtlas: 'Atlas tree', conjunto: 'Tree set', semPassivas: 'The build has no passives yet: import a Path of Building code.',
@@ -160,9 +162,6 @@
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && dlg) { dlg = null; desenharDialogo(); } });
   window.fecharDialogoBuilder = () => { dlg = null; desenharDialogo(); };
   let raiz = null, est = null, res = null, classes = null, ocupado = '', msg = '', msgErro = false, codigo = '';
-  let importada = false, escolhida = false;   // escolhida: a pessoa trocou a classe agora (build nova e limpa)
-  const temBuild = r => !!(r && ((r.itens && Object.keys(r.itens).length) || (r.grupos && r.grupos.length) || (r.passivas && r.passivas > 0)));
-  const modoDoSel = r => escolhida ? 'classe' : (importada || temBuild(r)) ? 'importada' : 'nada';   // a build aberta veio de um código/link do PoB (o seletor de classe mostra "Build importada · Classe")
   const n = (v, c = 0) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString(window.L === 'en' ? 'en-US' : 'pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
 
   function htmlMotor() {
@@ -176,23 +175,16 @@
       ${e.abrindo ? `<em>${tx('abrindo')}</em>` : ''}${e.erro ? `<p class="db-erro">${esc(e.erro)}</p>` : ''}</div>`;
   }
   function htmlLado() {
-    const r = res || {}, cl = classes || [], atual = cl.find(c => c.nome === r.classe);
-    const modoSel = modoDoSel(res);
-    const ativaMb = (minhas || []).find(b => b.ativa);
+    const r = res || {};
     const classeTxt = c => window.duploTxt ? window.duploTxt(c, CLASSES_PT[c]) : c;
     const itens = ORDEM_SLOTS.filter(s => (r.itens || {})[s]).map(s => { const it = r.itens[s]; return `<li class="r-${esc(String(it.raridade || '').toLowerCase())}" data-item="${esc(s)}"><span>${icoSlot(s)}${esc(SLOT_NOME[s] ? SLOT_NOME[s][window.L === 'en' ? 1 : 0] : s)}</span><b>${esc(it.nome || it.base)}</b><button class="cf-mini" data-tirar="${esc(s)}" title="${tx('tirar')}">✕</button></li>`; }).join('');
     const ativa = minhas.find(b => b.ativa);
     const lista = minhas.map(b => `<li class="${b.ativa ? 'on' : ''}" data-mb="${esc(b.id)}"><div><b>${esc(b.nome)}</b><small>${esc([b.classe ? classeTxt(b.classe) : '', b.ascendencia && b.ascendencia !== 'None' ? b.ascendencia : '', tx('nivel') + ' ' + (b.nivel || 1)].filter(Boolean).join(' · '))}${b.craft ? ` · <i>${esc(tx('mbCraft'))}</i>` : ''}</small></div>
-      <button class="cf-x" data-mb-apagar="${esc(b.id)}" title="${esc(tx('mbApagar'))}">✕</button></li>`).join('');
+      <button class="db-lixo" data-mb-apagar="${esc(b.id)}" title="${esc(tx('mbApagar'))}" aria-label="${esc(tx('mbApagar'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button></li>`).join('');
     const minhasHtml = `<div class="db-bloco db-minhas"><div class="rot">${tx('mbTit')}</div>
-        <button class="btn prim db-nova-build" data-mb-nova="1">＋ ${tx('mbNova')}</button>
         <div class="linha-btn db-mb-salvar"><input id="db-mb-nome" type="text" spellcheck="false" maxlength="60" placeholder="${esc(tx('mbNome'))}" value="${esc(nomeBuild || (ativa ? ativa.nome : ''))}"><button class="btn" data-mb-salvar="1">${ativa ? tx('mbAtualizar') : tx('mbSalvar')}</button></div>
         ${minhas.length ? `<ul class="db-mb-lista">${lista}</ul>` : `<p class="desc">${tx('mbVazio')}</p>`}</div>`;
-    return `${minhasHtml}<div class="db-bloco"><div class="rot">${tx('personagem')}</div>
-        <div class="db-linha"><label>${tx('classe')}<select id="db-classe">${modoSel === 'importada' ? `<option value="" selected>${esc(ativaMb ? ativaMb.nome + ' · ' + classeTxt(r.classe || '') : tx('importadaDe')(classeTxt(r.classe || '')))}</option>` : modoSel === 'nada' ? `<option value="" selected>${esc(tx('semBuild'))}</option>` : ''}${cl.map(c => `<option value="${esc(c.nome)}" ${modoSel === 'classe' && c.nome === r.classe ? 'selected' : ''}>${esc(classeTxt(c.nome))}</option>`).join('')}</select></label>
-        <label>${tx('ascendencia')}<select id="db-asc"><option value="">${tx('semAsc')}</option>${(atual ? atual.ascendencias : []).map(a => `<option ${a === r.ascendencia ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></label>
-        <label class="db-nv">${tx('nivel')}<input id="db-nivel" type="number" min="1" max="100" value="${r.nivel || 1}"></label></div></div>
-      <div class="db-bloco"><div class="rot">${tx('importar')}</div><p class="desc">${tx('importarDica')}</p>
+    return `${minhasHtml}<div class="db-bloco"><div class="rot">${tx('importar')}</div><p class="desc">${tx('importarDica')}</p>
         <textarea id="db-codigo" spellcheck="false" rows="3">${esc(codigo)}</textarea>
         <div class="linha-btn"><button class="btn prim" data-db="calcular">${tx('calcular')}</button><button class="btn" data-db="exportar">⧉ ${tx('exportar')}</button><button class="btn prim" data-db="hud">➜ ${tx('hud')}</button></div></div>
       <div class="db-bloco"><div class="rot">${tx('itens')}</div><button class="btn" data-db="crafting" title="${esc(tx('doCraftingDica'))}">${tx('doCrafting')}</button>
@@ -210,7 +202,8 @@
       return `<li class="${g.principal ? 'on' : ''}" data-grupo="${i + 1}" title="${esc(g.principal ? tx('gPrincipal') : tx('gClique'))}"><button data-principal="${i + 1}" title="${esc(g.principal ? tx('gPrincipal') : tx('gTornar'))}">${g.principal ? '◆' : '◇'}</button>
         ${chip(ativa, ativaI, true)}<div class="db-sups2">${g.gemas.map((x, j) => x.suporte ? chip(x, j, false) : '').join('')}</div></li>`;
     }).join('');
-    return `<div class="rot" style="margin-top:16px">${tx('habilidades')}</div><ul class="db-hab">${linhas || `<li class="vazio">${tx('semGemas')}</li>`}</ul>`;
+    // cabeçalho alinhado às colunas: HABILIDADES em cima das habilidades, SUPORTES em cima dos suportes
+    return `<div class="rot db-hab-cab" style="margin-top:16px"><span>${tx('habilidades')}</span><span>${tx('suportes')}</span></div><ul class="db-hab">${linhas || `<li class="vazio">${tx('semGemas')}</li>`}</ul>`;
   }
   // descrição da gema no idioma do app: PT-BR oficial (poe2db) ou a do Path of Building em inglês
   let descricoes = { pt: {}, en: {} };
@@ -226,25 +219,26 @@
   function htmlCalculos() {
     if (!res) return `<p class="desc">${ocupado === 'abrindo' ? '◆ ' + tx('abrindo') : tx('vazio')}</p>`;
     const s = res.saida || {};
-    const card = (rot, v, extra = '') => `<div class="db-num"><span>${rot}</span><b>${v}</b>${extra}</div>`;
+    const IC = window.ICONES_CALC || {};
+    const card = (k, v, extra = '') => `<div class="db-num">${IC[k] ? `<i class="db-ic">${IC[k]}</i>` : ''}<span>${tx(k)}</span><b>${v}</b>${extra}</div>`;
     const res4 = [['fogo', 'Fire'], ['frio', 'Cold'], ['raio', 'Lightning'], ['caos', 'Chaos']].map(([k, P]) => {
       const v = s[P + 'Resist'], tot = s[P + 'ResistTotal'], w = Math.max(0, Math.min(100, ((v || 0) / 75) * 100));
-      return `<div class="cf-res res-${k === 'fogo' ? 'fire' : k === 'frio' ? 'cold' : k === 'raio' ? 'light' : 'chaos'}"><span>${tx(k)}</span><div class="cf-res-b"><i style="width:${w}%"></i></div><b class="${(v || 0) >= 75 ? 'max' : ''}">${n(v)}%${s[P + 'ResistOverCap'] ? `<small>+${n(s[P + 'ResistOverCap'])}</small>` : ''}</b><em>${tot != null && tot !== v ? `(${n(tot)}%)` : ''}</em></div>`;
+      return `<div class="cf-res db-res res-${k === 'fogo' ? 'fire' : k === 'frio' ? 'cold' : k === 'raio' ? 'light' : 'chaos'}"><i class="db-ic-res">${IC[k] || ''}</i><span>${tx(k)}</span><div class="cf-res-b"><i style="width:${w}%"></i></div><b class="${(v || 0) >= 75 ? 'max' : ''}">${n(v)}%${s[P + 'ResistOverCap'] ? `<small>+${n(s[P + 'ResistOverCap'])}</small>` : ''}</b><em>${tot != null && tot !== v ? `(${n(tot)}%)` : ''}</em></div>`;
     }).join('');
     const dps = s.CombinedDPS || s.TotalDPS || 0;
     const cf = res.confere, NOME_CF = { CombinedDPS: 'DPS', TotalDPS: 'DPS', Life: tx('vida'), EnergyShield: tx('es'), Mana: tx('mana'), Spirit: tx('espirito'), Armour: tx('armadura'), Evasion: tx('evasao'), TotalEHP: tx('ehp'), FireResist: tx('fogo'), ColdResist: tx('frio'), LightningResist: tx('raio'), ChaosResist: tx('caos'), Str: tx('forca'), Dex: tx('destreza'), Int: tx('inteligencia') };
     const htmlCf = !cf ? '' : !cf.dif.length ? `<div class="db-confere ok">✓ ${tx('confere')(cf.iguais, cf.total)}</div>`
       : `<div class="db-confere">◆ ${tx('confereDif')(cf.iguais, cf.total)} ${cf.dif.map(d => `<span>${esc(NOME_CF[d.k] || d.k)}: PoB ${n(d.pob, d.pob % 1 ? 1 : 0)} · ${n(d.nosso, d.nosso % 1 ? 1 : 0)}</span>`).join('')}<small>${tx('confereDica')}</small></div>`;
     return `<div class="db-dps"><div class="db-dps-h">${icoHtml(res.habilidade, 'db-ico-g')}<div><span>${tx('habilidade')}</span><b>${esc(res.habilidade ? nomeG(res.habilidade) : '—')}</b></div></div><div class="db-dps-v"><span>${tx('dps')}</span><b>${n(dps, 1)}</b></div></div>${htmlCf}
-      <div class="db-grade">${card(tx('media'), n(s.AverageDamage || s.AverageHit, 1))}${card(tx('vel'), n(s.Speed, 2))}${card(tx('crit'), n(s.CritChance, 2) + '%')}${card(tx('mult'), n((s.CritMultiplier || 0) * 100) + '%')}${card(tx('acerto'), n(s.HitChance) + '%')}</div>
+      <div class="db-grade">${card('media', n(s.AverageDamage || s.AverageHit, 1))}${card('vel', n(s.Speed, 2))}${card('crit', n(s.CritChance, 2) + '%')}${card('mult', n((s.CritMultiplier || 0) * 100) + '%')}${card('acerto', n(s.HitChance) + '%')}</div>
       <div class="rot" style="margin-top:14px">${tx('defesas')}</div>
-      <div class="db-grade">${card(tx('vida'), n(s.Life))}${card(tx('es'), n(s.EnergyShield))}${card(tx('mana'), n(s.Mana))}${card(tx('espirito'), n(s.Spirit))}${card(tx('ehp'), n(s.TotalEHP))}
-        ${card(tx('armadura'), n(s.Armour))}${card(tx('evasao'), n(s.Evasion))}${card(tx('bloqueio'), n(s.EffectiveBlockChance ?? s.BlockChance) + '%')}${s.Ward ? card(tx('ward'), n(s.Ward)) : ''}${card(tx('movimento'), n(((s.EffectiveMovementSpeedMod || 1) - 1) * 100) + '%')}</div>
+      <div class="db-grade">${card('vida', n(s.Life))}${card('es', n(s.EnergyShield))}${card('mana', n(s.Mana))}${card('espirito', n(s.Spirit))}${card('ehp', n(s.TotalEHP))}
+        ${card('armadura', n(s.Armour))}${card('evasao', n(s.Evasion))}${card('bloqueio', n(s.EffectiveBlockChance ?? s.BlockChance) + '%')}${s.Ward ? card('ward', n(s.Ward)) : ''}${card('movimento', n(((s.EffectiveMovementSpeedMod || 1) - 1) * 100) + '%')}</div>
       <div class="rot" style="margin-top:14px">${tx('maxHit')}</div>
-      <div class="db-grade">${card(tx('fisico'), n(s.PhysicalMaximumHitTaken))}${card(tx('fogo'), n(s.FireMaximumHitTaken))}${card(tx('frio'), n(s.ColdMaximumHitTaken))}${card(tx('raio'), n(s.LightningMaximumHitTaken))}${card(tx('caos'), n(s.ChaosMaximumHitTaken))}</div>
+      <div class="db-grade">${card('fisico', n(s.PhysicalMaximumHitTaken))}${card('fogo', n(s.FireMaximumHitTaken))}${card('frio', n(s.ColdMaximumHitTaken))}${card('raio', n(s.LightningMaximumHitTaken))}${card('caos', n(s.ChaosMaximumHitTaken))}</div>
       <div class="rot" style="margin-top:14px">${tx('resist')}</div>${res4}
       <div class="rot" style="margin-top:14px">${tx('atributos')}</div>
-      <div class="db-grade">${card(tx('forca'), n(s.Str), s.ReqStrString ? `<small>/ ${esc(String(s.ReqStrString))}</small>` : '')}${card(tx('destreza'), n(s.Dex), s.ReqDexString ? `<small>/ ${esc(String(s.ReqDexString))}</small>` : '')}${card(tx('inteligencia'), n(s.Int), s.ReqIntString ? `<small>/ ${esc(String(s.ReqIntString))}</small>` : '')}</div>
+      <div class="db-grade">${card('forca', n(s.Str), s.ReqStrString ? `<small>/ ${esc(String(s.ReqStrString))}</small>` : '')}${card('destreza', n(s.Dex), s.ReqDexString ? `<small>/ ${esc(String(s.ReqDexString))}</small>` : '')}${card('inteligencia', n(s.Int), s.ReqIntString ? `<small>/ ${esc(String(s.ReqIntString))}</small>` : '')}</div>
       ${htmlHabilidades()}`;
   }
   function desenhar() {
@@ -274,7 +268,13 @@
   }
   function ligarPassivas() {
     const av = raiz.querySelector('.db-arv .av'); if (!av || !arvB) return;
-    window.ligarArvore(av, { semNovos: true, atos: { [arvSel]: [] }, arvore: { [arvSel]: arvB.arvore[arvSel] } }, arvSel);
+    // as joias encaixadas aparecem dentro do encaixe certo (ícone do item, anel na cor da raridade)
+    const joias = {};
+    for (const j of (res && res.joias) || []) {
+      const rar = String(j.raridade || '').toLowerCase(), ic = (/unique|relic/.test(rar) && unicos[j.nome]) || ((basesIco || {})[j.base] || {}).ic;
+      if (j.no) joias[j.no] = { rar, ic: srcIco(ic) };
+    }
+    window.ligarArvore(av, { semNovos: true, atos: { [arvSel]: [] }, arvore: { [arvSel]: arvB.arvore[arvSel] }, joias }, arvSel);
   }
   // ---------- aba Árvore do Atlas: do planner do Maxroll ou do arquivo do Mobalytics ----------
   let atlasB = undefined, atlasSel = 0, atlasLink = '', atlasPedido = false;
@@ -337,7 +337,7 @@
     ocupado = 'calcular'; msg = ''; desenhar();
     const r = await window.imp.dropBuilds('abrir', { id }); ocupado = '';
     if (r && r.erro) { msg = tx('erro') + ': ' + r.erro; msgErro = true; }
-    else if (r && r.saida) { res = r; arvB = null; arvPedida = false; importada = true; escolhida = false; codigo = ''; nomeBuild = ''; }
+    else if (r && r.saida) { res = r; arvB = null; arvPedida = false; codigo = ''; nomeBuild = ''; }
     await carregarMinhas(); desenhar();
     if (r && r.craft) await usarCrafting();   // build ligada ao Crafting: o equipamento de lá entra nela
   }
@@ -363,11 +363,12 @@
   const CLS_LINHA = { fraturado: 'frat', profanado: 'prof', criado: 'criado', mutado: 'prof', explicito: '' };
   // joias encaixadas na árvore de passivas (qualquer raridade): ícone, nome na cor da raridade; o cartão no mouse
   const itemDe = slot => !res ? null : String(slot).startsWith('j:') ? (res.joias || [])[+String(slot).slice(2)] : (res.itens || {})[slot];
+  const srcIco = ic => !ic ? '' : /^(https?:|file:)/.test(ic) ? ic : 'https://cdn.poe2db.tw/image/' + ic + '.webp';
   function icoJoia(j) {
     const rar = String(j.raridade || '').toUpperCase();
-    if ((rar === 'UNIQUE' || rar === 'RELIC') && !(j.nome in unicos)) { unicos[j.nome] = null; window.imp.iconeUnico(j.nome).then(ic => { unicos[j.nome] = ic; if (ic) desenhar(); }); }
+    if ((rar === 'UNIQUE' || rar === 'RELIC') && !(j.nome in unicos)) { unicos[j.nome] = null; window.imp.iconeUnico(j.nome, j.base).then(ic => { unicos[j.nome] = ic; if (ic) desenhar(); }); }
     const ic = (rar === 'UNIQUE' || rar === 'RELIC') && unicos[j.nome] || ((basesIco || {})[j.base] || {}).ic;
-    return ic ? `<img src="https://cdn.poe2db.tw/image/${esc(ic)}.webp" alt="">` : '<i class="db-joia-sem">◇</i>';
+    return ic ? `<img src="${esc(srcIco(ic))}" alt="">` : '<i class="db-joia-sem">◇</i>';
   }
   function htmlJoias(faixa) {
     const js = (res && res.joias) || []; if (!js.length) return '';
@@ -391,7 +392,7 @@
     const enc = grupo(['encant', 'runa']), imp = grupo(['implicito']), exp = L.filter(l => !['encant', 'runa', 'implicito'].includes(l.k));
     const lin = l => `${esc(window.trLinha ? window.trLinha(l.t) : l.t)}${l.sem ? ` <i>· ${tx('semSuporte')}</i>` : ''}`;
     return `<div class="cf-item r-${cls} ${it.corrompido ? 'corr' : ''}">
-      <div class="cf-cab">${ic ? `<img src="https://cdn.poe2db.tw/image/${esc(ic)}.webp" alt="">` : ''}<div>${it.nome && it.nome !== it.base ? `<b>${esc(it.nome)}</b>` : ''}<b>${esc(baseTxt || '')}</b><small>${esc((tx('raridades') || {})[rar] || rar)}${it.ilvl ? ` · ${tx('ilvl')} ${it.ilvl}` : ''}</small></div></div>
+      <div class="cf-cab">${ic ? `<img src="${esc(srcIco(ic))}" alt="">` : ''}<div>${it.nome && it.nome !== it.base ? `<b>${esc(it.nome)}</b>` : ''}<b>${esc(baseTxt || '')}</b><small>${esc((tx('raridades') || {})[rar] || rar)}${it.ilvl ? ` · ${tx('ilvl')} ${it.ilvl}` : ''}</small></div></div>
       ${props.length || it.qualidade ? `<div class="cf-props">${it.qualidade ? `<div>${tx('qualidade')}: <b class="aum">+${it.qualidade}%</b></div>` : ''}${props.join('')}</div>` : ''}
       ${it.req ? `<div class="cf-req">${tx('req')} ${it.req}</div>` : ''}${it.limite || it.raio ? `<div class="cf-req">${[it.limite ? tx('limitado')(it.limite) : '', it.raio ? tx('raioJ') + ': ' + esc(it.raio) : ''].filter(Boolean).join(' · ')}</div>` : ''}
       ${enc.length ? `<div class="cf-ench">${enc.map(lin).join('<br>')}</div>` : ''}
@@ -409,7 +410,7 @@
     const cab = [`Item Class: ${it.tipo || ''}`, `Rarity: ${R2}`]; if ((rar === 'RARE' || rar === 'UNIQUE' || rar === 'RELIC') && it.nome && it.nome !== it.base) cab.push(it.nome); cab.push(it.base || ''); bl.push(cab);
     const props = []; if (it.qualidade) props.push(`Quality: +${it.qualidade}%`);
     if (a) { if (a.fisMax) props.push(`Physical Damage: ${a.fisMin}-${a.fisMax}`); if (a.crit) props.push(`Critical Hit Chance: ${Number(a.crit).toFixed(2)}%`); if (a.aps) props.push(`Attacks per Second: ${Number(a.aps).toFixed(2)}`); }
-    for (const [k, n] of [['bloqueio', 'Block chance'], ['armadura', 'Armour'], ['evasao', 'Evasion Rating'], ['es', 'Energy Shield']]) if (d[k]) props.push(`${n}: ${d[k]}${k === 'bloqueio' ? '%' : ''}`);
+    for (const [k, n] of [['bloqueio', 'Block chance'], ['armadura', 'Armour'], ['evasao', 'Evasion Rating'], ['es', 'Energy Shield'], ['ward', 'Runic Ward']]) if (d[k]) props.push(`${n}: ${d[k]}${k === 'bloqueio' ? '%' : ''}`);
     if (props.length) bl.push(props);
     if (it.req) bl.push([`Requires: Level ${it.req}`]);
     if (it.ilvl) bl.push([`Item Level: ${it.ilvl}`]);
@@ -437,7 +438,19 @@
     y = Math.max(8, Math.min(y, innerHeight - h - 8));
     dicaEl.style.left = x + 'px'; dicaEl.style.top = y + 'px';
   }
+  let dicaFixa = false;
+  document.addEventListener('pointerdown', ev => {
+    if (!dicaFixa) return;
+    if (dicaEl.contains(ev.target) || (ev.target.closest && ev.target.closest('.db-itens li[data-item], .db-joias li[data-item]'))) return;
+    dicaFixa = false; dicaEl.classList.remove('fixa'); dicaEl.hidden = true;
+  }, true);
+  function fixarDica(ev) {
+    const li = ev.target.closest && ev.target.closest('.db-itens li[data-item], .db-joias li[data-item]'); if (!li || ev.target.closest('[data-tirar]')) return false;
+    dicaFixa = false; moverDica(ev); if (dicaEl.hidden) return false;
+    dicaFixa = true; dicaEl.classList.add('fixa'); return true;
+  }
   function moverDica(ev) {
+    if (dicaFixa) return;   // janela do item presa: fica até clicar fora
     const gm = ev.target.closest && ev.target.closest('[data-gema]');
     if (gm && res && res.grupos) {
       const [i, j] = gm.dataset.gema.split(':').map(Number), x = ((res.grupos[i] || {}).gemas || [])[j];
@@ -449,7 +462,7 @@
     if (dicaEl.dataset.slot !== li.dataset.item || dicaEl.hidden) { dicaEl.dataset.slot = li.dataset.item; dicaEl.innerHTML = cartaoPob(it); dicaEl.hidden = false; }
     if (/UNIQUE|RELIC/i.test(it.raridade || '') && !(it.nome in unicos)) {
       unicos[it.nome] = null;
-      window.imp.iconeUnico(it.nome).then(ic => { unicos[it.nome] = ic; if (ic && !dicaEl.hidden && dicaEl.dataset.slot === li.dataset.item) { dicaEl.innerHTML = cartaoPob(it); } });
+      window.imp.iconeUnico(it.nome, it.base).then(ic => { unicos[it.nome] = ic; if (ic && !dicaEl.hidden && dicaEl.dataset.slot === li.dataset.item) { dicaEl.innerHTML = cartaoPob(it); } });
     }
     posicionarDica(ev);
   }
@@ -469,15 +482,16 @@
         codigo = (raiz.querySelector('#db-codigo') || {}).value || '';
         // link do planner do Maxroll: não traz o código do PoB, mas traz a árvore do Atlas
         if (/maxroll\.gg\/poe2\/planner\//i.test(codigo)) { const r = await window.imp.builder('atlasLink', { link: codigo.trim() }); if (r && !r.erro) { atlasB = r; atlasSel = 0; msg = tx('atlasDoPlanner'); msgErro = false; return desenhar(); } }
-        if (codigo.trim()) { const r = await pedir('calcular', { codigo }); if (r && !r.erro) { importada = true; escolhida = false; minhas = (await window.imp.dropBuilds('nova')) || minhas; desenhar(); } } return;
+        if (codigo.trim()) { const r = await pedir('calcular', { codigo }); if (r && !r.erro) { await window.imp.dropBuilds('nova'); const nm = [r.ascendencia && r.ascendencia !== 'None' ? r.ascendencia : (CLASSES_PT[r.classe] && window.L !== 'en' ? CLASSES_PT[r.classe] : r.classe), tx('nivel') + ' ' + (r.nivel || 1)].filter(Boolean).join(' · '); const sv = await window.imp.dropBuilds('salvar', { nome: nm, classe: r.classe, ascendencia: r.ascendencia, nivel: r.nivel }); if (sv && sv.lista) minhas = sv.lista; codigo = ''; msg = tx('mbImportada')(nm); msgErro = false; desenhar(); } } return;
       }
       if (a === 'exportar') { const c = await window.imp.builder('exportar'); if (typeof c === 'string') { await navigator.clipboard.writeText(c).catch(() => {}); msg = tx('copiado'); msgErro = false; desenhar(); } return; }
       if (a === 'crafting') return usarCrafting();
       if (a === 'hud') return abrirDialogo();
     }
     if ((e = q('[data-tirar]'))) return pedir('tirar', { slot: e.dataset.tirar });
+    if ((e = q('.db-joias.faixa li[data-item]'))) { const j = itemDe(e.dataset.item), pal = raiz.querySelector('.db-arv .av-palco, .db-arv .av'); const alvo = raiz.querySelector('.db-arv canvas'); const palco = alvo && alvo.parentElement; if (j && palco && palco.focarNo) { palco.focarNo(j.no); palco.scrollIntoView({ block: 'center', behavior: 'smooth' }); } void pal; return; }
     if ((e = q('[data-mb-apagar]'))) { const b = minhas.find(x => x.id === e.dataset.mbApagar); if (b && confirm(tx('mbConfirma')(b.nome))) { minhas = await window.imp.dropBuilds('apagar', { id: b.id }); desenhar(); } return; }
-    if ((e = q('[data-mb-nova]'))) { minhas = await window.imp.dropBuilds('nova'); importada = false; escolhida = false; codigo = ''; nomeBuild = ''; atlasB = null; window.imp.builder('atlasLimpar').catch(() => {}); await pedir('vazia'); msg = tx('mbNovaDica'); msgErro = false; return desenhar(); }
+    if ((e = q('[data-mb-nova]'))) { minhas = await window.imp.dropBuilds('nova'); codigo = ''; nomeBuild = ''; atlasB = null; window.imp.builder('atlasLimpar').catch(() => {}); await pedir('vazia'); msg = tx('mbNovaDica'); msgErro = false; return desenhar(); }
     if ((e = q('[data-mb-salvar]'))) return salvarMinha();
     if ((e = q('[data-mb]'))) { if (!e.classList.contains('on')) return abrirMinha(e.dataset.mb); return; }
     if ((e = q('[data-principal]'))) return pedir('principal', { grupo: +e.dataset.principal });
@@ -487,7 +501,7 @@
   async function mudancas(ev) {
     const t = ev.target;
     // outra classe: começa uma build NOVA e limpa daquela classe (nada da build importada fica: itens, gemas, árvore)
-    if (t.id === 'db-classe') { if (!t.value) return; importada = false; escolhida = true; window.imp.dropBuilds('nova').then(l => { if (Array.isArray(l)) minhas = l; }); codigo = ''; atlasB = null; window.imp.builder('atlasLimpar').catch(() => {}); return pedir('novaClasse', { classe: t.value }); }
+    if (t.id === 'db-classe') { if (!t.value) return; window.imp.dropBuilds('nova').then(l => { if (Array.isArray(l)) minhas = l; }); codigo = ''; atlasB = null; window.imp.builder('atlasLimpar').catch(() => {}); return pedir('novaClasse', { classe: t.value }); }
     if (t.id === 'db-asc') return pedir('classe', { classe: (res || {}).classe, ascendencia: t.value || undefined });
     if (t.id === 'db-nivel') return pedir('nivel', { nivel: Math.max(1, Math.min(100, +t.value || 1)) });
   }
@@ -502,6 +516,7 @@
   window.montarBuilder = async el => {
     raiz = document.createElement('section'); raiz.id = 'builder'; raiz.className = 'builder'; raiz.dataset.l = window.L;
     el.innerHTML = ''; el.appendChild(raiz);
+    raiz.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('.db-itens li[data-item], .db-joias:not(.faixa) li[data-item]') && !ev.target.closest('[data-tirar]')) fixarDica(ev); });
     raiz.addEventListener('click', cliques); raiz.addEventListener('change', mudancas); raiz.addEventListener('input', ev => { if (ev.target.id === 'db-mb-nome') nomeBuild = ev.target.value; });
     raiz.addEventListener('mousemove', moverDica); raiz.addEventListener('mouseleave', () => { dicaEl.hidden = true; });
     if (!dicaEl.isConnected) document.body.appendChild(dicaEl);

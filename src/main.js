@@ -208,16 +208,35 @@ let craftCache = null;
 // guardada em icones-unicos.json; sem internet ou sem achar, a tela usa a imagem da base
 const ARQ_UNICOS = () => path.join(app.getPath('userData'), 'icones-unicos.json');
 let unicosCache = null;
-ipcMain.handle('iconeUnico', async (_, nome) => {
-  nome = String(nome || '').slice(0, 80);
+// desenho do item único: o do POE2WAY (data/unicos-icones.json), baixado uma vez e guardado nos dados do usuário;
+// sem ele no POE2WAY, a arte do poe2db (como antes). Devolve o endereço completo da imagem.
+let icoUniMapa = null;
+const PASTA_ICO_UNI = () => path.join(app.getPath('userData'), 'unicos-ico');
+const baixandoIco = new Map();
+async function icoPoe2way(nome, base) {
+  if (!icoUniMapa) { try { icoUniMapa = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'unicos-icones.json'), 'utf8')); } catch { icoUniMapa = { icones: {} }; } }
+  const rel = icoUniMapa.icones[nome + '|' + base] || icoUniMapa.icones[nome]; if (!rel || !/^\/db\/icons\/[\w/.-]+\.webp$/.test(rel)) return null;
+  const arq = path.join(PASTA_ICO_UNI(), path.basename(rel));
+  if (fs.existsSync(arq)) return pathToFileURL(arq).href;
+  if (!baixandoIco.has(arq)) baixandoIco.set(arq, (async () => {
+    try {
+      const r = await fetch('https://www.poe2way.com' + rel, { headers: { 'User-Agent': 'DropQuest (github.com/manoimp/DropQuest)' } }); if (!r.ok) return null;
+      fs.mkdirSync(PASTA_ICO_UNI(), { recursive: true }); fs.writeFileSync(arq, Buffer.from(await r.arrayBuffer())); return pathToFileURL(arq).href;
+    } catch { return null; } finally { baixandoIco.delete(arq); }
+  })());
+  return baixandoIco.get(arq);
+}
+ipcMain.handle('iconeUnico', async (_, nome, base) => {
+  nome = String(nome || '').slice(0, 80); base = String(base || '').slice(0, 80);
   if (!/^[\w' ,-]+$/.test(nome)) return null;
+  const p2w = await icoPoe2way(nome, base); if (p2w) return p2w;
   if (!unicosCache) { try { unicosCache = JSON.parse(fs.readFileSync(ARQ_UNICOS(), 'utf8')); } catch { unicosCache = {}; } }
-  if (nome in unicosCache) return unicosCache[nome];
+  if (nome in unicosCache) { const v = unicosCache[nome]; return v && !/^(https?:|file:)/.test(v) ? 'https://cdn.poe2db.tw/image/' + v + '.webp' : v; }
   try {
     const r = await fetch('https://poe2db.tw/us/' + encodeURIComponent(nome.replace(/'/g, '').replace(/ /g, '_')), { headers: { 'User-Agent': 'DropQuest (github.com/manoimp/DropQuest)' } });
     if (!r.ok) return null;
     const m = /image\/(Art\/2DItems\/[\w/]*\/Uniques\/[\w]+)\.webp/.exec(await r.text());
-    unicosCache[nome] = m ? m[1] : null;
+    unicosCache[nome] = m ? 'https://cdn.poe2db.tw/image/' + m[1] + '.webp' : null;
     fs.writeFile(ARQ_UNICOS(), JSON.stringify(unicosCache), () => {});
     return unicosCache[nome];
   } catch { return null; }
@@ -341,12 +360,16 @@ const PASTA_RETRATOS = () => path.join(app.getPath('userData'), 'retratos');
 const pedindoRetrato = new Map();
 ipcMain.handle('retrato', async (_, nome) => {
   nome = String(nome || '').trim(); if (!/^[A-Za-z' -]{2,40}$/.test(nome)) return null;
-  const arq = path.join(PASTA_RETRATOS(), nome.replace(/[^A-Za-z]/g, '_') + '.png');
+  const arq = path.join(PASTA_RETRATOS(), nome.replace(/[^A-Za-z]/g, '_') + '-v2.png');   // v2: busca o busto maior
   if (fs.existsSync(arq)) return pathToFileURL(arq).href;
   if (!pedindoRetrato.has(nome)) pedindoRetrato.set(nome, (async () => {
     try {
-      const j = await pegarJson('https://www.poe2wiki.net/api.php?format=json&action=query&prop=imageinfo&iiprop=url&iiurlwidth=420&titles=' + encodeURIComponent('File:' + nome + ' portrait.png'));
-      const ii = (Object.values((j.query || {}).pages || {})[0] || {}).imageinfo; const url = ii && (ii[0].thumburl || ii[0].url);
+      // o busto do diálogo (maior, sem fundo) quando existe; senão o retrato pequeno da ascendência
+      let url = null;
+      for (const arqWiki of [nome + ' dialogue portrait.png', nome + ' portrait.png']) {
+        const j = await pegarJson('https://www.poe2wiki.net/api.php?format=json&action=query&prop=imageinfo&iiprop=url&iiurlwidth=440&titles=' + encodeURIComponent('File:' + arqWiki));
+        const ii = (Object.values((j.query || {}).pages || {})[0] || {}).imageinfo; url = ii && (ii[0].thumburl || ii[0].url); if (url) break;
+      }
       if (!url || !/^https:\/\/(www\.)?poe2wiki\.net\//.test(url)) return null;
       const r = await fetch(url, { headers: UA_GUIA }); if (!r.ok) return null;
       fs.mkdirSync(PASTA_RETRATOS(), { recursive: true }); fs.writeFileSync(arq, Buffer.from(await r.arrayBuffer()));
@@ -857,18 +880,23 @@ function criarHud() {
 // ---------- barra do DropQuest dentro do jogo (ao lado do minimapa) ----------
 // Uma janela transparente no canto de cima, à esquerda do minimapa: o ícone do app e as funções do jogo que está na
 // frente. Só aparece com um jogo do app na frente; o clique só vale em cima da barra (o resto vai para o jogo).
-let barraJan = null;
+let barraJan = null, moverBarra = null;
 const BARRA_W = 380, BARRA_H_JAN = 330;
 function lugarBarra() {
   const a = areaJogo(), b = cfg.barra || {};
-  if (b.manual && b.x != null) return { x: b.x, y: b.y };
+  if (b.manual && b.x != null) {
+    // enquadramento: a barra nunca fica fora da tela (monitor trocado, resolução diferente)
+    const t = screen.getDisplayNearestPoint({ x: b.x + BARRA_W - 60, y: b.y + 10 }).workArea;
+    return { x: Math.max(t.x - BARRA_W + 120, Math.min(b.x, t.x + t.width - BARRA_W + 8)), y: Math.max(t.y, Math.min(b.y, t.y + t.height - 60)) };
+  }
   // a direita da barra fica onde começa o minimapa (cerca de 15% da largura da tela, a partir da direita)
   return { x: a.x + a.width - Math.round(a.width * 0.15) - BARRA_W + 8, y: a.y + 2 };
 }
 function criarBarra() {
   const l = lugarBarra();
   barraJan = new BrowserWindow({
-    width: BARRA_W, height: BARRA_H_JAN, x: l.x, y: l.y, frame: false, transparent: true, resizable: false, skipTaskbar: true, alwaysOnTop: true, focusable: false,
+    // focusable: o Windows só entrega o clique a uma janela que pode receber foco (sem isso o clique sumia)
+    width: BARRA_W, height: BARRA_H_JAN, x: l.x, y: l.y, frame: false, transparent: true, resizable: false, skipTaskbar: true, alwaysOnTop: true, focusable: true,
     hasShadow: false, show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
@@ -899,6 +927,24 @@ ipcMain.handle('barra', (_, acao, valor) => {
   if (acao === 'abrir') return abrirTelaDoApp(TELAS_BARRA.has(valor) ? valor : '');
   if (acao === 'jarvimp') return abrirTelaDoApp('', 'window.abrirGuia && window.abrirGuia();');
   if (acao === 'hud') return alternarHud();
+  // arrastar pelo ícone DQ: segue o mouse até soltar; quase sem mexer = foi um clique (abre o app)
+  if (acao === 'mover-inicio' && barraJan && !barraJan.isDestroyed()) {
+    clearInterval(moverBarra);
+    const c0 = screen.getCursorScreenPoint(), [x0, y0] = barraJan.getPosition(); let mexeu = false;
+    moverBarra = setInterval(() => {
+      let solto = false; try { solto = !teclaApertada(0x01); } catch { solto = true; }
+      const c = screen.getCursorScreenPoint(), dx = c.x - c0.x, dy = c.y - c0.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) mexeu = true;
+      if (mexeu && barraJan && !barraJan.isDestroyed()) barraJan.setPosition(x0 + dx, y0 + dy);
+      if (solto) {
+        clearInterval(moverBarra); moverBarra = null;
+        if (mexeu) { const [x, y] = barraJan.getPosition(); cfg.barra = { ...(cfg.barra || {}), x, y, manual: true }; salvarCfg(); enviar(); }
+        else abrirTelaDoApp('');
+      }
+    }, 16);
+    return;
+  }
+  if (acao === 'lugar-padrao') { cfg.barra = { ...(cfg.barra || {}), manual: false, x: null, y: null }; salvarCfg(); if (barraJan && !barraJan.isDestroyed()) { const l = lugarBarra(); barraJan.setPosition(l.x, l.y); } enviar(); return; }
   if (acao === 'sessao') { if (mapDevice) { mapDevice.novaSessao(); cfg.mapDevice = mapDevice.d; salvarCfg(); enviar(); } return; }
   if (acao === 'cfg' && valor && typeof valor === 'object') {
     if ('ligada' in valor) cfg.barra.ligada = !!valor.ligada;

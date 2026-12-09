@@ -6,12 +6,12 @@
   const T = {
     pt: { campanha: ['Campanha', 'O roteiro do ato em que você está'], builds: ['Builds do canal', 'Gemas e passivas da build por ato'], mapas: ['Drop Atlas', 'Tempo dos mapas do endgame'],
       builder: ['Drop Builder', 'DPS, vida e resistências da build'], craft: ['Crafting', 'Teste currencies num item sem gastar'], jarvimp: ['Jarvimp', 'Pergunte qualquer coisa do app ou do jogo'],
-      hud: ['HUD', 'Mostrar ou esconder o HUD'], ajustes: ['Ajustes', 'Configurações do DropQuest'], app: ['DropQuest', 'Abrir o app'],
+      hud: ['HUD', 'Mostrar ou esconder o HUD'], ajustes: ['Ajustes', 'Configurações do DropQuest'], app: ['DropQuest', 'Clique: abrir o app · segure e arraste: mover a barra'],
       breve: 'Em breve', atlas: 'Drop Atlas', mapa: n => n + 'º mapa', media: v => 'média ' + v, semMapa: 'Nenhum mapa rodando agora. Abra um mapa no Map Device do jogo: o tempo começa sozinho.',
       ultimo: 'Último mapa', melhor: 'Melhor da sessão', naSessao: 'Mapas na sessão', nova: 'Nova sessão', abrir: 'Abrir no app' },
     en: { campanha: ['Campaign', 'The route of the act you are in'], builds: ['Channel builds', 'Build gems and passives per act'], mapas: ['Drop Atlas', 'Endgame map times'],
       builder: ['Drop Builder', 'Build DPS, life and resistances'], craft: ['Crafting', 'Try currencies on an item for free'], jarvimp: ['Jarvimp', 'Ask anything about the app or the game'],
-      hud: ['HUD', 'Show or hide the HUD'], ajustes: ['Settings', 'DropQuest settings'], app: ['DropQuest', 'Open the app'],
+      hud: ['HUD', 'Show or hide the HUD'], ajustes: ['Settings', 'DropQuest settings'], app: ['DropQuest', 'Click: open the app · hold and drag: move the bar'],
       breve: 'Coming soon', atlas: 'Drop Atlas', mapa: n => 'map ' + n, media: v => 'average ' + v, semMapa: 'No map running now. Open a map in the game\u2019s Map Device: the timer starts by itself.',
       ultimo: 'Last map', melhor: 'Best this session', naSessao: 'Maps this session', nova: 'New session', abrir: 'Open in app' } };
   // as funções de cada jogo (as telas do app); Diablo IV ainda não tem
@@ -69,6 +69,8 @@
     const k = JSON.stringify(z); if (k === zonasAnt) return; zonasAnt = k; window.imp.janela('barra', 'zonas', z);
   }
   raiz.addEventListener('mouseover', ev => { const b = ev.target.closest('[data-f]'); const id = b ? b.dataset.f : ''; if (id !== hover) { hover = id; desenhar(); } });
+  // segurar o ícone DQ e arrastar move a barra (um clique simples abre o app)
+  raiz.addEventListener('mousedown', ev => { if (ev.button === 0 && ev.target.closest('.app')) { ev.preventDefault(); window.imp.barra('mover-inicio'); } });
   raiz.addEventListener('mouseleave', () => { if (hover) { hover = ''; desenhar(); } });
   document.addEventListener('mouseleave', () => { if (hover) { hover = ''; desenhar(); } });
   raiz.addEventListener('click', ev => {
@@ -80,7 +82,7 @@
     aberto = ''; hover = '';
     if (id === 'hud') window.imp.barra('hud');
     else if (id === 'jarvimp') window.imp.barra('jarvimp');
-    else if (id === 'app') window.imp.barra('abrir', '');
+    else if (id === 'app') { /* o clique no ícone é tratado ao soltar (arrastar ou abrir o app) */ }
     else window.imp.barra('abrir', id);
     desenhar();
   });

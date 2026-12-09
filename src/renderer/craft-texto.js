@@ -51,7 +51,8 @@
     }
 
     function ler(texto) {
-      const bruto = String(texto || '').replace(/\r/g, '').split('\n').map(l => l.trim());
+      // linha recuada no tooltip do PoB vem com um espaço invisível (U+3164) na frente: some junto com os espaços
+      const bruto = String(texto || '').replace(/\r/g, '').split('\n').map(l => l.replace(/^[\sㅤ⠀ᅟᅠ]+|[\sㅤ⠀]+$/g, ''));
       if (!bruto.some(l => /^Item Class:|^Rarity:/i.test(l))) return { ok: false, msg: 'nao-e-item' };
       const blocos = []; let atual = [];
       for (const l of bruto) { if (/^-{4,}$/.test(l)) { if (atual.length) blocos.push(atual); atual = []; } else if (l) atual.push(l); }
@@ -77,10 +78,13 @@
       for (const bl of blocos.slice(1)) {
         // propriedades e requisitos: só o que o Crafting usa
         if (bl.some(l => /^Item Level:/i.test(l))) { const m = /^Item Level:\s*(\d+)/i.exec(bl.find(l => /^Item Level:/i.test(l))); it.ilvl = +m[1]; continue; }
-        if (/^Requires|^Requirements:/i.test(bl[0])) continue;
+        if (/^Requires|^Requirements:/i.test(bl[0])) { const m = /Level:?\s*(\d+)/i.exec(bl.join(' ')); if (m) it.reqTexto = +m[1]; continue; }
         if (/^Sockets:/i.test(bl[0])) { it.soquetes = (bl[0].match(/\bS\b/g) || []).length; continue; }
         if (bl.some(l => /^Quality:/i.test(l)) || bl.some(l => /^(Armour|Evasion Rating|Energy Shield|Physical Damage|Attacks per Second|Critical Hit Chance|Block chance|Spirit|Elemental Damage|Chaos Damage|Reload Time|Charm Slots|Limited to|Radius):/i.test(l))) {
           const q = bl.find(l => /^Quality:/i.test(l)); if (q) it.qualidade = Math.min(30, parseInt(q.replace(/[^\d]/g, ''), 10) || 0);
+          // os valores do item como vieram (armadura, evasão, escudo...): o cartão mostra igual enquanto o item não for mexido
+          const pt = bl.filter(l => !/^Quality:/i.test(l) && /^[^:]+:\s*\S/.test(l)).map(l => l.replace(/\s*\((augmented|unmet)\)\s*$/i, ''));
+          if (pt.length) it.propsTexto = [...(it.propsTexto || []), ...pt];
           continue;
         }
         if (bl.every(l => /^(Corrupted|Mirrored|Unidentified|Note:|Split)/i.test(l))) { it.corrompido = bl.some(l => /^Corrupted/i.test(l)); it.espelhado = bl.some(l => /^Mirrored/i.test(l)); continue; }
@@ -90,7 +94,8 @@
           let l = linhas[i];
           const av = /^\{\s*(Prefix|Suffix|Implicit|Desecrated|Unique|Corruption)?\s*Modifier/i.exec(l);   // Ctrl+Alt+C
           if (av || /^\{/.test(l)) { ladoAvancado = av && /prefix/i.test(av[1] || '') ? 'prefix' : av && /suffix/i.test(av[1] || '') ? 'suffix' : null; i++; continue; }
-          if (/\(implicit\)$/i.test(l) || /\(enchant\)$/i.test(l) || /\(rune\)$/i.test(l)) { i++; continue; }   // vêm da base e das runas
+          // implícito, encantamento e runa: ficam exatamente como vieram (a cópia sai igual ao item original)
+          if (/\((implicit|enchant|rune)\)$/i.test(l)) { const k = /\(implicit\)$/i.test(l) ? 'implicito' : /\(enchant\)$/i.test(l) ? 'encant' : 'runa'; (it.fixas = it.fixas || []).push({ t: l.replace(/\s*\((implicit|enchant|rune)\)$/i, ''), k }); i++; continue; }
           if (/^(Corrupted|Mirrored|Unidentified)$/i.test(l)) { it.corrompido = it.corrompido || /Corrupted/i.test(l); it.espelhado = it.espelhado || /Mirrored/i.test(l); i++; continue; }
           const frat = /\(fractured\)$/i.test(l), prof = /\(desecrated\)$/i.test(l), crafted = /\(crafted\)$/i.test(l);
           const limpas = linhas.map(x => x.replace(/\s*\((fractured|desecrated|crafted|augmented)\)$/i, '').replace(/^\{.*\}$/, ''));
@@ -118,7 +123,10 @@
       if (it.qualidade) blocos.push(['Quality: +' + it.qualidade + '%']);
       if (it.soquetes) blocos.push(['Sockets: ' + Array(it.soquetes).fill('S').join(' ')]);
       blocos.push(['Item Level: ' + it.ilvl]);
-      const imp = M.implicitosTexto(it, L); if (imp.length) blocos.push(imp.map(l => l + ' (implicit)'));
+      const fx = it.fixas || [], de = k => fx.filter(x => x.k === k).map(x => x.t);
+      const imp = fx.length ? de('implicito') : M.implicitosTexto(it, L); if (imp.length) blocos.push(imp.map(l => l + ' (implicit)'));
+      if (de('runa').length) blocos.push(de('runa').map(l => l + ' (rune)'));
+      if (de('encant').length) blocos.push(de('encant').map(l => l + ' (enchant)'));
       const ench = (it.enchants || []).flatMap(e => M.linhas(D.enchants[e.id], e.v, L)); if (ench.length) blocos.push(ench.map(l => l + ' (enchant)'));
       const runas = (it.runas || []).flatMap(r => M.runaTexto(r, it, L)); if (runas.length) blocos.push(runas.map(l => l + ' (rune)'));
       const lado = m => m.lado || (MODS[m.id] || {}).lado;

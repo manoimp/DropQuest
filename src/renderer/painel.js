@@ -81,7 +81,7 @@ function desenhar(forcar) {
   const c = E.campanha;
   // Sem piscar: a tela inteira só é refeita quando o conteúdo muda, e a animação de entrada só roda ao trocar de aba.
   // Botões do controle (Ajustes) refazem só o cartão do controle. A rolagem fica onde estava.
-  const chave = JSON.stringify([atoBuild, vistaBuild, gemaAberta, window.__importMsg, (E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, E.campanha.parado, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.zerado, E.timerMapa.ref], Object.keys(E.temposMapa || {}).length, E.timerMapa && E.timerMapa.ultimo && E.timerMapa.ultimo.hora, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id), E.mapDevice && [E.mapDevice.total, E.mapDevice.feitos, E.mapDevice.atual && [E.mapDevice.atual.nome, E.mapDevice.atual.rodando]], guia === 'builder' && E.builder]);
+  const chave = JSON.stringify([E.cfg.buildFase, E.campanha.ato, E.cfg.buildAtiva, atoBuild, vistaBuild, gemaAberta, window.__importMsg, (E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, E.campanha.parado, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.zerado, E.timerMapa.ref], Object.keys(E.temposMapa || {}).length, E.timerMapa && E.timerMapa.ultimo && E.timerMapa.ultimo.hora, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id), E.mapDevice && [E.mapDevice.total, E.mapDevice.feitos, E.mapDevice.atual && [E.mapDevice.atual.nome, E.mapDevice.atual.rodando]], guia === 'builder' && E.builder]);
   const chaveCtl = JSON.stringify([window.__ident && window.__ident.passo, window.__autoFim, window.__slotSel, window.__tecla, guia === 'ajustes' ? E.vivo.controle : 0]);
   const m = $('#conteudo');
   if (forcar || chave !== chaveAnt) {
@@ -310,9 +310,12 @@ function fichaArea(p) {
 
 // ---------------- Builds ----------------
 // build importada (por ato): abas Ato 1..4 / Interlúdio; abre no ato em que você está; clicar na gema abre as suportes
-let atoBuild = null, gemaAberta = null, vistaBuild = 'gemas';
+let atoBuild = null, gemaAberta = null, vistaBuild = 'gemas', faseHudAnt = '';
 window.redesenharBuild = () => desenhar(true);
 function telaBuildAtos(b) {
+  // trocou a fase ou o ato no HUD (ou o jogo mudou de ato): a aba aqui volta a seguir o que o HUD mostra
+  const chaveHud = JSON.stringify([b.id, (E.cfg.buildFase || {})[b.id], E.campanha.ato, atoBuildAtual(E, b)]);
+  if (chaveHud !== faseHudAnt) { faseHudAnt = chaveHud; atoBuild = null; }
   const atual = atoBuildAtual(E, b), ver = b.atos[atoBuild] ? atoBuild : atual;
   const abas = variantesDe(b).map(k => `<button class="aba-b ${k === ver ? 'on' : ''} ${/^eg/.test(k) ? 'eg' : ''}" data-ato-build="${k}">${k === atual ? '<i class="aqui"></i>' : ''}${esc(rotAtoBuild(k, b))}</button>`).join('');
   // Configurações da build: o que o HUD e a árvore mostram (automático pelo ato, ou uma fase fixa: Early, Mid, Endgame)
@@ -399,6 +402,7 @@ function telaAjustes() {
       <div class="campo pares-campo"><div>${t('hudPar')}<div class="desc">${t('hudParDica', esc(at.modo || 'Ctrl+F4'))}</div></div>
         <div class="pares-h">${['iniciante', 'correr', 'atlas'].map(p => `<button class="${(h.par || 'iniciante') === p ? 'on' : ''}" data-par-hud="${p}"><b>${t('par_' + p)}</b><small>${t('par_' + p + '_telas')}</small></button>`).join('')}</div></div>
       <div class="campo"><div>${t('barraJogo')}<div class="desc">${t('barraJogoDica')}</div></div>${chave('h-barra', (E.cfg.barra || {}).ligada !== false)}</div>
+      <div class="campo"><div>${t('barraLugar')}<div class="desc">${t('barraLugarDica')}</div></div><button class="btn" id="barra-padrao">${t('barraPadrao')}</button></div>
       <div class="campo"><div>${t('barraOp')}</div><input type="range" id="barra-op" min="0.2" max="1" step="0.05" value="${(E.cfg.barra || {}).opacidade ?? 1}"></div>
       <div class="campo"><div>${t('autoAtlas')}<div class="desc">${t('autoAtlasDica')}</div></div>${chave('h-autoatlas', !!h.autoAtlas)}</div>
       <div class="campo pares-campo"><div>${t('atlasModo')}<div class="desc">${t('atlasModoDica')}</div></div>
@@ -491,6 +495,7 @@ function ligar() {
   on('#escolher', () => window.imp.escolherLog());
   on('#h-vis', () => window.imp.hud({ visivel: !E.cfg.hud.visivel }));
   on('#h-sojogo', () => window.imp.hud({ soJogo: !(E.cfg.hud.soJogo !== false) }));
+  on('#barra-padrao', () => window.imp.barra('lugar-padrao'));
   on('#h-barra', () => window.imp.barra('cfg', { ligada: (E.cfg.barra || {}).ligada === false }));
   { const op = document.querySelector('#barra-op'); if (op && !op.dataset.ok) { op.dataset.ok = '1'; op.addEventListener('input', () => window.imp.barra('cfg', { opacidade: +op.value })); } }
   on('[data-atlas-modo]', el => window.imp.hud({ atlasModo: el.dataset.atlasModo }));
