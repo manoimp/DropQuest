@@ -208,10 +208,13 @@
       const CORJ = { unique: '#e6823c', relic: '#e6823c', rare: '#ffd45a', magic: '#8db4ff', normal: '#F2F2F2' };
       for (const [h, j] of Object.entries(joias)) {
         const n = nos[h]; if (!n) continue; const [x, y] = tela(n[0], n[1]); if (x < -60 || y < -60 || x > W + 60 || y > H + 60) continue;
-        const r = Math.max(7, RAIO[3] * cam.s * 1.05), cor = CORJ[j.rar] || '#F2F2F2';
+        const r = Math.max(11, RAIO[3] * cam.s * 1.15), cor = CORJ[j.rar] || '#F2F2F2';
+        ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 2 * Math.PI); ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fill();
         ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fillStyle = '#0b0807'; ctx.fill(); ctx.clip();
         if (imgJoia[h]) ctx.drawImage(imgJoia[h], x - r * 0.95, y - r * 0.95, r * 1.9, r * 1.9);
-        ctx.restore(); ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.lineWidth = Math.max(1.5, r * 0.12); ctx.strokeStyle = cor; ctx.shadowColor = cor; ctx.shadowBlur = 8; ctx.stroke(); ctx.shadowBlur = 0;
+        ctx.restore(); ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.lineWidth = Math.max(2, r * 0.14); ctx.strokeStyle = cor; ctx.shadowColor = cor; ctx.shadowBlur = 14; ctx.stroke(); ctx.shadowBlur = 0;
+        if (!imgJoia[h]) { ctx.fillStyle = cor; ctx.beginPath(); ctx.moveTo(x, y - r * .5); ctx.lineTo(x + r * .4, y); ctx.lineTo(x, y + r * .5); ctx.lineTo(x - r * .4, y); ctx.closePath(); ctx.fill(); }
+        if (j.nome && r >= 16) { ctx.font = '600 ' + Math.round(Math.min(14, r * .5)) + 'px Poppins, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(j.nome, x, y + r + 14); ctx.fillStyle = cor; ctx.fillText(j.nome, x, y + r + 14); ctx.textAlign = 'start'; }
       }
       if (foco && nos[foco.h] && performance.now() < foco.ate) {
         const n = nos[foco.h], [x, y] = tela(n[0], n[1]), t = (performance.now() % 900) / 900, r = Math.max(10, RAIO[3] * cam.s * 1.05) * (1.4 + t);
@@ -251,9 +254,9 @@
       let melhor = null, dm = 14 * 14;
       for (const h of normais) { const n = nos[h], [x, y] = tela(n[0], n[1]), d = (x - px) ** 2 + (y - py) ** 2; if (d < dm) { dm = d; melhor = h; } }
       if (!melhor) { tip.hidden = true; return; }
-      const n = nos[melhor], pego = pegos.has(+melhor);
+      const n = nos[melhor], pego = pegos.has(+melhor), jo = joias[melhor];
       const icT = window.iconeArvore(n[5]);
-      tip.innerHTML = `${icT ? `<img class="av-tip-ic" src="${esc(icT.src)}" alt="">` : ''}<b>${nomeNo(melhor)}</b>${tipoTxt(n[2]) ? `<em>${tipoTxt(n[2])}</em>` : ''}${n[4].length ? `<small>${bonus(melhor).map(esc).join('<br>')}</small>` : ''}${pego ? `<i>${novos.has(+melhor) ? tx('legNovo') : tx('legPego')}${pegos.get(+melhor) ? ' · ' + tx('legArma')(pegos.get(+melhor)) : ''}</i>` : ''}`;
+      tip.innerHTML = `${jo && jo.nome ? `<div class="av-tip-joia">${jo.ic ? `<img src="${esc(jo.ic)}" alt="">` : ''}<span><b>${esc(jo.nome)}</b><small>${esc(jo.base || '')}</small></span></div>` : ''}${icT ? `<img class="av-tip-ic" src="${esc(icT.src)}" alt="">` : ''}<b>${nomeNo(melhor)}</b>${tipoTxt(n[2]) ? `<em>${tipoTxt(n[2])}</em>` : ''}${n[4].length ? `<small>${bonus(melhor).map(esc).join('<br>')}</small>` : ''}${pego ? `<i>${novos.has(+melhor) ? tx('legNovo') : tx('legPego')}${pegos.get(+melhor) ? ' · ' + tx('legArma')(pegos.get(+melhor)) : ''}</i>` : ''}`;
       tip.hidden = false;
       const tw = tip.offsetWidth, th = tip.offsetHeight;
       tip.style.left = Math.min(W - tw - 8, px + 16) + 'px'; tip.style.top = Math.min(H - th - 8, py + 16) + 'px';

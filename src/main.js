@@ -434,6 +434,7 @@ ipcMain.handle('craft', () => {
 // ajustes (temporário + troca de uma vez, com a versão anterior em .bak)
 const ARQ_INV = () => path.join(app.getPath('userData'), 'craft-inventario.json');
 ipcMain.handle('craftInv', (_, acao, dadosInv) => {
+  if (acao === 'backup') { try { if (fs.existsSync(ARQ_INV())) fs.copyFileSync(ARQ_INV(), path.join(app.getPath('userData'), 'craft-inventario-backup.json')); return true; } catch { return false; } }
   if (acao === 'ler') { for (const a of [ARQ_INV(), ARQ_INV() + '.bak']) { try { return JSON.parse(fs.readFileSync(a, 'utf8')); } catch {} } return null; }
   if (acao === 'gravar' && dadosInv && typeof dadosInv === 'object') {
     const txt = JSON.stringify(dadosInv); if (txt.length > 20e6) return false;
@@ -447,6 +448,8 @@ ipcMain.handle('itemCopiado', () => { const t = clipboard.readText() || ''; retu
 async function importarBuild(caminhos) {
   const gemas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8'));
   const b = await require('./importar-build').importar(caminhos, PASTA_BUILDS(), gemas, lerArvore());
+  // a árvore do Atlas que veio no arquivo (cada variante com os nós pegos): aparece na aba Árvore do Atlas
+  try { const at = atlasDosArquivos(caminhos); if (at.variantes.length) { b.atlas = at.variantes; fs.writeFileSync(path.join(PASTA_BUILDS(), b.id + '.json'), JSON.stringify(b, null, 1)); } } catch {}
   buildsCache = lerBuilds(); dadosVer++; enviar();
   return { ok: true, id: b.id, nome: b.nome, atos: Object.keys(b.atos) };
 }
@@ -1068,6 +1071,7 @@ function vigiarTravamento(w, nome) {
 }
 const batidas = {};
 ipcMain.on('batida', ev => { for (const [nome, w] of [['painel', painel], ['hud', hud]]) if (w && !w.isDestroyed() && ev.sender === w.webContents) batidas[nome] = Date.now(); });
+ipcMain.on('erroTela', (ev, onde, msg) => anotarTravamento(String(onde || 'tela').slice(0, 30), 'erro: ' + String(msg || '').slice(0, 600)));
 function anotarTravamento(nome, oque) {
   try { fs.appendFileSync(path.join(app.getPath('userData'), 'travamentos.log'), `${new Date().toISOString()} · ${nome} · ${oque}` + String.fromCharCode(10)); } catch {}
 }

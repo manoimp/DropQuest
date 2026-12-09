@@ -5,12 +5,12 @@
 (function () {
   const esc = window.esc;
   const TX = {
-    pt: { tit: 'Árvore da build', semBuild: 'Escolha no app uma build importada (Builds do canal → Usar no HUD).', semArvore: 'Importe a build de novo para ter a árvore.',
+    pt: { tit: 'Árvore da build', semBuild: 'Escolha no app uma build importada (Builds Importadas → Usar no HUD).', semArvore: 'Importe a build de novo para ter a árvore.',
       ajustar: 'Ajustar', pronto: 'Pronto', seguir: 'Seguir arrasto', fechar: 'Fechar (Ctrl+F9)',
       dicaAjuste: 'Arraste para casar com a árvore do jogo e use a rodinha do mouse para o tamanho. Os pontinhos apagados são a árvore inteira: encaixe-os nos nós do jogo.',
       dicaSeguir: 'Seguir arrasto: quando você arrasta a árvore no jogo, o desenho anda junto. O zoom do jogo não dá para acompanhar: depois de dar zoom no jogo, use Ajustar.',
       dicaControle: 'Aberta pelo controle: ajuste uma vez e ela abre sempre nesse lugar e nesse tamanho.' },
-    en: { tit: 'Build tree', semBuild: 'Pick an imported build in the app (Channel builds → Use on HUD).', semArvore: 'Import the build again to get the tree.',
+    en: { tit: 'Build tree', semBuild: 'Pick an imported build in the app (Imported builds → Use on HUD).', semArvore: 'Import the build again to get the tree.',
       ajustar: 'Adjust', pronto: 'Done', seguir: 'Follow drag', fechar: 'Close (Ctrl+F9)',
       dicaAjuste: 'Drag to match the game tree and use the mouse wheel for size. The faint dots are the whole tree: fit them on the game nodes.',
       dicaSeguir: 'Follow drag: when you drag the tree in game, the drawing moves along. Game zoom cannot be followed: after zooming in game, use Adjust.',

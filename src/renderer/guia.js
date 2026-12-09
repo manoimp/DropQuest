@@ -73,7 +73,7 @@
       prox: 'Próximo', volta: 'Voltar', sair: 'Sair do tour', fim: 'Bora jogar!', passo: (i, n) => `${i} de ${n}`,
       passos: [
         ['campanha', '#avancar', 'Campanha', 'Aqui fica o roteiro de cada ato: onde ir, o que fazer e os chefes. Ele avança sozinho lendo o log do jogo, e o HUD mostra o passo por cima do jogo.'],
-        ['builds', '#importar-build', 'Builds do canal', 'As builds do canal e as suas. O recomendado aqui é importar o arquivo do Mobalytics (Download Build File): vêm as gemas de cada ato e a árvore de passivas. Depois é só Usar no HUD.'],
+        ['builds', '#importar-build', 'Builds Importadas', 'As builds que você importou. O recomendado aqui é importar o arquivo do Mobalytics (Download Build File): vêm as gemas de cada ato e a árvore de passivas. Depois é só Usar no HUD.'],
         ['mapas', '.md-agora', 'Drop Atlas', 'No endgame, o Drop Atlas mede o tempo de cada mapa do Atlas, compara com o anterior e faz as médias de 5, 10, 15 e 20 mapas. Também dá para ligar o HUD do Drop Atlas.'],
         ['builder', '#db-codigo, .db-instalar, .db-motor', 'Drop Builder', 'O planejador com o motor do Path of Building: cole o código ou link do PoB e veja DPS, vida, defesas, a árvore de passivas e a do Atlas.'],
         ['craft', '.cf-cats', 'Crafting', 'Simulador de craft: escolha a base, clique numa currency e use no item (botão direito ou arrastando). Ctrl+C no jogo traz o seu item para cá.'],
@@ -84,7 +84,7 @@
       prox: 'Next', volta: 'Back', sair: 'Leave tour', fim: 'Let’s play!', passo: (i, n) => `${i} of ${n}`,
       passos: [
         ['campanha', '#avancar', 'Campaign', 'Each act’s route: where to go, what to do and the bosses. It moves on by itself reading the game log, and the HUD shows the step over the game.'],
-        ['builds', '#importar-build', 'Channel builds', 'The channel builds and yours. The recommended import here is the Mobalytics file (Download Build File): it brings each act’s gems and the passive tree. Then just Use on HUD.'],
+        ['builds', '#importar-build', 'Imported builds', 'The builds you imported. The recommended import here is the Mobalytics file (Download Build File): it brings each act’s gems and the passive tree. Then just Use on HUD.'],
         ['mapas', '.md-agora', 'Drop Atlas', 'In the endgame, Drop Atlas times each Atlas map, compares it with the previous one and averages 5, 10, 15 and 20 maps. You can also turn on the Drop Atlas HUD.'],
         ['builder', '#db-codigo, .db-instalar, .db-motor', 'Drop Builder', 'The planner running the Path of Building engine: paste a PoB code or link and see DPS, life, defences, the passive tree and the Atlas tree.'],
         ['craft', '.cf-cats', 'Crafting', 'Crafting simulator: pick the base, click a currency and use it on the item (right-click or drag). Ctrl+C in game brings your item here.'],
@@ -135,7 +135,7 @@
   // ---------- a conversa ----------
   const tipoTxt = t => (tx('tipos') || {})[t] || t;
   // os menus do app (o "Me leve lá" de cada um abre a tela)
-  const MENUS = [['campanha', 'Campanha', 'Campaign'], ['builds', 'Builds do canal', 'Channel builds'], ['drop-atlas', 'Drop Atlas', 'Drop Atlas'], ['drop-builder', 'Drop Builder', 'Drop Builder'], ['crafting', 'Crafting', 'Crafting'], ['menu-ajustes', 'Ajustes', 'Settings']];
+  const MENUS = [['campanha', 'Campanha', 'Campaign'], ['builds', 'Builds Importadas', 'Imported builds'], ['drop-atlas', 'Drop Atlas', 'Drop Atlas'], ['drop-builder', 'Drop Builder', 'Drop Builder'], ['crafting', 'Crafting', 'Crafting'], ['menu-ajustes', 'Ajustes', 'Settings']];
   function htmlMsg(m) {
     if (m.de === 'eu') return `<div class="gm eu">${esc(m.txt)}</div>`;
     let h = `<div class="gm ela">${m.txt ? `<p>${esc(m.txt)}</p>` : ''}`;

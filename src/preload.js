@@ -46,6 +46,7 @@ contextBridge.exposeInMainWorld('imp', {
   iconesGemas: () => ipcRenderer.invoke('iconesGemas'),
   atlas: () => ipcRenderer.invoke('atlas'),
   guia: (acao, d) => ipcRenderer.invoke('guia', acao, d),
+  erroTela: (onde, msg) => ipcRenderer.send('erroTela', onde, msg),
   barra: (acao, valor) => ipcRenderer.invoke('barra', acao, valor),
   testarNaBuild: d => ipcRenderer.invoke('testarNaBuild', d),
   itensPt: () => ipcRenderer.invoke('itensPt'),

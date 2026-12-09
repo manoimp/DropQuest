@@ -1,6 +1,6 @@
 {
  "v": 1,
- "sobre": "DropQuest by Mano Imp é um app gratuito de PC para Path of Exile 2 (acesso antecipado/beta). Lê o log do jogo (Client.txt) sem mexer no jogo, mostra um HUD por cima do jogo e tem as telas: Campanha, Builds do canal, Drop Atlas, Drop Builder (Path of Exile 2), Crafting e Ajustes. Não lê a memória do jogo, não envia teclas para o jogo e não automatiza nada.",
+ "sobre": "DropQuest by Mano Imp é um app gratuito de PC para Path of Exile 2 (acesso antecipado/beta). Lê o log do jogo (Client.txt) sem mexer no jogo, mostra um HUD por cima do jogo e tem as telas: Campanha, Builds Importadas, Drop Atlas, Drop Builder (Path of Exile 2), Crafting e Ajustes. Não lê a memória do jogo, não envia teclas para o jogo e não automatiza nada.",
  "intencoes": [
   {
    "id": "dropquest",
@@ -36,8 +36,8 @@
     "what does the app do",
     "how does it work"
    ],
-   "p": "O DropQuest é um app gratuito de PC que fica do lado do Path of Exile 2 te ajudando enquanto você joga. Ele lê só o arquivo de log do jogo (Client.txt), sem mexer no jogo, e mostra um HUD por cima da tela com o que você precisa na hora. As telas: Campanha (o roteiro de cada ato, que avança sozinho), Builds do canal (importe uma build e veja as gemas por ato), Drop Atlas (tempo de cada mapa do endgame), Drop Builder (os cálculos do Path of Building: DPS, vida, resistências, árvores), Crafting (teste currencies num item sem gastar nada) e Ajustes. Quer que eu te leve pelas telas? Peça \"fazer o tour\".",
-   "e": "DropQuest is a free PC app that sits next to Path of Exile 2 and helps while you play. It only reads the game log file (Client.txt), without touching the game, and shows a HUD on top of the screen with what you need right then. Screens: Campaign (each act’s route, moving on by itself), Channel builds (import a build and see the gems per act), Drop Atlas (time of every endgame map), Drop Builder (Path of Building calculations: DPS, life, resistances, trees), Crafting (try currencies on an item without spending anything) and Settings. Want me to walk you through the screens? Ask for \"the tour\".",
+   "p": "O DropQuest é um app gratuito de PC que fica do lado do Path of Exile 2 te ajudando enquanto você joga. Ele lê só o arquivo de log do jogo (Client.txt), sem mexer no jogo, e mostra um HUD por cima da tela com o que você precisa na hora. As telas: Campanha (o roteiro de cada ato, que avança sozinho), Builds Importadas (importe uma build e veja as gemas por ato), Drop Atlas (tempo de cada mapa do endgame), Drop Builder (os cálculos do Path of Building: DPS, vida, resistências, árvores), Crafting (teste currencies num item sem gastar nada) e Ajustes. Quer que eu te leve pelas telas? Peça \"fazer o tour\".",
+   "e": "DropQuest is a free PC app that sits next to Path of Exile 2 and helps while you play. It only reads the game log file (Client.txt), without touching the game, and shows a HUD on top of the screen with what you need right then. Screens: Campaign (each act’s route, moving on by itself), Imported builds (import a build and see the gems per act), Drop Atlas (time of every endgame map), Drop Builder (Path of Building calculations: DPS, life, resistances, trees), Crafting (try currencies on an item without spending anything) and Settings. Want me to walk you through the screens? Ask for \"the tour\".",
    "s": [
     "como funciona o app?",
     "o que é o DropQuest?"
@@ -155,8 +155,8 @@
     "usar no hud",
     "build no hud"
    ],
-   "p": "Em Builds do canal ficam as builds: gemas por ato, árvore de passivas e o botão Usar no HUD, que deixa a build no HUD durante o jogo.",
-   "e": "Channel builds holds the builds: gems per act, passive tree and the Use on HUD button, which puts the build on the HUD while you play.",
+   "p": "Em Builds Importadas ficam as builds: gemas por ato, árvore de passivas e o botão Usar no HUD, que deixa a build no HUD durante o jogo.",
+   "e": "Imported builds holds the builds: gems per act, passive tree and the Use on HUD button, which puts the build on the HUD while you play.",
    "s": [
     "como uso uma build no HUD?",
     "trocar a build"
@@ -181,8 +181,8 @@
     "build file",
     "adicionar build"
    ],
-   "p": "Para importar uma build do Mobalytics, baixe o arquivo (Download Build File, .zip ou .build) e clique em Importar build em Builds do canal. Código do Path of Building vai no Drop Builder.",
-   "e": "To import a Mobalytics build, download the file (Download Build File, .zip or .build) and click Import build in Channel builds. A Path of Building code goes into Drop Builder.",
+   "p": "Para importar uma build do Mobalytics, baixe o arquivo (Download Build File, .zip ou .build) e clique em Importar build em Builds Importadas. Código do Path of Building vai no Drop Builder.",
+   "e": "To import a Mobalytics build, download the file (Download Build File, .zip or .build) and click Import build in Imported builds. A Path of Building code goes into Drop Builder.",
    "s": [
     "como importo uma build do Mobalytics?"
    ],
@@ -208,8 +208,8 @@
     "lineage",
     "pronto"
    ],
-   "p": "As gemas da build aparecem por ato em Builds do canal e no HUD. Marque cada gema que pegou: com habilidade e suportes marcados, aparece PRONTO.",
-   "e": "The build's gems show per act in Channel builds and on the HUD. Check each gem you got: with the skill and its supports checked, it shows READY.",
+   "p": "As gemas da build aparecem por ato em Builds Importadas e no HUD. Marque cada gema que pegou: com habilidade e suportes marcados, aparece PRONTO.",
+   "e": "The build's gems show per act in Imported builds and on the HUD. Check each gem you got: with the skill and its supports checked, it shows READY.",
    "s": [
     "onde vejo as gemas da build?"
    ],
@@ -296,8 +296,8 @@
     "arma ii",
     "weapon set"
    ],
-   "p": "A árvore de passivas fica na build (Builds do canal → Árvore de passivas) e no Drop Builder. Ctrl+F9 mostra a árvore por cima do jogo. Vermelho = Arma I, verde = Arma II; embaixo aparecem Força, Destreza e Inteligência que a árvore dá.",
-   "e": "The passive tree is in the build (Channel builds → Passive tree) and in Drop Builder. Ctrl+F9 shows the tree over the game. Red = Weapon I, green = Weapon II; below it you see the Strength, Dexterity and Intelligence it gives.",
+   "p": "A árvore de passivas fica na build (Builds Importadas → Árvore de passivas) e no Drop Builder. Ctrl+F9 mostra a árvore por cima do jogo. Vermelho = Arma I, verde = Arma II; embaixo aparecem Força, Destreza e Inteligência que a árvore dá.",
+   "e": "The passive tree is in the build (Imported builds → Passive tree) and in Drop Builder. Ctrl+F9 shows the tree over the game. Red = Weapon I, green = Weapon II; below it you see the Strength, Dexterity and Intelligence it gives.",
    "s": [
     "como vejo a árvore de passivas?",
     "árvore por cima do jogo"

@@ -1067,3 +1067,7 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55,.7);outline-offset:3px}
 /* o item da bancada fica à vista enquanto a lista de afixos rola (dá para arrastar o afixo até ele) */
 .cf-uma .cf-meio{position:sticky;top:8px;align-self:start;max-height:calc(100vh - 16px);overflow:auto}
+.cf-peca-erro{display:grid;place-items:center;color:#FF0037;font-weight:800;font-size:18px;border:1px dashed #FF0037}
+.cf-erro-tela{border-left:3px solid #FF0037;margin-top:14px}.cf-erro-tela b{color:var(--gelo)}
+.av-tip-joia{display:flex;align-items:center;gap:8px;margin:-2px 0 8px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}.av-tip-joia img{width:34px;height:34px;object-fit:contain}.av-tip-joia b{display:block;color:#e6823c}.av-tip-joia small{color:var(--texto3);font-size:11px}
+.map-poe2{border-top:1px solid var(--linha);margin-top:6px;padding-top:12px}.map-tag{display:inline-block;margin:0 8px 0 0;padding:1px 7px;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:#0b0b0b;background:#FF0037;vertical-align:1px}

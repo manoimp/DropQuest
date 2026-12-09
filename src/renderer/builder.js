@@ -272,7 +272,7 @@
     const joias = {};
     for (const j of (res && res.joias) || []) {
       const rar = String(j.raridade || '').toLowerCase(), ic = (/unique|relic/.test(rar) && unicos[j.nome]) || ((basesIco || {})[j.base] || {}).ic;
-      if (j.no) joias[j.no] = { rar, ic: srcIco(ic) };
+      if (j.no) joias[j.no] = { rar, ic: srcIco(ic), nome: j.nome || j.base, base: j.base };
     }
     window.ligarArvore(av, { semNovos: true, atos: { [arvSel]: [] }, arvore: { [arvSel]: arvB.arvore[arvSel] }, joias }, arvSel);
   }
@@ -317,6 +317,16 @@
       if (!res) { ocupado = 'abrindo'; desenhar(); }   // a tela já aparece; o motor pode levar alguns segundos para abrir
       if (!classes) { const c = await window.imp.builder('classes'); if (Array.isArray(c)) classes = c; }
       await carregarMinhas();
+      // veio das Builds Importadas ("Abrir no Drop Builder"): calcula o código do PoB guardado na build e guarda em Minhas builds
+      if (window.__pobPendente) {
+        const pp = window.__pobPendente; window.__pobPendente = null; jaAbriuAtiva = true; codigo = pp.codigo; aba = 'build';
+        const r = await pedir('calcular', { codigo });
+        if (r && !r.erro) { await window.imp.dropBuilds('nova'); const sv = await window.imp.dropBuilds('salvar', { nome: pp.nome, classe: r.classe, ascendencia: r.ascendencia, nivel: r.nivel }); if (sv && sv.lista) minhas = sv.lista; codigo = ''; msg = tx('mbImportada')(pp.nome); msgErro = false; }
+        ocupado = ''; desenhar(); return;
+      }
+      // abriu o app: o motor começa com uma build vazia; a build que estava aberta (Minhas builds) volta sozinha
+      const ativa = minhas.find(b => b.ativa);
+      if (ativa && !jaAbriuAtiva) { jaAbriuAtiva = true; const r0 = await window.imp.builder('atual'); const vazia = !r0 || !((r0.itens && Object.keys(r0.itens).length) || (r0.grupos && r0.grupos.length)); if (vazia) { await abrirMinha(ativa.id); ocupado = ''; desenhar(); return; } }
       // sempre a build que está aberta no motor (ela pode ter mudado enquanto a tela estava fechada)
       await pedir('atual');
     }
@@ -324,7 +334,7 @@
   }
   // itens equipados no Inventário do Crafting → texto do jogo → equipados no PoB
   // minhas builds (lista do Drop Builder)
-  let minhas = [], nomeBuild = '';
+  let minhas = [], nomeBuild = '', jaAbriuAtiva = false;
   async function carregarMinhas() { const l = await window.imp.dropBuilds('listar'); if (Array.isArray(l)) minhas = l; }
   async function salvarMinha() {
     const r0 = res || {}, at = minhas.find(b => b.ativa);
@@ -493,7 +503,7 @@
     if ((e = q('[data-mb-apagar]'))) { const b = minhas.find(x => x.id === e.dataset.mbApagar); if (b && confirm(tx('mbConfirma')(b.nome))) { minhas = await window.imp.dropBuilds('apagar', { id: b.id }); desenhar(); } return; }
     if ((e = q('[data-mb-nova]'))) { minhas = await window.imp.dropBuilds('nova'); codigo = ''; nomeBuild = ''; atlasB = null; window.imp.builder('atlasLimpar').catch(() => {}); await pedir('vazia'); msg = tx('mbNovaDica'); msgErro = false; return desenhar(); }
     if ((e = q('[data-mb-salvar]'))) return salvarMinha();
-    if ((e = q('[data-mb]'))) { if (!e.classList.contains('on')) return abrirMinha(e.dataset.mb); return; }
+    if ((e = q('[data-mb]'))) return abrirMinha(e.dataset.mb);   // sempre abre (a marcada também: o motor pode ter começado vazio)
     if ((e = q('[data-principal]'))) return pedir('principal', { grupo: +e.dataset.principal });
     // clicar em qualquer lugar da linha da habilidade: ela vira a principal e os Cálculos mostram o DPS dela
     if ((e = q('.db-hab li[data-grupo]')) && !e.classList.contains('on')) { const dps = raiz.querySelector('.db-dps'); if (dps) dps.scrollIntoView({ block: 'start', behavior: 'smooth' }); return pedir('principal', { grupo: +e.dataset.grupo }); }

@@ -1,5 +1,5 @@
 if (location.search.includes('quebrar')) throw new Error('teste de resgate');
-// Painel principal: Campanha, Builds do canal e Ajustes (PT-BR / EN pelas bandeirinhas).
+// Painel principal: Campanha, Builds Importadas e Ajustes (PT-BR / EN pelas bandeirinhas).
 const $ = s => document.querySelector(s);
 const esc = window.esc;
 const tempo = window.tempo;
@@ -81,7 +81,7 @@ function desenhar(forcar) {
   const c = E.campanha;
   // Sem piscar: a tela inteira só é refeita quando o conteúdo muda, e a animação de entrada só roda ao trocar de aba.
   // Botões do controle (Ajustes) refazem só o cartão do controle. A rolagem fica onde estava.
-  const chave = JSON.stringify([E.cfg.buildFase, E.campanha.ato, E.cfg.buildAtiva, atoBuild, vistaBuild, gemaAberta, window.__importMsg, (E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, E.campanha.parado, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.zerado, E.timerMapa.ref], Object.keys(E.temposMapa || {}).length, E.timerMapa && E.timerMapa.ultimo && E.timerMapa.ultimo.hora, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id), E.mapDevice && [E.mapDevice.total, E.mapDevice.feitos, E.mapDevice.atual && [E.mapDevice.atual.nome, E.mapDevice.atual.rodando]], guia === 'builder' && E.builder]);
+  const chave = JSON.stringify([atlasVar, E.cfg.buildFase, E.campanha.ato, E.cfg.buildAtiva, atoBuild, vistaBuild, gemaAberta, window.__importMsg, (E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, E.campanha.parado, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.zerado, E.timerMapa.ref], Object.keys(E.temposMapa || {}).length, E.timerMapa && E.timerMapa.ultimo && E.timerMapa.ultimo.hora, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id), E.mapDevice && [E.mapDevice.total, E.mapDevice.feitos, E.mapDevice.atual && [E.mapDevice.atual.nome, E.mapDevice.atual.rodando]], guia === 'builder' && E.builder]);
   const chaveCtl = JSON.stringify([window.__ident && window.__ident.passo, window.__autoFim, window.__slotSel, window.__tecla, guia === 'ajustes' ? E.vivo.controle : 0]);
   const m = $('#conteudo');
   if (forcar || chave !== chaveAnt) {
@@ -325,10 +325,19 @@ function telaBuildAtos(b) {
     ${egs.length ? '' : `<p class="desc">${t('bSemEndgame')}</p>`}
     ${((E.cfg.gemasPegas || {})[b.id] || []).length ? `<button class="btn leve" data-limpar-gemas="${esc(b.id)}" style="margin-top:10px">${t('bLimparGemas')}</button>` : ''}</div>`;
   window.__av = { b, ver };
-  const vistas = `<div class="vistas-b"><button class="${vistaBuild !== 'arvore' ? 'on' : ''}" data-vista-build="gemas">${t('vGemas')}</button><button class="${vistaBuild === 'arvore' ? 'on' : ''}" data-vista-build="arvore">${t('vArvore')}</button></div>`;
+  const vistas = `<div class="vistas-b"><button class="${vistaBuild === 'gemas' ? 'on' : ''}" data-vista-build="gemas">${t('vGemas')}</button><button class="${vistaBuild === 'arvore' ? 'on' : ''}" data-vista-build="arvore">${t('vArvore')}</button><button class="${vistaBuild === 'atlas' ? 'on' : ''}" data-vista-build="atlas">${t('vAtlas')}</button></div>`;
   return `${conf}<div class="rot" style="margin-top:16px">${t('gemasPorAto', rotAtoBuild(atual, b))}</div><div class="abas-b">${abas}</div>${vistas}
-    ${vistaBuild === 'arvore' ? htmlArvore(E, b, ver) : `<div class="cartao">${listaGemas(E, b.atos[ver], gemaAberta && gemaAberta.k === b.id + ver ? gemaAberta.i : -1, 'p', b.id)}</div>
+    ${vistaBuild === 'arvore' ? htmlArvore(E, b, ver) : vistaBuild === 'atlas' ? htmlAtlasCanal(b) : `<div class="cartao">${listaGemas(E, b.atos[ver], gemaAberta && gemaAberta.k === b.id + ver ? gemaAberta.i : -1, 'p', b.id)}</div>
     <p class="dica">${t('gemasDica')}</p>`}`;
+}
+// Árvore do Atlas da build do canal (veio no arquivo do Mobalytics): uma aba por variante do arquivo
+let atlasVar = 0;
+function htmlAtlasCanal(b) {
+  const vs = b.atlas || [];
+  if (!vs.length) return `<div class="cartao"><p class="desc">${t('atlasSem')}</p></div>`;
+  if (!window.atlasPronto || !window.atlasPronto()) { window.carregarAtlas && window.carregarAtlas().then(() => desenhar(true)); return `<div class="cartao"><p class="desc">◆ ${t('carregandoAtlas')}</p></div>`; }
+  const v = vs[Math.min(atlasVar, vs.length - 1)];
+  return `${vs.length > 1 ? `<div class="abas-b">${vs.map((x, i) => `<button class="aba-b ${x === v ? 'on' : ''}" data-atlas-var="${i}">${esc(x.nome || t('vAtlas') + ' ' + (i + 1))}</button>`).join('')}</div>` : ''}<div class="cartao bd-atlas">${window.htmlAtlas(v)}</div>`;
 }
 // ascendência da build no idioma do app; o código cru do arquivo ("Monk1") não aparece
 const ascTxt = b => !b.ascendencia || /\d$/.test(b.ascendencia) || b.ascendencia === 'None' ? '' : window.duploTxt(b.ascendencia, (E.ascPt || {})[b.ascendencia]);
@@ -349,6 +358,7 @@ function telaBuilds() {
           <button class="btn ${b.id === E.cfg.buildAtiva ? '' : 'prim'}" data-usar="${esc(b.id)}">${b.id === E.cfg.buildAtiva ? t('estaNoHud') : t('usarNoHud')}</button>
           ${b.video?.url ? `<button class="btn leve" data-link="${esc(b.video.url)}">${t('verVideo')}</button>` : ''}
           ${b.pob ? `<button class="btn leve" data-abrir-db="${esc(b.id)}">${t('abrirDb')}</button>` : ''}
+          ${b.pob ? `<button class="btn" data-pob-builder="${esc(b.id)}" title="${esc(t('abrirBuilderDica'))}">⚙ ${t('abrirBuilder')}</button>` : ''}
           <button class="btn apagar-b" data-apagar-build="${esc(b.id)}" title="${t('apagarBuildDica')}">🗑 ${t('apagarBuild')}</button>
         </div></div>
       ${b.formato === 'atos' ? telaBuildAtos(b) : ''}
@@ -460,6 +470,8 @@ function ligar() {
     else if (r.erro) window.__importMsg = t('importErro', r.erro);
     desenhar(true);
   });
+  // build que veio do Drop Builder: volta para ele (o código do PoB está guardado nela)
+  on('[data-pob-builder]', el => { const b = (E.builds || []).find(x => x.id === el.dataset.pobBuilder); if (b && b.pob) { window.__pobPendente = { codigo: b.pob, nome: b.nome }; irGuia('builder'); } });
   on('[data-apagar-build]', async el => {
     const b = E.builds.find(x => x.id === el.dataset.apagarBuild); if (!b) return;
     if (!confirm(t(b._usuario ? 'apagarBuildConf' : 'apagarBuildConfApp', b.nome))) return;
@@ -469,7 +481,9 @@ function ligar() {
   });
   on('[data-arvore-jogo]', el => { window.imp.build(window.__av.b.id); window.imp.arvoreJogo('ato', el.dataset.arvoreJogo); window.imp.arvoreJogo('alternar', true); });
   on('[data-vista-build]', el => { vistaBuild = el.dataset.vistaBuild; desenhar(true); });
-  { const av = document.querySelector('.av'); if (av && window.__av) ligarArvore(av, window.__av.b, window.__av.ver); }
+  { const at = document.querySelector('.bd-atlas .av'); if (at && window.__av && window.ligarAtlas) { const vs = window.__av.b.atlas || []; window.ligarAtlas(at, (vs[Math.min(atlasVar, vs.length - 1)] || {}).nos || []); }
+    else { const av = document.querySelector('.av'); if (av && window.__av) ligarArvore(av, window.__av.b, window.__av.ver); } }
+  on('[data-atlas-var]', el => { atlasVar = +el.dataset.atlasVar; desenhar(true); });
   on('[data-ato-build]', el => { atoBuild = el.dataset.atoBuild; gemaAberta = null; desenhar(true); });
   on('[data-fase-build]', el => { atoBuild = null; window.imp.buildFase(window.__av.b.id, el.dataset.faseBuild); });
   on('[data-ck]', el => window.imp.gemaPega(el.dataset.bid, el.dataset.ck));
@@ -617,8 +631,8 @@ function secaoMapeamento() {
       <div class="map-jogos">${jogos.map(([id, n, ic]) => `<button class="map-jogo ${ativo === id ? 'on' : ''}" data-map-jogo="${id}"><img src="${ic}" alt="">${n}${frente === id ? `<em>${t('mapAberto')}</em>` : ''}</button>`).join('')}</div></div>
     <div class="campo"><div>${t('mapModo')}<div class="desc">${m.modo === 'manual' ? t('mapManualDica') : t('mapAutoDica')}</div></div>
       <div class="map-modo">${['auto', 'manual'].map(k => `<button class="${m.modo === k ? 'on' : ''}" data-map-modo="${k}">${t(k === 'auto' ? 'mapAuto' : 'mapManual')}</button>`).join('')}</div></div>
-    <div class="campo"><div>${t('mapClique')}<div class="desc">${t('mapCliqueDica')}</div></div>${`<button class="chave ${E.cfg.hud.marcarClique !== false ? 'on' : ''}" id="map-clique" aria-pressed="${E.cfg.hud.marcarClique !== false}"></button>`}</div>
-    <p class="desc map-st">${t('mapEmUso', ativo === 'd4' ? 'Diablo IV' : 'Path of Exile 2')}</p></div>`;
+    <p class="desc map-st">${t('mapEmUso', ativo === 'd4' ? 'Diablo IV' : 'Path of Exile 2')}</p>
+    ${ativo === 'poe2' ? `<div class="campo map-poe2"><div><span class="map-tag">Path of Exile 2</span>${t('mapClique')}<div class="desc">${t('mapCliqueDica')}</div></div><button class="chave ${E.cfg.hud.marcarClique !== false ? 'on' : ''}" id="map-clique" aria-pressed="${E.cfg.hud.marcarClique !== false}"></button></div>` : ''}</div>`;
 }
 function secaoSobre() {
   const o = E.origem || {};
