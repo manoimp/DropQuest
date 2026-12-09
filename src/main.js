@@ -226,6 +226,8 @@ ipcMain.handle('iconeUnico', async (_, nome) => {
 // O vocabulário (data/guia.json) e o glossário rodam na tela, sem internet. A IA é opcional: a pessoa coloca a
 // PRÓPRIA chave da API da OpenAI nos Ajustes; ela fica guardada criptografada pelo Windows (safeStorage) e só a
 // pergunta vai para a OpenAI, junto com o manual do app (o mesmo vocabulário), para a resposta ser sobre o DropQuest.
+// Memória: só a conversa desta sessão (últimas 6 mensagens, na tela). Nada da conversa é gravado no disco: fechou o
+// app por completo, o Jarvimp começa do zero.
 let guiaBase = null;
 function lerGuia() {
   if (!guiaBase) {
@@ -236,7 +238,7 @@ function lerGuia() {
   return guiaBase;
 }
 const chaveIA = () => { const c = (cfg.guiaIA || {}).chave; if (!c) return ''; try { return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(Buffer.from(c, 'base64')) : ''; } catch { return ''; } };
-async function perguntarIA(pergunta, tela, L, chave, modelo) {
+async function perguntarIA(pergunta, tela, L, chave, modelo, historico) {
   const g = lerGuia().guia, en = L === 'en';
   const manual = g.sobre + '\n' + g.intencoes.map(i => `- [${i.id}] (tela ${i.tela}) ${en ? i.e : i.p}`).join('\n');
   const sistema = `Você é o Jarvimp, o guia do app DropQuest (by Mano Imp), um espírito de chama simpático que mora numa lanterna. Fale como ele: descolado e prestativo. Responda em ${en ? 'inglês (English)' : 'português do Brasil'}, curto (até 4 frases), direto e amigável.
@@ -247,7 +249,7 @@ MANUAL DO DROPQUEST:
 ${manual}`;
   const r = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + chave },
-    body: JSON.stringify({ model: modelo || 'gpt-4o-mini', messages: [{ role: 'system', content: sistema }, { role: 'user', content: String(pergunta).slice(0, 600) }], response_format: { type: 'json_object' }, max_tokens: 350, temperature: 0.3 })
+    body: JSON.stringify({ model: modelo || 'gpt-4o-mini', messages: [{ role: 'system', content: sistema }, ...(Array.isArray(historico) ? historico.slice(-6).map(m => ({ role: m.de === 'eu' ? 'user' : 'assistant', content: String(m.txt || '').slice(0, 400) })) : []), { role: 'user', content: String(pergunta).slice(0, 600) }], response_format: { type: 'json_object' }, max_tokens: 350, temperature: 0.3 })
   }).catch(e => ({ ok: false, status: 0, json: async () => ({ error: { message: e.message } }) }));
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
@@ -267,7 +269,7 @@ ipcMain.handle('guia', async (_, acao, d = {}) => {
       return { ok: true };
     }
     if (acao === 'apagarChave') { delete cfg.guiaIA; salvarCfg(); return { ok: true }; }
-    if (acao === 'perguntar') { const c = chaveIA(); if (!c) return { erro: 'sem-chave' }; return await perguntarIA(d.pergunta, d.tela, cfg.idioma, c, (cfg.guiaIA || {}).modelo); }
+    if (acao === 'perguntar') { const c = chaveIA(); if (!c) return { erro: 'sem-chave' }; return await perguntarIA(d.pergunta, d.tela, cfg.idioma, c, (cfg.guiaIA || {}).modelo, d.historico); }
     return { erro: 'pedido desconhecido' };
   } catch (e) { return { erro: String(e && e.message || e).slice(0, 300) }; }
 });

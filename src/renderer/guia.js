@@ -33,7 +33,8 @@
   let balaoT = 0;
   const mostrarBalao = (ms) => { if (aberto) return; balao.textContent = tx('chama'); balao.hidden = false; balao.classList.remove('sai'); clearTimeout(balaoT); if (ms) balaoT = setTimeout(esconderBalao, ms); };
   const esconderBalao = () => { clearTimeout(balaoT); if (balao.hidden) return; balao.classList.add('sai'); balaoT = setTimeout(() => { balao.hidden = true; balao.classList.remove('sai'); }, 220); };
-  setTimeout(() => { if (!aberto && !sessionStorage.getItem('jarvimpOi')) { sessionStorage.setItem('jarvimpOi', '1'); humor('espiar'); mostrarBalao(6000); setTimeout(() => { if (!aberto) humor('dormindo'); }, 6000); } }, 4000);
+  // a conversa e o "oi" vivem só na memória desta sessão: fechou o app por completo, o Jarvimp começa do zero
+  setTimeout(() => { if (!aberto && !window.__jarvimpOi) { window.__jarvimpOi = true; humor('espiar'); mostrarBalao(6000); setTimeout(() => { if (!aberto) humor('dormindo'); }, 6000); } }, 4000);
   const iniciarAvatar = () => { if (!avatar && window.LanterninhaAvatar) avatar = window.LanterninhaAvatar.criar(caixa.querySelector('canvas')); };
   window.addEventListener('lanterninha-pronta', iniciarAvatar); iniciarAvatar();
   const humor = (e, dur, volta) => avatar && avatar.mudar(e, dur, volta);
@@ -96,7 +97,9 @@
     const sug = r.sugestoes.map(s => ({ q: ((window.L === 'en' ? s.se : s.s) || [])[0] })).filter(s => s.q);
     if (ia.tem) {
       ocupado = true; humor('pensar'); desenhar();
-      const resp = await window.imp.guia('perguntar', { pergunta: q, tela: tela() });
+      // as últimas mensagens da conversa (só desta sessão) vão junto, para ele lembrar do que já foi falado
+      const historico = msgs.slice(0, -1).filter(m => m.txt && m.txt !== tx('ola')).slice(-6).map(m => ({ de: m.de, txt: String(m.txt).slice(0, 400) }));
+      const resp = await window.imp.guia('perguntar', { pergunta: q, tela: tela(), historico });
       ocupado = false;
       if (resp && !resp.erro && resp.resposta) { const it = resp.intencao && busca.porId(resp.intencao); msgs.push({ de: 'ela', txt: resp.resposta, ir: it ? it.id : null }); humor('falar', 2.6); }
       else { msgs.push({ de: 'ela', txt: tx('naoSei'), sug, dica: `${tx('erroIA')}: ${(resp && resp.erro) || '—'}` }); humor('acesa'); }
