@@ -11,7 +11,7 @@
       validado: (v, n) => `Path of Building PoE2 ${v} · validado com ${n} testes do próprio PoB`, nova: v => `Nova versão do Path of Building: ${v}`, atualizar: 'Atualizar o Drop Builder', procurar: 'Procurar atualização',
       mbImportada: n => `Build importada e guardada em Minhas builds: ${n}. Troque o nome e clique em Salvar alterações se quiser.`, mbTit: 'Minhas builds', mbNova: 'Criar nova build', mbNome: 'Nome da build', mbSalvar: 'Salvar build', mbAtualizar: 'Salvar alterações', mbVazio: 'Nenhuma build salva ainda. Crie do zero ou importe um código do PoB e clique em Salvar build.', mbApagar: 'Apagar esta build', mbConfirma: n => `Apagar a build "${n}"? Não dá para desfazer.`, mbSalva: n => `Build "${n}" salva.`, mbPadrao: c => `Minha build de ${c}`, mbCraft: 'ligada ao Crafting', mbNovaDica: 'Build nova: escolha a classe, o nível, equipe itens (do Crafting ou Ctrl+V) e clique em Salvar build.',
       joiasTit: n => `Joias na árvore (${n})`, raioJ: 'Raio', limitado: n => `Limitado a: ${n}`, joiaSemNo: 'encaixe não alocado',
-      suportes: 'Suportes', gEfeitos: 'Efeitos neste nível (verde ganha · vermelho perde)', slotVazio: 'vazio · clique e Ctrl+V', slotColarAgora: 'aperte Ctrl+V para colar o item', slotVazioDica: 'Copie um item no jogo ou no Crafting (Ctrl+C), clique aqui e aperte Ctrl+V: ele entra na build e os cálculos mostram como fica', slotColou: s => `Item colado em ${s}: os cálculos já são com ele.`, slotSemItem: 'Nada copiado: copie um item no jogo ou no Crafting (Ctrl+C) e aperte Ctrl+V de novo.', compCraft: 'No Crafting', compPob: 'Na build (Drop Builder)', compDica: 'ALT: comparando com o item do mesmo encaixe no Crafting · em vermelho o que só um dos dois tem', compSem: 'ALT: nenhum item equipado neste encaixe no Crafting',
+      suportes: 'Suportes', nenhumaCarregada: 'Nenhuma build carregada.', mbDeletada: n => `Build deletada: ${n}. Nenhuma build carregada: escolha uma em Minhas builds, importe um código do PoB ou crie uma nova.`, gEfeitos: 'Efeitos neste nível (verde ganha · vermelho perde)', slotVazio: 'vazio · clique e Ctrl+V', slotNadaCurto: 'nada copiado: Ctrl+C num item antes', slotColarAgora: 'aperte Ctrl+V para colar o item', slotVazioDica: 'Copie um item no jogo ou no Crafting (mouse em cima + Ctrl+C), clique aqui e aperte Ctrl+V: ele entra na build e os cálculos mostram como fica. Num item já equipado, mouse em cima + Ctrl+V troca o item.', slotColou: s => `Item colado em ${s}: os cálculos já são com ele.`, slotSemItem: 'Nada copiado: copie um item no jogo ou no Crafting (Ctrl+C) e aperte Ctrl+V de novo.', compCraft: 'No Crafting', compPob: 'Na build (Drop Builder)', compDica: 'ALT: comparando com o item do mesmo encaixe no Crafting · em vermelho o que só um dos dois tem', compSem: 'ALT: nenhum item equipado neste encaixe no Crafting',
       importadaDe: c => `Build importada · ${c}`, personagem: 'Personagem', classe: 'Classe', ascendencia: 'Ascendência', semAsc: 'Sem ascendência', semBuild: '— Nenhuma build aberta —', nivel: 'Nível',
       importar: 'Importar build', importarDica: 'Cole o código do Path of Building ou o link do pobb.in, poe.ninja, Maxroll ou Pastebin.',
       abaBuild: 'Build', abaPassivas: 'Árvore de passivas', abaAtlas: 'Árvore do Atlas', conjunto: 'Conjunto da árvore', semPassivas: 'A build ainda não tem passivas: importe um código do Path of Building.',
@@ -40,7 +40,7 @@
       validado: (v, n) => `Path of Building PoE2 ${v} · validated with ${n} of PoB’s own tests`, nova: v => `New Path of Building version: ${v}`, atualizar: 'Update Drop Builder', procurar: 'Check for updates',
       mbImportada: n => `Build imported and saved to My builds: ${n}. Rename it and click Save changes if you want.`, mbTit: 'My builds', mbNova: 'Create new build', mbNome: 'Build name', mbSalvar: 'Save build', mbAtualizar: 'Save changes', mbVazio: 'No saved builds yet. Start from scratch or import a PoB code and click Save build.', mbApagar: 'Delete this build', mbConfirma: n => `Delete the build "${n}"? This cannot be undone.`, mbSalva: n => `Build "${n}" saved.`, mbPadrao: c => `My ${c} build`, mbCraft: 'linked to Crafting', mbNovaDica: 'New build: pick the class and level, equip items (from Crafting or Ctrl+V) and click Save build.',
       joiasTit: n => `Jewels in the tree (${n})`, raioJ: 'Radius', limitado: n => `Limited to: ${n}`, joiaSemNo: 'socket not allocated',
-      suportes: 'Supports', gEfeitos: 'Effects at this level (green gains · red loses)', slotVazio: 'empty · click and Ctrl+V', slotColarAgora: 'press Ctrl+V to paste the item', slotVazioDica: 'Copy an item in game or in Crafting (Ctrl+C), click here and press Ctrl+V: it goes into the build and the calculations show the result', slotColou: s => `Item pasted in ${s}: the calculations now use it.`, slotSemItem: 'Nothing copied: copy an item in game or in Crafting (Ctrl+C) and press Ctrl+V again.', compCraft: 'In Crafting', compPob: 'In the build (Drop Builder)', compDica: 'ALT: comparing with the item in the same slot in Crafting · red = only one of the two has it', compSem: 'ALT: no item equipped in this slot in Crafting',
+      suportes: 'Supports', nenhumaCarregada: 'No build loaded.', mbDeletada: n => `Build deleted: ${n}. No build loaded: pick one in My builds, import a PoB code or create a new one.`, gEfeitos: 'Effects at this level (green gains · red loses)', slotVazio: 'empty · click and Ctrl+V', slotNadaCurto: 'nothing copied: Ctrl+C an item first', slotColarAgora: 'press Ctrl+V to paste the item', slotVazioDica: 'Copy an item in game or in Crafting (Ctrl+C), click here and press Ctrl+V: it goes into the build and the calculations show the result', slotColou: s => `Item pasted in ${s}: the calculations now use it.`, slotSemItem: 'Nothing copied: copy an item in game or in Crafting (Ctrl+C) and press Ctrl+V again.', compCraft: 'In Crafting', compPob: 'In the build (Drop Builder)', compDica: 'ALT: comparing with the item in the same slot in Crafting · red = only one of the two has it', compSem: 'ALT: no item equipped in this slot in Crafting',
       importadaDe: c => `Imported build · ${c}`, personagem: 'Character', classe: 'Class', ascendencia: 'Ascendancy', semAsc: 'No ascendancy', semBuild: '— No build open —', nivel: 'Level',
       importar: 'Import build', importarDica: 'Paste a Path of Building code or a pobb.in, poe.ninja, Maxroll or Pastebin link.',
       abaBuild: 'Build', abaPassivas: 'Passive tree', abaAtlas: 'Atlas tree', conjunto: 'Tree set', semPassivas: 'The build has no passives yet: import a Path of Building code.',
@@ -174,12 +174,12 @@
       ${e.novaVersao ? `<b class="db-nova">${esc(tx('nova')(e.ultima))}</b><button class="btn prim" data-db="instalar">${tx('atualizar')}</button>` : `<button class="btn leve" data-db="verificar">${tx('procurar')}</button>`}
       ${e.abrindo ? `<em>${tx('abrindo')}</em>` : ''}${e.erro ? `<p class="db-erro">${esc(e.erro)}</p>` : ''}</div>`;
   }
-  let slotColar = null;   // encaixe vazio escolhido para colar um item (Ctrl+V)
+  let slotColar = null, slotSemCopia = null;   // encaixe vazio escolhido para colar um item (Ctrl+V) · aviso de nada copiado nele
   function htmlLado() {
     const r = res || {};
     const classeTxt = c => window.duploTxt ? window.duploTxt(c, CLASSES_PT[c]) : c;
     const rotSlot = s => `<span>${icoSlot(s)}${esc(SLOT_NOME[s] ? SLOT_NOME[s][window.L === 'en' ? 1 : 0] : s)}</span>`;
-    const itens = !r.saida ? '' : ORDEM_SLOTS.map(s => { const it = (r.itens || {})[s]; if (!it) return `<li class="db-slot-vazio ${slotColar === s ? 'on' : ''}" data-colar-slot="${esc(s)}" tabindex="0" title="${esc(tx('slotVazioDica'))}">${rotSlot(s)}<em>${esc(slotColar === s ? tx('slotColarAgora') : tx('slotVazio'))}</em></li>`; return `<li class="r-${esc(String(it.raridade || '').toLowerCase())}" data-item="${esc(s)}"><span>${icoSlot(s)}${esc(SLOT_NOME[s] ? SLOT_NOME[s][window.L === 'en' ? 1 : 0] : s)}</span><b>${esc(it.nome || it.base)}</b><button class="cf-mini" data-tirar="${esc(s)}" title="${tx('tirar')}">✕</button></li>`; }).join('');
+    const itens = !r.saida ? '' : ORDEM_SLOTS.map(s => { const it = (r.itens || {})[s]; if (!it) return `<li class="db-slot-vazio ${slotColar === s ? 'on' : ''}" data-colar-slot="${esc(s)}" tabindex="0" title="${esc(tx('slotVazioDica'))}">${rotSlot(s)}<em>${esc(slotSemCopia === s ? tx('slotNadaCurto') : slotColar === s ? tx('slotColarAgora') : tx('slotVazio'))}</em></li>`; return `<li class="r-${esc(String(it.raridade || '').toLowerCase())}" data-item="${esc(s)}"><span>${icoSlot(s)}${esc(SLOT_NOME[s] ? SLOT_NOME[s][window.L === 'en' ? 1 : 0] : s)}</span><b>${esc(it.nome || it.base)}</b><button class="cf-mini" data-tirar="${esc(s)}" title="${tx('tirar')}">✕</button></li>`; }).join('');
     const ativa = minhas.find(b => b.ativa);
     const lista = minhas.map(b => `<li class="${b.ativa ? 'on' : ''}" data-mb="${esc(b.id)}"><div><b>${esc(b.nome)}</b><small>${esc([b.classe ? classeTxt(b.classe) : '', b.ascendencia && b.ascendencia !== 'None' ? b.ascendencia : '', tx('nivel') + ' ' + (b.nivel || 1)].filter(Boolean).join(' · '))}${b.craft ? ` · <i>${esc(tx('mbCraft'))}</i>` : ''}</small></div>
       <button class="db-lixo" data-mb-apagar="${esc(b.id)}" title="${esc(tx('mbApagar'))}" aria-label="${esc(tx('mbApagar'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button></li>`).join('');
@@ -226,7 +226,7 @@
     return `<div class="db-gc-ef"><small>${tx('gEfeitos')}</small><ul>${ls.map(l => `<li class="${neg(l) ? 'neg' : pos(l) ? 'pos' : ''}">${esc(window.trLinha ? window.trLinha(l) : l)}</li>`).join('')}</ul></div>`;
   }
   function htmlCalculos() {
-    if (!res) return `<p class="desc">${ocupado === 'abrindo' ? '◆ ' + tx('abrindo') : tx('vazio')}</p>`;
+    if (!res) return `<p class="desc">${ocupado === 'abrindo' ? '◆ ' + tx('abrindo') : semBuild ? '<b>' + tx('nenhumaCarregada') + '</b> ' + tx('vazio') : tx('vazio')}</p>`;
     const s = res.saida || {};
     const IC = window.ICONES_CALC || {};
     // rótulo e ícone na mesma linha, lado a lado: rótulo comprido quebra a linha e o ícone nunca fica em cima dele
@@ -287,12 +287,14 @@
     window.ligarArvore(av, { semNovos: true, atos: { [arvSel]: [] }, arvore: { [arvSel]: arvB.arvore[arvSel] }, joias }, arvSel);
   }
   // pedido ao motor: mostra "ocupado", guarda o resultado e redesenha
+  // depois de deletar a build aberta: nenhuma build carregada (a tela não reabre a build vazia do motor sozinha)
+  let semBuild = false;
   async function pedir(acao, dados) {
     ocupado = acao; msg = ''; msgErro = false; desenhar();
     const r = await window.imp.builder(acao, dados);
     ocupado = '';
     if (r && r.erro) { msg = { ...(tx('erros') || {}), ...(tx('erros2') || {}) }[r.erro] || tx('erro') + ': ' + r.erro; msgErro = true; }
-    else if (r && r.saida) { res = r; arvB = null; arvPedida = false; }
+    else if (r && r.saida) { res = r; arvB = null; arvPedida = false; semBuild = false; }
     desenhar(); return r;
   }
   async function preparar() {
@@ -315,7 +317,7 @@
       const ativa = minhas.find(b => b.ativa);
       if (ativa && !jaAbriuAtiva) { jaAbriuAtiva = true; const r0 = await window.imp.builder('atual'); const vazia = !r0 || !((r0.itens && Object.keys(r0.itens).length) || (r0.grupos && r0.grupos.length)); if (vazia) { await abrirMinha(ativa.id); ocupado = ''; desenhar(); return; } }
       // sempre a build que está aberta no motor (ela pode ter mudado enquanto a tela estava fechada)
-      await pedir('atual');
+      if (!semBuild) await pedir('atual');
     }
     ocupado = ''; desenhar();
   }
@@ -425,13 +427,16 @@
     if (v) { slotColar = v.dataset.colarSlot; desenhar(); const n = raiz.querySelector(`[data-colar-slot="${slotColar}"]`); if (n) n.focus(); return; }
     if (slotColar && raiz.contains(ev.target)) { slotColar = null; desenhar(); }
   });
+  // Ctrl+V num encaixe: o vazio escolhido (clicado) ou o do item com o mouse em cima / clicado (troca o item)
   document.addEventListener('keydown', async ev => {
-    if (!slotColar || !ev.ctrlKey || ev.key.toLowerCase() !== 'v' || !raiz || !raiz.isConnected) return;
+    if (!ev.ctrlKey || ev.key.toLowerCase() !== 'v' || !raiz || !raiz.isConnected || !res) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test((ev.target || {}).tagName || '')) return;
+    const ds = !dicaEl.hidden && dicaEl.dataset.slot, slot = slotColar || (ds && !/^(g|j:)/.test(ds) && (res.itens || {})[ds] ? ds : null);
+    if (!slot) return;
     ev.preventDefault();
-    const slot = slotColar, texto = await window.imp.itemCopiado();
-    if (!texto) { msg = tx('slotSemItem'); msgErro = true; return desenhar(); }
-    slotColar = null;
+    const texto = await window.imp.itemCopiado();
+    if (!texto) { msg = tx('slotSemItem'); msgErro = true; slotSemCopia = slot; desenhar(); setTimeout(() => { if (slotSemCopia === slot) { slotSemCopia = null; desenhar(); } }, 4000); return; }
+    slotColar = null; slotSemCopia = null; dicaEl.hidden = true;
     const r = await pedir('equipar', { texto, slot });
     if (r && !r.erro) { msg = tx('slotColou')(SLOT_NOME[slot] ? SLOT_NOME[slot][window.L === 'en' ? 1 : 0] : slot); msgErro = false; desenhar(); }
   });
@@ -457,26 +462,42 @@
     const M = window.CraftMotor(D), X = window.CraftTexto(D, M), base = D.bases.findIndex(b => b.id === reg.item.base); if (base < 0) return null;
     return X.escrever({ ...reg.item, base });
   }
-  // cartão a partir do texto do jogo (Ctrl+C): nome, base e as linhas; "outras" = linhas do outro item, para destacar a diferença
-  function cartaoTexto(texto, titulo, outras) {
-    const blocos = String(texto || '').split(/\n-{4,}\n/).map(b => b.split('\n').filter(Boolean));
-    const cab = blocos.shift() || [], rar = ((cab.find(l => /^Rarity:/.test(l)) || '').split(':')[1] || 'Normal').trim().toLowerCase();
-    const nomes = cab.filter(l => !/^(Item Class|Rarity):/.test(l)), ign = /^(Item Level|Requires|Corrupted|Sockets)/;
-    // propriedades ("Armour: 45") aparecem, mas só os modificadores entram na diferença
-    const linhas = blocos.flat().filter(l => !ign.test(l)), so = new Set(outras || []), prop = l => /^[A-Za-z][A-Za-z ]+: [-+0-9]/.test(l);
-    const lin = l => `<li class="cf-mod ${outras && !prop(l) && !so.has(l) ? 'db-dif' : ''}"><span>${esc(window.trLinha ? window.trLinha(l.replace(/ \((implicit|enchant|rune)\)$/, '')) : l)}</span></li>`;
-    return `<div class="db-comp-lado"><div class="rot">${esc(titulo)}</div><div class="cf-item r-${esc(rar === 'unique' ? 'unique' : rar)}"><div class="cf-cab"><div>${nomes.map(n => `<b>${esc(n)}</b>`).join('')}</div></div><ul class="cf-mods">${linhas.map(lin).join('')}</ul></div></div>`;
+  // o item do Crafting (texto do jogo) no mesmo formato do item do PoB: assim os dois lados usam o mesmo cartão do app
+  function itemDeTexto(texto) {
+    const blocos = String(texto || '').split(/\n-{4,}\n/).map(b => b.split('\n').filter(Boolean)), cab = blocos.shift() || [];
+    const val = (l, k) => (l.find(x => x.startsWith(k + ':')) || '').slice(k.length + 1).trim();
+    const rar = (val(cab, 'Rarity') || 'Normal').toUpperCase(), nomes = cab.filter(l => !/^(Item Class|Rarity):/.test(l));
+    const it = { tipo: val(cab, 'Item Class'), raridade: rar, nome: nomes.length > 1 ? nomes[0] : '', base: nomes[nomes.length - 1] || '', defesa: {}, linhas: [] };
+    const DEF = { 'Armour': 'armadura', 'Evasion Rating': 'evasao', 'Energy Shield': 'es', 'Block chance': 'bloqueio', 'Runic Ward': 'ward' };
+    for (const l of blocos.flat()) {
+      let m;
+      if ((m = /^Quality: \+?(\d+)/.exec(l))) it.qualidade = +m[1];
+      else if ((m = /^Item Level: (\d+)/.exec(l))) it.ilvl = +m[1];
+      else if ((m = /^Requires:.*?Level (\d+)/.exec(l))) it.req = +m[1];
+      else if (l === 'Corrupted') it.corrompido = true;
+      else if ((m = /^([A-Za-z ]+): ([\d.]+)%?$/.exec(l)) && DEF[m[1]]) it.defesa[DEF[m[1]]] = +m[2];
+      else if (/^[A-Za-z ]+: /.test(l) && !/\(/.test(l)) continue;
+      else { const k = / \(implicit\)$/.test(l) ? 'implicito' : / \(enchant\)$/.test(l) ? 'encant' : / \(rune\)$/.test(l) ? 'runa' : 'explicito'; it.linhas.push({ k, t: l.replace(/ \((implicit|enchant|rune|crafted|fractured)\)$/, '') }); }
+    }
+    return it;
   }
-  const linhasDe = t => String(t || '').split('\n').filter(l => l && !/^-{4,}$/.test(l));
+  // marca nos dois cartões os modificadores que só um dos dois tem
+  function marcarDiferencas(raizComp) {
+    const lados = [...raizComp.querySelectorAll('.db-comp-lado')]; if (lados.length < 2) return;
+    const txts = lados.map(ld => [...ld.querySelectorAll('.cf-mod span')].map(e => e.textContent.trim()));
+    lados.forEach((ld, i) => { const outro = new Set(txts[1 - i]); ld.querySelectorAll('.cf-mod').forEach(li => { if (!outro.has(li.querySelector('span').textContent.trim())) li.classList.add('db-dif'); }); });
+  }
   async function mostrarComparacao() {
     const slot = dicaEl.dataset.slot, it = slot && !/^(g|j:)/.test(slot) && itemDe(slot); if (!it || dicaEl.hidden) return;
     altComp = true;
-    const tPob = textoDoJogo(it), tCraft = await itemDoCrafting(slot);
+    const tCraft = await itemDoCrafting(slot);
     if (!altComp || dicaEl.dataset.slot !== slot) return;
     dicaEl.classList.add('comp');
+    const lado = (t, html) => `<div class="db-comp-lado"><div class="rot">${esc(t)}</div>${html}</div>`;
     dicaEl.innerHTML = tCraft
-      ? `<div class="db-comp">${cartaoTexto(tCraft, tx('compCraft'), linhasDe(tPob))}${cartaoTexto(tPob, tx('compPob'), linhasDe(tCraft))}</div><div class="db-ctrlc">${tx('compDica')}</div>`
-      : `<div class="db-comp">${cartaoTexto(tPob, tx('compPob'))}</div><div class="db-ctrlc">${tx('compSem')}</div>`;
+      ? `<div class="db-comp">${lado(tx('compCraft'), cartaoPob(itemDeTexto(tCraft)))}${lado(tx('compPob'), cartaoPob(it))}</div><div class="db-ctrlc db-comp-rodape">${tx('compDica')}</div>`
+      : `<div class="db-comp">${lado(tx('compPob'), cartaoPob(it))}</div><div class="db-ctrlc db-comp-rodape">${tx('compSem')}</div>`;
+    marcarDiferencas(dicaEl);
     if (ultimoMouse) posicionarDica(ultimoMouse);
   }
   function tirarComparacao() {
@@ -542,7 +563,12 @@
     }
     if ((e = q('[data-tirar]'))) return pedir('tirar', { slot: e.dataset.tirar });
     if ((e = q('.db-joias.faixa li[data-item]'))) { const j = itemDe(e.dataset.item), pal = raiz.querySelector('.db-arv .av-palco, .db-arv .av'); const alvo = raiz.querySelector('.db-arv canvas'); const palco = alvo && alvo.parentElement; if (j && palco && palco.focarNo) { palco.focarNo(j.no); palco.scrollIntoView({ block: 'center', behavior: 'smooth' }); } void pal; return; }
-    if ((e = q('[data-mb-apagar]'))) { const b = minhas.find(x => x.id === e.dataset.mbApagar); if (b && confirm(tx('mbConfirma')(b.nome))) { minhas = await window.imp.dropBuilds('apagar', { id: b.id }); desenhar(); } return; }
+    if ((e = q('[data-mb-apagar]'))) { const b = minhas.find(x => x.id === e.dataset.mbApagar); if (b && confirm(tx('mbConfirma')(b.nome))) {
+      minhas = await window.imp.dropBuilds('apagar', { id: b.id });
+      // a build aberta foi deletada: a tela zera (sem cálculos, equipamento, gemas e árvore) e o motor fica vazio
+      if (!minhas.some(x => x.ativa)) { semBuild = true; res = null; codigo = ''; nomeBuild = ''; arvB = null; arvPedida = false; slotColar = null; aba = 'build'; await window.imp.builder('vazia').catch(() => {}); msg = tx('mbDeletada')(b.nome); msgErro = false; }
+      desenhar();
+    } return; }
     if ((e = q('[data-mb-nova]'))) { minhas = await window.imp.dropBuilds('nova'); codigo = ''; nomeBuild = ''; await pedir('vazia'); msg = tx('mbNovaDica'); msgErro = false; return desenhar(); }
     if ((e = q('[data-mb-salvar]'))) return salvarMinha();
     if ((e = q('[data-mb]'))) return abrirMinha(e.dataset.mb);   // sempre abre (a marcada também: o motor pode ter começado vazio)

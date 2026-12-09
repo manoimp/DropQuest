@@ -17,7 +17,7 @@ contextBridge.exposeInMainWorld('imp', {
   jogo: j => ipcRenderer.invoke('jogo', j),
   idioma: l => ipcRenderer.invoke('idioma', l),
   buildFase: (id, fase) => ipcRenderer.invoke('buildFase', id, fase),
-  gemaPega: (id, gema) => ipcRenderer.invoke('gemaPega', id, gema),
+  gemaPega: (id, gema, suportes) => ipcRenderer.invoke('gemaPega', id, gema, suportes),
   mapDevice: acao => ipcRenderer.invoke('mapDevice', acao),
   build: id => ipcRenderer.invoke('build', id),
   hud: mudanca => ipcRenderer.invoke('hud', mudanca),
@@ -62,6 +62,7 @@ contextBridge.exposeInMainWorld('imp', {
   dropBuilds: (acao, dados) => ipcRenderer.invoke('dropBuilds', acao, dados),
   craftInv: (acao, dados) => ipcRenderer.invoke('craftInv', acao, dados),
   itemCopiado: () => ipcRenderer.invoke('itemCopiado'),
+  gemasLista: () => ipcRenderer.invoke('gemasLista'),
   apagarBuild: id => ipcRenderer.invoke('apagarBuild', id),
   arvoreJogo: (acao, valor) => ipcRenderer.invoke('arvoreJogo', acao, valor),
   aoArrasto: fn => ipcRenderer.on('arrasto', (_, dx, dy) => fn(dx, dy))

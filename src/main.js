@@ -18,6 +18,7 @@
 const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, dialog, shell, nativeImage, screen, clipboard, safeStorage } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 const { LogWatcher, acharLog, logDaPasta } = require('./logwatcher');
 const { TimerMapa } = require('./timer-mapa');
 const { MapDevice } = require('./map-device');
@@ -435,6 +436,15 @@ ipcMain.handle('craft', () => {
       for (const o of [...(craftCache.acoes || []), ...(craftCache.omens || [])]) if (o.nome && pt[o.nome.en]) o.desc = { ...(o.desc || {}), pt: pt[o.nome.en] };
       // joias únicas (data/unicos.json): nome, base, modificadores e listas de sorteio
       try { const u = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'unicos.json'), 'utf8')); craftCache.unicos = u.unicos || []; craftCache.poolsUnicos = u.pools || {}; } catch { craftCache.unicos = []; craftCache.poolsUnicos = {}; }
+      // Joia Atemporal (Timeless Jewel): base só de joia única (sem modificadores para craftar); entra no fim da lista para
+      // não mudar o número das outras bases
+      if (!craftCache.bases.some(b => b.id === 'Metadata/Items/Jewels/JewelTimeless')) {
+        const dia = craftCache.bases.find(b => b.id === 'Metadata/Items/Jewels/JewelDiamond') || {};
+        craftCache.bases.push({ id: 'Metadata/Items/Jewels/JewelTimeless', cls: 'jewels', classe: dia.classe || { en: 'Jewels', pt: 'Joias' }, nome: { en: 'Timeless Jewel', pt: 'Joia Atemporal' }, tags: ['default', 'jewel'],
+          eq: { maxQuality: 0, socketLevels: [], implicitStats: [] }, implicitos: { en: [], pt: [] }, mods: [], enchants: [], icone: dia.icone, stats: {}, req: {}, soUnico: true });
+      }
+      // patuás (data/patuas.json): os 6 encaixes de patuá do Equipamento
+      try { craftCache.patuas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'patuas.json'), 'utf8')).patuas || []; } catch { craftCache.patuas = []; }
       // runas e núcleos não têm texto de efeito: monta "Armas: ... · Armaduras: ..." com os efeitos de cada tipo de item
       const runas = new Map(Object.values(craftCache.runas || {}).map(r => [r.id, r]));
       const ARMAS = /swords|axes|maces|spears|daggers|quarterstaves|flails|bows|crossbows|talismans/;
@@ -668,7 +678,7 @@ function lerAtlasLista() {
   return L;
 }
 function guardarAtlasLista(L) { fs.writeFileSync(ARQ_ATLAS_LISTA(), JSON.stringify(L)); return L; }
-function resumoAtlasLista(L) { return { ativa: L.ativa, lista: L.lista.map(a => ({ id: a.id, nome: a.nome, link: a.link || '', fonte: a.fonte || '', quando: a.quando || 0, passivas: Math.max(0, ...(a.variantes || []).map(v => (v.nos || []).length)) })) }; }
+function resumoAtlasLista(L) { return { ativa: L.ativa, lista: L.lista.map(a => ({ id: a.id, nome: a.nome, link: a.link || '', fonte: a.fonte || '', propria: !!a.propria, quando: a.quando || 0, passivas: Math.max(0, ...(a.variantes || []).map(v => (v.nos || []).length)) })) }; }
 function lerAtlasDb() { const L = lerAtlasLista(); return L.lista.find(a => a.id === L.ativa) || null; }
 // lista de passivas do Atlas → ids da árvore (número ou nome interno); o que não existe na árvore atual é contado
 function resolverAtlas(lista) {
@@ -677,6 +687,21 @@ function resolverAtlas(lista) {
   return { nos: [...nos], fora };
 }
 // Maxroll: maxroll.gg/poe2/planner/<id> → cada perfil e cada variante do Atlas ("history": números somam; {add, remove} muda)
+// Código DropQuest da estratégia de Atlas ("DQA1-…"): para passar a estratégia para outro PC com o DropQuest.
+// É o JSON da estratégia (nome, autor, dificuldade, categoria, notas, variantes com a ordem das passivas) comprimido em
+// base64 de URL. Ler aceita o código inteiro ou com espaços/quebras de linha no meio.
+const DQA = 'DQA1-';
+function atlasParaCodigo(a) {
+  const j = { n: a.nome || '', a: a.autor || '', d: a.dificuldade || 0, t: a.tag || '', x: a.notas || '', l: a.link || '', v: (a.variantes || []).map(v => ({ n: v.nome || '', o: (v.nos || []).map(Number) })) };
+  return DQA + zlib.deflateRawSync(Buffer.from(JSON.stringify(j))).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function atlasDoCodigo(txt) {
+  const c = String(txt).replace(/\s+/g, ''); if (!c.startsWith(DQA)) throw new Error('atlas-link');
+  let j; try { j = JSON.parse(zlib.inflateRawSync(Buffer.from(c.slice(DQA.length).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString('utf8')); } catch { throw new Error('codigo-invalido'); }
+  const variantes = (Array.isArray(j.v) ? j.v : []).slice(0, 12).map((v, i) => ({ nome: String(v.n || 'Variante ' + (i + 1)).slice(0, 60), ...resolverAtlas((Array.isArray(v.o) ? v.o : []).slice(0, 600)) }));
+  return { nome: String(j.n || 'Estratégia').slice(0, 80), autor: String(j.a || '').slice(0, 40), dificuldade: Math.max(0, Math.min(5, +j.d || 0)), tag: String(j.t || '').slice(0, 30), notas: String(j.x || '').slice(0, 2000),
+    fonte: 'Código DropQuest', link: '', origem: String(j.l || ''), propria: true, variantes };
+}
 async function atlasDoMaxroll(link) {
   const m = /maxroll\.gg\/poe2\/[a-z0-9-]*planner\/([a-z0-9]+)/i.exec(String(link)); if (!m) throw new Error('atlas-link');
   const r = await fetch('https://planners.maxroll.gg/profiles/poe2/' + m[1], { headers: { 'User-Agent': 'DropQuest (github.com/manoimp/DropQuest)' } }).catch(() => null);
@@ -689,7 +714,11 @@ async function atlasDoMaxroll(link) {
     const res = resolverAtlas([...s]);
     variantes.push({ nome: [p.name, v.name].filter(Boolean).join(' · '), ...res });
   }
-  return { nome: j.name || m[1], fonte: 'Maxroll · ' + (j.name || m[1]), link: String(link).trim(), variantes };
+  // da estratégia: autor, dificuldade (1 a 5), categoria (endgame...) e a descrição curta
+  const dif = d.buildRating && d.buildRating.ratings && +d.buildRating.ratings.difficulty;
+  const meta = (() => { try { return JSON.parse(j.metadata || '{}'); } catch { return {}; } })();
+  return { nome: j.name || m[1], fonte: 'Maxroll · ' + (j.name || m[1]), link: String(link).trim(), variantes,
+    autor: (j.user && j.user.username) || '', dificuldade: dif >= 1 && dif <= 5 ? dif : 0, tag: String(j.category || ''), notas: String(meta.description || '').slice(0, 2000), quandoSite: j.date || '' };
 }
 // Mobalytics / planejador do jogo: arquivo .build (JSON) ou .zip com vários; a árvore do Atlas, quando vem, fica num
 // campo "atlas..." (lista de passivas por número ou nome interno)
@@ -714,10 +743,20 @@ async function acaoAtlas(acao, dados) {
   if (acao === 'atlasLista') return resumoAtlasLista(lerAtlasLista());
   // tirar da tela (build nova): a lista fica, só nenhuma escolhida
   if (acao === 'atlasLimpar') { const L = lerAtlasLista(); L.ativa = null; guardarAtlasLista(L); return null; }
+  if (acao === 'atlasSalvar') {
+    const L = lerAtlasLista(), e = dados || {}, limpa = t => String(t || '').slice(0, 2000);
+    const variantes = (Array.isArray(e.variantes) ? e.variantes : []).slice(0, 12).map((v, i) => ({ nome: limpa(v.nome).slice(0, 60) || 'Variante ' + (i + 1), nos: (Array.isArray(v.nos) ? v.nos : []).map(Number).filter(Number.isFinite).slice(0, 600), fora: 0 }));
+    const campos = { nome: limpa(e.nome).slice(0, 80) || 'Minha estratégia', dificuldade: Math.max(0, Math.min(5, +e.dificuldade || 0)), tag: limpa(e.tag).slice(0, 30), notas: limpa(e.notas), variantes, quando: Date.now() };
+    let item = e.id && L.lista.find(a => a.id === e.id);
+    if (item) Object.assign(item, campos);
+    else { item = { id: 'at' + Date.now().toString(36), fonte: 'DropQuest', propria: true, autor: e.autor ? limpa(e.autor).slice(0, 40) : '', link: '', ...campos }; L.lista.unshift(item); }
+    L.ativa = item.id; guardarAtlasLista(L); return lerAtlasDb();
+  }
   if (acao === 'atlasAbrir') { const L = lerAtlasLista(); if (L.lista.some(a => a.id === dados.id)) { L.ativa = dados.id; guardarAtlasLista(L); } return lerAtlasDb(); }
   if (acao === 'atlasApagar') { const L = lerAtlasLista(); L.lista = L.lista.filter(a => a.id !== dados.id); if (L.ativa === dados.id) L.ativa = null; guardarAtlasLista(L); return lerAtlasDb(); }
   let r;
-  if (acao === 'atlasLink') r = await atlasDoMaxroll(dados.link);
+  if (acao === 'atlasCodigo') { const a = lerAtlasLista().lista.find(x => x.id === dados.id); return a ? { codigo: atlasParaCodigo(a) } : { erro: 'nao-achei' }; }
+  if (acao === 'atlasLink') r = String(dados.link || '').trim().startsWith(DQA) ? atlasDoCodigo(dados.link) : await atlasDoMaxroll(dados.link);
   else {
     const e = await dialog.showOpenDialog(painel, { properties: ['openFile', 'multiSelections'], filters: [{ name: 'Mobalytics / Path of Exile 2 (.build, .zip)', extensions: ['build', 'zip', 'json'] }] });
     if (e.canceled || !e.filePaths.length) return lerAtlasDb();
@@ -1503,6 +1542,16 @@ let painelOk = false;
 ipcMain.handle('telaOk', () => { painelOk = true; });
 ipcMain.handle('telaErro', (_, msg) => { if (!painelOk) modoResgate('erro na tela: ' + msg); });
 ipcMain.handle('dados', () => pacoteDados());
+// gemas para os soquetes de gema do Crafting: nome, ícone e se é suporte (uma por nome)
+let gemasListaCache = null;
+ipcMain.handle('gemasLista', () => {
+  if (!gemasListaCache) {
+    const m = new Map();
+    try { for (const g of Object.values(JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8')))) if (g.n && g.n !== 'Coming Soon' && !/[{}[]|DNT|UNUSED|^Test|Unknown|Monster|Player Default/i.test(g.n) && !m.has(g.n)) m.set(g.n, { n: g.n, i: /^Art\//.test(g.i || '') ? g.i : '', s: g.s ? 1 : 0 }); } catch {}
+    gemasListaCache = [...m.values()].sort((a, b) => a.n.localeCompare(b.n));
+  }
+  return gemasListaCache;
+});
 ipcMain.handle('atualizar', () => { rodarAtualizacao(true); });
 ipcMain.handle('atualizarSozinho', (_, v) => { cfg.atualizarSozinho = !!v; salvarCfg(); enviar(); });
 ipcMain.handle('recarregarBuilds', () => { buildsCache = lerBuilds(); dadosVer++; enviar(); });
@@ -1547,9 +1596,10 @@ function ativarBuild(id) {
   }
   cfg.buildAtiva = id;
 }
-ipcMain.handle('gemaPega', (_, id, gema) => {
-  cfg.gemasPegas = cfg.gemasPegas || {}; const l = new Set(cfg.gemasPegas[id] || []);
-  if (gema === '*limpar') { l.clear(); if (cfg.gemasBase) delete cfg.gemasBase[id]; } else { garantirBase(id); if (l.has(gema)) l.delete(gema); else l.add(String(gema)); }
+// marcar a habilidade principal marca as suportes dela juntas (desmarcar a habilidade desmarca todas)
+ipcMain.handle('gemaPega', (_, id, gema, suportes) => {
+  cfg.gemasPegas = cfg.gemasPegas || {}; const l = new Set(cfg.gemasPegas[id] || []), sups = Array.isArray(suportes) ? suportes.map(String).filter(Boolean).slice(0, 12) : [];
+  if (gema === '*limpar') { l.clear(); if (cfg.gemasBase) delete cfg.gemasBase[id]; } else { garantirBase(id); if (l.has(gema)) { l.delete(gema); for (const s of sups) l.delete(s); } else { l.add(String(gema)); for (const s of sups) l.add(s); } }
   cfg.gemasPegas[id] = [...l]; salvarCfg(); enviar();
 });
 ipcMain.handle('pausarAtalhos', (_, v) => { if (v) { globalShortcut.unregisterAll(); atalhosLigados = null; } else ajustarAtalhos(); });

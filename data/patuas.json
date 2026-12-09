@@ -1,0 +1,291 @@
+{
+ "fonte": "poe2db.tw (dados do jogo) · POE2WAY (pt-BR)",
+ "patuas": [
+  {
+   "id": "thawing-charm",
+   "nome": {
+    "en": "Thawing Charm",
+    "pt": "Patuá do Descongelamento"
+   },
+   "icone": "Art/2DItems/Charms/Basetypes/ThawingCharm",
+   "nivel": 12,
+   "duracao": 3,
+   "cargas": {
+    "uso": 40,
+    "max": 40
+   },
+   "efeito": {
+    "en": "Grants Immunity to Freeze",
+    "pt": "Imunidade a Congelamento"
+   },
+   "gatilho": {
+    "en": "Used when you become Frozen",
+    "pt": "Usado quando você é congelado"
+   }
+  },
+  {
+   "id": "staunching-charm",
+   "nome": {
+    "en": "Staunching Charm",
+    "pt": "Patuá do Estancamento"
+   },
+   "icone": "Art/2DItems/Charms/Basetypes/StaunchingCharm",
+   "nivel": 18,
+   "duracao": 3,
+   "cargas": {
+    "uso": 30,
+    "max": 40
+   },
+   "efeito": {
+    "en": "Grants Immunity to Bleeding",
+    "pt": "Imunidade a Sangramento"
+   },
+   "gatilho": {
+    "en": "Used when you start Bleeding",
+    "pt": "Usado quando você começar a sangrar"
+   }
+  },
+  {
+   "id": "antidote-charm",
+   "nome": {
+    "en": "Antidote Charm",
+    "pt": "Patuá do Antídoto"
+   },
+   "icone": "Art/2DItems/Charms/Basetypes/AntidoteCharm",
+   "nivel": 24,
+   "duracao": 3,
+   "cargas": {
+    "uso": 20,
+    "max": 40
+   },
+   "efeito": {
+    "en": "Grants Immunity to Poison",
+    "pt": "Imunidade a Envenenamento"
+   },
+   "gatilho": {
+    "en": "Used when you become Poisoned",
+    "pt": "Usado quando você é envenenado"
+   }
+  },
+  {
+   "id": "dousing-charm",
+   "nome": {
+    "en": "Dousing Charm",
+    "pt": "Patuá do Apagamento"
+   },
+   "icone": "Art/2DItems/Charms/Basetypes/DousingCharm",
+   "nivel": 32,
+   "duracao": 3,
+   "cargas": {
+    "uso": 30,
+    "max": 40
+   },
+   "efeito": {
+    "en": "Grants Immunity to Ignite",
+    "pt": "Imunidade a Ignição"
+   },
+   "gatilho": {
+    "en": "Used when you become Ignited",
+    "pt": "Usado quando você é incendiado"
+   }
+  },
+  {
+   "id": "grounding-charm",
+   "nome": {
+    "en": "Grounding Charm",
+    "pt": "Patuá do Aterramento"
+   },
+   "icone": "Art/2DItems/Charms/Basetypes/GroundingCharm",
+   "nivel": 32,
+   "duracao": 3,
+   "cargas": {
+    "uso": 30,
+    "max": 40
+   },
+   "efeito": {
+    "en": "Grants Immunity to Shock",
+    "pt": "Imunidade a Choque"
+   },
+   "gatilho": {
+    "en": "Used when you become Shocked",
+    "pt": "Usado quando você é eletrificado"
+   }
+  },
+  {
+   "id": "stone-charm",
+   "nome": {
+    "en": "Stone Charm",
+    "pt": "Patuá de Pedra"
+   },
+   "icone": "Art/2DItems/Charms/Basetypes/StoneCharm",
+   "nivel": 8,
+   "duracao": 3,
+   "cargas": {
+    "uso": 20,
+    "max": 40
+   },
+   "efeito": {
+    "en": "Cannot be Stunned",
+    "pt": "Imunidade a Atordoamento"
+   },
+   "gatilho": {
+    "en": "Used when you become Stunned",
+    "pt": "Usado quando você é atordoado"
+   }
+  },
+  {
+   "id": "silver-charm",
+   "nome": {
+    "en": "Silver Charm",
+    "pt": "Patuá de Prata"
+   },
+   "icone": "Art/2DItems/Charms/Basetypes/SilverCharm",
+   "nivel": 10,
+   "duracao": 3,
+   "cargas": {
+    "uso": 20,
+    "max": 40
+   },
+   "efeito": {
+    "en": "Your speed is unaffected by Slows",
+    "pt": "Imunidade a Lentidão"
+   },
+   "gatilho": {
+    "en": "Used when you are affected by a Slow",
+    "pt": "Usado quando você é desacelerado"
+   }
+  },
+  {
+   "id": "ruby-charm",
+   "nome": {
+    "en": "Ruby Charm",
+    "pt": "Patuá de Rubi"
+   },
+   "icone": "Art/2DItems/Charms/Basetypes/RubyCharm",
+   "nivel": 5,
+   "duracao": 4,
+   "cargas": {
+    "uso": 20,
+    "max": 40
+   },
+   "efeito": {
+    "en": "+25% to Fire Resistance",
+    "pt": "+25% à Resistência a Fogo"
+   },
+   "gatilho": {
+    "en": "Used when you take Fire damage from a Hit",
+    "pt": "Usado quando você sofrer dano de fogo de um ataque"
+   }
+  },
+  {
+   "id": "sapphire-charm",
+   "nome": {
+    "en": "Sapphire Charm",
+    "pt": "Patuá de Safira"
+   },
+   "icone": "Art/2DItems/Charms/Basetypes/SapphireCharm",
+   "nivel": 5,
+   "duracao": 4,
+   "cargas": {
+    "uso": 20,
+    "max": 40
+   },
+   "efeito": {
+    "en": "+25% to Cold Resistance",
+    "pt": "+25% à Resistência a Frio"
+   },
+   "gatilho": {
+    "en": "Used when you take Cold damage from a Hit",
+    "pt": "Usado quando você sofrer dano de frio de um ataque"
+   }
+  },
+  {
+   "id": "topaz-charm",
+   "nome": {
+    "en": "Topaz Charm",
+    "pt": "Patuá de Topázio"
+   },
+   "icone": "Art/2DItems/Charms/Basetypes/TopazCharm",
+   "nivel": 5,
+   "duracao": 4,
+   "cargas": {
+    "uso": 20,
+    "max": 40
+   },
+   "efeito": {
+    "en": "+25% to Lightning Resistance",
+    "pt": "+25% à Resistência a Raio"
+   },
+   "gatilho": {
+    "en": "Used when you take Lightning damage from a Hit",
+    "pt": "Usado quando você sofrer dano elétrico de um ataque"
+   }
+  },
+  {
+   "id": "amethyst-charm",
+   "nome": {
+    "en": "Amethyst Charm",
+    "pt": "Patuá de Ametista"
+   },
+   "icone": "Art/2DItems/Charms/Basetypes/AmethystCharm",
+   "nivel": 40,
+   "duracao": 4,
+   "cargas": {
+    "uso": 30,
+    "max": 40
+   },
+   "efeito": {
+    "en": "+18% to Chaos Resistance",
+    "pt": "+18% à Resistência a Caos"
+   },
+   "gatilho": {
+    "en": "Used when you take Chaos damage from a Hit",
+    "pt": "Usado quando você sofrer dano de caos de um ataque"
+   }
+  },
+  {
+   "id": "golden-charm",
+   "nome": {
+    "en": "Golden Charm",
+    "pt": "Patuá de Ouro"
+   },
+   "icone": "Art/2DItems/Charms/Basetypes/GoldenCharm",
+   "nivel": 50,
+   "duracao": 1,
+   "cargas": {
+    "uso": 80,
+    "max": 80
+   },
+   "efeito": {
+    "en": "15% increased Rarity of Items found",
+    "pt": "15% de aumento na Raridade de Itens encontrados"
+   },
+   "gatilho": {
+    "en": "Used when you kill a Rare or Unique enemy",
+    "pt": "Usado quando você matar um inimigo raro ou único"
+   }
+  },
+  {
+   "id": "cleansing-charm",
+   "nome": {
+    "en": "Cleansing Charm",
+    "pt": "Patuá da Purificação"
+   },
+   "icone": "Art/2DItems/Charms/Basetypes/CleansingCharm",
+   "nivel": 40,
+   "duracao": 3,
+   "cargas": {
+    "uso": 20,
+    "max": 40
+   },
+   "efeito": {
+    "en": "Grants Immunity to Curses",
+    "pt": "Imunidade a Maldições"
+   },
+   "gatilho": {
+    "en": "Used when you become Cursed",
+    "pt": "Usado quando você é amaldiçoado"
+   }
+  }
+ ]
+}

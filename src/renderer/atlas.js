@@ -14,6 +14,30 @@
   let A = null, pedindo = null;
   window.carregarAtlas = () => A ? Promise.resolve(A) : (pedindo = pedindo || window.imp.atlas().then(d => (A = d)));
   window.atlasPronto = () => !!A;
+  // ---------- regras do planner ----------
+  let viz = null;
+  const vizinhos = () => {
+    if (viz) return viz; viz = new Map();
+    for (const l of A.lig) { const a = +l[0], b = +l[1]; if (!viz.has(a)) viz.set(a, new Set()); if (!viz.has(b)) viz.set(b, new Set()); viz.get(a).add(b); viz.get(b).add(a); }
+    return viz;
+  };
+  const ehRaiz = h => A.nos[h] && A.nos[h][2] >= 4;
+  // pode pegar: ainda não pego, não é o início da árvore, e encosta num pego ou num início
+  window.atlasPodePegar = (h, pegos) => { h = +h; if (pegos.has(h) || ehRaiz(h) || !A.nos[h]) return false; for (const v of vizinhos().get(h) || []) if (pegos.has(v) || ehRaiz(v)) return true; return false; };
+  // soltar uma passiva: ela sai e tudo o que ficou sem ligação com um início sai junto (como no jogo)
+  window.atlasSoltar = (h, ordem) => {
+    const resta = new Set(ordem.map(Number)); resta.delete(+h);
+    const ok = new Set(), fila = [];
+    for (const x of resta) for (const v of vizinhos().get(x) || []) if (ehRaiz(v)) { if (!ok.has(x)) { ok.add(x); fila.push(x); } break; }
+    while (fila.length) { const x = fila.shift(); for (const v of vizinhos().get(x) || []) if (resta.has(v) && !ok.has(v)) { ok.add(v); fila.push(v); } }
+    return ordem.map(Number).filter(x => ok.has(x));
+  };
+  // caminho de evolução: cada notável/pedra angular na ordem em que foi pego, com os pontos gastos até ele
+  window.atlasCaminho = ordem => {
+    const o = []; let desde = 0, total = 0;
+    ordem.forEach((h, i) => { const n = A.nos[h]; if (!n) return; total++; desde++; if (n[2] === 1 || n[2] === 2) { o.push({ h: +h, i: i + 1, pontos: desde, total, nome: n[3], arvore: n[5], icone: n[7], pedra: n[2] === 2, bonus: n[4] }); desde = 0; } });
+    return o;
+  };
 
   // painel ao lado: pontos por árvore e os notáveis/pedras angulares pegos
   window.htmlAtlas = v => {
@@ -34,10 +58,10 @@
       </div></div>`;
   };
 
-  window.ligarAtlas = (raiz, lista) => {
+  window.ligarAtlas = (raiz, lista, op = {}) => {
     const cv = raiz.querySelector('.av-canvas'); if (!cv || !A) return;
     const palco = cv.parentElement, tip = palco.querySelector('.av-tip'), ctx = cv.getContext('2d');
-    const nos = A.nos, todos = Object.keys(nos), pegos = new Set(lista.map(Number));
+    const nos = A.nos, todos = Object.keys(nos); let ordem = lista.map(Number), pegos = new Set(op.ate != null ? ordem.slice(0, op.ate) : ordem), foco = op.foco || null;
     const xs = todos.map(h => nos[h][0]), ys = todos.map(h => nos[h][1]);
     const caixa = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
     let W = 0, H = 0, esc0 = 1, cam = null;
@@ -64,6 +88,8 @@
       for (const l of A.lig) if (pegos.has(l[0]) && pegos.has(l[1])) traco(l, '#F2F2F2', lg);
       for (const h of todos) {
         const n = nos[h], [x, y] = tela(n[0], n[1]); if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue;
+        if (op.editar && window.atlasPodePegar(h, pegos)) { ctx.beginPath(); ctx.arc(x, y, Math.max(5, (RAIO[n[2]] || 12) * cam.s * 1.35), 0, 2 * Math.PI); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,0,55,.55)'; ctx.stroke(); }
+        if (foco && +h === foco) { ctx.beginPath(); ctx.arc(x, y, Math.max(9, (RAIO[n[2]] || 12) * cam.s * 1.7), 0, 2 * Math.PI); ctx.lineWidth = 2.5; ctx.strokeStyle = '#FF0037'; ctx.shadowColor = '#FF0037'; ctx.shadowBlur = 12; ctx.stroke(); ctx.shadowBlur = 0; }
         const pego = pegos.has(+h), raizArv = n[2] >= 4, r = Math.max(pego ? 3 : 1.5, (RAIO[n[2]] || 12) * cam.s);
         ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
         if (raizArv) { ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(242,242,242,.45)'; ctx.stroke(); continue; }
@@ -86,7 +112,17 @@
     }, { passive: false });
     let arr = null;
     cv.addEventListener('pointerdown', ev => { arr = { x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y }; cv.setPointerCapture(ev.pointerId); cv.classList.add('arrastando'); });
-    cv.addEventListener('pointerup', () => { arr = null; cv.classList.remove('arrastando'); });
+    const noPerto = (px, py) => { let melhor = null, dm = 16 * 16; for (const h of todos) { const n = nos[h]; if (n[2] >= 4) continue; const [x, y] = tela(n[0], n[1]), d = (x - px) ** 2 + (y - py) ** 2; if (d < dm) { dm = d; melhor = +h; } } return melhor; };
+    cv.addEventListener('pointerup', ev => {
+      const clique = arr && Math.hypot(ev.clientX - arr.x, ev.clientY - arr.y) < 5; arr = null; cv.classList.remove('arrastando');
+      if (!clique || !op.editar) return;
+      const r0 = cv.getBoundingClientRect(), h = noPerto(ev.clientX - r0.left, ev.clientY - r0.top); if (h == null) return;
+      if (pegos.has(h)) ordem = window.atlasSoltar(h, ordem); else if (window.atlasPodePegar(h, pegos)) ordem = [...ordem, h]; else return;
+      pegos = new Set(ordem); desenhar(); if (op.aoMudar) op.aoMudar(ordem.slice());
+    });
+    cv.classList.toggle('editando', !!op.editar);
+    // controle de fora: mostrar só até o passo N, destacar um nó, trocar a lista
+    raiz.atlas = { pos: h => { const n = nos[h]; if (!n || !cam) return null; const [x, y] = tela(n[0], n[1]), r0 = cv.getBoundingClientRect(); return [r0.left + x, r0.top + y]; }, ate: n => { pegos = new Set(n == null ? ordem : ordem.slice(0, n)); desenhar(); }, focar: h => { foco = h; if (h != null && cam) { const n = nos[h]; if (n) { cam.x = n[0]; cam.y = n[1]; cam.s = Math.max(cam.s, esc0 * 3); } } desenhar(); } };
     cv.addEventListener('dblclick', () => { enquadrar(); desenhar(); });
     cv.addEventListener('pointerleave', () => { tip.hidden = true; });
     cv.addEventListener('pointermove', ev => {

@@ -10,6 +10,7 @@ Formato de saída (compacto):
        tipo: 0 pequeno, 1 notável, 2 pedra angular (keystone), 3 encaixe de joia, 4 início de classe,
              5 pequeno de ascendência, 6 notável de ascendência, 7 início de ascendência
   lig: [[a, b]] ou [[a, b, cx, cy, r]] quando a ligação é um arco (centro e raio)
+  ligAsc: as ligações entre passivas de uma mesma ascendência, no mesmo formato
   ids: { "<nome interno>": número do nó }
 """
 import json, math, re, sys, urllib.request, os
@@ -97,13 +98,13 @@ def main():
         x, y = round(g["x"] + math.sin(ang) * R[o], 1), round(g["y"] - math.cos(ang) * R[o], 1)
         pos[k] = (x, y, n["group"], o)
         nos[k] = [x, y, tipo, n.get("name", ""), n.get("stats") or [], (n.get("icon") or "").replace(".dds", ""), asc]
-    lig = {}
+    lig, ligAsc = {}, {}
     for k in nos:
-        if nos[k][6]:
-            continue                                   # ligações da ascendência não entram no desenho da árvore
+        # as ligações da ascendência ficam numa lista à parte (ligAsc): o app desenha o caminho dela em miniatura
+        # dentro do círculo do centro; as da árvore principal em lig
         for c in brutos[k].get("connections") or []:
             j = c["id"]
-            if j not in nos or j == k or nos[j][6]:
+            if j not in nos or j == k or bool(nos[k][6]) != bool(nos[j][6]) or (nos[k][6] and nos[k][6] != nos[j][6]):
                 continue
             (ax, ay, ag, ao), (bx, by, bg, bo) = pos[k], pos[j]
             arco = None
@@ -118,10 +119,10 @@ def main():
             elif orb == 0 and ag == bg and ao == bo and ao > 0:
                 g = grupo(ag)
                 arco = [g["x"], g["y"], R[ao]]
-            lig[tuple(sorted((k, j)))] = [k, j] + ([round(v, 1) for v in arco] if arco else [])
+            (ligAsc if nos[k][6] else lig)[tuple(sorted((k, j)))] = [k, j] + ([round(v, 1) for v in arco] if arco else [])
     d = json.loads(baixar(URL_REPOE))
     ids = {p["id"]: int(h) for h, p in d["passives"].items() if p.get("id") and int(h) in nos}
-    json.dump({"v": VER.replace("_", "."), "fonte": "Path of Building (MIT) + RePoE", "nos": nos, "lig": list(lig.values()), "ids": ids},
+    json.dump({"v": VER.replace("_", "."), "fonte": "Path of Building (MIT) + RePoE", "nos": nos, "lig": list(lig.values()), "ligAsc": list(ligAsc.values()), "ids": ids},
               open(SAIDA, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     cont = {}
     for n in nos.values():

@@ -49,3 +49,5 @@
 - Electron, electron-updater e electron-builder (MIT).
 
 - **Drop Builder:** os cálculos usam o Path of Building Community PoE2 (https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), © David Gowor e colaboradores, licença MIT. O app baixa o código dele do GitHub oficial na primeira vez que o Drop Builder é usado (e nas atualizações) e o roda sem alterações, junto com o LuaJIT (lua51.dll, MIT) e o lua-utf8 que vêm com ele.
+
+- Patuás (data/patuas.json): duração, cargas, efeito, gatilho e nível do poe2db.tw (dados do jogo); nomes e gatilhos em português do POE2WAY (poe2way.com). Joias Atemporais: Path of Building PoE2 (MIT) e POE2WAY.

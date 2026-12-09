@@ -224,7 +224,7 @@ window.listaGemas = (E, grupos, aberta, chave, bid) => {
   const proxAqui = ehProx(g), proxNoGrupo = !proxAqui && !proxFeita && g.suportes.some(s => s.id === prox);
   // no HUD, a bolinha só recebe clique com "Marcar gema clicando na bolinha" ligado (Ajustes → Mapeamento por jogo)
   const cliqueHud = document.body.dataset.papel !== 'hud' || ((E.cfg || {}).hud || {}).marcarClique !== false;
-  const ck = x => bid ? (cliqueHud ? `<button class="g-ck clicavel ${pegas.has(x.id) ? 'ok' : ''}" data-ck="${esc2(x.id)}" data-bid="${esc2(bid)}" title="${window.L === 'en' ? 'Got it' : 'Peguei'}">✓</button>` : `<span class="g-ck ${pegas.has(x.id) ? 'ok' : ''}">✓</span>`) : '';
+  const ck = x => bid ? (cliqueHud ? `<button class="g-ck clicavel ${pegas.has(x.id) ? 'ok' : ''}" data-ck="${esc2(x.id)}" data-bid="${esc2(bid)}"${x === g && g.suportes.length ? ` data-sups="${esc2(g.suportes.map(s => s.id).filter(Boolean).join(','))}"` : ''} title="${window.L === 'en' ? 'Got it' : 'Peguei'}">✓</button>` : `<span class="g-ck ${pegas.has(x.id) ? 'ok' : ''}">✓</span>`) : '';
   const pronta = !!bid && pegas.has(g.id) && g.suportes.every(s => pegas.has(s.id));
   const ab = (aberta === 'todas' && !pronta) || aberta === i;
   // completa: só o check no ícone da habilidade (sem o selo PRONTO)

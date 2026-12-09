@@ -106,6 +106,10 @@ function lerPob(txt) {
     unicos.push({ id: (g.en + ' ' + g.base).toLowerCase().replace(/[^a-z0-9]+/g, '-'), nome: { en: g.en, pt: g.en }, base: base(g.base), icone: ART(g.en) || craft.bases[baseIdx.get(g.base)].icone, limite: 1, linhas: [], sorteios: g.sorteios, corrompido: !!g.corrompido });
   }
   for (const [k, v] of Object.entries(pools)) console.log('lista', k, v.length);
+  // Joias Atemporais (base "Timeless Jewel", criada pelo app): a linhagem/o senhor sorteado e o número (100–8000) ao identificar
+  const antigo = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'unicos.json'), 'utf8')); } catch { return { unicos: [], pools: {} }; } })();
+  for (const u of antigo.unicos.filter(x => /-timeless$/.test(x.id))) if (!unicos.some(x => x.id === u.id)) unicos.push(u);
+  for (const k of ['linhagensKalguur', 'senhoresAbismo']) if (antigo.pools[k]) pools[k] = antigo.pools[k];
   fs.writeFileSync(path.join(__dirname, '..', 'data', 'unicos.json'), JSON.stringify({ fonte: 'Path of Building PoE2 (MIT) · POE2WAY (pt-BR) · RePoE (arte)', unicos, pools }));
   console.log('joias únicas:', unicos.length, '· com PT do site:', unicos.filter(u => u.nome.pt !== u.nome.en).length);
   for (const u of unicos) console.log(' ', u.nome.pt, '·', u.base.split('/').pop(), '·', u.linhas.length, 'linhas ·', u.icone);

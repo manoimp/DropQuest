@@ -368,7 +368,7 @@
     // a ação pode ser usada neste item agora? (para o filtro "só currency utilizável")
     function podeUsar(it, acaoId) { const r = aplicar(it, acaoId, { rng: () => 0.5 }); return r.ok; }
 
-    return { novoUnico, UNICOS, novo, aplicar, escolherReveal, porMod, tirarMod, fraturarMod, elegiveis, limites, maxSoquetes, linhas, faixa, implicitosTexto, runaTexto, chanceAlvo, podeUsar, omensDaAcao,
+    return { garantidoPara, novoUnico, UNICOS, novo, aplicar, escolherReveal, porMod, tirarMod, fraturarMod, elegiveis, limites, maxSoquetes, linhas, faixa, implicitosTexto, runaTexto, chanceAlvo, podeUsar, omensDaAcao,
       MODS, BASES, ACOES, OMENS, RUNAS, poolDe };
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = { CraftMotor }; else raiz.CraftMotor = CraftMotor;

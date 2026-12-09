@@ -488,7 +488,7 @@ function ligar() {
   { const av = document.querySelector('.av'); if (av && window.__av) ligarArvore(av, window.__av.b, window.__av.ver); }
   on('[data-ato-build]', el => { atoBuild = el.dataset.atoBuild; gemaAberta = null; desenhar(true); });
   on('[data-fase-build]', el => { atoBuild = null; window.imp.buildFase(window.__av.b.id, el.dataset.faseBuild); });
-  on('[data-ck]', el => window.imp.gemaPega(el.dataset.bid, el.dataset.ck));
+  on('[data-ck]', el => window.imp.gemaPega(el.dataset.bid, el.dataset.ck, el.dataset.sups ? el.dataset.sups.split(',') : null));
   on('[data-limpar-gemas]', el => { if (confirm(t('bLimparConf'))) window.imp.gemaPega(el.dataset.limparGemas, '*limpar'); });
   on('[data-gema^="p:"]', el => {
     const b = E.builds.find(x => x.id === verBuild) || E.builds.find(x => x.id === E.cfg.buildAtiva) || E.builds[0];

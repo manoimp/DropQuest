@@ -260,7 +260,7 @@ window.imp.estado().then(receber);
 caixa.addEventListener('click', ev => {
   const tsb = ev.target.closest('[data-ts]'); if (tsb) { window.imp.treino(tsb.dataset.ts); return; }
   const tb = ev.target.closest('[data-tm]'); if (tb) { window.imp.timerMapa(tb.dataset.tm); return; }
-  const ck = ev.target.closest('[data-ck]'); if (ck) { window.imp.gemaPega(ck.dataset.bid, ck.dataset.ck); return; }
+  const ck = ev.target.closest('[data-ck]'); if (ck) { window.imp.gemaPega(ck.dataset.bid, ck.dataset.ck, ck.dataset.sups ? ck.dataset.sups.split(',') : null); return; }
   const tr = ev.target.closest('[data-treino-h]'); if (tr) { window.imp.treino(tr.dataset.rodando ? 'pausar' : 'continuar', +tr.dataset.treinoH); return; }
   const g = ev.target.closest('[data-gema^="h:"]'); if (!g) return;
   const i = +g.dataset.gema.split(':')[1]; hudGema = hudGema === i ? -1 : i;

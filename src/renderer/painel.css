@@ -1122,3 +1122,155 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 #craft .cf-slot.vazio{opacity:.7}
 #craft .cf-slot>small{display:block!important;position:absolute;bottom:-15px;font-size:9px;color:var(--texto3)}
 @media (max-width:1500px){#craft .cf-boneco-grade{--c:42px;gap:7px}}
+/* Linha neon que corre em volta do quadrado (no lugar do piscar): um traço vermelho contorna a borda o tempo todo,
+   com um vão entre o começo e o fim dele, e apaga clarinho bem devagar e acende de novo.
+   Vale para tudo que pedia atenção piscando: encaixe esperando Ctrl+V (Drop Builder), encaixe/botão do Crafting com
+   item copiado e o campo Ctrl+V do Crafting. */
+@property --neon-ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes neon-corre{to{--neon-ang:360deg}}
+@keyframes neon-respira{0%,100%{opacity:1}50%{opacity:.18}}
+.cf-slot.piscando,.cf-vistas button.piscando,.cf-clonar.piscando,.cf-colar.tem,.db-itens li.db-slot-vazio.on{animation:none;position:relative}
+.cf-slot.piscando::after,.cf-vistas button.piscando::after,.cf-clonar.piscando::after,.cf-colar.tem::after,.db-itens li.db-slot-vazio.on::after{
+  content:'';position:absolute;inset:-2px;padding:2px;border-radius:inherit;pointer-events:none;z-index:3;
+  background:conic-gradient(from var(--neon-ang),transparent 0deg 40deg,rgba(255,0,55,.15) 60deg,#FF0037 150deg,#ff8aa0 245deg,#FF0037 290deg,transparent 305deg 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  filter:drop-shadow(0 0 3px #FF0037) drop-shadow(0 0 8px rgba(255,0,55,.6));
+  animation:neon-corre 3.6s linear infinite,neon-respira 5.5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.cf-slot.piscando::after,.cf-vistas button.piscando::after,.cf-clonar.piscando::after,.cf-colar.tem::after,.db-itens li.db-slot-vazio.on::after{animation:none}}
+/* a borda fixa fica fraquinha: quem chama atenção é a linha que corre */
+.cf-slot.piscando,.cf-vistas button.piscando,.cf-clonar.piscando,.cf-colar.tem,.db-itens li.db-slot-vazio.on{border-color:rgba(255,0,55,.22)!important;box-shadow:none}
+/* comparação ALT com os cartões do app: sem o rodapé do Ctrl+C dentro de cada cartão */
+#db-dica.comp .cf-item .db-ctrlc{display:none}
+#db-dica.comp .db-comp-rodape{display:block;margin-top:8px}
+/* afixos e currency: só para puxar, nada de seleção de texto */
+#craft [data-arrasta],#craft .cf-afixos,#craft .cf-col-moeda{-webkit-user-select:none;user-select:none}
+#craft .cf-afixos input,#craft .cf-col-moeda input{-webkit-user-select:text;user-select:text}
+/* inventário embaixo do Equipamento, ocupando a largura toda (casas de ~46 px) */
+#craft .cf-bau{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
+#craft .cf-casa{width:auto;height:auto;aspect-ratio:1}
+#craft .cf-casa .cf-peca-ic{max-width:80%;max-height:80%}
+/* as três janelas alinhadas: a do meio e a da direita acompanham a rolagem juntas e vão até o mesmo fim
+   (a altura da tela), com o mesmo enquadramento; o conteúdo rola por dentro quando passa */
+@media (min-width:1251px){
+  .cf-uma .cf-meio,.cf-uma .cf-dir{position:sticky;top:8px;align-self:start;height:calc(100vh - 24px);max-height:none;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+  .cf-uma .cf-meio>.cf-col-item{flex:none;max-height:62%;overflow:auto}
+  .cf-uma .cf-meio>.cf-col-info{flex:1 1 auto;min-height:0;overflow:auto}
+  .cf-uma .cf-dir>.cf-col-inv{flex:1 1 auto;min-height:0;overflow:auto}
+}
+#craft .cf-bau{grid-template-columns:repeat(10,minmax(0,1fr))}
+/* soquete no estilo do jogo, maior: buraco escuro e fundo com anel de metal, sombra por dentro e um tracejado fino
+   no meio quando está vazio; com runa, a runa aparece dentro do buraco */
+.cf-soq-arte{gap:6px}
+.cf-soq-arte i,.cf-soq-b{position:relative;border:0!important;border-radius:50%;overflow:visible;
+  background:radial-gradient(circle at 50% 36%,#3d3531 0,#17110f 52%,#060404 100%)!important;
+  box-shadow:0 0 0 2px #9a8d82,0 0 0 3.5px #120d0b,0 3px 8px rgba(0,0,0,.85),inset 0 3px 6px rgba(0,0,0,.95),inset 0 -1px 2px rgba(255,255,255,.14)!important}
+.cf-soq-arte i::after,.cf-soq-b::after{content:'';position:absolute;inset:24%;border-radius:50%;border:1px dashed rgba(240,230,215,.38);pointer-events:none}
+.cf-soq-arte i:has(img)::after,.cf-soq-b:has(img)::after{display:none}
+.cf-soq-arte i img,.cf-soq-b img{width:72%!important;height:72%!important;opacity:.95!important;filter:drop-shadow(0 0 3px rgba(127,182,255,.55))!important}
+.cf-soq-arte i{width:26px!important;height:26px!important}
+.cf-peca .cf-soq-arte i{width:22px!important;height:22px!important}
+.cf-soq-b{width:30px!important;height:30px!important}
+.cf-casa .cf-soq-arte{gap:3px}.cf-casa .cf-soq-arte i{width:11px!important;height:11px!important;box-shadow:0 0 0 1px #9a8d82,inset 0 1px 3px rgba(0,0,0,.95)!important}
+.cf-casa .cf-soq-arte i::after{display:none}
+/* ---------- Drop Atlas › Passivas do Atlas: estratégia de farm (formato do planner de estratégia, visual DropQuest) ---------- */
+.da-corpo{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1150px){.da-corpo{grid-template-columns:1fr}}
+.da-corpo.ocupado{opacity:.6;pointer-events:none}
+.da-nova{width:100%;margin-top:8px}
+.da-direita{display:flex;flex-direction:column;gap:14px;min-width:0}
+.da-direita>.cartao{margin:0}
+.da-cab{display:flex;align-items:center;gap:16px;border-left:3px solid #FF0037}
+.da-cab-ic{flex:none;width:64px;height:64px;display:grid;place-items:center;background:radial-gradient(circle,rgba(255,0,55,.22),rgba(0,0,0,0) 70%);border:1px solid #3a2a28}
+.da-cab-ic img{width:54px;height:54px;object-fit:contain}
+.da-cab-txt{flex:1;min-width:0}.da-cab-txt h2{margin:2px 0 2px;font-family:var(--titulo,inherit);font-size:30px;letter-spacing:.02em;line-height:1.05;color:var(--gelo);text-transform:uppercase}
+.da-cab-por{font-size:12px;color:var(--texto2)}.da-cab-por b{color:var(--gelo)}
+.da-cab-meta{margin-top:8px;font-size:11.5px;color:var(--texto3);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.da-cab-meta b{color:var(--texto)}
+.da-ponto{width:7px;height:7px;border-radius:50%;background:#3ddc84;box-shadow:0 0 6px #3ddc84}
+.da-tag{padding:2px 8px;border:1px solid var(--linha2);color:var(--gelo);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.da-cab-bts{display:flex;gap:8px;flex-wrap:wrap;align-self:flex-start}
+.da-cab.editando{display:block}.da-campo{display:flex;flex-direction:column;gap:5px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--texto3);margin-top:10px}
+.da-campo input,.da-campo select,.da-notas textarea{background:var(--sup);border:1px solid var(--linha2);color:var(--texto);padding:8px 10px;font:inherit;font-size:13px;text-transform:none;letter-spacing:0}
+.da-linha-ed{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.da-difs{display:flex;gap:6px}.da-difs button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--linha2);background:none;color:var(--texto);font-weight:700;cursor:pointer}
+.da-difs button.on{border-color:#FF0037;color:#FF0037;box-shadow:0 0 10px rgba(255,0,55,.45)}
+.da-duo{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px}
+.da-dif{text-align:center}.da-dif-c{width:56px;height:56px;margin:8px auto 6px;border-radius:50%;border:2px solid #FF0037;display:grid;place-items:center;box-shadow:0 0 14px rgba(255,0,55,.4),inset 0 0 12px rgba(255,0,55,.18)}
+.da-dif-c b{font-size:24px;color:#FF0037}.da-dif small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#ff6b86}
+.da-rar{border-left:3px solid #ffb020;background:linear-gradient(90deg,rgba(255,176,32,.07),rgba(0,0,0,0) 60%)}.da-rar .rot{color:#ffb020}.da-rar p{margin:6px 0 0;font-size:12.5px;line-height:1.55;color:var(--texto2)}
+.da-arv-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.da-arv-top .rot{margin:0 10px 0 0}
+.da-q{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--texto3);margin-right:4px}.da-q b{color:var(--gelo);margin-left:4px}
+.da-tg{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--texto2);cursor:pointer}
+.da-tg input{display:none}.da-tg span{width:30px;height:16px;border-radius:9px;background:#2a2321;position:relative;transition:background .2s}
+.da-tg span::after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#bdb6b0;transition:transform .2s}
+.da-tg input:checked+span{background:#FF0037}.da-tg input:checked+span::after{transform:translateX(14px);background:#fff}
+.da-passo{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:10px;background:#0d0a09;border:1px solid var(--linha)}
+.da-passo .rot{margin:0}.da-passo input[type=range]{flex:1;accent-color:#FF0037}.da-passo b{min-width:70px;text-align:right;font-variant-numeric:tabular-nums;color:var(--gelo)}
+.da-ed-dica{margin:0 0 10px;font-size:12px;color:#ff6b86}
+.da-arv{display:grid;grid-template-columns:280px minmax(0,1fr);gap:10px;align-items:stretch}.da-arv.sem-cam{grid-template-columns:1fr}
+.da-cam-col{display:flex;flex-direction:column;max-height:640px;background:#0d0a09;border:1px solid var(--linha);min-height:0}
+.da-cam-cab{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--linha)}.da-cam-cab b{font-size:12px;letter-spacing:.06em;color:var(--gelo)}.da-cam-cab span{font-size:11px;color:var(--texto3)}
+.da-cam{list-style:none;margin:0;padding:0;overflow:auto;flex:1;-webkit-user-select:none;user-select:none}
+.da-cam li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-left:2px solid transparent;cursor:pointer;opacity:.45;transition:background .15s,opacity .15s}
+.da-cam li.feito{opacity:1}.da-cam li:hover{background:rgba(255,0,55,.06)}.da-cam li.on{border-left-color:#FF0037;background:rgba(255,0,55,.1);opacity:1}
+.da-cam-zero small{color:var(--texto3);font-size:11px;padding-left:22px}
+.da-cam-n{flex:none;width:18px;text-align:right;font-size:11px;color:var(--texto3);font-variant-numeric:tabular-nums}
+.da-cam li img,.da-sem-ic{flex:none;width:28px;height:28px;object-fit:contain;border-radius:50%;background:#140f0e;border:1px solid #3a2a28;display:grid;place-items:center;font-style:normal;color:#FF0037;font-size:12px}
+.da-cam li.pedra img{border-color:#FF0037;box-shadow:0 0 6px rgba(255,0,55,.5)}
+.da-cam li div{min-width:0}.da-cam li b{display:block;font-size:12.5px;color:var(--gelo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.da-cam li small{font-size:10.5px;color:var(--texto3)}
+.da-arv .db-atlas{margin:0;min-width:0}
+.da-notas textarea{width:100%;box-sizing:border-box;margin-top:8px;resize:vertical}
+.av-canvas.editando{cursor:crosshair}
+.da-arv .av-lado .rot,.da-arv .av-lado .av-chips,.da-arv .av-lado .av-fonte{display:none}
+.da-arv .av-lado{padding-top:4px}
+.da-cab .rot .los{margin-right:8px}
+/* leitura completa das currencies: o que faz, para que serve, regras e as porcentagens no item de agora */
+.cf-leit{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.cf-leit .lt-b>b{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--texto3);margin-bottom:3px}
+.cf-leit p{margin:0;font-size:12.5px;line-height:1.5;color:var(--texto)}
+.cf-leit ul{list-style:none;margin:0;padding:0}.cf-leit li{font-size:12px;line-height:1.45;color:var(--texto2);padding:1px 0}
+.cf-leit li.lt-g{color:#8888ff}.cf-leit .lt-n{color:var(--texto3);font-size:12px}
+.cf-leit .lt-ps{display:flex;gap:14px;margin:2px 0 6px}.cf-leit .lt-ps span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--texto2)}.cf-leit .lt-ps b{color:var(--gelo)}
+.cf-leit .lt-ps .cf-ps{font-style:normal}
+.cf-leit .lt-ch small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto3);margin-bottom:2px}
+.cf-leit .lt-ch li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #221c1a}.cf-leit .lt-ch li b{color:#3DD68C;font-variant-numeric:tabular-nums;flex:none}
+/* Crafting · patuás (6 encaixes) e soquetes de gema (3 a 20 em zigue-zague) no Equipamento */
+.cf-patuas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:4px 0 6px}
+.cf-patua{position:relative;aspect-ratio:1/1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px dashed rgba(189,182,176,.3);background:rgba(242,242,242,.025);cursor:pointer;transition:border-color .15s,background .15s}
+.cf-patua:hover{border-color:rgba(255,0,55,.6);background:rgba(255,0,55,.06)}
+.cf-patua span{font-size:22px;line-height:1;color:var(--texto3)}.cf-patua small{font-size:9.5px;letter-spacing:.04em;color:var(--texto3);text-align:center;padding:0 3px;line-height:1.15;max-height:2.3em;overflow:hidden}
+.cf-patua.cheio{border:1px solid #FF0037;box-shadow:0 0 0 1px rgba(255,0,55,.3),0 0 12px rgba(255,0,55,.35);background:radial-gradient(circle,rgba(255,0,55,.12),rgba(0,0,0,0) 70%)}
+.cf-patua.cheio img{width:56%;height:auto;object-fit:contain}.cf-patua.cheio small{color:var(--gelo)}
+.cf-patua .cf-x,.cf-gsoq .cf-x{position:absolute;top:-6px;right:-6px;opacity:0;transition:opacity .15s}.cf-patua:hover .cf-x,.cf-gsoq:hover .cf-x{opacity:1}
+.cf-q{font-size:11px;color:var(--texto3);letter-spacing:.06em;margin-left:6px}
+.cf-gemas-wrap{overflow-x:auto;padding:6px 4px 4px}
+.cf-gemas{position:relative}
+.cf-glig{position:absolute;left:0;top:0;pointer-events:none}.cf-glig polyline{fill:none;stroke:rgba(255,0,55,.55);stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 0 3px rgba(255,0,55,.6))}
+.cf-gsoq{position:absolute;width:46px;height:46px;border-radius:50%;cursor:pointer;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 36%,#3d3531 0,#17110f 52%,#060404 100%);box-shadow:0 0 0 2px #9a8d82,0 0 0 3.5px #120d0b,0 3px 8px rgba(0,0,0,.85),inset 0 3px 6px rgba(0,0,0,.95)}
+.cf-gsoq span{font-size:11px;color:var(--texto3)}.cf-gsoq:hover{box-shadow:0 0 0 2px #FF0037,0 0 12px rgba(255,0,55,.6),inset 0 3px 6px rgba(0,0,0,.95)}
+.cf-gsoq.prin{box-shadow:0 0 0 2px #e0c070,0 0 0 3.5px #120d0b,0 3px 8px rgba(0,0,0,.85),inset 0 3px 6px rgba(0,0,0,.95)}
+.cf-gsoq.cheio img{width:84%;height:84%;object-fit:contain;border-radius:50%}
+.cf-gmais{position:absolute;width:28px;height:28px;border-radius:50%;border:1.5px dashed #FF0037;background:rgba(255,0,55,.08);color:#FF0037;font-size:18px;line-height:1;cursor:pointer}
+.cf-gmais:hover{background:#FF0037;color:#0b0b0b}
+.cf-gnomes{margin:4px 0 0;font-size:11.5px}
+.cf-pick-fundo{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:grid;place-items:center}
+.cf-pick{width:min(520px,calc(100vw - 40px));max-height:min(640px,calc(100vh - 60px));display:flex;flex-direction:column;background:#0f0b0a;border:1px solid var(--linha2);border-top:3px solid #FF0037;box-shadow:0 24px 60px rgba(0,0,0,.8);padding:14px}
+.cf-pk-topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.cf-pk-topo b{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--gelo)}
+.cf-pk-abas{display:flex;gap:6px;margin-bottom:8px}.cf-pk-abas button{flex:1;padding:7px;border:1px solid var(--linha2);background:none;color:var(--texto2);cursor:pointer;font:inherit;font-size:12px}.cf-pk-abas button.on{background:#FF0037;border-color:#FF0037;color:#0b0b0b;font-weight:700}
+.cf-pick input{background:var(--sup);border:1px solid var(--linha2);color:var(--texto);padding:8px 10px;font:inherit;font-size:13px;margin-bottom:8px}
+.cf-pk-lista{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+.cf-pk-lista li{display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px solid #221c1a;cursor:pointer}.cf-pk-lista li:hover{background:rgba(255,0,55,.08)}
+.cf-pk-lista li img{width:40px;height:40px;object-fit:contain;flex:none}.cf-pk-lista.gema li img{width:34px;height:34px;border-radius:50%}
+.cf-pk-lista li div{min-width:0;display:flex;flex-direction:column;gap:2px}.cf-pk-lista li b{font-size:13px;color:var(--gelo)}
+.cf-pk-ef{font-size:12.5px;color:#8888ff}.cf-pk-lista small{font-size:11px;color:var(--texto3)}.cf-pk-num{color:var(--texto2)!important}
+.cf-pk-lista li.vazio{cursor:default;color:var(--texto3)}
+/* Crafting · encaixes de joia da árvore, embaixo do inventário: 3 no começo, o + libera até 18 */
+.cf-joias-arv{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin:4px 0 4px;align-items:center}
+.cf-joias-arv .cf-slot{aspect-ratio:1;border-radius:50%;position:relative}
+.cf-joias-arv .cf-slot>small{display:none!important}
+.cf-joias-arv .cf-slot.vazio{opacity:.75;border-style:dashed}
+.cf-joias-arv .cf-slot .cf-peca{border-radius:50%;overflow:hidden}
+.cf-jmais{justify-self:center;width:34px;height:34px;border-radius:50%;border:1.5px dashed #FF0037;background:rgba(255,0,55,.08);color:#FF0037;font-size:20px;line-height:1;cursor:pointer}
+.cf-jmais:hover{background:#FF0037;color:#0b0b0b}
+.cf-jdica{margin:2px 0 8px;font-size:11.5px}
+#craft .cf-joias-arv .cf-slot>small{display:none!important}

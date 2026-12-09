@@ -158,6 +158,19 @@
     // raio do círculo do centro: a passiva normal mais perto do meio da árvore
     // um pouco menor, para não cobrir as passivas de início que ficam em volta do círculo
     const raioCentro = Math.min(...normais.map(h => Math.hypot(nos[h][0], nos[h][1]))) * 0.8;
+    // ascendência no círculo do centro: no jogo as passivas de ascendência ficam longe do meio da árvore; aqui o caminho
+    // que a build pegou (só as passivas pegas e as ligações entre elas) é redesenhado em miniatura dentro do círculo,
+    // por cima da arte. A escala vem de todas as passivas daquela ascendência, para o desenho ficar no lugar certo.
+    const ascNome = ascPega || ascArq;
+    const ascDes = (() => {
+      if (!ascNome) return null;
+      const todos = Object.keys(nos).filter(h => nos[h][6] === ascNome); if (!todos.length) return null;
+      const pegas = new Set([...pegos.keys()].map(String).filter(h => nos[h] && nos[h][6] === ascNome)); if (!pegas.size) return null;
+      const xs = todos.map(h => nos[h][0]), ys = todos.map(h => nos[h][1]);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const ligs = (A.ligAsc || []).filter(l => pegas.has(String(l[0])) && pegas.has(String(l[1])));
+      return { pegas: [...pegas], ligs, mx: (x0 + x1) / 2, my: (y0 + y1) / 2, lado: Math.max(x1 - x0, y1 - y0, 1) };
+    })();
     // joias encaixadas (b.joias = { nó: { ic, rar } }): a imagem de cada uma desenhada dentro do encaixe
     const joias = b.joias || {}, imgJoia = {};
     for (const [h, j] of Object.entries(joias)) if (j.ic) { const im = new Image(); im.onload = () => { imgJoia[h] = im; redesenhar(); }; im.src = j.ic; }
@@ -182,6 +195,31 @@
           // a arte inteira, centralizada: o personagem (no meio da arte) aparece de corpo todo dentro do círculo
           ctx.fillStyle = '#0b0909'; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
           ctx.drawImage(retrato, cx - w2 / 2, cy - h2 / 2, w2, h2);
+          if (ascDes && r > 40) {
+            // véu escuro para o caminho aparecer em cima da arte, e o caminho da ascendência em miniatura
+            ctx.fillStyle = 'rgba(8,6,6,.45)'; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+            const k = (r * 1.5) / ascDes.lado, pt = h => [cx + (nos[h][0] - ascDes.mx) * k, cy + (nos[h][1] - ascDes.my) * k];
+            ctx.globalAlpha = 1; ctx.lineCap = 'round';
+            ctx.shadowColor = 'rgba(255,0,55,.9)'; ctx.shadowBlur = Math.max(4, r * 0.04);
+            ctx.strokeStyle = '#F2F2F2'; ctx.lineWidth = Math.max(1.5, r * 0.018);
+            for (const l of ascDes.ligs) {
+              const a = pt(l[0]), b2 = pt(l[1]); ctx.beginPath();
+              if (l.length > 2) {   // arco: o mesmo centro e raio do jogo, na escala da miniatura
+                const c0 = [cx + (l[2] - ascDes.mx) * k, cy + (l[3] - ascDes.my) * k];
+                let a1 = Math.atan2(a[1] - c0[1], a[0] - c0[0]), a2 = Math.atan2(b2[1] - c0[1], b2[0] - c0[0]), d = a2 - a1;
+                while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+                ctx.arc(c0[0], c0[1], l[4] * k, a1, a1 + d, d < 0);
+              } else { ctx.moveTo(a[0], a[1]); ctx.lineTo(b2[0], b2[1]); }
+              ctx.stroke();
+            }
+            for (const h of ascDes.pegas) {
+              const [x, y] = pt(h), tp = nos[h][2], not = tp === 6 || tp === 1 || tp === 2, ini = tp === 7, rr = Math.max(not ? 4 : 2.5, r * (not ? 0.05 : ini ? 0.04 : 0.026));
+              ctx.beginPath(); ctx.arc(x, y, rr, 0, 2 * Math.PI); ctx.fillStyle = not ? '#FF0037' : ini ? '#0b0909' : '#F2F2F2'; ctx.fill();
+              if (ini) { ctx.lineWidth = Math.max(1.5, rr * 0.4); ctx.strokeStyle = '#F2F2F2'; ctx.stroke(); }
+              if (not) { ctx.lineWidth = Math.max(1, rr * 0.35); ctx.strokeStyle = '#F2F2F2'; ctx.stroke(); }
+            }
+            ctx.shadowBlur = 0;
+          }
           ctx.restore(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.lineWidth = Math.max(1, r * 0.03); ctx.strokeStyle = 'rgba(255,0,55,.55)'; ctx.stroke(); }
       }
       for (const l of A.lig) if (!(pegos.has(l[0]) && pegos.has(l[1]))) traco(l, 'rgba(120,104,98,.28)', 1);
