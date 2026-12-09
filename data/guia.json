@@ -760,7 +760,8 @@
     "api key",
     "chave da api",
     "conectar chatgpt",
-    "lanterninha"
+    "jarvimp",
+    "lanterna"
    ],
    "p": "Eu respondo pelo meu vocabulário, sem internet. Se quiser, coloque a sua chave da API da OpenAI em Ajustes → Guia: aí as perguntas que eu não conheço vão para o ChatGPT (cobrado na sua conta da OpenAI).",
    "e": "I answer from my own vocabulary, offline. If you want, add your OpenAI API key in Settings → Guide: then questions I don't know go to ChatGPT (billed to your OpenAI account).",

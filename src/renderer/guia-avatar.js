@@ -1,4 +1,4 @@
-// Guia · a Lanterninha em 3D (voxel: pixel art em cubinhos), solta no app, fundo transparente.
+// Guia · o Jarvimp em 3D (voxel: pixel art em cubinhos), solta no app, fundo transparente.
 // Personagem original do DropQuest (aprovado 09/12/2026): lanterna de exilado com um espírito de chama dentro.
 // Estados: dormindo (guia fechado: chama baixinha, olhos fechados) · acesa (guia aberto: o espírito sai pela
 // janelinha) · espiar (mouse em cima) · pensar · falar · comemorar. Desenha a ~20 quadros/s dormindo e 60 acesa;

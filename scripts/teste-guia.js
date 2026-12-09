@@ -1,4 +1,4 @@
-// Teste do guia (Lanterninha): perguntas reais → a intenção certa. Uso: node scripts/teste-guia.js
+// Teste do guia (Jarvimp): perguntas reais → a intenção certa. Uso: node scripts/teste-guia.js
 const G = require('../src/renderer/guia-busca'); const base = require('../data/guia.json'); const g = G.criar(base);
 const casos = [
   ['como importo minha build do mobalytics', 'importar-build'], ['onde coloco o codigo do pob', 'pob-codigo'], ['cola link do pobb.in onde?', 'pob-codigo'],

@@ -770,7 +770,7 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 .av-atr p{width:100%;margin:0;font-size:12px;color:var(--texto3)}
 .av-lado>.av-atr{grid-column:1/-1}.av-atr-c{flex:0 0 160px}
 
-/* ---------- Guia: a Lanterninha solta no canto (sem círculo), flutuando ---------- */
+/* ---------- Guia: o Jarvimp solto no canto (sem círculo), flutuando ---------- */
 #lanterninha{position:fixed;right:18px;bottom:96px;width:112px;height:140px;z-index:60;cursor:pointer;animation:lant-flutua 4.2s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));transition:filter .3s}
 #lanterninha canvas{width:100%;height:100%;display:block}
 #lanterninha:hover{filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(255,122,26,.35))}
@@ -810,3 +810,10 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 .gm-aj input{padding:8px 10px;background:#0b0908;border:1px solid var(--linha2);color:var(--gelo);font:13px/1.2 inherit}
 .gm-aj-st{color:var(--texto3);font-size:12.5px;margin:8px 0 0}.gm-aj-st.on{color:var(--verde)}
 .gm-aj-msg{font-size:12.5px;color:var(--verde)}.gm-aj-msg.erro{color:var(--vermelho)}
+
+/* balãozinho do Jarvimp ("Me acende que te ajudo!"), à esquerda da lanterna */
+#jarvimp-balao{position:fixed;right:136px;bottom:168px;max-width:230px;z-index:61;padding:9px 12px;background:#0b0807;border:1px solid var(--linha2);border-left:3px solid #ff8a2a;color:var(--gelo);font-size:12.5px;line-height:1.4;box-shadow:0 10px 26px rgba(0,0,0,.6);pointer-events:none;animation:balao-entra .25s var(--ease,ease-out)}
+#jarvimp-balao::after{content:'';position:absolute;right:-7px;bottom:14px;border:7px solid transparent;border-right:0;border-left-color:var(--linha2)}
+#jarvimp-balao[hidden]{display:none!important}
+#jarvimp-balao.sai{opacity:0;transform:translateX(6px);transition:opacity .2s,transform .2s}
+@keyframes balao-entra{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}

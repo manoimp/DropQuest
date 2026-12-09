@@ -1,4 +1,4 @@
-// Guia (Lanterninha) · o "cérebro" local: acha a resposta pela pergunta, sem internet.
+// Guia (Jarvimp) · o "cérebro" local: acha a resposta pela pergunta, sem internet.
 // Cada intenção de data/guia.json tem palavras-chave (PT e EN, frases ou palavras). A pergunta é normalizada (sem
 // acento, minúsculas, sem pontuação) e cada palavra-chave soma pontos: frase inteira presente vale mais, palavra
 // igual vale bem, e palavra parecida (erro de digitação ou plural) vale menos. Abaixo do mínimo = "não sei".

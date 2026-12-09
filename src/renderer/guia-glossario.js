@@ -1,4 +1,4 @@
-// Guia (Lanterninha) · glossário do jogo: "o que é uma Orbe Divina?", "what is a Chaos Orb?", "o que faz Oásis?".
+// Guia (Jarvimp) · glossário do jogo: "o que é uma Orbe Divina?", "what is a Chaos Orb?", "o que faz Oásis?".
 // Usa os dados que o app já tem (sem internet): currencies, essências, ligas, catalisadores, presságios, runas e
 // ossos do Abismo (data/craft.json, nomes do POE2WAY), gemas (data/gemas.json + nomes PT) e notáveis/pedras angulares
 // da árvore (data/arvore.json). A explicação em PT-BR foi escrita a partir do texto oficial do jogo, que vem junto.

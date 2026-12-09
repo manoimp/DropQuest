@@ -222,7 +222,7 @@ ipcMain.handle('iconeUnico', async (_, nome) => {
     return unicosCache[nome];
   } catch { return null; }
 });
-// ---------- Guia (Lanterninha) ----------
+// ---------- Guia (Jarvimp) ----------
 // O vocabulário (data/guia.json) e o glossário rodam na tela, sem internet. A IA é opcional: a pessoa coloca a
 // PRÓPRIA chave da API da OpenAI nos Ajustes; ela fica guardada criptografada pelo Windows (safeStorage) e só a
 // pergunta vai para a OpenAI, junto com o manual do app (o mesmo vocabulário), para a resposta ser sobre o DropQuest.
@@ -239,7 +239,7 @@ const chaveIA = () => { const c = (cfg.guiaIA || {}).chave; if (!c) return ''; t
 async function perguntarIA(pergunta, tela, L, chave, modelo) {
   const g = lerGuia().guia, en = L === 'en';
   const manual = g.sobre + '\n' + g.intencoes.map(i => `- [${i.id}] (tela ${i.tela}) ${en ? i.e : i.p}`).join('\n');
-  const sistema = `Você é a Lanterninha, o guia do app DropQuest (by Mano Imp), um espírito de chama simpático que mora numa lanterna. Responda em ${en ? 'inglês (English)' : 'português do Brasil'}, curto (até 4 frases), direto e amigável.
+  const sistema = `Você é o Jarvimp, o guia do app DropQuest (by Mano Imp), um espírito de chama simpático que mora numa lanterna. Fale como ele: descolado e prestativo. Responda em ${en ? 'inglês (English)' : 'português do Brasil'}, curto (até 4 frases), direto e amigável.
 Fale só do DropQuest e de Path of Exile 2 (mecânicas, currencies, itens, classes, termos). Sobre o app, use SOMENTE o manual abaixo; não invente botões nem telas. Sobre o jogo, explique o conceito com o que você sabe e diga quando não tiver certeza. Fora desses assuntos, diga com simpatia que só ajuda com o DropQuest e o Path of Exile 2.
 Responda em JSON: {"resposta": "texto", "intencao": "id do manual que leva à tela certa, ou vazio"}.
 A pessoa está na tela: ${tela || 'desconhecida'}.

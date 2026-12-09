@@ -267,7 +267,7 @@ cr.resetar(); assert.ok(!cr.inicio && !cr.parado && !cr.pausa);
 // builds: todas abrem
 for (const f of fs.readdirSync(path.join(__dirname, '..', 'data', 'builds'))) JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'builds', f), 'utf8'));
 
-// guia (Lanterninha): perguntas reais caem na tela certa e "o que é X" acha o termo do jogo
+// guia (Jarvimp): perguntas reais caem na tela certa e "o que é X" acha o termo do jogo
 for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, t)], { encoding: 'utf8' });
   if (r.status !== 0 || /esperado/.test(r.stdout)) { console.log(r.stdout); throw new Error('guia: ' + t + ' falhou'); }

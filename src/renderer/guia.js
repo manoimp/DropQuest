@@ -1,38 +1,44 @@
-// Guia do DropQuest: a Lanterninha flutuando no canto do app. Clique = abre a conversa (ela acende e sai da
+// Guia do DropQuest: o Jarvimp (lanterna com um espírito de chama) flutuando no canto do app. Clique = abre a conversa (ele acende e sai da
 // lanterna); fechada, ela dorme. Responde pelo vocabulário (guia-busca.js), explica termos do jogo (guia-glossario.js)
 // e, se a pessoa colocou a chave da OpenAI nos Ajustes, pergunta à IA o que não souber. "Me leve lá" abre a tela
 // certa e acende o botão com neon vermelho.
 (function () {
   const esc = window.esc;
   const T = {
-    pt: { nome: 'Lanterninha', sub: 'guia do DropQuest', subIA: 'guia do DropQuest · ChatGPT ligado', ola: 'Oi! Eu sou a Lanterninha, o guia do DropQuest. Pergunte como usar qualquer parte do app ou o que é alguma coisa do jogo (ex.: “o que é uma Orbe Divina?”).',
+    pt: { nome: 'Jarvimp', sub: 'guia do DropQuest', subIA: 'guia do DropQuest · ChatGPT ligado', ola: 'Oi, eu sou o Jarvimp! Tá com alguma dúvida? Me pergunta como usar qualquer parte do app ou o que é alguma coisa do jogo (tipo “o que é uma Orbe Divina?”) que eu te ajudo!', chama: 'Oi, eu sou o Jarvimp! Tá com alguma dúvida? Me acende que te ajudo!',
       ph: 'Pergunte algo…', enviar: 'Enviar', ir: 'Me leve lá', naoSei: 'Hmm, isso não está no meu vocabulário.', quis: 'Você quis dizer:', dicaIA: 'Dica: com a sua chave da OpenAI em Ajustes → Guia, eu respondo qualquer pergunta.',
       pensando: 'Pensando…', erroIA: 'Não consegui falar com o ChatGPT agora', noJogo: 'No jogo', tipos: { currency: 'Currency', essence: 'Essência', alloy: 'Liga', liquid: 'Emoção líquida', catalyst: 'Catalisador', quality: 'Qualidade', augment: 'Aumento', abyss: 'Osso do Abismo', omen: 'Presságio', rune: 'Runa', gema: 'Gema de habilidade', suporte: 'Gema de suporte', notavel: 'Passiva notável', pedra: 'Pedra angular' },
-      fechar: 'Fechar', abrir: 'Lanterninha · guia do DropQuest (clique para perguntar)',
-      ajTit: 'Guia (Lanterninha)', ajDica: 'A Lanterninha responde pelo próprio vocabulário, sem internet. Se quiser que ela responda qualquer pergunta, coloque a sua chave da API da OpenAI (platform.openai.com → API keys). A chave fica guardada criptografada neste PC e só a pergunta vai para a OpenAI; o uso é cobrado na sua conta da OpenAI (à parte da assinatura do ChatGPT).',
-      ajChave: 'Chave da API da OpenAI', ajModelo: 'Modelo', ajSalvar: 'Testar e salvar', ajTirar: 'Tirar a chave', ajLigada: 'ChatGPT ligado ao guia ✓', ajDesligada: 'Sem chave: a Lanterninha usa só o vocabulário dela.', ajTestando: 'Testando a chave…',
+      fechar: 'Fechar', abrir: 'Jarvimp · guia do DropQuest (clique para acender)',
+      ajTit: 'Guia (Jarvimp)', ajDica: 'O Jarvimp responde pelo próprio vocabulário, sem internet. Se quiser que ele responda qualquer pergunta, coloque a sua chave da API da OpenAI (platform.openai.com → API keys). A chave fica guardada criptografada neste PC e só a pergunta vai para a OpenAI; o uso é cobrado na sua conta da OpenAI (à parte da assinatura do ChatGPT).',
+      ajChave: 'Chave da API da OpenAI', ajModelo: 'Modelo', ajSalvar: 'Testar e salvar', ajTirar: 'Tirar a chave', ajLigada: 'ChatGPT ligado ao guia ✓', ajDesligada: 'Sem chave: o Jarvimp usa só o vocabulário dele.', ajTestando: 'Testando a chave…',
       erros: { 'chave-invalida': 'Essa chave não parece uma chave da OpenAI (começa com sk-).', 'sem-cripto': 'O Windows não liberou a criptografia para guardar a chave.', 'sem-chave': 'Sem chave da OpenAI.' } },
-    en: { nome: 'Lanterninha', sub: 'DropQuest guide', subIA: 'DropQuest guide · ChatGPT on', ola: 'Hi! I\'m Lanterninha, DropQuest\'s guide. Ask me how to use any part of the app or what something in the game is (e.g. “what is a Divine Orb?”).',
+    en: { nome: 'Jarvimp', sub: 'DropQuest guide', subIA: 'DropQuest guide · ChatGPT on', ola: 'Hi, I\'m Jarvimp! Got a question? Ask me how to use any part of the app or what something in the game is (like “what is a Divine Orb?”) and I\'ll help!', chama: 'Hi, I\'m Jarvimp! Got a question? Light me up and I\'ll help!',
       ph: 'Ask something…', enviar: 'Send', ir: 'Take me there', naoSei: 'Hmm, that\'s not in my vocabulary.', quis: 'Did you mean:', dicaIA: 'Tip: with your OpenAI key in Settings → Guide, I can answer anything.',
       pensando: 'Thinking…', erroIA: 'Couldn\'t reach ChatGPT right now', noJogo: 'In game', tipos: { currency: 'Currency', essence: 'Essence', alloy: 'Alloy', liquid: 'Liquid emotion', catalyst: 'Catalyst', quality: 'Quality', augment: 'Augment', abyss: 'Abyss bone', omen: 'Omen', rune: 'Rune', gema: 'Skill gem', suporte: 'Support gem', notavel: 'Notable passive', pedra: 'Keystone' },
-      fechar: 'Close', abrir: 'Lanterninha · DropQuest guide (click to ask)',
-      ajTit: 'Guide (Lanterninha)', ajDica: 'Lanterninha answers from her own vocabulary, offline. If you want her to answer anything, add your OpenAI API key (platform.openai.com → API keys). The key is stored encrypted on this PC and only the question goes to OpenAI; usage is billed to your OpenAI account (separate from a ChatGPT subscription).',
-      ajChave: 'OpenAI API key', ajModelo: 'Model', ajSalvar: 'Test and save', ajTirar: 'Remove the key', ajLigada: 'ChatGPT connected to the guide ✓', ajDesligada: 'No key: Lanterninha uses only her vocabulary.', ajTestando: 'Testing the key…',
+      fechar: 'Close', abrir: 'Jarvimp · DropQuest guide (click to light up)',
+      ajTit: 'Guide (Jarvimp)', ajDica: 'Jarvimp answers from his own vocabulary, offline. If you want him to answer anything, add your OpenAI API key (platform.openai.com → API keys). The key is stored encrypted on this PC and only the question goes to OpenAI; usage is billed to your OpenAI account (separate from a ChatGPT subscription).',
+      ajChave: 'OpenAI API key', ajModelo: 'Model', ajSalvar: 'Test and save', ajTirar: 'Remove the key', ajLigada: 'ChatGPT connected to the guide ✓', ajDesligada: 'No key: Jarvimp uses only his vocabulary.', ajTestando: 'Testing the key…',
       erros: { 'chave-invalida': 'That doesn\'t look like an OpenAI key (it starts with sk-).', 'sem-cripto': 'Windows did not allow encryption to store the key.', 'sem-chave': 'No OpenAI key.' } }
   };
   const tx = k => (T[window.L] || T.pt)[k];
   let busca = null, gloss = null, ia = { tem: false, modelo: 'gpt-4o-mini' }, avatar = null, aberto = false, msgs = [], ocupado = false;
 
-  // ---------- a Lanterninha solta no canto ----------
+  // ---------- o Jarvimp solto no canto ----------
   const caixa = document.createElement('div'); caixa.id = 'lanterninha'; caixa.title = '';
   caixa.innerHTML = '<canvas aria-hidden="true"></canvas>';
   const chat = document.createElement('section'); chat.id = 'guia-chat'; chat.hidden = true;
-  document.body.append(caixa, chat);
+  // balãozinho "Me acende que te ajudo!": aparece ao passar o mouse (com o guia fechado) e uma vez quando o app abre
+  const balao = document.createElement('div'); balao.id = 'jarvimp-balao'; balao.hidden = true;
+  document.body.append(caixa, chat, balao);
+  let balaoT = 0;
+  const mostrarBalao = (ms) => { if (aberto) return; balao.textContent = tx('chama'); balao.hidden = false; balao.classList.remove('sai'); clearTimeout(balaoT); if (ms) balaoT = setTimeout(esconderBalao, ms); };
+  const esconderBalao = () => { clearTimeout(balaoT); if (balao.hidden) return; balao.classList.add('sai'); balaoT = setTimeout(() => { balao.hidden = true; balao.classList.remove('sai'); }, 220); };
+  setTimeout(() => { if (!aberto && !sessionStorage.getItem('jarvimpOi')) { sessionStorage.setItem('jarvimpOi', '1'); humor('espiar'); mostrarBalao(6000); setTimeout(() => { if (!aberto) humor('dormindo'); }, 6000); } }, 4000);
   const iniciarAvatar = () => { if (!avatar && window.LanterninhaAvatar) avatar = window.LanterninhaAvatar.criar(caixa.querySelector('canvas')); };
   window.addEventListener('lanterninha-pronta', iniciarAvatar); iniciarAvatar();
   const humor = (e, dur, volta) => avatar && avatar.mudar(e, dur, volta);
-  caixa.addEventListener('mouseenter', () => { if (!aberto) humor('espiar'); });
-  caixa.addEventListener('mouseleave', () => { if (!aberto) humor('dormindo'); });
+  caixa.addEventListener('mouseenter', () => { if (!aberto) { humor('espiar'); mostrarBalao(); } });
+  caixa.addEventListener('mouseleave', () => { if (!aberto) { humor('dormindo'); esconderBalao(); } });
   caixa.addEventListener('click', () => (aberto ? fechar() : abrir()));
 
   async function carregar() {
@@ -44,7 +50,7 @@
   }
   const tela = () => window.__tela || 'campanha';
   function abrir() {
-    aberto = true; caixa.classList.add('on'); humor('acesa'); caixa.title = '';
+    aberto = true; caixa.classList.add('on'); humor('acesa'); caixa.title = ''; esconderBalao();
     chat.hidden = false;
     if (!msgs.length) msgs.push({ de: 'ela', txt: tx('ola') });
     desenhar(); carregar().then(desenhar);
@@ -118,8 +124,8 @@
   });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && aberto) fechar(); });
   // trocou o idioma: os textos fixos acompanham
-  window.atualizarGuia = () => { caixa.title = aberto ? '' : tx('abrir'); desenhar(); };
-  caixa.title = tx('abrir');
+  window.atualizarGuia = () => { if (!balao.hidden) balao.textContent = tx('chama'); desenhar(); };
+  caixa.setAttribute('aria-label', tx('abrir'));
   let ultimoL = window.L;
   window.imp.aoMudar(() => setTimeout(() => { if (window.L !== ultimoL) { ultimoL = window.L; window.atualizarGuia(); } }, 0));
 
