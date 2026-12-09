@@ -133,6 +133,23 @@ cr.resetar(); assert.ok(!cr.inicio && !cr.parado && !cr.pausa);
   while (M.aplicar(it, 'exalt', { rng }).ok) it = M.aplicar(it, 'exalt', { rng }).item;
   assert.strictEqual(it.mods.length, 6); assert.strictEqual(it.mods.filter(m => lado(m) === 'prefix').length, 3);   // 3 prefixos + 3 sufixos
   const fam = it.mods.flatMap(m => M.MODS[m.id].familia); assert.strictEqual(new Set(fam).size, fam.length);       // sem família repetida
+  // joias únicas: caem não identificadas; só o Pergaminho de Sabedoria e a Vaal servem; ao identificar, sorteia as linhas
+  { const U = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'unicos.json'), 'utf8')); const MU = CraftMotor({ ...CD, unicos: U.unicos, poolsUnicos: U.pools });
+    assert.ok(U.unicos.length >= 13);
+    let j = MU.novoUnico('megalomaniac-diamond', 82); assert.ok(j.naoId && j.corrompido);
+    assert.strictEqual(MU.aplicar(j, 'exalt', { rng }).msg, 'corrompido');
+    const id = MU.aplicar(j, 'identify', { rng }); assert.ok(id.ok); assert.strictEqual(id.item.uLinhas.length, 3); assert.ok(!MU.aplicar(id.item, 'identify', { rng }).ok);
+    let a2 = MU.novoUnico('the-adorned-diamond', 82); assert.strictEqual(MU.aplicar(a2, 'exalt', { rng }).msg, 'nao-identificado');
+    const v = MU.aplicar(a2, 'vaal', { rng }); assert.ok(v.ok && v.item.corrompido && v.item.naoId);
+    const i2 = MU.aplicar(v.item, 'identify', { rng }); assert.ok(i2.ok && /\d+%/.test(i2.item.uLinhas.map(l => l.en).join(' '))); }
+  // Presságio da Putrefação: o osso troca tudo por profanos ocultos (até 6), corrompe, e o Poço das Almas revela mesmo corrompido
+  { const kris = bi('Kris Knife'); let k = M.novo(kris, 82);
+    for (const op of ['transmute', 'augment', 'regal']) k = M.aplicar(k, op, { rng }).item;
+    const osso = CD.acoes.find(x => x.nome.en === 'Ancient Jawbone').id;
+    const rp = M.aplicar(k, osso, { rng, omens: ['omen-of-putrefaction'] }); assert.ok(rp.ok, JSON.stringify(rp)); assert.deepStrictEqual(rp.usados, ['omen-of-putrefaction']);
+    assert.strictEqual(rp.item.mods.length, 6); assert.ok(rp.item.mods.every(m => m.oculto && m.profano)); assert.ok(rp.item.corrompido);
+    const rv = M.aplicar(rp.item, CD.acoes.find(x => x.op === 'reveal').id, { rng }); assert.ok(rv.ok, JSON.stringify(rv).slice(0, 200));
+    assert.ok(!M.aplicar(rp.item, 'exalt', { rng }).ok); }
   r = M.aplicar(it, 'chaos', { rng }); assert.strictEqual(r.item.mods.length, 6);
   r = M.aplicar(it, 'annul', { rng, omens: ['omen-of-greater-annulment'] }); assert.strictEqual(r.item.mods.length, 4); it = r.item;
   r = M.aplicar(it, 'fracture', { rng }); assert.strictEqual(r.item.mods.filter(m => m.fraturado).length, 1); it = r.item;

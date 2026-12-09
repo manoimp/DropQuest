@@ -21,6 +21,7 @@ const casos = [
   ['mudar para ingles', 'idioma'], ['change language', 'idioma'],
   ['atualizar o app', 'atualizar'], ['tem versao nova?', 'atualizar'],
   ['como doar', 'apoio'], ['pix', 'apoio'],
+  ['como funciona o aplicativo', 'dropquest'], ['como funciona o overlay', 'dropquest'], ['o que é o dropquest', 'dropquest'], ['pra que serve esse programa', 'dropquest'], ['como funciona o software', 'dropquest'], ['how does the app work', 'dropquest'],
   ['isso da ban?', 'seguranca'], ['é seguro usar?', 'seguranca'], ['le a memoria do jogo?', 'seguranca'],
   ['conectar chatgpt', 'guia-ia'], ['colocar chave da openai', 'guia-ia'],
   ['como funciona a campanha', 'campanha'], ['proximo passo do ato 2', 'campanha'], ['onde ir agora', 'campanha'],

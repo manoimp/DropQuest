@@ -84,26 +84,43 @@ local function linhasDe(it, lista, tipo, o)
 		end
 	end
 end
-local function itensEquipados()
-	local o = { }
-	for nome, slot in pairs(build.itemsTab and build.itemsTab.slots or { }) do
-		local it = slot.selItemId and slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId]
-		if it and not slot.nodeId then
+local function infoItem(it)
 			local linhas = { }
 			linhasDe(it, it.enchantModLines, "encant", linhas)
 			linhasDe(it, it.runeModLines, "runa", linhas)
 			linhasDe(it, it.implicitModLines, "implicito", linhas)
 			linhasDe(it, it.explicitModLines, "explicito", linhas)
 			local ar, wd = it.armourData or { }, it.weaponData and it.weaponData[1]
-			o[nome] = { nome = it.title or it.name, base = it.baseName, raridade = it.rarity, tipo = it.base and it.base.type,
+			return { nome = it.title or it.name, base = it.baseName, raridade = it.rarity, tipo = it.base and it.base.type,
 				qualidade = it.quality, ilvl = it.itemLevel, req = it.requirements and it.requirements.level,
 				corrompido = it.corrupted or nil, espelhado = it.mirrored or nil, linhas = linhas,
 				defesa = { armadura = ar.Armour, evasao = ar.Evasion, es = ar.EnergyShield, ward = ar.Ward, bloqueio = ar.BlockChance },
 				arma = wd and { fisMin = wd.PhysicalMin, fisMax = wd.PhysicalMax, fogo = wd.FireMin and { wd.FireMin, wd.FireMax }, frio = wd.ColdMin and { wd.ColdMin, wd.ColdMax },
 					raio = wd.LightningMin and { wd.LightningMin, wd.LightningMax }, caos = wd.ChaosMin and { wd.ChaosMin, wd.ChaosMax },
 					crit = wd.CritChance, aps = wd.AttackRate, dps = wd.TotalDPS, fisDps = wd.PhysicalDPS, eleDps = wd.ElementalDPS } or nil }
+end
+local function itensEquipados()
+	local o = { }
+	for nome, slot in pairs(build.itemsTab and build.itemsTab.slots or { }) do
+		local it = slot.selItemId and slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId]
+		if it and not slot.nodeId then o[nome] = infoItem(it) end
+	end
+	return o
+end
+-- joias encaixadas na árvore de passivas (qualquer raridade): o mesmo cartão do item + raio, limite e o nó do encaixe
+local function joiasDaArvore()
+	local o = { }
+	for _, slot in pairs(build.itemsTab and build.itemsTab.slots or { }) do
+		local it = slot.nodeId and slot.selItemId and slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId]
+		if it then
+			local j = infoItem(it)
+			j.no = slot.nodeId
+			j.ativo = (build.spec and build.spec.allocNodes and build.spec.allocNodes[slot.nodeId]) and true or false
+			j.raio = it.jewelRadiusLabel; j.limite = it.limit
+			o[#o + 1] = j
 		end
 	end
+	table.sort(o, function(a, b) return (a.no or 0) < (b.no or 0) end)
 	return o
 end
 
@@ -139,6 +156,7 @@ local function resumo()
 		saida = numeros(out),
 		grupos = grupos,
 		itens = itensEquipados(),
+		joias = joiasDaArvore(),
 	}
 end
 

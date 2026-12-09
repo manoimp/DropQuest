@@ -93,11 +93,18 @@
       const a = ACOES[acaoId]; if (!a) return ERR('ação desconhecida');
       const rng = o.rng || Math.random, it = copia(item0), b = BASES[it.base];
       if (it.espelhado) return ERR('espelhado');
-      if (it.corrompido && !['socket'].includes(a.op)) return ERR('corrompido');
+      // corrompido: só põe runa e revela profanos (o Presságio da Putrefação deixa o item corrompido com profanos ocultos)
+      if (it.corrompido && !['socket', 'reveal', 'reroll-reveal', 'identify'].includes(a.op)) return ERR('corrompido');
+      // não identificado: só identificar e corromper (Vaal), como no jogo
+      if (it.naoId && !['identify', 'vaal'].includes(a.op)) return ERR('nao-identificado');
       const os = omensDaAcao(a, o.omens), usados = os.map(x => x.id);
       const min = a.min || 0;
       const fim = (extra) => { it.gastos[acaoId] = (it.gastos[acaoId] || 0) + 1; return { ok: true, item: it, usados, ...(extra || {}) }; };
       switch (a.op) {
+        case 'identify':
+          if (!it.naoId) return ERR('ja-identificado');
+          if (it.unico) rolarUnico(it, rng, true);
+          it.naoId = false; return fim();
         case 'transmute':
           if (it.raridade !== 'normal') return ERR('precisa-normal');
           it.raridade = 'magic'; if (!adicionarAleatorio(it, rng, { min })) return ERR('sem-mod'); return fim();
@@ -138,6 +145,8 @@
           if (!tirados) return ERR('nada-remover'); return fim();
         }
         case 'divine':
+          // único: sorteia de novo os valores dos modificadores (as escolhas da lista ficam)
+          if (it.unico) { if (!it.uModelo) return ERR('sem-mods'); rolarUnico(it, rng, false); return fim(); }
           if (!it.mods.length) return ERR('sem-mods');
           it.mods.forEach(m => { if (!m.fraturado && !m.oculto) m.v = rolarStats(MODS[m.id].stats, rng); });
           it.implicitos = rolarStats((b.eq && b.eq.implicitStats) || [], rng); return fim();
@@ -206,7 +215,7 @@
           let res = 'nada';
           if (r < 0.25) res = 'nada';
           else if (r < 0.5 && en.length) { const id = en[Math.floor(rng() * en.length)]; it.enchants = [{ id, v: rolarStats(D.enchants[id].stats, rng) }]; res = 'encanto'; }
-          else if (r < 0.75) { it.mods.forEach(m => { if (!m.fraturado && !m.oculto) m.v = rolarStats(MODS[m.id].stats, rng); }); res = 'valores'; }
+          else if (r < 0.75) { it.mods.forEach(m => { if (!m.fraturado && !m.oculto) m.v = rolarStats(MODS[m.id].stats, rng); }); if (it.unico && it.uModelo) rolarUnico(it, rng, false); res = 'valores'; }
           else if (maxSoquetes(it) > 0 || it.soquetes > 0) { it.soquetes++; res = 'soquete'; }
           it.corrompido = true; return fim({ vaal: res });
         }
@@ -214,12 +223,21 @@
         case 'desecrate': {
           // osso: põe um modificador profano escondido (revelado depois no Poço das Almas)
           if (it.raridade !== 'rare') return ERR('precisa-raro');
-          if (it.mods.some(m => m.oculto)) return ERR('ja-profano');
+          const putrefacao = !!ef(os, 'desecrate-putrefy');
+          if (!putrefacao && it.mods.some(m => m.oculto)) return ERR('ja-profano');
           const g = a.alvo, cls = b.cls;
           const casa = g === 'weapon' ? /swords|axes|maces|spears|daggers|quarterstaves|flails|bows|crossbows|talismans|wands|staves|sceptres|quivers/.test(cls)
             : g === 'jewellery' ? /rings|amulets|belts/.test(cls) : g === 'armour' ? /body|helmets|gloves|boots|shields|bucklers|foci/.test(cls) : g === 'jewel' ? cls === 'jewels' : false;
           if (!casa) return ERR('base-errada');
           if (a.max && it.ilvl > a.max) return ERR('nivel-alto');
+          if (putrefacao) {
+            // Presságio da Putrefação: troca todos os modificadores (o fraturado fica) por profanos ocultos até encher
+            // os espaços (até 6) e corrompe o item; cada um é revelado depois no Poço das Almas
+            it.mods = it.mods.filter(m => m.fraturado);
+            const lim = limites(it);
+            for (const ld of ['prefix', 'suffix']) for (let i = livre(it, ld, lim); i > 0; i--) it.mods.push({ id: null, oculto: true, profano: true, lado: ld, faccao: null, ossoMin: a.min || 0 });
+            it.corrompido = true; return fim({ putrefacao: true });
+          }
           const lado = ladoDe(os) || (livre(it, 'prefix') > 0 && (livre(it, 'suffix') <= 0 || rng() < 0.5) ? 'prefix' : 'suffix');
           if (livre(it, lado) <= 0) return ERR('cheio');
           const fac = (ef(os, 'desecrate-faction') || {}).faccao || null;
@@ -237,6 +255,37 @@
         }
         default: return ERR('nao-suportado');
       }
+    }
+    // ---------- joias únicas ----------
+    // caem NÃO identificadas; ao identificar, sorteiam o que vem de lista (notável, pedra angular, gema...) e os valores
+    const UNICOS = new Map((D.unicos || []).map(u => [u.id, u])), POOLS = D.poolsUnicos || {};
+    function novoUnico(id, ilvl) {
+      const u = UNICOS.get(id); if (!u) return null;
+      const bi = BASES.findIndex(b => b.id === u.base); if (bi < 0) return null;
+      const it = novo(bi, ilvl); it.raridade = 'unique'; it.unico = id; it.nomeJogo = u.nome.en; it.naoId = true; it.corrompido = !!u.corrompido;
+      return it;
+    }
+    const FAIXA = /\((-?\d+(?:\.\d+)?)\s*[-–]\s*(-?\d+(?:\.\d+)?)\)/g;
+    // novo = sorteia também as escolhas de lista; senão, só os valores (Orbe Divino, Vaal)
+    function rolarUnico(it, rng, novo) {
+      const u = UNICOS.get(it.unico); if (!u) return;
+      if (novo || !it.uModelo) {
+        const mod = u.linhas.map(l => ({ en: l.en, pt: l.pt || null }));
+        for (const s of u.sorteios || []) {
+          let pool = (POOLS[s.pool] || []).slice();
+          for (let i = 0; i < (s.qtd || 1) && pool.length; i++) {
+            const k = Math.floor(rng() * pool.length), x = pool.splice(k, 1)[0];
+            mod.push({ en: s.en.replace('{x}', x.en), pt: x.pt ? s.pt.replace('{x}', x.pt) : (s.pt === '{x}' ? null : s.pt.replace('{x}', x.en)), profano: !!s.profano, encanto: !!s.encanto });
+          }
+        }
+        it.uModelo = mod;
+      }
+      // os mesmos números nos dois idiomas, na ordem em que as faixas aparecem
+      const nums = [];
+      const rola = (lo, hi) => { const a = Math.min(+lo, +hi), b = Math.max(+lo, +hi), dec = /\./.test(lo + hi); const v = a + rng() * (b - a); return dec ? Math.round(v * 10) / 10 : Math.round(v); };
+      const en = it.uModelo.map(l => l.en.replace(FAIXA, (m, lo, hi) => { const v = rola(lo, hi); nums.push(v); return String(v); }));
+      let k = 0; const pt = it.uModelo.map(l => l.pt ? l.pt.replace(FAIXA, (m, lo, hi) => String(nums[k] != null ? nums[k++] : rola(lo, hi))) : null);
+      it.uLinhas = it.uModelo.map((l, i) => ({ en: en[i], pt: pt[i], profano: l.profano, encanto: l.encanto }));
     }
     // Poço das Almas: 3 opções do grupo profano desta base (mesmo lado, sem repetir família, até o nível do item)
     function opcoesReveal(it, oc, rng) {
@@ -319,7 +368,7 @@
     // a ação pode ser usada neste item agora? (para o filtro "só currency utilizável")
     function podeUsar(it, acaoId) { const r = aplicar(it, acaoId, { rng: () => 0.5 }); return r.ok; }
 
-    return { novo, aplicar, escolherReveal, porMod, tirarMod, fraturarMod, elegiveis, limites, maxSoquetes, linhas, faixa, implicitosTexto, runaTexto, chanceAlvo, podeUsar, omensDaAcao,
+    return { novoUnico, UNICOS, novo, aplicar, escolherReveal, porMod, tirarMod, fraturarMod, elegiveis, limites, maxSoquetes, linhas, faixa, implicitosTexto, runaTexto, chanceAlvo, podeUsar, omensDaAcao,
       MODS, BASES, ACOES, OMENS, RUNAS, poolDe };
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = { CraftMotor }; else raiz.CraftMotor = CraftMotor;

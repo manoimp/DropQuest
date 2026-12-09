@@ -124,7 +124,9 @@
       const lado = m => m.lado || (MODS[m.id] || {}).lado;
       const mods = it.mods.filter(m => !m.oculto && MODS[m.id]).sort((x, y) => (lado(x) === 'prefix' ? 0 : 1) - (lado(y) === 'prefix' ? 0 : 1))
         .flatMap(m => M.linhas(MODS[m.id], m.v, L).map(l => l + (m.fraturado ? ' (fractured)' : m.profano ? ' (desecrated)' : '')));
-      const linhas = [...mods, ...(it.extras || [])]; if (linhas.length) blocos.push(linhas);
+      const uni = it.naoId ? ['Unidentified'] : (it.uLinhas || []).map(l => l.en + (l.encanto ? ' (enchant)' : l.profano ? ' (desecrated)' : ''));
+      const linhas = [...mods, ...uni.filter(l => l !== 'Unidentified'), ...(it.extras || [])]; if (linhas.length) blocos.push(linhas);
+      if (it.naoId) blocos.push(['Unidentified']);
       if (it.corrompido) blocos.push(['Corrupted']);
       return blocos.map(x => x.join(String.fromCharCode(10))).join(String.fromCharCode(10) + '--------' + String.fromCharCode(10));
     }

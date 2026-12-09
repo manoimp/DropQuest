@@ -3,6 +3,52 @@
  "sobre": "DropQuest by Mano Imp é um app gratuito de PC para Path of Exile 2 (acesso antecipado/beta). Lê o log do jogo (Client.txt) sem mexer no jogo, mostra um HUD por cima do jogo e tem as telas: Campanha, Builds do canal, Drop Atlas, Drop Builder (Path of Exile 2), Crafting e Ajustes. Não lê a memória do jogo, não envia teclas para o jogo e não automatiza nada.",
  "intencoes": [
   {
+   "id": "dropquest",
+   "k": [
+    "dropquest",
+    "drop quest",
+    "aplicativo",
+    "software",
+    "programa",
+    "esse app",
+    "este app",
+    "o app",
+    "o programa",
+    "o aplicativo",
+    "o software",
+    "como funciona o app",
+    "como funciona o aplicativo",
+    "como funciona o programa",
+    "como funciona o software",
+    "como funciona o overlay",
+    "como funciona o dropquest",
+    "o que e o dropquest",
+    "o que e o app",
+    "o que e esse app",
+    "o que e esse programa",
+    "o que e isso",
+    "pra que serve",
+    "para que serve",
+    "o que o app faz",
+    "o que ele faz",
+    "what is dropquest",
+    "how does the app work",
+    "what does the app do",
+    "how does it work"
+   ],
+   "p": "O DropQuest é um app gratuito de PC que fica do lado do Path of Exile 2 te ajudando enquanto você joga. Ele lê só o arquivo de log do jogo (Client.txt), sem mexer no jogo, e mostra um HUD por cima da tela com o que você precisa na hora. As telas: Campanha (o roteiro de cada ato, que avança sozinho), Builds do canal (importe uma build e veja as gemas por ato), Drop Atlas (tempo de cada mapa do endgame), Drop Builder (os cálculos do Path of Building: DPS, vida, resistências, árvores), Crafting (teste currencies num item sem gastar nada) e Ajustes. Quer que eu te leve pelas telas? Peça \"fazer o tour\".",
+   "e": "DropQuest is a free PC app that sits next to Path of Exile 2 and helps while you play. It only reads the game log file (Client.txt), without touching the game, and shows a HUD on top of the screen with what you need right then. Screens: Campaign (each act’s route, moving on by itself), Channel builds (import a build and see the gems per act), Drop Atlas (time of every endgame map), Drop Builder (Path of Building calculations: DPS, life, resistances, trees), Crafting (try currencies on an item without spending anything) and Settings. Want me to walk you through the screens? Ask for \"the tour\".",
+   "s": [
+    "como funciona o app?",
+    "o que é o DropQuest?"
+   ],
+   "se": [
+    "how does the app work?",
+    "what is DropQuest?"
+   ],
+   "tela": "campanha"
+  },
+  {
    "id": "campanha",
    "k": [
     "campanha",

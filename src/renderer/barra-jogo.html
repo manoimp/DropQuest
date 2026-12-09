@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Barra</title>
+<link rel="stylesheet" href="base.css">
+<style>
+html,body{background:transparent;overflow:hidden;user-select:none;margin:0}
+body{--op:1;font-family:var(--corpo,Poppins),sans-serif;color:#F2F2F2}
+.barra{position:absolute;right:8px;top:6px;height:36px;display:flex;align-items:center;gap:2px;padding:0 6px 0 0;
+  background:rgba(12,9,8,calc(.86 * var(--op)));border:1px solid rgba(255,0,55,calc(.55 * var(--op)));border-radius:10px;
+  box-shadow:0 0 6px rgba(255,0,55,calc(.45 * var(--op))),0 0 16px rgba(255,0,55,calc(.18 * var(--op))),0 4px 14px rgba(0,0,0,calc(.45 * var(--op)))}
+.app{width:34px;align-self:stretch;border-radius:9px 0 0 9px;overflow:hidden;flex:none;margin-right:4px;opacity:.82;cursor:pointer;
+  -webkit-mask-image:linear-gradient(to left,#000 55%,rgba(0,0,0,.35));mask-image:linear-gradient(to left,#000 55%,rgba(0,0,0,.35))}
+.app img{width:100%;height:100%;display:block;object-fit:cover;transform:scale(1.16)}
+.jogo{width:20px;height:20px;border-radius:50%;margin:0 4px 0 2px;opacity:.9}
+.bt{position:relative;width:30px;height:28px;border-radius:7px;display:grid;place-items:center;color:#a9a19b;border:0;background:none;padding:0;cursor:pointer;transition:background .12s,color .12s}
+.bt svg{width:17px;height:17px}
+.bt:hover{color:#F2F2F2;background:rgba(255,255,255,.08)}
+.bt.on{color:#F2F2F2;background:rgba(255,0,55,.22);box-shadow:inset 0 0 0 1px rgba(255,0,55,.55)}
+.bt.apagado{opacity:.45}
+.sep{width:1px;height:16px;background:rgba(255,255,255,.14);margin:0 4px}
+.chip{position:absolute;top:-6px;right:-7px;font-size:8.5px;font-weight:700;background:#3DD68C;color:#0b0b0b;padding:0 4px;line-height:12px;border-radius:6px;font-variant-numeric:tabular-nums;pointer-events:none}
+.chip.verm{background:#FF0037;color:#0b0b0b}
+.breve{font-size:10.5px;color:#8f8782;padding:0 8px;letter-spacing:.04em}
+.dica{position:absolute;top:50px;white-space:nowrap;background:rgba(12,9,8,.94);border:1px solid rgba(255,0,55,.4);border-radius:10px;padding:5px 11px;font-size:12px;font-weight:600;pointer-events:none;transform:translateX(-50%)}
+.dica small{display:block;font-weight:400;color:#8f8782;font-size:10.5px}
+.painel{position:absolute;top:50px;right:8px;width:310px;background:rgba(12,9,8,calc(.92 * var(--op)));border:1px solid rgba(255,0,55,calc(.45 * var(--op)));border-radius:14px;box-shadow:0 0 10px rgba(255,0,55,calc(.2 * var(--op))),0 10px 26px rgba(0,0,0,.55);padding:12px 14px}
+.p-cab{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8f8782}.p-cab em{color:#FF0037;font-style:normal;font-weight:700}
+.p-tempo{display:flex;align-items:baseline;gap:10px;margin:2px 0 8px}.p-tempo b{font-family:var(--titulo,"League Gothic");font-size:44px;font-weight:400;color:#3DD68C;line-height:1;font-variant-numeric:tabular-nums}.p-tempo b.verm{color:#FF0037}.p-tempo span{color:#bdb6b0;font-size:12px}
+.p-vazio{color:#bdb6b0;font-size:12.5px;line-height:1.45;margin:8px 0}
+.p-l{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:5px 0;border-top:1px solid rgba(255,255,255,.07);color:#bdb6b0}.p-l b{color:#F2F2F2;font-weight:600;text-align:right}
+.p-bts{display:flex;gap:6px;margin-top:10px}.p-bts button{flex:1;font:inherit;font-size:11.5px;font-weight:600;padding:6px 0;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:none;color:#F2F2F2;cursor:pointer}
+.p-bts button.prim{background:#FF0037;border-color:#FF0037;color:#0b0b0b}.p-bts button:hover{filter:brightness(1.15)}
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<script src="i18n.js"></script>
+<script src="barra-jogo.js"></script>
+</body>
+</html>

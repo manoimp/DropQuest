@@ -58,7 +58,7 @@ function desenhar(forcar) {
   const st = $('#status');
   st.className = 'status ' + (E.vivo.lendo ? 'ok' : 'falta');
   st.innerHTML = E.vivo.lendo
-    ? `<span class="ponto"></span>${t('lendo')}<small>${esc(E.vivo.personagem ? E.vivo.personagem + ' · ' + t('nivel') + ' ' + (E.vivo.nivel ?? '?') : t('esperando'))}</small>`
+    ? `<span class="ponto"></span>${t('lendo')}<small>${esc(E.vivo.personagem ? E.vivo.personagem + ' · ' + t('nivel') + ' ' + (E.vivo.nivel ?? '?') : E.vivo.persNovo ? t('persNovo') : t('esperando'))}</small>`
     : `<span class="ponto"></span>${t('semLog')}<small>${t('semLogDica')}</small>`;
 
   desenharAtualizacao();
@@ -368,13 +368,24 @@ function telaBuilds() {
 }
 
 // ---------------- Ajustes ----------------
+// Ajustes: cada seção encolhe/abre pela seta vermelha no canto (fica lembrado). As regras ficam numa <style> à parte,
+// então valem mesmo com a tela sendo redesenhada a cada atualização.
+const secFechadas = new Set(JSON.parse(localStorage.getItem('secFechadas') || '[]'));
+const estiloSec = document.createElement('style'); document.head.appendChild(estiloSec);
+function aplicarSecoes() { estiloSec.textContent = [...secFechadas].map(id => `#${id}>*:not(h2){display:none!important}#${id}>h2{margin-bottom:0}#${id}>h2::after{transform:rotate(-45deg);margin-top:-6px}`).join(''); }
+aplicarSecoes();
+document.addEventListener('click', ev => {
+  const h = ev.target.closest && ev.target.closest('.secao.cartao[id]>h2'); if (!h || !h.closest('#conteudo, main, body')) return;
+  const id = h.parentElement.id; if (secFechadas.has(id)) secFechadas.delete(id); else secFechadas.add(id);
+  localStorage.setItem('secFechadas', JSON.stringify([...secFechadas])); aplicarSecoes();
+});
 function telaAjustes() {
   const h = E.cfg.hud, at = E.cfg.atalhos;
   const chave = (id, on) => `<button class="chave ${on ? 'on' : ''}" id="${id}" aria-pressed="${on}"></button>`;
   const nomes = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), arvore: t('aArvore'), corridaIniciar: t('cCorIniciar'), corridaPausar: t('cCorPausar'), corridaParar: t('cCorParar'), corridaResetar: t('cCorResetar'), mapaIniciar: t('cMapIniciar'), mapaPausar: t('cMapPausar'), mapaParar: t('cMapParar'), mapaZerar: t('cMapZerar'), gemaProxima: t('cGemaProx'), gemaDesfazer: t('cGemaDesf'), posicao: t('aPosicao'), modo: t('aModo') };
   const fonte = window.L === 'en' ? (E.fonteEn || E.fonte) : E.fonte;
   return `<section><h1>${t('navAjustes')}</h1>
-    <div class="secao cartao"><h2>${t('logJogo')}</h2>
+    <div class="secao cartao" id="sec-log"><h2>${t('logJogo')}</h2>
       <div class="campo"><div><div class="cam">${esc(E.cfg.logPath || t('naoEncontrado'))}</div>
         <div class="desc">${t('logSeguro')}</div></div>
         <div class="linha-btn"><button class="btn" id="achar">${t('procurar')}</button><button class="btn" id="escolher">${t('escolher')}</button></div></div></div>
@@ -387,6 +398,8 @@ function telaAjustes() {
       <div class="campo"><div>${t('travar')}<div class="desc">${t('travarDica')}</div></div>${chave('h-trava', h.travado)}</div>
       <div class="campo pares-campo"><div>${t('hudPar')}<div class="desc">${t('hudParDica', esc(at.modo || 'Ctrl+F4'))}</div></div>
         <div class="pares-h">${['iniciante', 'correr', 'atlas'].map(p => `<button class="${(h.par || 'iniciante') === p ? 'on' : ''}" data-par-hud="${p}"><b>${t('par_' + p)}</b><small>${t('par_' + p + '_telas')}</small></button>`).join('')}</div></div>
+      <div class="campo"><div>${t('barraJogo')}<div class="desc">${t('barraJogoDica')}</div></div>${chave('h-barra', (E.cfg.barra || {}).ligada !== false)}</div>
+      <div class="campo"><div>${t('barraOp')}</div><input type="range" id="barra-op" min="0.2" max="1" step="0.05" value="${(E.cfg.barra || {}).opacidade ?? 1}"></div>
       <div class="campo"><div>${t('autoAtlas')}<div class="desc">${t('autoAtlasDica')}</div></div>${chave('h-autoatlas', !!h.autoAtlas)}</div>
       <div class="campo pares-campo"><div>${t('atlasModo')}<div class="desc">${t('atlasModoDica')}</div></div>
         <div class="pares-h">${['gemas', 'cronometro'].map(m => `<button class="${(h.atlasModo || 'gemas') === m ? 'on' : ''}" data-atlas-modo="${m}"><b>${t('atlasModo_' + m)}</b><small>${t('atlasModo_' + m + '_d')}</small></button>`).join('')}</div></div>
@@ -401,7 +414,7 @@ function telaAjustes() {
         <div class="linha-btn"><kbd class="${window.__tecla === k ? 'gravando' : ''}">${window.__tecla === k ? t('teclaAperte') : esc(at[k] || t('cNada'))}</kbd>
         <button class="btn" data-tecla="${k}">${window.__tecla === k ? t('cCancelar') : t('teclaAlterar')}</button></div></div>`).join('')}
       <div class="linha-btn" style="margin-top:12px"><button class="btn" id="teclas-padrao">${t('teclasPadrao')}</button></div></div>
-    <div class="secao cartao"><h2>${t('zerarTit')}</h2>
+    <div class="secao cartao" id="sec-zerar"><h2>${t('zerarTit')}</h2>
       <div class="campo"><div>${t('zerarRot')}<div class="desc">${t('zerarDica')}</div></div><button class="btn" id="zerar">${t('zerar')}</button></div></div>
     ${window.htmlGuiaAjustes ? window.htmlGuiaAjustes() : ''}
     ${secaoSobre()}
@@ -417,7 +430,7 @@ function secaoDados() {
   if (u.rodando) st = `<div class="prog"><div class="pb"><i style="width:${pct}%"></i></div><div class="desc">${t('etapa_' + u.etapa) || ''}${u.nome ? ' · ' + esc(u.nome) : ''} · ${u.feito}/${u.total}</div></div>`;
   else if (u.etapa === 'erro') st = `<div class="desc aviso">${t('erroAtual')} <span class="en">(${esc(u.erro)})</span></div>`;
   else if (u.etapa === 'pronto') st = `<div class="desc ok">${t('pronto')}${m && m.erros && m.erros.length ? ' ' + t('falhas', m.erros.length) : ''}</div>`;
-  return `<div class="secao cartao"><h2>${t('dadosTit')}</h2>
+  return `<div class="secao cartao" id="sec-dados"><h2>${t('dadosTit')}</h2>
     <div class="campo"><div><div>${m ? `${t('ultima')}: ${quando}` : t('nunca')}</div><div class="desc">${t('fontesDados')}</div>${st}</div>
       <button class="btn prim" id="atualizar" ${u.rodando ? 'disabled' : ''}>${u.rodando ? t('atualizando') : t('atualizarBtn')}</button></div>
     <div class="campo"><div>${t('autoAtual')}<div class="desc">${t('autoAtualDica')}</div></div><button class="chave ${E.cfg.atualizarSozinho ? 'on' : ''}" id="auto-atual"></button></div></div>`;
@@ -478,6 +491,8 @@ function ligar() {
   on('#escolher', () => window.imp.escolherLog());
   on('#h-vis', () => window.imp.hud({ visivel: !E.cfg.hud.visivel }));
   on('#h-sojogo', () => window.imp.hud({ soJogo: !(E.cfg.hud.soJogo !== false) }));
+  on('#h-barra', () => window.imp.barra('cfg', { ligada: (E.cfg.barra || {}).ligada === false }));
+  { const op = document.querySelector('#barra-op'); if (op && !op.dataset.ok) { op.dataset.ok = '1'; op.addEventListener('input', () => window.imp.barra('cfg', { opacidade: +op.value })); } }
   on('[data-atlas-modo]', el => window.imp.hud({ atlasModo: el.dataset.atlasModo }));
   on('#h-autoatlas', () => window.imp.hud({ autoAtlas: !E.cfg.hud.autoAtlas }));
   on('#h-trava', () => window.imp.hud({ travado: !E.cfg.hud.travado }));

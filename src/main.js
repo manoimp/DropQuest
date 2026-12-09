@@ -390,6 +390,8 @@ ipcMain.handle('craft', () => {
       // a descrição em PT-BR de cada currency e presságio vem do texto oficial do jogo em português
       const pt = lerDescricoes().pt;
       for (const o of [...(craftCache.acoes || []), ...(craftCache.omens || [])]) if (o.nome && pt[o.nome.en]) o.desc = { ...(o.desc || {}), pt: pt[o.nome.en] };
+      // joias únicas (data/unicos.json): nome, base, modificadores e listas de sorteio
+      try { const u = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'unicos.json'), 'utf8')); craftCache.unicos = u.unicos || []; craftCache.poolsUnicos = u.pools || {}; } catch { craftCache.unicos = []; craftCache.poolsUnicos = {}; }
       // runas e núcleos não têm texto de efeito: monta "Armas: ... · Armaduras: ..." com os efeitos de cada tipo de item
       const runas = new Map(Object.values(craftCache.runas || {}).map(r => [r.id, r]));
       const ARMAS = /swords|axes|maces|spears|daggers|quarterstaves|flails|bows|crossbows|talismans/;
@@ -476,7 +478,10 @@ log.on('evento', e => {
   if (mapDevice && e.tipo === 'gerada' && cfg.hud.autoAtlas && cfg.hud.par !== 'atlas' && (mapDevice.estado() || {}).atual) {
     cfg.hud.par = 'atlas'; cfg.hud.tela = 'atlas'; vivo.troca = { por: 'mouse', hora: Date.now() }; salvarCfg(); montarMenu();
   }
-  else if (e.tipo === 'nivel') { vivo.personagem = e.personagem; vivo.classe = e.classe; vivo.nivel = e.nivel; }
+  // troca de personagem: o nome vem na linha "Fulano (Classe) is now level N" (vale na hora, outro nome = outro personagem);
+  // personagem NOVO: o jogo gera a primeira área (The Riverbank, G1_1) no nível 1 = começa do zero, sem esperar subir de nível
+  else if (e.tipo === 'nivel') { vivo.personagem = e.personagem; vivo.classe = e.classe; vivo.nivel = e.nivel; vivo.persNovo = false; }
+  if (e.tipo === 'gerada' && e.id === 'G1_1' && e.nivelArea === 1 && !(vivo.persNovo)) { vivo.personagem = null; vivo.classe = null; vivo.nivel = 1; vivo.persNovo = true; }
   enviar();
 });
 
@@ -496,7 +501,7 @@ function origemApp() {
 const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
-    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, jogo: cfg.jogo, idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2' },
+    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, jogo: cfg.jogo, idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
     parciais: campanha.parciais(), ultimaCorrida, treinos, timerMapa: timerMapa ? timerMapa.estado() : null, mapDevice: mapDevice ? mapDevice.estado() : null, builder: builder ? builder.estado() : null, temposMapa: cfg.temposMapa || {},
     campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
   };
@@ -527,7 +532,7 @@ function checarMarcos() {
 function enviar() {
   checarMarcos();
   const e = estadoCompleto();
-  for (const w of [painel, hud, introJan]) if (w && !w.isDestroyed()) w.webContents.send('estado', e);
+  for (const w of [painel, hud, introJan, barraJan]) if (w && !w.isDestroyed()) w.webContents.send('estado', e);
   if (arvoreJogo && !arvoreJogo.isDestroyed() && arvoreJogo.isVisible()) arvoreJogo.webContents.send('estado', e);
 }
 
@@ -849,9 +854,62 @@ function criarHud() {
   // arrastar o HUD com a mão guarda o lugar; escolher uma posição nos Ajustes volta para ela
   hud.on('moved', () => { if (movendoPorCodigo) return; const [x, y] = hud.getPosition(); Object.assign(cfg.hud, { x, y, manual: true }); salvarCfg(); });
 }
+// ---------- barra do DropQuest dentro do jogo (ao lado do minimapa) ----------
+// Uma janela transparente no canto de cima, à esquerda do minimapa: o ícone do app e as funções do jogo que está na
+// frente. Só aparece com um jogo do app na frente; o clique só vale em cima da barra (o resto vai para o jogo).
+let barraJan = null;
+const BARRA_W = 380, BARRA_H_JAN = 330;
+function lugarBarra() {
+  const a = areaJogo(), b = cfg.barra || {};
+  if (b.manual && b.x != null) return { x: b.x, y: b.y };
+  // a direita da barra fica onde começa o minimapa (cerca de 15% da largura da tela, a partir da direita)
+  return { x: a.x + a.width - Math.round(a.width * 0.15) - BARRA_W + 8, y: a.y + 2 };
+}
+function criarBarra() {
+  const l = lugarBarra();
+  barraJan = new BrowserWindow({
+    width: BARRA_W, height: BARRA_H_JAN, x: l.x, y: l.y, frame: false, transparent: true, resizable: false, skipTaskbar: true, alwaysOnTop: true, focusable: false,
+    hasShadow: false, show: false,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
+  });
+  barraJan.setAlwaysOnTop(true, 'screen-saver');
+  barraJan.setVisibleOnAllWorkspaces(true);
+  barraJan.setIgnoreMouseEvents(true, { forward: true });
+  barraJan.loadFile(path.join(__dirname, 'renderer', 'barra-jogo.html'));
+  barraJan.once('ready-to-show', () => aplicarBarra());
+  barraJan.on('closed', () => { barraJan = null; });
+}
+function aplicarBarra() {
+  if (!barraJan || barraJan.isDestroyed()) return;
+  const ligada = (cfg.barra || {}).ligada !== false;
+  const ver = PRINT ? !!process.env.MIP_BARRA : ligada && dentroDoJogo() && !!vivo.jogoFrente;
+  if (!ver) { if (barraJan.isVisible()) barraJan.hide(); return; }
+  if (!barraJan.isVisible()) { const l = lugarBarra(); barraJan.setBounds({ x: l.x, y: l.y, width: BARRA_W, height: BARRA_H_JAN }); barraJan.showInactive(); }
+  aplicarMouse('barra', false);
+}
+// o que cada botão da barra faz: abre a tela certa do app por cima do jogo (ou só o app, fora do jogo)
+function abrirTelaDoApp(guia, depois) {
+  if (vivo.foco === 'jogo' || dentroDoJogo()) abrirSobreJogo(); else { criarPainel(); painel.show(); painel.focus(); }
+  const ir = () => painel.webContents.executeJavaScript(`${guia ? `window.irGuia && window.irGuia(${JSON.stringify(guia)});` : ''}${depois || ''}`).catch(() => {});
+  if (painel.webContents.isLoading()) painel.webContents.once('did-finish-load', () => setTimeout(ir, 300)); else ir();
+}
+const TELAS_BARRA = new Set(['campanha', 'builds', 'mapas', 'builder', 'craft', 'ajustes']);
+ipcMain.handle('barra', (_, acao, valor) => {
+  cfg.barra = cfg.barra || { ligada: true, opacidade: 1 };
+  if (acao === 'abrir') return abrirTelaDoApp(TELAS_BARRA.has(valor) ? valor : '');
+  if (acao === 'jarvimp') return abrirTelaDoApp('', 'window.abrirGuia && window.abrirGuia();');
+  if (acao === 'hud') return alternarHud();
+  if (acao === 'sessao') { if (mapDevice) { mapDevice.novaSessao(); cfg.mapDevice = mapDevice.d; salvarCfg(); enviar(); } return; }
+  if (acao === 'cfg' && valor && typeof valor === 'object') {
+    if ('ligada' in valor) cfg.barra.ligada = !!valor.ligada;
+    if ('opacidade' in valor) cfg.barra.opacidade = Math.max(0.2, Math.min(1, +valor.opacidade || 1));
+    salvarCfg(); aplicarBarra(); enviar();
+  }
+});
 // o HUD só aparece com o Path of Exile 2 aberto (ou sempre, se o Imp desligar essa opção nos Ajustes)
 function dentroDoJogo() { return vivo.foco === 'jogo' || (vivo.foco === 'app' && !!vivo.jogoFrente); }
 function aplicarVisibilidade() {
+  aplicarBarra();
   if (hud && !hud.isDestroyed() && !PRINT) {
     const jogo = cfg.hud.soJogo ? dentroDoJogo() && vivo.jogoFrente === 'poe2' : true;
     if (!jogo) { if (hud.isVisible()) hud.hide(); }
@@ -931,8 +989,8 @@ ipcMain.handle('arvoreJogo', (_, acao, valor) => {
 // ---------- janelinhas (HUD e árvore por cima do jogo): mouse, PIN, fechar, opacidade e engrenagem ----------
 // PIN ligado: a janela fica travada no lugar e o clique atravessa para o jogo; só a barrinha de cima responde
 // quando o mouse passa nela. PIN desligado: arrasta pela janela e redimensiona pelo canto.
-function janelaDe(qual) { return qual === 'arvore' ? arvoreJogo : hud; }
-function fixa(qual) { if (qual === 'arvore') return !arvoreAjustando; return !!cfg.hud.travado; }
+function janelaDe(qual) { return qual === 'arvore' ? arvoreJogo : qual === 'barra' ? barraJan : hud; }
+function fixa(qual) { if (qual === 'barra') return true; if (qual === 'arvore') return !arvoreAjustando; return !!cfg.hud.travado; }
 function aplicarMouse(qual, sobreBarra) {
   const w = janelaDe(qual); if (!w || w.isDestroyed()) return;
   const escondido = qual === 'hud' && !cfg.hud.visivel;
@@ -943,7 +1001,7 @@ function aplicarMouse(qual, sobreBarra) {
 // Com o PIN ligado o clique atravessa para o jogo, e aí o Windows nem sempre avisa a janela que o mouse chegou.
 // Então o próprio app olha onde está o cursor (só a posição, nada do jogo): em cima da janela acende a barrinha;
 // em cima da barrinha a janela passa a aceitar o clique, para ◀ ▶ ⚑ e os outros botões funcionarem.
-const BARRA_H = 34, mouseSobre = { hud: -1, arvore: -1 }, zonas = { hud: [], arvore: [] };
+const BARRA_H = 34, mouseSobre = { hud: -1, arvore: -1, barra: -1 }, zonas = { hud: [], arvore: [], barra: [] };
 // travou? Se uma janela do app fica sem responder (a tela presa num trabalho pesado), espera 8 s e recarrega só
 // aquela tela: o app continua aberto e volta ao normal sem precisar fechar. Cada caso vai para travamentos.log
 // (pasta de dados do app), com a hora e a tela, para achar a causa.
@@ -969,13 +1027,13 @@ function anotarTravamento(nome, oque) {
 }
 function vigiarMouse() {
   let p; try { p = screen.getCursorScreenPoint(); } catch { return; }
-  for (const qual of ['hud', 'arvore']) {
+  for (const qual of ['hud', 'arvore', 'barra']) {
     const w = janelaDe(qual); let est = 0;
     if (w && !w.isDestroyed() && w.isVisible() && !(qual === 'hud' && !cfg.hud.visivel)) {
       const b = w.getBounds();
       if (p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height) {
         const x = p.x - b.x, y = p.y - b.y;
-        est = (qual !== 'arvore' && y < BARRA_H) || zonas[qual].some(z => x >= z[0] && x < z[0] + z[2] && y >= z[1] && y < z[1] + z[3]) ? 2 : 1;
+        est = (qual === 'hud' && y < BARRA_H) || zonas[qual].some(z => x >= z[0] && x < z[0] + z[2] && y >= z[1] && y < z[1] + z[3]) ? 2 : 1;
       }
     }
     if (est === mouseSobre[qual]) continue;
@@ -1436,7 +1494,7 @@ app.whenReady().then(async () => {
   // log: o salvo nos Ajustes, a menos que haja outro log do jogo mexido mais recentemente (outra instalação)
   { const achado = acharLog(), mt = p => { try { return fs.statSync(p).mtimeMs; } catch { return 0; } };
     if (achado && (!cfg.logPath || !fs.existsSync(cfg.logPath) || mt(achado) > mt(cfg.logPath) + 60e3)) cfg.logPath = achado; }
-  criarPainel(); criarHud();
+  criarPainel(); criarHud(); criarBarra();
   if (!PRINT) criarIntro();
   conferirJogo(); setInterval(conferirJogo, 4000);
   setInterval(vigiarMouse, 60);

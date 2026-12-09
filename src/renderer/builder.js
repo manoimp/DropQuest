@@ -10,6 +10,7 @@
       baixando: p => `Baixando o motor… ${Math.round(p * 100)}%`, testando: 'Conferindo o motor com os testes do próprio Path of Building…', abrindo: 'Abrindo o motor…',
       validado: (v, n) => `Path of Building PoE2 ${v} · validado com ${n} testes do próprio PoB`, nova: v => `Nova versão do Path of Building: ${v}`, atualizar: 'Atualizar o Drop Builder', procurar: 'Procurar atualização',
       mbTit: 'Minhas builds', mbNova: 'Criar nova build', mbNome: 'Nome da build', mbSalvar: 'Salvar build', mbAtualizar: 'Salvar alterações', mbVazio: 'Nenhuma build salva ainda. Crie do zero ou importe um código do PoB e clique em Salvar build.', mbApagar: 'Apagar esta build', mbConfirma: n => `Apagar a build "${n}"? Não dá para desfazer.`, mbSalva: n => `Build "${n}" salva.`, mbPadrao: c => `Minha build de ${c}`, mbCraft: 'ligada ao Crafting', mbNovaDica: 'Build nova: escolha a classe, o nível, equipe itens (do Crafting ou Ctrl+V) e clique em Salvar build.',
+      joiasTit: n => `Joias na árvore (${n})`, raioJ: 'Raio', limitado: n => `Limitado a: ${n}`, joiaSemNo: 'encaixe não alocado',
       importadaDe: c => `Build importada · ${c}`, personagem: 'Personagem', classe: 'Classe', ascendencia: 'Ascendência', semAsc: 'Sem ascendência', semBuild: '— Nenhuma build aberta —', nivel: 'Nível',
       importar: 'Importar build', importarDica: 'Cole o código do Path of Building ou o link do pobb.in, poe.ninja, Maxroll ou Pastebin.',
       abaBuild: 'Build', abaPassivas: 'Árvore de passivas', abaAtlas: 'Árvore do Atlas', conjunto: 'Conjunto da árvore', semPassivas: 'A build ainda não tem passivas: importe um código do Path of Building.',
@@ -37,6 +38,7 @@
       baixando: p => `Downloading the engine… ${Math.round(p * 100)}%`, testando: 'Checking the engine against Path of Building’s own tests…', abrindo: 'Opening the engine…',
       validado: (v, n) => `Path of Building PoE2 ${v} · validated with ${n} of PoB’s own tests`, nova: v => `New Path of Building version: ${v}`, atualizar: 'Update Drop Builder', procurar: 'Check for updates',
       mbTit: 'My builds', mbNova: 'Create new build', mbNome: 'Build name', mbSalvar: 'Save build', mbAtualizar: 'Save changes', mbVazio: 'No saved builds yet. Start from scratch or import a PoB code and click Save build.', mbApagar: 'Delete this build', mbConfirma: n => `Delete the build "${n}"? This cannot be undone.`, mbSalva: n => `Build "${n}" saved.`, mbPadrao: c => `My ${c} build`, mbCraft: 'linked to Crafting', mbNovaDica: 'New build: pick the class and level, equip items (from Crafting or Ctrl+V) and click Save build.',
+      joiasTit: n => `Jewels in the tree (${n})`, raioJ: 'Radius', limitado: n => `Limited to: ${n}`, joiaSemNo: 'socket not allocated',
       importadaDe: c => `Imported build · ${c}`, personagem: 'Character', classe: 'Class', ascendencia: 'Ascendancy', semAsc: 'No ascendancy', semBuild: '— No build open —', nivel: 'Level',
       importar: 'Import build', importarDica: 'Paste a Path of Building code or a pobb.in, poe.ninja, Maxroll or Pastebin link.',
       abaBuild: 'Build', abaPassivas: 'Passive tree', abaAtlas: 'Atlas tree', conjunto: 'Tree set', semPassivas: 'The build has no passives yet: import a Path of Building code.',
@@ -194,7 +196,7 @@
         <textarea id="db-codigo" spellcheck="false" rows="3">${esc(codigo)}</textarea>
         <div class="linha-btn"><button class="btn prim" data-db="calcular">${tx('calcular')}</button><button class="btn" data-db="exportar">⧉ ${tx('exportar')}</button><button class="btn prim" data-db="hud">➜ ${tx('hud')}</button></div></div>
       <div class="db-bloco"><div class="rot">${tx('itens')}</div><button class="btn" data-db="crafting" title="${esc(tx('doCraftingDica'))}">${tx('doCrafting')}</button>
-        <ul class="db-itens">${itens || `<li class="vazio">${tx('semItens')}</li>`}</ul></div>`;
+        <ul class="db-itens">${itens || `<li class="vazio">${tx('semItens')}</li>`}</ul></div>${htmlJoias()}`;
   }
   // nome da gema no idioma do app (PT-BR do POE2WAY; sem tradução, o inglês)
   let ptGemas = {};
@@ -252,7 +254,7 @@
     raiz.innerHTML = `<div class="db-topo"><div><div class="rot db-rot"><span class="los"></span>${tx('jogo')}</div><h1>${tx('tit')}</h1></div></div>
       <p class="sub">${tx('sub')}</p><div id="db-motor-c">${htmlMotor()}</div>
       ${pronto ? `<div class="db-abas">${[['build', 'abaBuild'], ['passivas', 'abaPassivas'], ['atlas', 'abaAtlas']].map(([k, r]) => `<button data-aba="${k}" class="${aba === k ? 'on' : ''}">${tx(r)}</button>`).join('')}</div>
-      ${aba === 'build' ? `<div class="db-corpo ${ocupado ? 'ocupado' : ''}"><div class="db-col">${htmlLado()}</div><div class="db-col db-calc"><div class="rot">${tx('calculos')}</div>${htmlCalculos()}</div></div>` : aba === 'passivas' ? htmlPassivas() : htmlAtlasAba()}
+      ${aba === 'build' ? `<div class="db-corpo ${ocupado ? 'ocupado' : ''}"><div class="db-col">${htmlLado()}</div><div class="db-col db-calc"><div class="rot">${tx('calculos')}</div>${htmlCalculos()}</div></div>` : aba === 'passivas' ? htmlJoias(true) + htmlPassivas() : htmlAtlasAba()}
       <div class="cf-msg ${msgErro ? 'erro' : ''}">${esc(msg)}</div><p class="cf-fonte">${tx('fonte')}${res && res.pob ? ' · ' + esc(res.pob) : ''}</p>` : ''}`;
     linksPob(raiz);
     if (pronto && aba === 'passivas') ligarPassivas();
@@ -359,6 +361,19 @@
   async function carregarIcones() { if (basesIco) return; basesIco = {}; try { const D = await window.imp.craft(); for (const b of (D && D.bases) || []) { const en = b.nome && (b.nome.en || b.nome); if (en && b.icone) basesIco[en] = { ic: b.icone, pt: b.nome.pt }; } } catch {} }
   const fx = (v, c) => v == null ? '' : Number(v).toLocaleString(window.L === 'en' ? 'en-US' : 'pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
   const CLS_LINHA = { fraturado: 'frat', profanado: 'prof', criado: 'criado', mutado: 'prof', explicito: '' };
+  // joias encaixadas na árvore de passivas (qualquer raridade): ícone, nome na cor da raridade; o cartão no mouse
+  const itemDe = slot => !res ? null : String(slot).startsWith('j:') ? (res.joias || [])[+String(slot).slice(2)] : (res.itens || {})[slot];
+  function icoJoia(j) {
+    const rar = String(j.raridade || '').toUpperCase();
+    if ((rar === 'UNIQUE' || rar === 'RELIC') && !(j.nome in unicos)) { unicos[j.nome] = null; window.imp.iconeUnico(j.nome).then(ic => { unicos[j.nome] = ic; if (ic) desenhar(); }); }
+    const ic = (rar === 'UNIQUE' || rar === 'RELIC') && unicos[j.nome] || ((basesIco || {})[j.base] || {}).ic;
+    return ic ? `<img src="https://cdn.poe2db.tw/image/${esc(ic)}.webp" alt="">` : '<i class="db-joia-sem">◇</i>';
+  }
+  function htmlJoias(faixa) {
+    const js = (res && res.joias) || []; if (!js.length) return '';
+    const li = (j, i) => `<li class="r-${esc(String(j.raridade || '').toLowerCase())}" data-item="j:${i}">${icoJoia(j)}<span><b>${esc(j.nome || j.base)}</b><small>${esc([j.base, j.raio ? tx('raioJ') + ' ' + j.raio : '', j.ativo ? '' : tx('joiaSemNo')].filter(Boolean).join(' · '))}</small></span></li>`;
+    return `<div class="db-bloco db-joias ${faixa ? 'faixa' : ''}"><div class="rot">${tx('joiasTit')(js.length)}</div><ul>${js.map(li).join('')}</ul></div>`;
+  }
   function cartaoPob(it) {
     const rar = String(it.raridade || 'NORMAL').toUpperCase(), cls = rar === 'RELIC' ? 'unique' : rar.toLowerCase(), bi = (basesIco || {})[it.base] || {}, ic = (rar === 'UNIQUE' || rar === 'RELIC') && unicos[it.nome] || bi.ic;
     const ptB = bi.pt || (window.trBase && window.trBase(it.base)), baseTxt = window.L !== 'en' && ptB && window.duploTxt ? window.duploTxt(it.base, ptB) : it.base;
@@ -378,7 +393,7 @@
     return `<div class="cf-item r-${cls} ${it.corrompido ? 'corr' : ''}">
       <div class="cf-cab">${ic ? `<img src="https://cdn.poe2db.tw/image/${esc(ic)}.webp" alt="">` : ''}<div>${it.nome && it.nome !== it.base ? `<b>${esc(it.nome)}</b>` : ''}<b>${esc(baseTxt || '')}</b><small>${esc((tx('raridades') || {})[rar] || rar)}${it.ilvl ? ` · ${tx('ilvl')} ${it.ilvl}` : ''}</small></div></div>
       ${props.length || it.qualidade ? `<div class="cf-props">${it.qualidade ? `<div>${tx('qualidade')}: <b class="aum">+${it.qualidade}%</b></div>` : ''}${props.join('')}</div>` : ''}
-      ${it.req ? `<div class="cf-req">${tx('req')} ${it.req}</div>` : ''}
+      ${it.req ? `<div class="cf-req">${tx('req')} ${it.req}</div>` : ''}${it.limite || it.raio ? `<div class="cf-req">${[it.limite ? tx('limitado')(it.limite) : '', it.raio ? tx('raioJ') + ': ' + esc(it.raio) : ''].filter(Boolean).join(' · ')}</div>` : ''}
       ${enc.length ? `<div class="cf-ench">${enc.map(lin).join('<br>')}</div>` : ''}
       ${imp.length ? `<div class="cf-imp"><small>${tx('implicito')}</small>${imp.map(lin).join('<br>')}</div>` : ''}
       ${exp.length ? `<ul class="cf-mods">${exp.map(l => `<li class="cf-mod ${CLS_LINHA[l.k] || ''} ${l.sem ? 'extra' : ''}"><span>${lin(l)}</span></li>`).join('')}</ul>` : ''}
@@ -409,7 +424,7 @@
   document.addEventListener('keydown', ev => {
     if (!ev.ctrlKey || ev.key.toLowerCase() !== 'c' || dicaEl.hidden || !res || !res.itens) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test((ev.target || {}).tagName || '')) return;
-    const it = res.itens[dicaEl.dataset.slot]; if (!it) return;
+    const it = itemDe(dicaEl.dataset.slot); if (!it) return;
     ev.preventDefault();
     window.imp.copiarTexto(textoDoJogo(it));
     let av = dicaEl.querySelector('.db-copiado'); if (!av) { av = document.createElement('div'); av.className = 'db-copiado'; (dicaEl.firstElementChild || dicaEl).appendChild(av); }
@@ -428,8 +443,8 @@
       const [i, j] = gm.dataset.gema.split(':').map(Number), x = ((res.grupos[i] || {}).gemas || [])[j];
       if (x) { if (dicaEl.dataset.slot !== 'g' + gm.dataset.gema || dicaEl.hidden) { dicaEl.dataset.slot = 'g' + gm.dataset.gema; dicaEl.innerHTML = cartaoGema(x); dicaEl.hidden = false; } posicionarDica(ev); return; }
     }
-    const li = ev.target.closest && ev.target.closest('.db-itens li[data-item]');
-    const it = li && res && res.itens && res.itens[li.dataset.item];
+    const li = ev.target.closest && ev.target.closest('.db-itens li[data-item], .db-joias li[data-item]');
+    const it = li && itemDe(li.dataset.item);
     if (!it || ev.target.closest('[data-tirar]')) { dicaEl.hidden = true; return; }
     if (dicaEl.dataset.slot !== li.dataset.item || dicaEl.hidden) { dicaEl.dataset.slot = li.dataset.item; dicaEl.innerHTML = cartaoPob(it); dicaEl.hidden = false; }
     if (/UNIQUE|RELIC/i.test(it.raridade || '') && !(it.nome in unicos)) {
