@@ -116,7 +116,9 @@ function gruposDe(lista, marcarPrincipal)
 			-- a gema vem em gi.gemData (nome e se é suporte); gi.grantedEffect pode faltar antes do cálculo
 			local ge = gi.grantedEffect or (gi.gemData and gi.gemData.grantedEffect)
 			local sup = (gi.gemData and gi.gemData.grantedEffect and gi.gemData.grantedEffect.support) or (ge and ge.support) or false
-			gemas[#gemas + 1] = { nome = (gi.gemData and gi.gemData.name) or (ge and ge.name) or gi.nameSpec, nivel = gi.level, qualidade = gi.quality, ativa = gi.enabled ~= false, suporte = sup and true or false }
+			local gd = gi.gemData
+			gemas[#gemas + 1] = { nome = (gd and gd.name) or (ge and ge.name) or gi.nameSpec, nivel = gi.level, qualidade = gi.quality, ativa = gi.enabled ~= false, suporte = sup and true or false,
+				descricao = ge and ge.description or nil, lineage = (gd and gd.tags and gd.tags.lineage) and true or nil, tags = gd and gd.tagString ~= "" and gd.tagString or nil }
 		end
 		-- fonte: o grupo vem de um item (habilidade da arma, como Bow Shot) e não de gemas colocadas pelo jogador
 		grupos[#grupos + 1] = { rotulo = g.label, ativo = g.enabled ~= false, principal = marcarPrincipal and (i == build.mainSocketGroup) or nil, fonte = g.source, gemas = gemas }
@@ -241,7 +243,12 @@ function dq_paraHud()
 	for _, spec in ipairs(build.treeTab and build.treeTab.specList or { }) do
 		local nos = { }
 		for id, node in pairs(spec.allocNodes or { }) do
-			if node.type ~= "ClassStart" and node.type ~= "AscendClassStart" then nos[#nos + 1] = { id, node.allocMode or 0 } end
+			if node.type ~= "ClassStart" and node.type ~= "AscendClassStart" then
+				-- passiva de atributo ("+5 to any Attribute"): qual o jogador escolheu (Strength, Dexterity, Intelligence)
+				local ov = spec.hashOverrides and spec.hashOverrides[id]
+				local at = ov and ov.isAttribute and ({ Strength = "s", Dexterity = "d", Intelligence = "i" })[ov.dn] or nil
+				nos[#nos + 1] = { id, node.allocMode or 0, at }
+			end
 		end
 		arvores[#arvores + 1] = { titulo = spec.title or "", nos = nos }
 	end

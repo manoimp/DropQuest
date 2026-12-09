@@ -7,14 +7,37 @@
   const T = {
     pt: { pontos: 'pontos', neste: 'neste ato', novos: 'Novos neste ato', nenhumNovo: 'Nada novo: mesma árvore do ato anterior.', pequenas: n => `+ ${n} passiva${n === 1 ? '' : 's'} pequena${n === 1 ? '' : 's'}`,
       notaveis: 'Notáveis da build neste ato', asc: 'Ascendência', semArvore: 'Esta build foi importada antes da árvore existir no app: importe o arquivo de novo para ver a árvore.',
-      carregando: 'Carregando a árvore…', legPego: 'pego', legNovo: 'novo neste ato', legArma: n => `só arma ${n}`, dica: 'Roda do mouse aproxima · arraste para mover · clique duplo volta', pedra: 'Pedra angular', notavel: 'Notável', joia: 'Encaixe de joia', fonte: 'Árvore: Path of Building (MIT) · dados do jogo: RePoE' },
+      carregando: 'Carregando a árvore…', legPego: 'pego', legNovo: 'novo neste ato', legArma: n => `Arma ${n === 1 ? 'I' : 'II'}`, todas: 'Todas', atrib: 'Atributos da árvore', forca: 'Força', destreza: 'Destreza', inteligencia: 'Inteligência', livres: n => `+${n} em "qualquer atributo" (a escolha não veio na build)`, dica: 'Roda do mouse aproxima · arraste para mover · clique duplo volta', pedra: 'Pedra angular', notavel: 'Notável', joia: 'Encaixe de joia', fonte: 'Árvore: Path of Building (MIT) · dados do jogo: RePoE' },
     en: { pontos: 'points', neste: 'this act', novos: 'New this act', nenhumNovo: 'Nothing new: same tree as the previous act.', pequenas: n => `+ ${n} small passive${n === 1 ? '' : 's'}`,
       notaveis: 'Build notables this act', asc: 'Ascendancy', semArvore: 'This build was imported before the app had the tree: import the file again to see it.',
-      carregando: 'Loading the tree…', legPego: 'taken', legNovo: 'new this act', legArma: n => `weapon set ${n} only`, dica: 'Mouse wheel zooms · drag to move · double-click resets', pedra: 'Keystone', notavel: 'Notable', joia: 'Jewel socket', fonte: 'Tree: Path of Building (MIT) · game data: RePoE' }
+      carregando: 'Loading the tree…', legPego: 'taken', legNovo: 'new this act', legArma: n => `Weapon ${n === 1 ? 'I' : 'II'}`, todas: 'All', atrib: 'Tree attributes', forca: 'Strength', destreza: 'Dexterity', inteligencia: 'Intelligence', livres: n => `+${n} in "any Attribute" (the choice did not come with the build)`, dica: 'Mouse wheel zooms · drag to move · double-click resets', pedra: 'Keystone', notavel: 'Notable', joia: 'Jewel socket', fonte: 'Tree: Path of Building (MIT) · game data: RePoE' }
   };
   const tx = k => (T[window.L] || T.pt)[k];
+  // ícone de cada passiva (arte do jogo pelo poe2db), carregado uma vez e guardado; sem internet a árvore fica com os círculos
+  const ICONES = new Map();
+  window.iconeArvore = (caminho, aoCarregar) => {
+    if (!caminho) return null;
+    let e = ICONES.get(caminho);
+    if (!e) { e = { img: new Image(), ok: false, esperando: [] }; ICONES.set(caminho, e); e.img.onload = () => { e.ok = true; e.esperando.splice(0).forEach(f => f()); }; e.img.src = 'https://cdn.poe2db.tw/image/' + caminho.replace(/\.dds$/i, '') + '.webp'; }
+    if (e.ok) return e.img;
+    if (aoCarregar && !e.esperando.includes(aoCarregar)) e.esperando.push(aoCarregar);
+    return null;
+  };
+  // desenha uma passiva: ícone recortado no círculo + anel na cor do estado (o mesmo para as duas árvores)
+  window.desenharNo = (ctx, x, y, r, caminho, anel, larg, aceso, redesenhar) => {
+    const img = r >= 6 && window.iconeArvore(caminho, redesenhar);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fillStyle = '#0b0807'; ctx.fill();
+    if (img) {
+      ctx.clip(); ctx.globalAlpha *= aceso ? 1 : 0.32; if (!aceso) ctx.filter = 'grayscale(1)';
+      ctx.drawImage(img, x - r, y - r, r * 2, r * 2);
+    }
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.lineWidth = larg; ctx.strokeStyle = anel; ctx.stroke();
+  };
   let A = null, pedindo = null;
   const carregar = () => A ? Promise.resolve(A) : (pedindo = pedindo || window.imp.arvore().then(d => (A = d)));
+  window.carregarArvore = carregar;
 
   // o que a build pega no ato `ato` e o que é novo em relação ao ato anterior que a build tem
   function analisar(b, ato) {
@@ -22,14 +45,37 @@
     const lista = (b.arvore || {})[ato] || [], ant = ordem[ordem.indexOf(ato) - 1];
     const res = l => new Map(l.map(([id, ws]) => [A.ids[id], ws]).filter(([h]) => h != null && A.nos[h]));
     const pegos = res(lista), antes = ant ? res(b.arvore[ant]) : new Map();
-    const novos = new Set([...pegos.keys()].filter(h => !antes.has(h)));
+    // b.semNovos (Drop Builder): uma árvore só, sem comparar com ato anterior → tudo é "pego"
+    const novos = b.semNovos ? new Set() : new Set([...pegos.keys()].filter(h => !antes.has(h)));
     return { pegos, novos, ant };
   }
+  // Força, Destreza e Inteligência que as passivas pegas dão (somando as linhas "+N to ..." de cada uma).
+  // "+N to any Attribute": vai para o atributo que a build escolheu (vem do PoB); sem a escolha, fica como livre.
+  const ATR = { Strength: 's', Dexterity: 'd', Intelligence: 'i' };
+  function somarAtributos(b, ato) {
+    const t = { s: 0, d: 0, i: 0, livre: 0 }, escolha = new Map(((b.arvore || {})[ato] || []).map(x => [A.ids[x[0]], x[2]]));
+    for (const h of escolha.keys()) {
+      const n = A.nos[h]; if (!n) continue;
+      for (const l of n[4]) {
+        let m;
+        if ((m = /^\+(\d+) to (Strength|Dexterity|Intelligence)$/.exec(l))) t[ATR[m[2]]] += +m[1];
+        else if ((m = /^\+(\d+) to (Strength|Dexterity|Intelligence) and (Strength|Dexterity|Intelligence)$/.exec(l))) { t[ATR[m[2]]] += +m[1]; t[ATR[m[3]]] += +m[1]; }
+        else if ((m = /^\+(\d+) to all Attributes$/.exec(l))) { t.s += +m[1]; t.d += +m[1]; t.i += +m[1]; }
+        else if ((m = /^\+(\d+) to any Attribute$/.exec(l))) { const e = escolha.get(h); if (e) t[e] += +m[1]; else t.livre += +m[1]; }
+      }
+    }
+    return t;
+  }
+  const htmlAtributos = (b, ato) => {
+    const t = somarAtributos(b, ato);
+    return `<div class="av-atr"><span class="rot">${tx('atrib')}</span>${[['s', 'forca'], ['d', 'destreza'], ['i', 'inteligencia']].map(([k, r]) => `<div class="av-atr-c a-${k}"><span>${tx(r)}</span><b>+${t[k]}</b></div>`).join('')}${t.livre ? `<p>${tx('livres')(t.livre)}</p>` : ''}</div>`;
+  };
   // nome e bônus no idioma do app (PT do POE2WAY; sem tradução, inglês)
   const ptNo = h => ((A.pt || {})[h] || [])[0] || (A.nos[h][2] === 3 ? 'Encaixe de Joia' : null);
   const nomeNo = h => window.duplo(A.nos[h][3], ptNo(h), esc);
   const bonus = h => (window.L !== 'en' && ((A.pt || {})[h] || [])[1]) || A.nos[h][4];
-  const icone = (E, ic) => ic ? E.pastaBuildsUrl + '/icones/' + ic.split('/').pop() + '.webp' : '';
+  // ícone da passiva: o guardado com a build do HUD; no Drop Builder (E.cdn), direto do poe2db
+  const icone = (E, ic) => !ic ? '' : E.cdn ? 'https://cdn.poe2db.tw/image/' + ic.replace(/\.dds$/i, '') + '.webp' : E.pastaBuildsUrl + '/icones/' + ic.split('/').pop() + '.webp';
   const tipoTxt = t => t === 2 ? tx('pedra') : t === 1 || t === 6 ? tx('notavel') : t === 3 ? tx('joia') : '';
   const cartaoNo = (E, h, novo) => {
     const n = A.nos[h];
@@ -38,7 +84,8 @@
   };
 
   // HTML da aba "Árvore" de um ato (o desenho é ligado depois, por ligarArvore)
-  window.htmlArvore = (E, b, ato) => {
+  // op.semJogo: sem o botão "Mostrar por cima do jogo" (o Drop Builder usa esta mesma tela)
+  window.htmlArvore = (E, b, ato, op = {}) => {
     if (!b.arvore || !Object.keys(b.arvore).length) return `<div class="cartao"><p class="desc">${tx('semArvore')}</p></div>`;
     if (!A) { carregar().then(() => window.redesenharBuild && window.redesenharBuild()); return `<div class="cartao"><p class="desc">${tx('carregando')}</p></div>`; }
     const { pegos, novos, ant } = analisar(b, ato);
@@ -48,13 +95,15 @@
     const ascG = asc.filter(h => A.nos[h][2] === 6), nomeAsc = asc.length ? A.nos[asc[0]][6] : '';
     return `<div class="av">
       <div class="av-palco"><canvas class="av-canvas"></canvas><div class="av-dica">${tx('dica')}</div><div class="av-tip" hidden></div>
-        <div class="av-leg"><span><i class="l-pego"></i>${tx('legPego')}</span><span><i class="l-novo"></i>${tx('legNovo')}</span><span><i class="l-a1"></i>${tx('legArma')(1)}</span><span><i class="l-a2"></i>${tx('legArma')(2)}</span></div></div>
+        <div class="av-leg"><span><i class="l-pego"></i>${tx('legPego')}</span>${b.semNovos ? '' : `<span><i class="l-novo"></i>${tx('legNovo')}</span>`}<span><i class="l-a1"></i>${tx('legArma')(1)}</span><span><i class="l-a2"></i>${tx('legArma')(2)}</span></div>
+        <div class="av-ws">${[[0, tx('todas')], [1, tx('legArma')(1)], [2, tx('legArma')(2)]].map(([k, r]) => `<button data-ws="${k}" class="${k === 0 ? 'on' : ''} ws${k}">${r}</button>`).join('')}</div></div>
       <div class="av-lado">
+        ${htmlAtributos(b, ato)}
         <div class="av-tot"><b>${normais.length}</b> ${tx('pontos')}${ant ? ` <span class="av-mais">+${novosN.length} ${tx('neste')}</span>` : ''}
-          <button class="btn prim av-jogo" data-arvore-jogo="${esc(ato)}" title="${esc(t('arvoreJogoDica') + ' ' + (E.cfg.atalhos.arvore || 'Ctrl+F9'))}">${t('arvoreJogoBtn')} · ${esc(E.cfg.atalhos.arvore || 'Ctrl+F9')}</button></div>
-        <div class="rot">${tx('novos')}</div>
+          ${op.semJogo ? '' : `<button class="btn prim av-jogo" data-arvore-jogo="${esc(ato)}" title="${esc(t('arvoreJogoDica') + ' ' + (E.cfg.atalhos.arvore || 'Ctrl+F9'))}">${t('arvoreJogoBtn')} · ${esc(E.cfg.atalhos.arvore || 'Ctrl+F9')}</button>`}</div>
+        ${b.semNovos ? '' : `<div class="rot">${tx('novos')}</div>
         ${novosG.length ? novosG.map(h => cartaoNo(E, h, true)).join('') : novosP ? '' : `<p class="desc">${tx('nenhumNovo')}</p>`}
-        ${novosP ? `<p class="av-peq">${tx('pequenas')(novosP)}</p>` : ''}
+        ${novosP ? `<p class="av-peq">${tx('pequenas')(novosP)}</p>` : ''}`}
         ${ascG.length ? `<div class="rot" style="margin-top:14px">${tx('asc')} · ${window.duplo(nomeAsc, (A.ascPt || {})[nomeAsc], esc)} <span class="av-q">${asc.filter(h => A.nos[h][2] !== 7).length} ${tx('pontos')}</span></div>${ascG.map(h => cartaoNo(E, h, novos.has(h))).join('')}` : ''}
         <div class="rot" style="margin-top:14px">${tx('notaveis')}</div>
         <div class="av-chips">${grandes(normais).filter(h => !novos.has(h)).map(h => `<span title="${esc(bonus(h).join(' · '))}">${nomeNo(h)}</span>`).join('') || '—'}</div>
@@ -82,8 +131,12 @@
     };
     const tela = (x, y) => [(x - cam.x) * cam.s + W / 2, (y - cam.y) * cam.s + H / 2];
     const mundo = (px, py) => [(px - W / 2) / cam.s + cam.x, (py - H / 2) / cam.s + cam.y];
-    const RAIO = [9, 15, 22, 13, 24];
-    const COR_A = { 1: '#4FC3F7', 2: '#FFB300' };
+    const RAIO = [34, 52, 72, 46, 80, 34, 52, 34];   // tamanho das passivas na árvore do jogo (pequena, notável, pedra angular, joia, início, ascendência)
+    // cores do jogo: passiva normal = gelo, só Arma I = vermelho, só Arma II = verde; "novo neste ato" = brilho em volta
+    const COR = { 0: '#F2F2F2', 1: '#FF0037', 2: '#3DD68C' };
+    let verWs = 0;   // seletor Todas · Arma I · Arma II (igual ao jogo): o outro conjunto fica apagado
+    const visivel = h => { const ws = pegos.get(+h) || 0; return !verWs || !ws || ws === verWs; };
+    let pedido = 0; const redesenhar = () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; desenhar(); }); };
     function desenhar() {
       const dpr = window.devicePixelRatio || 1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -96,22 +149,35 @@
         } else { const p = tela(a[0], a[1]), q = tela(b2[0], b2[1]); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); }
         ctx.stroke();
       };
-      const lg = Math.max(1, Math.min(3, cam.s * 9));
+      const lg = Math.max(1.2, Math.min(4, cam.s * 10));
       for (const l of A.lig) if (!(pegos.has(l[0]) && pegos.has(l[1]))) traco(l, 'rgba(120,104,98,.28)', 1);
-      for (const l of A.lig) if (pegos.has(l[0]) && pegos.has(l[1])) traco(l, novos.has(l[0]) || novos.has(l[1]) ? '#F2F2F2' : '#FF0037', lg);
+      for (const l of A.lig) {
+        if (!(pegos.has(l[0]) && pegos.has(l[1]))) continue;
+        const ws = pegos.get(l[0]) || pegos.get(l[1]) || 0, vis = visivel(l[0]) && visivel(l[1]);
+        ctx.globalAlpha = vis ? 1 : 0.18;
+        if (novos.has(l[0]) || novos.has(l[1])) { ctx.shadowColor = COR[ws]; ctx.shadowBlur = 8; }
+        traco(l, COR[ws], lg); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+      }
       for (const h of normais) {
-        const n = nos[h], [x, y] = tela(n[0], n[1]); if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue;
-        const pego = pegos.has(+h), r = Math.max(pego ? 3 : 1.5, RAIO[n[2]] * cam.s);
-        ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
-        if (pego) {
-          const novo = novos.has(+h);
-          if (novo) { ctx.shadowColor = '#FF0037'; ctx.shadowBlur = 12; }
-          ctx.fillStyle = novo ? '#F2F2F2' : '#FF0037'; ctx.fill(); ctx.shadowBlur = 0;
-          const ws = pegos.get(+h); if (ws) { ctx.lineWidth = 2; ctx.strokeStyle = COR_A[ws]; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 2 * Math.PI); ctx.stroke(); }
-          if (n[2] === 1 || n[2] === 2) { ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(5,4,3,.9)'; ctx.beginPath(); ctx.arc(x, y, r * .45, 0, 2 * Math.PI); ctx.stroke(); }
-        } else { ctx.fillStyle = n[2] === 2 ? 'rgba(170,150,140,.55)' : n[2] === 1 ? 'rgba(150,132,124,.45)' : n[2] === 4 ? 'rgba(242,242,242,.5)' : 'rgba(120,104,98,.4)'; ctx.fill(); }
+        const n = nos[h], [x, y] = tela(n[0], n[1]); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
+        const pego = pegos.has(+h), r = Math.max(pego ? 3 : 1.5, RAIO[n[2]] * cam.s), grande = n[2] === 1 || n[2] === 2;
+        if (r < 6) {   // longe: só os círculos
+          ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
+          if (pego) { ctx.globalAlpha = visivel(h) ? 1 : 0.2; ctx.fillStyle = COR[pegos.get(+h) || 0]; ctx.fill(); ctx.globalAlpha = 1; }
+          else { ctx.fillStyle = n[2] === 2 ? 'rgba(170,150,140,.55)' : n[2] === 1 ? 'rgba(150,132,124,.45)' : n[2] === 4 ? 'rgba(242,242,242,.5)' : 'rgba(120,104,98,.4)'; ctx.fill(); }
+          continue;
+        }
+        // perto: o ícone da passiva no círculo, com o anel na cor do estado
+        const ws = pegos.get(+h) || 0, vis = !pego || visivel(h);
+        ctx.globalAlpha = vis ? 1 : 0.25;
+        if (pego && novos.has(+h)) { ctx.shadowColor = '#F2F2F2'; ctx.shadowBlur = 16; }
+        window.desenharNo(ctx, x, y, r, n[5], pego ? COR[ws] : 'rgba(120,104,98,.55)', pego ? (grande ? 3 : 2) : 1, pego, redesenhar);
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
       }
     }
+    palco.querySelectorAll('[data-ws]').forEach(bt => bt.addEventListener('click', () => {
+      verWs = +bt.dataset.ws; palco.querySelectorAll('[data-ws]').forEach(x => x.classList.toggle('on', x === bt)); desenhar();
+    }));
     function medir() {
       const r = palco.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
       W = Math.round(r.width); H = Math.round(r.height); cv.width = W * dpr; cv.height = H * dpr;
@@ -136,7 +202,8 @@
       for (const h of normais) { const n = nos[h], [x, y] = tela(n[0], n[1]), d = (x - px) ** 2 + (y - py) ** 2; if (d < dm) { dm = d; melhor = h; } }
       if (!melhor) { tip.hidden = true; return; }
       const n = nos[melhor], pego = pegos.has(+melhor);
-      tip.innerHTML = `<b>${nomeNo(melhor)}</b>${tipoTxt(n[2]) ? `<em>${tipoTxt(n[2])}</em>` : ''}${n[4].length ? `<small>${bonus(melhor).map(esc).join('<br>')}</small>` : ''}${pego ? `<i>${novos.has(+melhor) ? tx('legNovo') : tx('legPego')}${pegos.get(+melhor) ? ' · ' + tx('legArma')(pegos.get(+melhor)) : ''}</i>` : ''}`;
+      const icT = window.iconeArvore(n[5]);
+      tip.innerHTML = `${icT ? `<img class="av-tip-ic" src="${esc(icT.src)}" alt="">` : ''}<b>${nomeNo(melhor)}</b>${tipoTxt(n[2]) ? `<em>${tipoTxt(n[2])}</em>` : ''}${n[4].length ? `<small>${bonus(melhor).map(esc).join('<br>')}</small>` : ''}${pego ? `<i>${novos.has(+melhor) ? tx('legNovo') : tx('legPego')}${pegos.get(+melhor) ? ' · ' + tx('legArma')(pegos.get(+melhor)) : ''}</i>` : ''}`;
       tip.hidden = false;
       const tw = tip.offsetWidth, th = tip.offsetHeight;
       tip.style.left = Math.min(W - tw - 8, px + 16) + 'px'; tip.style.top = Math.min(H - th - 8, py + 16) + 'px';

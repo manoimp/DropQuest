@@ -387,7 +387,7 @@ main{overflow-y:auto;padding:26px 32px 80px;overflow-anchor:none;overflow-x:hidd
 .av-leg{position:absolute;left:10px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--texto2);pointer-events:none}
 .av-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .av-leg .l-pego{background:var(--vermelho)}.av-leg .l-novo{background:var(--gelo);box-shadow:0 0 6px var(--vermelho)}
-.av-leg .l-a1{border:2px solid #4FC3F7}.av-leg .l-a2{border:2px solid #FFB300}
+.av-leg .l-a1{background:#FF0037!important;border:0}.av-leg .l-a2{background:#3DD68C!important;border:0}
 .av-tip{position:absolute;max-width:280px;padding:8px 10px;background:rgba(8,6,5,.96);border:1px solid var(--linha2);border-left:3px solid var(--vermelho);pointer-events:none;z-index:2}
 .av-tip b{display:block;color:var(--gelo);font-size:13px}.av-tip em{display:block;font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--vermelho);margin-top:1px}
 .av-tip small{display:block;font-size:12px;color:var(--texto2);margin-top:4px;line-height:1.4}.av-tip i{display:block;font-style:normal;font-size:11px;color:var(--texto3);margin-top:4px}
@@ -711,3 +711,61 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 .db-confere{margin:8px 0 0;padding:7px 10px;border-left:3px solid var(--vermelho);background:rgba(255,0,55,.06);font-size:12px;color:var(--texto2);line-height:1.5}
 .db-confere.ok{border-left-color:var(--verde);background:rgba(61,214,140,.06);color:var(--verde)}
 .db-confere span{display:inline-block;margin:0 10px 0 0;color:var(--gelo)}.db-confere small{display:block;color:var(--texto3)}
+
+/* Drop Builder: abas (Build · Árvore de passivas · Árvore do Atlas) */
+.db-abas{display:flex;gap:0;margin:14px 0 16px;border-bottom:1px solid var(--linha)}
+.db-abas button{padding:10px 18px;border:0;border-bottom:2px solid transparent;background:none;color:var(--texto3);font:600 12px/1 var(--fonte, inherit);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:color .15s,border-color .15s}
+.db-abas button:hover{color:var(--gelo)}.db-abas button.on{color:var(--gelo);border-bottom-color:var(--vermelho)}
+.db-arv-sel{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}.db-arv-sel .rot{margin:0 8px 0 0}
+.db-arv .av-palco{height:min(620px,calc(100vh - 260px));min-height:380px}
+.db-at-imp{margin:0 0 12px}.db-at-imp .linha-btn{display:flex;flex-wrap:wrap;gap:8px}
+.db-at-imp input{flex:1;min-width:260px;padding:9px 11px;background:#0b0908;border:1px solid var(--linha2);color:var(--gelo);font:12.5px/1.2 inherit}
+.db-at-fora{color:var(--texto3);font-size:12px;border-left:3px solid var(--vermelho);padding:4px 8px}
+.av-chips span.pedra{border-color:var(--vermelho);color:var(--gelo)}
+/* habilidades: uma linha por habilidade, suportes na frente */
+.db-hab{list-style:none;margin:8px 0 0;padding:0}
+.db-hab li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--linha)}
+.db-hab li.vazio{display:block;color:var(--texto3)}
+.db-hab li>button{flex:none;width:22px;height:22px;padding:0;border:0;background:none;color:var(--texto3);cursor:pointer;font-size:14px}
+.db-hab li.on>button{color:var(--vermelho)}
+.db-g{display:inline-flex;align-items:center;gap:7px;cursor:default;color:var(--texto);font-size:12.5px;white-space:nowrap}
+.db-g b{font-weight:500}.db-g.ativa{flex:none;width:230px}.db-g.ativa b{font-weight:700;color:var(--gelo);overflow:hidden;text-overflow:ellipsis}
+.db-g.off{opacity:.45}
+.db-sups2{display:flex;flex-wrap:wrap;gap:6px 14px;min-width:0}
+.db-gi{width:34px;height:34px;flex:none;object-fit:contain;border-radius:50%;background:#0b0807;box-shadow:0 0 0 1px var(--linha2);transition:box-shadow .18s}
+.db-gi.s{width:22px;height:22px}
+.db-hab li.on .db-g.ativa .db-gi{box-shadow:0 0 0 1.5px var(--vermelho)}
+/* passar o mouse: círculo de neon vermelho na gema que está sendo vista */
+.db-g:hover .db-gi{box-shadow:0 0 0 2px #FF0037,0 0 10px 2px rgba(255,0,55,.75),0 0 22px 4px rgba(255,0,55,.35)}
+.db-g:hover b{color:var(--gelo)}
+/* gema Lineage: neon dourado sempre aceso */
+.db-g.lin .db-gi{box-shadow:0 0 0 1.5px #f2c14e,0 0 9px 1px rgba(242,193,78,.7),0 0 18px 3px rgba(242,193,78,.25)}
+.db-g.lin b{color:#f2d27a}
+.db-g.lin:hover .db-gi{box-shadow:0 0 0 2px #FF0037,0 0 0 4px #f2c14e,0 0 14px 3px rgba(255,0,55,.6)}
+/* janela da gema (mesma janela flutuante dos itens) */
+.db-gc{background:#0b0908;border:1px solid #3d322f;padding:12px 14px;font-size:12.5px;color:var(--texto2)}
+.db-gc.lin{border-color:rgba(242,193,78,.6)}
+.db-gc-cab{display:flex;gap:10px;align-items:center;padding-bottom:8px;border-bottom:1px solid #3d322f}
+.db-gc-cab img{width:48px;height:48px;border-radius:50%;object-fit:contain;box-shadow:0 0 0 2px #FF0037,0 0 12px rgba(255,0,55,.6)}
+.db-gc.lin .db-gc-cab img{box-shadow:0 0 0 2px #f2c14e,0 0 12px rgba(242,193,78,.6)}
+.db-gc-cab b{display:block;font-size:15px;color:var(--gelo)}.db-gc-cab small{display:block;color:var(--texto3);font-size:11.5px}
+.db-gc-cab em{display:block;font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto3);margin-top:2px}
+.db-lin{font-style:normal;color:#f2c14e}
+.db-gc-tags{padding:6px 0 0;color:#8888ff;font-size:11.5px}.db-gc-n{padding:4px 0 0;color:var(--texto3)}.db-gc-n b{color:var(--gelo);font-weight:500}
+.db-gc p{margin:8px 0 0;line-height:1.5;color:var(--texto)}
+
+/* árvores: passiva pega = gelo, Arma I = vermelho, Arma II = verde (cores do jogo); seletor de conjunto de arma */
+.av-leg .l-pego{background:#F2F2F2!important}
+.av-leg .l-novo{background:transparent!important;box-shadow:0 0 0 2px #F2F2F2,0 0 8px #F2F2F2}
+.av-ws{position:absolute;left:12px;top:12px;display:flex;gap:0;border:1px solid var(--linha2);background:rgba(11,8,7,.85)}
+.av-ws button{padding:6px 12px;border:0;background:none;color:var(--texto3);font:600 11px/1 inherit;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.av-ws button.on{color:var(--gelo);background:rgba(242,242,242,.08)}.av-ws button.ws1.on{color:#fff;background:#FF0037}.av-ws button.ws2.on{color:#0b0807;background:#3DD68C}
+.av-tip .av-tip-ic{float:left;width:38px;height:38px;margin:0 10px 4px 0;border-radius:50%;box-shadow:0 0 0 1.5px var(--linha2)}
+
+/* atributos que a árvore dá (Força, Destreza, Inteligência) */
+.av-atr{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:0 0 6px}.av-atr .rot{width:100%;margin:0}
+.av-atr-c{min-width:130px;padding:8px 12px;background:var(--fundo2,#151110);border:1px solid var(--linha);border-left:3px solid}
+.av-atr-c span{display:block;font-size:11px;letter-spacing:.06em;color:var(--texto3)}.av-atr-c b{font:400 26px/1.1 'League Gothic',sans-serif;color:var(--gelo)}
+.av-atr-c.a-s{border-left-color:#FF0037}.av-atr-c.a-d{border-left-color:#3DD68C}.av-atr-c.a-i{border-left-color:#4FA3FF}
+.av-atr p{width:100%;margin:0;font-size:12px;color:var(--texto3)}
+.av-lado>.av-atr{grid-column:1/-1}.av-atr-c{flex:0 0 160px}

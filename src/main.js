@@ -394,6 +394,80 @@ function abrirGemasDoJogo() {
 function cronometroLigado() { return !!(cfg.speedrun.ativo || cfg.hud.par === 'correr'); }
 function sincronizarCronometro() { if (cronometroLigado() && !campanha.cronometro) campanha.ligarCronometro(true); }
 // cronômetro do mapa: pausar, continuar, parar (grava agora) e recomeçar; apagar todos os recordes
+// ---------- Drop Builder: árvore do Atlas da build ----------
+// O código do PoB não traz a árvore do Atlas: ela vem dos sites (planner do Maxroll) ou do arquivo .build do
+// Mobalytics. Fica guardada em dropbuilder-atlas.json (uma por vez, a da build aberta no Drop Builder).
+// Dados da árvore: data/atlas.json (ExileData, dados do jogo).
+const ARQ_ATLAS_DB = () => path.join(app.getPath('userData'), 'dropbuilder-atlas.json');
+let atlasDados = null;
+const lerAtlas = () => atlasDados || (atlasDados = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'atlas.json'), 'utf8')));
+ipcMain.handle('atlas', () => lerAtlas());
+function guardarAtlasDb(a) { fs.writeFileSync(ARQ_ATLAS_DB(), JSON.stringify(a)); return a; }
+function lerAtlasDb() { try { return JSON.parse(fs.readFileSync(ARQ_ATLAS_DB(), 'utf8')); } catch { return null; } }
+// lista de passivas do Atlas → ids da árvore (número ou nome interno); o que não existe na árvore atual é contado
+function resolverAtlas(lista) {
+  const A = lerAtlas(), porCod = new Map(Object.entries(A.nos).map(([h, n]) => [n[6], +h])), nos = new Set(); let fora = 0;
+  for (const x of lista) { const v = typeof x === 'object' && x ? (x.id ?? x.hash ?? x.node) : x; const h = A.nos[v] ? +v : porCod.get(String(v)); if (h != null) nos.add(h); else fora++; }
+  return { nos: [...nos], fora };
+}
+// Maxroll: maxroll.gg/poe2/planner/<id> → cada perfil e cada variante do Atlas ("history": números somam; {add, remove} muda)
+async function atlasDoMaxroll(link) {
+  const m = /maxroll\.gg\/poe2\/planner\/([a-z0-9]+)/i.exec(String(link)); if (!m) throw new Error('atlas-link');
+  const r = await fetch('https://planners.maxroll.gg/profiles/poe2/' + m[1], { headers: { 'User-Agent': 'DropQuest (github.com/manoimp/DropQuest)' } }).catch(() => null);
+  if (!r || !r.ok) throw new Error('link-falhou');
+  const j = await r.json(), d = JSON.parse(j.data || '{}'), variantes = [];
+  for (const p of d.profiles || []) for (const v of ((p.atlas || {}).variants || [])) {
+    const s = new Set();
+    for (const h of v.history || []) { if (typeof h === 'number') s.add(h); else if (h && typeof h === 'object') { for (const a of h.add || []) s.add(a); for (const x of h.remove || []) s.delete(x); } }
+    if (!s.size) continue;
+    const res = resolverAtlas([...s]);
+    variantes.push({ nome: [p.name, v.name].filter(Boolean).join(' · '), ...res });
+  }
+  return { fonte: 'Maxroll · ' + (j.name || m[1]), link: 'https://maxroll.gg/poe2/planner/' + m[1], variantes };
+}
+// Mobalytics / planejador do jogo: arquivo .build (JSON) ou .zip com vários; a árvore do Atlas, quando vem, fica num
+// campo "atlas..." (lista de passivas por número ou nome interno)
+function atlasDosArquivos(caminhos) {
+  const variantes = [];
+  for (const c of caminhos) {
+    const buf = fs.readFileSync(c), arquivos = /\.zip$/i.test(c) ? require('./importar-build').lerZip(buf) : [{ nome: path.basename(c), texto: buf.toString('utf8') }];
+    for (const a of arquivos) {
+      let j; try { j = JSON.parse(a.texto); } catch { continue; }
+      const campo = Object.keys(j).find(k => /^atlas/i.test(k) && j[k]);
+      let lista = campo ? j[campo] : null;
+      if (lista && !Array.isArray(lista)) lista = lista.passives || lista.nodes || lista.history || Object.keys(lista);
+      if (!Array.isArray(lista) || !lista.length) continue;
+      const res = resolverAtlas(lista);
+      if (res.nos.length) variantes.push({ nome: String(j.name || a.nome).replace(/\.build$/i, ''), ...res });
+    }
+  }
+  return { fonte: 'Mobalytics · ' + path.basename(caminhos[0] || ''), variantes };
+}
+async function acaoAtlas(acao, dados) {
+  if (acao === 'atlasLer') return lerAtlasDb();
+  if (acao === 'atlasLimpar') { try { fs.unlinkSync(ARQ_ATLAS_DB()); } catch {} return null; }
+  let r;
+  if (acao === 'atlasLink') r = await atlasDoMaxroll(dados.link);
+  else {
+    const e = await dialog.showOpenDialog(painel, { properties: ['openFile', 'multiSelections'], filters: [{ name: 'Mobalytics / Path of Exile 2 (.build, .zip)', extensions: ['build', 'zip', 'json'] }] });
+    if (e.canceled || !e.filePaths.length) return lerAtlasDb();
+    r = atlasDosArquivos(e.filePaths);
+  }
+  if (!r.variantes.length) throw new Error('atlas-vazio');
+  return guardarAtlasDb({ ...r, quando: Date.now() });
+}
+// árvore de passivas da build aberta no Drop Builder, no mesmo formato das builds do HUD (para a mesma tela de árvore)
+async function arvoreDaBuild() {
+  // cada conjunto de árvore do PoB (Act 1, Endgame...) direto: passiva = [nome interno, conjunto de arma]
+  const h = await builder.acao('paraHud'), A = lerArvore();
+  const idDoHash = new Map(Object.entries(A.ids || {}).map(([id, hash]) => [String(hash), id]));
+  const arvore = {}, mapa = [];
+  (h.arvores || []).forEach((a, i) => {
+    const k = 'c' + i, lista = (a.nos || []).map(([hash, ws, at]) => at ? [idDoHash.get(String(hash)), ws || 0, at] : [idDoHash.get(String(hash)), ws || 0]).filter(x => x[0]);
+    arvore[k] = lista; mapa.push({ para: k, titulo: a.titulo || '' });
+  });
+  return { arvore, mapa, classe: h.classe, ascendencia: h.ascendencia };
+}
 async function levarParaHud(salvar, nome) {
   const h = await builder.acao('paraHud'), codigo = await builder.exportar();
   const gemas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8'));
@@ -428,6 +502,8 @@ ipcMain.handle('builder', async (_, acao, dadosB = {}) => {
     if (acao === 'exportar') return await builder.exportar();
     // Drop Builder → HUD: prévia (para onde vai cada conjunto) e salvar como build do HUD, já ativa
     if (acao === 'previaHud' || acao === 'paraHud') return await levarParaHud(acao === 'paraHud', dadosB.nome);
+    if (/^atlas/.test(acao)) return await acaoAtlas(acao, dadosB);
+    if (acao === 'arvoreBuild') return await arvoreDaBuild();
     if (ACOES_BUILDER.has(acao)) return await builder.acao(acao, dadosB);
     return { erro: 'pedido desconhecido' };
   } catch (e) { return { erro: String(e && e.message || e).slice(0, 600) }; }

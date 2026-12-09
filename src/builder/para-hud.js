@@ -27,7 +27,7 @@ function converter(h, { nome, arvore, gemas, codigo, versao }) {
     if (!ativas.length) return null;
     return { ...gema(ativas[0].nome), nivel: ativas[0].nivel || null, suportes: sup.map(x => gema(x.nome)) };
   }).filter(Boolean);
-  const passivas = nos => (nos || []).map(([hash, set]) => [idDoHash.get(String(hash)), +set || 0]).filter(([id]) => id);
+  const passivas = nos => (nos || []).map(([hash, set, at]) => at ? [idDoHash.get(String(hash)), +set || 0, at] : [idDoHash.get(String(hash)), +set || 0]).filter(([id]) => id);
 
   // junta árvore e gemas pelo título; sem par, cada um entra sozinho
   const titulos = [];
