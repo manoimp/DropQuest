@@ -44,9 +44,17 @@ function newBuild()
 	build = __mainObject__.main.modes["BUILD"]
 end
 function loadBuildFromXML(xmlText, name)
-	__mainObject__.main:SetMode("BUILD", false, name or "", xmlText)
+	-- o último argumento (convertBuild) é o "Converter" que o PoB oferece para build salva noutra versão do jogo
+	__mainObject__.main:SetMode("BUILD", false, name or "", xmlText, true)
 	runCallback("OnFrame")
 	build = __mainObject__.main.modes["BUILD"]
+end
+-- o PoB termina o cálculo nos quadros seguintes (buildFlag); roda até acabar
+local function terminar()
+	for _ = 1, 10 do
+		if not (build and build.buildFlag) then break end
+		runCallback("OnFrame")
+	end
 end
 
 local json = require("dkjson")
@@ -60,12 +68,41 @@ local function numeros(t)
 	return o
 end
 
--- o que está equipado em cada slot (nome, base e raridade)
+-- o que está equipado em cada slot, com tudo o que a janela do item (passar o mouse) mostra:
+-- nome, base, raridade, qualidade, nível do item, requisito, defesas, dano da arma e as linhas de modificador
+-- (com os valores já aplicados, como o PoB mostra), cada uma com o tipo (implícito, encantamento, runa, criado...)
+local function linhasDe(it, lista, tipo, o)
+	for _, ml in ipairs(lista or { }) do
+		if it:CheckModLineVariant(ml) then
+			local t = itemLib.formatModLine(ml)
+			if t then
+				t = t:gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")
+				local k = tipo
+				if ml.fractured then k = "fraturado" elseif ml.desecrated then k = "profanado" elseif ml.crafted then k = "criado" elseif ml.mutated then k = "mutado" elseif ml.rune then k = "runa" elseif ml.enchant then k = "encant" end
+				o[#o + 1] = { t = t, k = k, sem = ml.extra and true or nil }
+			end
+		end
+	end
+end
 local function itensEquipados()
 	local o = { }
 	for nome, slot in pairs(build.itemsTab and build.itemsTab.slots or { }) do
 		local it = slot.selItemId and slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId]
-		if it then o[nome] = { nome = it.name, base = it.baseName, raridade = it.rarity } end
+		if it and not slot.nodeId then
+			local linhas = { }
+			linhasDe(it, it.enchantModLines, "encant", linhas)
+			linhasDe(it, it.runeModLines, "runa", linhas)
+			linhasDe(it, it.implicitModLines, "implicito", linhas)
+			linhasDe(it, it.explicitModLines, "explicito", linhas)
+			local ar, wd = it.armourData or { }, it.weaponData and it.weaponData[1]
+			o[nome] = { nome = it.title or it.name, base = it.baseName, raridade = it.rarity, tipo = it.base and it.base.type,
+				qualidade = it.quality, ilvl = it.itemLevel, req = it.requirements and it.requirements.level,
+				corrompido = it.corrupted or nil, espelhado = it.mirrored or nil, linhas = linhas,
+				defesa = { armadura = ar.Armour, evasao = ar.Evasion, es = ar.EnergyShield, ward = ar.Ward, bloqueio = ar.BlockChance },
+				arma = wd and { fisMin = wd.PhysicalMin, fisMax = wd.PhysicalMax, fogo = wd.FireMin and { wd.FireMin, wd.FireMax }, frio = wd.ColdMin and { wd.ColdMin, wd.ColdMax },
+					raio = wd.LightningMin and { wd.LightningMin, wd.LightningMax }, caos = wd.ChaosMin and { wd.ChaosMin, wd.ChaosMax },
+					crit = wd.CritChance, aps = wd.AttackRate, dps = wd.TotalDPS, fisDps = wd.PhysicalDPS, eleDps = wd.ElementalDPS } or nil }
+		end
 	end
 	return o
 end
@@ -105,8 +142,17 @@ end
 
 -- calcula uma build do PoB (XML) e devolve o resumo em JSON
 function dq_calcular(xml)
+	-- guarda a build aberta: se a nova não abrir, ela volta (a tela continua com o que o jogador tinha)
+	local anterior = __mainObject__.main.mode == "BUILD" and build and build.SaveDB and build:SaveDB("code")
 	newBuild()
 	loadBuildFromXML(xml, "DropQuest")
+	terminar()
+	-- a build não abriu (o PoB recusou o XML e voltou para a lista de builds)
+	if __mainObject__.main.mode ~= "BUILD" or not build.spec or not build.calcsTab or not build.calcsTab.mainOutput then
+		newBuild()
+		if anterior then loadBuildFromXML(anterior, "DropQuest") terminar() end
+		error("build-nao-abriu")
+	end
 	return json.encode(resumo())
 end
 -- build vazia (só a classe no nível 1): para conferir que o motor abriu

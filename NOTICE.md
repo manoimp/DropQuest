@@ -20,6 +20,7 @@
 
 - Ícones dos jogos (`assets/jogos/`): ícones oficiais de Path of Exile 2 (© Grinding Gear Games) e Diablo IV (© Blizzard Entertainment), obtidos da Steam e usados só para identificar o jogo no menu. Diablo e Diablo IV são marcas da Blizzard Entertainment; o DropQuest não é afiliado à Blizzard.
 
+- Arte dos itens únicos no Drop Builder: arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db (uma vez por item) e guardada em `icones-unicos.json` na pasta do usuário.
 - Ícones dos prêmios (`assets/premios/`): arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db.
 - Ícones das mecânicas (`assets/mecanicas/`: Abismo, Poço das Almas, Essência, Ritual, Breach, Delirium): arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db.
 - Bibliotecas nativas: uiohook-napi (MIT) para ouvir o ESC sem bloquear a tecla, e koffi (MIT) para saber qual programa está na frente.

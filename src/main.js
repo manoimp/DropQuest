@@ -204,6 +204,24 @@ function lerArvore() { if (!arvoreCache) { try { arvoreCache = JSON.parse(fs.rea
 ipcMain.handle('arvore', () => lerArvore());
 // dados do Crafting (data/craft.json, ~10 MB): lidos só quando a tela de Crafting abre
 let craftCache = null;
+// arte do item único (o Drop Builder mostra o item na janela): poe2db.tw (permissão do autor), uma vez por único,
+// guardada em icones-unicos.json; sem internet ou sem achar, a tela usa a imagem da base
+const ARQ_UNICOS = () => path.join(app.getPath('userData'), 'icones-unicos.json');
+let unicosCache = null;
+ipcMain.handle('iconeUnico', async (_, nome) => {
+  nome = String(nome || '').slice(0, 80);
+  if (!/^[\w' ,-]+$/.test(nome)) return null;
+  if (!unicosCache) { try { unicosCache = JSON.parse(fs.readFileSync(ARQ_UNICOS(), 'utf8')); } catch { unicosCache = {}; } }
+  if (nome in unicosCache) return unicosCache[nome];
+  try {
+    const r = await fetch('https://poe2db.tw/us/' + encodeURIComponent(nome.replace(/'/g, '').replace(/ /g, '_')), { headers: { 'User-Agent': 'DropQuest (github.com/manoimp/DropQuest)' } });
+    if (!r.ok) return null;
+    const m = /image\/(Art\/2DItems\/[\w/]*\/Uniques\/[\w]+)\.webp/.exec(await r.text());
+    unicosCache[nome] = m ? m[1] : null;
+    fs.writeFile(ARQ_UNICOS(), JSON.stringify(unicosCache), () => {});
+    return unicosCache[nome];
+  } catch { return null; }
+});
 ipcMain.handle('craft', () => { if (!craftCache) { try { craftCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'craft.json'), 'utf8')); } catch { craftCache = null; } } return craftCache; });
 // inventário do Crafting (itens criados, clonados e equipados): arquivo próprio, gravado do mesmo jeito seguro dos
 // ajustes (temporário + troca de uma vez, com a versão anterior em .bak)

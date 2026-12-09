@@ -44,7 +44,7 @@ function criarBuilder({ pastaDados, aoMudar, jogoAberto }) {
     vivo.abrindo = true; vivo.erro = ''; avisar();
     const este = utilityProcess.fork(path.join(__dirname, 'pob-motor.js'), [], { serviceName: 'DropQuest · motor do Drop Builder', stdio: 'ignore' });
     proc = este;
-    este.on('message', m => { const e = espera.get(m.id); if (!e) return; espera.delete(m.id); clearTimeout(e.t); if (m.ok) e.ok(m.resultado); else e.falha(new Error(m.erro)); });
+    este.on('message', m => { const e = espera.get(m.id); if (!e) return; espera.delete(m.id); clearTimeout(e.t); if (m.ok) e.ok(m.resultado); else e.falha(new Error(String(m.erro).replace(/^[\w.@/\-]+\.lua:\d+: /, ''))); });
     // só mexe no estado se o processo que saiu é o atual (a saída de um motor antigo chega depois e não pode apagar o novo)
     este.on('exit', () => { if (proc !== este) return; proc = null; vivo.aberto = false; vivo.erro = 'o motor fechou'; avisar(); });
     try { const r = await pedir('abrir', { pasta }, 180000); vivo.aberto = true; return r; }
@@ -101,13 +101,15 @@ function criarBuilder({ pastaDados, aoMudar, jogoAberto }) {
     [/^https:\/\/pobb\.in\/([\w-]+)\/?$/i, id => 'https://pobb.in/pob/' + id],
     [/^https:\/\/poe2?\.ninja\/(?:poe2\/)?pob\/([\w-]+)\/?$/i, id => 'https://poe.ninja/poe2/pob/raw/' + id],
     [/^https:\/\/maxroll\.gg\/poe2\/pob\/([\w-]+)\/?$/i, id => 'https://maxroll.gg/poe2/api/pob/' + id],
-    [/^https:\/\/pastebin\.com\/(\w+)\/?$/i, id => 'https://pastebin.com/raw/' + id]
+    [/^https:\/\/pastebin\.com\/(\w+)\/?$/i, id => 'https://pastebin.com/raw/' + id],
+    [/^https:\/\/pob\.codes\/b\/([\w-]+)\/?$/i, id => 'https://api.pob.codes/' + id + '/raw'],
+    [/^https:\/\/poe2db\.tw\/pob\/([\w-]+)\/?$/i, id => 'https://poe2db.tw/pob/' + id + '/raw']
   ];
   async function lerEntrada(entrada) {
     const t = String(entrada || '').trim();
     if (!/^https?:\/\//i.test(t)) return t;
     const site = SITES.find(([re]) => re.test(t));
-    if (!site) throw new Error('link-desconhecido');
+    if (!site) throw new Error(/maxroll\.gg\/poe2\/planner\//i.test(t) ? 'link-planner' : 'link-desconhecido');
     const r = await fetch(site[1](site[0].exec(t)[1]), { headers: { 'User-Agent': 'DropQuest (github.com/manoimp/DropQuest)' } }).catch(() => null);
     if (!r || !r.ok) throw new Error('link-falhou');
     let corpo = (await r.text()).trim();
@@ -116,10 +118,27 @@ function criarBuilder({ pastaDados, aoMudar, jogoAberto }) {
   }
   function codigoParaXml(codigo) {
     const t = String(codigo || '').trim().replace(/\s+/g, '');
-    if (/^<\?xml|^<PathOfBuilding/.test(t)) return t;
-    if (!/^[A-Za-z0-9+/=_-]{20,}$/.test(t)) throw new Error('codigo-invalido');
-    try { const xml = zlib.inflateSync(Buffer.from(t.replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString('utf8'); if (!/<PathOfBuilding/.test(xml)) throw 0; return xml; }
-    catch { throw new Error('codigo-invalido'); }
+    let xml = '';
+    if (/^<\?xml|^<PathOfBuilding/.test(t)) xml = String(codigo).trim();
+    else {
+      if (!/^[A-Za-z0-9+/=_-]{20,}$/.test(t)) throw new Error('codigo-invalido');
+      try { xml = zlib.inflateSync(Buffer.from(t.replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString('utf8'); } catch { throw new Error('codigo-invalido'); }
+    }
+    if (!/<PathOfBuilding/.test(xml)) throw new Error('codigo-invalido');
+    // o Drop Builder é só para Path of Exile 2: a raiz do código do PoB PoE2 é PathOfBuilding2
+    if (!/<PathOfBuilding2[\s>]/.test(xml)) throw new Error('nao-poe2');
+    return xml;
+  }
+  // os números que o próprio PoB calculou e salvou dentro do código (PlayerStat): conferimos com o nosso cálculo
+  const CONFERIR = ['CombinedDPS', 'TotalDPS', 'Life', 'EnergyShield', 'Mana', 'Spirit', 'Armour', 'Evasion', 'TotalEHP', 'FireResist', 'ColdResist', 'LightningResist', 'ChaosResist', 'Str', 'Dex', 'Int'];
+  function conferir(xml, saida) {
+    const pob = {};
+    for (const m of String(xml).matchAll(/<PlayerStat stat="(\w+)" value="([^"]*)"/g)) pob[m[1]] = +m[2];
+    const itens = CONFERIR.filter(k => pob[k] != null && isFinite(pob[k]));
+    if (!itens.length) return null;
+    const dif = itens.filter(k => { const a = pob[k], b = (saida || {})[k] || 0; return Math.abs(a - b) > Math.max(0.5, Math.abs(a) * 0.002); })
+      .map(k => ({ k, pob: pob[k], nosso: (saida || {})[k] || 0 }));
+    return { total: itens.length, iguais: itens.length - dif.length, dif };
   }
   const xmlParaCodigo = xml => zlib.deflateSync(Buffer.from(xml, 'utf8')).toString('base64').replace(/\+/g, '-').replace(/\//g, '_');
 
@@ -127,9 +146,11 @@ function criarBuilder({ pastaDados, aoMudar, jogoAberto }) {
     estado, verificar, instalar, fechar: fecharMotor,
     async calcular(entrada) {
       await garantir();
-      if (entrada.codigo) return pedir('calcular', { xml: codigoParaXml(await lerEntrada(entrada.codigo)) });
-      if (entrada.xml) return pedir('calcular', { xml: entrada.xml });
-      return pedir('vazia');
+      const xml = entrada.codigo ? codigoParaXml(await lerEntrada(entrada.codigo)) : entrada.xml;
+      if (!xml) return pedir('vazia');
+      const r = await pedir('calcular', { xml });
+      r.confere = conferir(xml, r.saida);
+      return r;
     },
     async acao(cmd, dados) { await garantir(); return pedir(cmd, dados); },
     async exportar() { await garantir(); return xmlParaCodigo(await pedir('xml')); },

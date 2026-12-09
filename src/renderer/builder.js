@@ -11,11 +11,15 @@
       validado: (v, n) => `Path of Building PoE2 ${v} · validado com ${n} testes do próprio PoB`, nova: v => `Nova versão do Path of Building: ${v}`, atualizar: 'Atualizar o Drop Builder', procurar: 'Procurar atualização',
       personagem: 'Personagem', classe: 'Classe', ascendencia: 'Ascendência', semAsc: 'Sem ascendência', nivel: 'Nível',
       importar: 'Importar build', importarDica: 'Cole o código do Path of Building ou o link do pobb.in, poe.ninja, Maxroll ou Pastebin.',
+      erros2: { 'nao-poe2': 'Esse código não é do Path of Building PoE2. O Drop Builder é só para Path of Exile 2: abra a build no Path of Building PoE2 e copie o código de lá.', 'build-nao-abriu': 'O Path of Building não conseguiu abrir essa build (código cortado ou de uma versão que ele não reconhece). A build anterior continua aberta.', 'link-planner': 'Link do planner do Maxroll não traz o código do PoB: no Maxroll, use Exportar → Path of Building e cole o código ou o link maxroll.gg/poe2/pob/…' },
+      confere: (i, t) => `Igual ao Path of Building: ${i} de ${t} números conferidos com os que o PoB salvou neste código`, confereDif: (i, t) => `${i} de ${t} números iguais aos que o PoB salvou neste código. Os diferentes:`, confereDica: 'Diferença costuma ser código salvo numa versão anterior do PoB ou com outra configuração.',
+      raridades: { NORMAL: 'Normal', MAGIC: 'Mágico', RARE: 'Raro', UNIQUE: 'Único', RELIC: 'Relíquia' }, ilvl: 'Nível do item', qualidade: 'Qualidade', req: 'Requer nível', implicito: 'Implícito', corrompido: 'Corrompido', espelhado: 'Espelhado', semSuporte: 'ainda não calculado pelo PoB',
+      wFis: 'Dano físico', wEle: 'Dano elemental', wCaos: 'Dano de caos', wCrit: 'Chance de crítico', wAps: 'Ataques por segundo', wDps: 'DPS da arma', dArm: 'Armadura', dEva: 'Evasão', dEs: 'Escudo de energia', dWard: 'Runic Ward', dBloq: 'Chance de bloqueio',
       erros: { 'codigo-invalido': 'Isso não parece um código do Path of Building. Copie o código inteiro (no PoB: Importar/Exportar → Gerar) ou cole o link da build.', 'link-desconhecido': 'Esse link não é de um site de builds conhecido. Use pobb.in, poe.ninja, Maxroll ou Pastebin, ou cole o código.', 'link-falhou': 'Não deu para baixar a build desse link (sem internet ou o link saiu do ar).', 'motor fechado': 'O motor ainda está abrindo: tente de novo em alguns segundos.' }, calcular: 'Calcular', exportar: 'Copiar código do PoB', copiado: 'Código copiado.',
       itens: 'Equipamento', doCrafting: 'Usar meu equipamento do Crafting', doCraftingDica: 'Os itens equipados no Inventário do Crafting vão para a build.', semItens: 'Nada equipado.', tirar: 'Tirar',
       habilidades: 'Habilidades', principal: 'Principal', semGemas: 'Sem gemas: importe um código do PoB para ver as habilidades.',
       calculos: 'Cálculos', dps: 'DPS', habilidade: 'Habilidade', media: 'Dano médio por acerto', vel: 'Ataques/conjurações por segundo', crit: 'Chance de crítico', mult: 'Multiplicador de crítico', acerto: 'Chance de acertar',
-      vida: 'Vida', es: 'Escudo de energia', mana: 'Mana', espirito: 'Espírito', ward: 'Ward', ehp: 'Vida efetiva', armadura: 'Armadura', evasao: 'Evasão', bloqueio: 'Bloqueio', deflexao: 'Deflexão',
+      vida: 'Vida', es: 'Escudo de energia', mana: 'Mana', espirito: 'Espírito', ward: 'Runic Ward', ehp: 'Vida efetiva', armadura: 'Armadura', evasao: 'Evasão', bloqueio: 'Bloqueio', deflexao: 'Deflexão',
       maxHit: 'Maior golpe que você aguenta', fisico: 'Físico', fogo: 'Fogo', frio: 'Frio', raio: 'Raio', caos: 'Caos', resist: 'Resistências', atributos: 'Atributos', forca: 'Força', destreza: 'Destreza', inteligencia: 'Inteligência',
       hud: 'Usar no HUD', hudTit: 'Levar para o HUD', hudNome: 'Nome da build', hudVeio: 'O que veio do Path of Building', hudPara: 'Para onde vai cada conjunto', hudConj: 'Conjunto no PoB', hudArv: 'Árvore', hudGem: 'Gemas', hudNoHud: 'No HUD',
       hudAto: a => `aba ${a} · troca sozinho`, hudFase: f => `fase ${f} (escolha nas Configurações da build)`, hudUnica: f => `fase ${f} · já escolhida`, hudSemTitulo: '(sem título)', hudPassivas: n => `${n} passivas`, hudGrupos: n => `${n} grupo${n === 1 ? '' : 's'}`,
@@ -30,11 +34,15 @@
       validado: (v, n) => `Path of Building PoE2 ${v} · validated with ${n} of PoB’s own tests`, nova: v => `New Path of Building version: ${v}`, atualizar: 'Update Drop Builder', procurar: 'Check for updates',
       personagem: 'Character', classe: 'Class', ascendencia: 'Ascendancy', semAsc: 'No ascendancy', nivel: 'Level',
       importar: 'Import build', importarDica: 'Paste a Path of Building code or a pobb.in, poe.ninja, Maxroll or Pastebin link.',
+      erros2: { 'nao-poe2': 'That code is not from Path of Building PoE2. Drop Builder is for Path of Exile 2 only: open the build in Path of Building PoE2 and copy the code from there.', 'build-nao-abriu': 'Path of Building could not open that build (cut-off code or a version it does not recognise). The previous build stays open.', 'link-planner': 'A Maxroll planner link does not carry the PoB code: on Maxroll use Export → Path of Building and paste the code or the maxroll.gg/poe2/pob/… link.' },
+      confere: (i, t) => `Same as Path of Building: ${i} of ${t} numbers checked against the ones PoB saved in this code`, confereDif: (i, t) => `${i} of ${t} numbers match the ones PoB saved in this code. The different ones:`, confereDica: 'A difference usually means the code was saved in an older PoB version or with other settings.',
+      raridades: { NORMAL: 'Normal', MAGIC: 'Magic', RARE: 'Rare', UNIQUE: 'Unique', RELIC: 'Relic' }, ilvl: 'Item level', qualidade: 'Quality', req: 'Requires level', implicito: 'Implicit', corrompido: 'Corrupted', espelhado: 'Mirrored', semSuporte: 'not calculated by PoB yet',
+      wFis: 'Physical damage', wEle: 'Elemental damage', wCaos: 'Chaos damage', wCrit: 'Critical hit chance', wAps: 'Attacks per second', wDps: 'Weapon DPS', dArm: 'Armour', dEva: 'Evasion', dEs: 'Energy shield', dWard: 'Runic Ward', dBloq: 'Block chance',
       erros: { 'codigo-invalido': 'That does not look like a Path of Building code. Copy the whole code (in PoB: Import/Export → Generate) or paste the build link.', 'link-desconhecido': 'That link is not from a known build site. Use pobb.in, poe.ninja, Maxroll or Pastebin, or paste the code.', 'link-falhou': 'Could not download the build from that link (no internet or the link is gone).', 'motor fechado': 'The engine is still opening: try again in a few seconds.' }, calcular: 'Calculate', exportar: 'Copy PoB code', copiado: 'Code copied.',
       itens: 'Equipment', doCrafting: 'Use my Crafting equipment', doCraftingDica: 'The items equipped in the Crafting Inventory go into the build.', semItens: 'Nothing equipped.', tirar: 'Remove',
       habilidades: 'Skills', principal: 'Main', semGemas: 'No gems: import a PoB code to see the skills.',
       calculos: 'Calculations', dps: 'DPS', habilidade: 'Skill', media: 'Average hit', vel: 'Attacks/casts per second', crit: 'Crit chance', mult: 'Crit multiplier', acerto: 'Hit chance',
-      vida: 'Life', es: 'Energy shield', mana: 'Mana', espirito: 'Spirit', ward: 'Ward', ehp: 'Effective HP', armadura: 'Armour', evasao: 'Evasion', bloqueio: 'Block', deflexao: 'Deflection',
+      vida: 'Life', es: 'Energy shield', mana: 'Mana', espirito: 'Spirit', ward: 'Runic Ward', ehp: 'Effective HP', armadura: 'Armour', evasao: 'Evasion', bloqueio: 'Block', deflexao: 'Deflection',
       maxHit: 'Maximum hit taken', fisico: 'Physical', fogo: 'Fire', frio: 'Cold', raio: 'Lightning', caos: 'Chaos', resist: 'Resistances', atributos: 'Attributes', forca: 'Strength', destreza: 'Dexterity', inteligencia: 'Intelligence',
       hud: 'Use on HUD', hudTit: 'Send to the HUD', hudNome: 'Build name', hudVeio: 'What came from Path of Building', hudPara: 'Where each set goes', hudConj: 'Set in PoB', hudArv: 'Tree', hudGem: 'Gems', hudNoHud: 'On the HUD',
       hudAto: a => `${a} tab · switches by itself`, hudFase: f => `${f} phase (pick it in Build settings)`, hudUnica: f => `${f} phase · already picked`, hudSemTitulo: '(untitled)', hudPassivas: n => `${n} passives`, hudGrupos: n => `${n} group${n === 1 ? '' : 's'}`,
@@ -48,8 +56,24 @@
   const CLASSES_PT = window.CLASSES_PT || {};
   // slots do Crafting → slots do PoB
   const SLOT_POB = { arma1: 'Weapon 1', sec1: 'Weapon 2', arma2: 'Weapon 1 Swap', sec2: 'Weapon 2 Swap', elmo: 'Helmet', corpo: 'Body Armour', luvas: 'Gloves', botas: 'Boots', cinto: 'Belt', amuleto: 'Amulet', anel1: 'Ring 1', anel2: 'Ring 2' };
-  const SLOT_NOME = { 'Weapon 1': ['Arma', 'Weapon'], 'Weapon 2': ['Mão secundária', 'Off hand'], 'Weapon 1 Swap': ['Arma (Swap II)', 'Weapon (Swap II)'], 'Weapon 2 Swap': ['Mão secundária (Swap II)', 'Off hand (Swap II)'], Helmet: ['Elmo', 'Helmet'], 'Body Armour': ['Peitoral', 'Body armour'], Gloves: ['Luvas', 'Gloves'], Boots: ['Botas', 'Boots'], Belt: ['Cinto', 'Belt'], Amulet: ['Amuleto', 'Amulet'], 'Ring 1': ['Anel', 'Ring'], 'Ring 2': ['Anel', 'Ring'] };
-  const ORDEM_SLOTS = ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Belt', 'Amulet', 'Ring 1', 'Ring 2', 'Weapon 1 Swap', 'Weapon 2 Swap'];
+  const SLOT_NOME = { 'Weapon 1': ['Arma', 'Weapon'], 'Weapon 2': ['Mão secundária', 'Off hand'], 'Weapon 1 Swap': ['Arma (Swap II)', 'Weapon (Swap II)'], 'Weapon 2 Swap': ['Mão secundária (Swap II)', 'Off hand (Swap II)'], Helmet: ['Elmo', 'Helmet'], 'Body Armour': ['Peitoral', 'Body armour'], Gloves: ['Luvas', 'Gloves'], Boots: ['Botas', 'Boots'], Belt: ['Cinto', 'Belt'], Amulet: ['Amuleto', 'Amulet'], 'Ring 1': ['Anel', 'Ring'], 'Ring 2': ['Anel', 'Ring'], 'Flask 1': ['Frasco de vida', 'Life flask'], 'Flask 2': ['Frasco de mana', 'Mana flask'], 'Charm 1': ['Talismã', 'Charm'], 'Charm 2': ['Talismã', 'Charm'], 'Charm 3': ['Talismã', 'Charm'] };
+  const ORDEM_SLOTS = ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Belt', 'Amulet', 'Ring 1', 'Ring 2', 'Weapon 1 Swap', 'Weapon 2 Swap', 'Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3'];
+  // ícones dos slots (desenhados para o DropQuest, traço fino na cor do texto)
+  const P = d => `<svg class="db-slot-ico" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${d}</g></svg>`;
+  const ICO_SLOT = {
+    arma: P('<path d="M4 16 L14.5 5.5"/><path d="M12 3.5 L16.5 3.5 L16.5 8"/><path d="M3 13.5 L6.5 17"/><path d="M4.5 15.5 L2.8 17.2"/>'),
+    escudo: P('<path d="M10 2.5 L16 4.8 V9.5 C16 13.5 13.3 16.3 10 17.5 C6.7 16.3 4 13.5 4 9.5 V4.8 Z"/><path d="M10 5.5 V14.5"/>'),
+    elmo: P('<path d="M4 13 V9.5 C4 5.9 6.7 3.2 10 3.2 C13.3 3.2 16 5.9 16 9.5 V13"/><path d="M3 13 H17 V15.5 H3 Z"/><path d="M8.2 9 H11.8 V13"/>'),
+    corpo: P('<path d="M7 3 L4 5 L3 10 L5.5 10.8 L6 17 H14 L14.5 10.8 L17 10 L16 5 L13 3 C12.3 4.6 7.7 4.6 7 3 Z"/><path d="M10 6.5 V16.5"/>'),
+    luvas: P('<path d="M6 17 V10 L4.6 6.8 C4.2 5.8 5.6 5.2 6.2 6.1 L7.2 7.8 V3.6 C7.2 2.6 8.6 2.6 8.6 3.6 V7 V2.9 C8.6 1.9 10 1.9 10 2.9 V7 V3.4 C10 2.4 11.4 2.4 11.4 3.4 V7.4 V4.6 C11.4 3.6 12.8 3.6 12.8 4.6 V11 L12 17 Z"/><path d="M6 14.5 H12.4"/>'),
+    botas: P('<path d="M6 2.8 H11 V10.5 L15.6 13 C16.6 13.6 16.4 16.8 15.4 16.8 H4.5 V13.5 L6 10.5 Z"/><path d="M6 7 H11"/>'),
+    cinto: P('<path d="M2.5 8 H17.5 V12 H2.5 Z"/><path d="M8 7 H12.5 V13 H8 Z"/><path d="M10.2 10 H12.5"/>'),
+    amuleto: P('<path d="M4.5 3 C5 8 7.5 9.6 10 10.4 C12.5 9.6 15 8 15.5 3"/><path d="M10 10.4 L13 13.6 L10 17.4 L7 13.6 Z"/>'),
+    anel: P('<circle cx="10" cy="12" r="5"/><path d="M8 5.2 L10 2.8 L12 5.2 L10 7 Z"/>'),
+    frasco: P('<path d="M8.2 2.8 H11.8 V6.6 L15 12 C16.3 14.4 14.7 17.2 12 17.2 H8 C5.3 17.2 3.7 14.4 5 12 L8.2 6.6 Z"/><path d="M6 12.5 H14"/>'),
+    talisma: P('<path d="M10 2.5 L15.5 7 L13.4 16.5 H6.6 L4.5 7 Z"/><path d="M10 6.5 L12 10 L10 13.5 L8 10 Z"/>')
+  };
+  const icoSlot = s => ICO_SLOT[/^Weapon 2/.test(s) ? 'escudo' : /^Weapon/.test(s) ? 'arma' : /Helmet/.test(s) ? 'elmo' : /Body/.test(s) ? 'corpo' : /Gloves/.test(s) ? 'luvas' : /Boots/.test(s) ? 'botas' : /Belt/.test(s) ? 'cinto' : /Amulet/.test(s) ? 'amuleto' : /Ring/.test(s) ? 'anel' : /Flask/.test(s) ? 'frasco' : 'talisma'];
 
   // todo "Path of Building" (e "PoB") escrito na tela vira link para o GitHub oficial do PoB para PoE2
   const URL_POB = 'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2';
@@ -141,7 +165,7 @@
   function htmlLado() {
     const r = res || {}, cl = classes || [], atual = cl.find(c => c.nome === r.classe);
     const classeTxt = c => window.duploTxt ? window.duploTxt(c, CLASSES_PT[c]) : c;
-    const itens = ORDEM_SLOTS.filter(s => (r.itens || {})[s]).map(s => { const it = r.itens[s]; return `<li class="r-${esc(String(it.raridade || '').toLowerCase())}"><span>${esc(SLOT_NOME[s] ? SLOT_NOME[s][window.L === 'en' ? 1 : 0] : s)}</span><b>${esc(it.nome || it.base)}</b><button class="cf-mini" data-tirar="${esc(s)}" title="${tx('tirar')}">✕</button></li>`; }).join('');
+    const itens = ORDEM_SLOTS.filter(s => (r.itens || {})[s]).map(s => { const it = r.itens[s]; return `<li class="r-${esc(String(it.raridade || '').toLowerCase())}" data-item="${esc(s)}"><span>${icoSlot(s)}${esc(SLOT_NOME[s] ? SLOT_NOME[s][window.L === 'en' ? 1 : 0] : s)}</span><b>${esc(it.nome || it.base)}</b><button class="cf-mini" data-tirar="${esc(s)}" title="${tx('tirar')}">✕</button></li>`; }).join('');
     const grupos = (r.grupos || []).map((g, i) => {
       const ativa = g.gemas.find(x => !x.suporte) || g.gemas[0] || {}, sup = g.gemas.filter(x => x.suporte);
       return `<li class="${g.principal ? 'on' : ''}"><button data-principal="${i + 1}" title="${tx('principal')}">${g.principal ? '◆' : '◇'}</button>${icoHtml(ativa.nome, 'db-ico')}
@@ -167,7 +191,10 @@
       return `<div class="cf-res res-${k === 'fogo' ? 'fire' : k === 'frio' ? 'cold' : k === 'raio' ? 'light' : 'chaos'}"><span>${tx(k)}</span><div class="cf-res-b"><i style="width:${w}%"></i></div><b class="${(v || 0) >= 75 ? 'max' : ''}">${n(v)}%${s[P + 'ResistOverCap'] ? `<small>+${n(s[P + 'ResistOverCap'])}</small>` : ''}</b><em>${tot != null && tot !== v ? `(${n(tot)}%)` : ''}</em></div>`;
     }).join('');
     const dps = s.CombinedDPS || s.TotalDPS || 0;
-    return `<div class="db-dps"><div class="db-dps-h">${icoHtml(res.habilidade, 'db-ico-g')}<div><span>${tx('habilidade')}</span><b>${esc(res.habilidade || '—')}</b></div></div><div class="db-dps-v"><span>${tx('dps')}</span><b>${n(dps, 1)}</b></div></div>
+    const cf = res.confere, NOME_CF = { CombinedDPS: 'DPS', TotalDPS: 'DPS', Life: tx('vida'), EnergyShield: tx('es'), Mana: tx('mana'), Spirit: tx('espirito'), Armour: tx('armadura'), Evasion: tx('evasao'), TotalEHP: tx('ehp'), FireResist: tx('fogo'), ColdResist: tx('frio'), LightningResist: tx('raio'), ChaosResist: tx('caos'), Str: tx('forca'), Dex: tx('destreza'), Int: tx('inteligencia') };
+    const htmlCf = !cf ? '' : !cf.dif.length ? `<div class="db-confere ok">✓ ${tx('confere')(cf.iguais, cf.total)}</div>`
+      : `<div class="db-confere">◆ ${tx('confereDif')(cf.iguais, cf.total)} ${cf.dif.map(d => `<span>${esc(NOME_CF[d.k] || d.k)}: PoB ${n(d.pob, d.pob % 1 ? 1 : 0)} · ${n(d.nosso, d.nosso % 1 ? 1 : 0)}</span>`).join('')}<small>${tx('confereDica')}</small></div>`;
+    return `<div class="db-dps"><div class="db-dps-h">${icoHtml(res.habilidade, 'db-ico-g')}<div><span>${tx('habilidade')}</span><b>${esc(res.habilidade || '—')}</b></div></div><div class="db-dps-v"><span>${tx('dps')}</span><b>${n(dps, 1)}</b></div></div>${htmlCf}
       <div class="db-grade">${card(tx('media'), n(s.AverageDamage || s.AverageHit, 1))}${card(tx('vel'), n(s.Speed, 2))}${card(tx('crit'), n(s.CritChance, 2) + '%')}${card(tx('mult'), n((s.CritMultiplier || 0) * 100) + '%')}${card(tx('acerto'), n(s.HitChance) + '%')}</div>
       <div class="rot" style="margin-top:14px">${tx('defesas')}</div>
       <div class="db-grade">${card(tx('vida'), n(s.Life))}${card(tx('es'), n(s.EnergyShield))}${card(tx('mana'), n(s.Mana))}${card(tx('espirito'), n(s.Spirit))}${card(tx('ehp'), n(s.TotalEHP))}
@@ -179,6 +206,7 @@
       <div class="db-grade">${card(tx('forca'), n(s.Str), s.ReqStrString ? `<small>/ ${esc(String(s.ReqStrString))}</small>` : '')}${card(tx('destreza'), n(s.Dex), s.ReqDexString ? `<small>/ ${esc(String(s.ReqDexString))}</small>` : '')}${card(tx('inteligencia'), n(s.Int), s.ReqIntString ? `<small>/ ${esc(String(s.ReqIntString))}</small>` : '')}</div>`;
   }
   function desenhar() {
+    dicaEl.hidden = true;
     if (!raiz || !raiz.isConnected) return;
     const pronto = est && est.ativa && est.baixando == null && !est.testando;
     raiz.innerHTML = `<div class="db-topo"><div><div class="rot db-rot"><span class="los"></span>${tx('jogo')}</div><h1>${tx('tit')}</h1></div></div>
@@ -192,7 +220,7 @@
     ocupado = acao; msg = ''; msgErro = false; desenhar();
     const r = await window.imp.builder(acao, dados);
     ocupado = '';
-    if (r && r.erro) { msg = (tx('erros') || {})[r.erro] || tx('erro') + ': ' + r.erro; msgErro = true; }
+    if (r && r.erro) { msg = { ...(tx('erros') || {}), ...(tx('erros2') || {}) }[r.erro] || tx('erro') + ': ' + r.erro; msgErro = true; }
     else if (r && r.saida) res = r;
     desenhar(); return r;
   }
@@ -220,6 +248,57 @@
       if (r && r.erro) return;
     }
     if (!r) { msg = tx('semItens'); msgErro = true; desenhar(); }
+  }
+  // janela do item ao passar o mouse na lista do equipamento (mesmo cartão do Crafting, com os dados do PoB)
+  let basesIco = null;
+  const unicos = {};   // arte dos únicos (poe2db), pedida uma vez por nome
+  const dicaEl = document.createElement('div'); dicaEl.id = 'db-dica'; dicaEl.hidden = true;
+  async function carregarIcones() { if (basesIco) return; basesIco = {}; try { const D = await window.imp.craft(); for (const b of (D && D.bases) || []) { const en = b.nome && (b.nome.en || b.nome); if (en && b.icone) basesIco[en] = { ic: b.icone, pt: b.nome.pt }; } } catch {} }
+  const fx = (v, c) => v == null ? '' : Number(v).toLocaleString(window.L === 'en' ? 'en-US' : 'pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+  const CLS_LINHA = { fraturado: 'frat', profanado: 'prof', criado: 'criado', mutado: 'prof', explicito: '' };
+  function cartaoPob(it) {
+    const rar = String(it.raridade || 'NORMAL').toUpperCase(), cls = rar === 'RELIC' ? 'unique' : rar.toLowerCase(), bi = (basesIco || {})[it.base] || {}, ic = (rar === 'UNIQUE' || rar === 'RELIC') && unicos[it.nome] || bi.ic;
+    const baseTxt = window.L !== 'en' && bi.pt && window.duploTxt ? window.duploTxt(it.base, bi.pt) : it.base;
+    const props = [], a = it.arma, d = it.defesa || {};
+    if (a) {
+      if (a.fisMax) props.push(`<div>${tx('wFis')}: <b>${a.fisMin}–${a.fisMax}</b></div>`);
+      const el = [['fogo', '#ff7a3d'], ['frio', '#6ab8ff'], ['raio', '#ffd84a']].filter(([k]) => a[k]).map(([k, cor]) => `<b style="color:${cor}">${a[k].join('–')}</b>`);
+      if (el.length) props.push(`<div>${tx('wEle')}: ${el.join(', ')}</div>`);
+      if (a.caos) props.push(`<div>${tx('wCaos')}: <b style="color:#d06bff">${a.caos.join('–')}</b></div>`);
+      props.push(`<div>${tx('wCrit')}: <b>${fx(a.crit, 2)}%</b></div><div>${tx('wAps')}: <b>${fx(a.aps, 2)}</b></div>`);
+      if (a.dps) props.push(`<div>${tx('wDps')}: <b class="aum">${fx(a.dps, 1)}</b></div>`);
+    }
+    for (const [k, r] of [['bloqueio', 'dBloq'], ['armadura', 'dArm'], ['evasao', 'dEva'], ['es', 'dEs'], ['ward', 'dWard']]) if (d[k]) props.push(`<div>${tx(r)}: <b>${d[k]}${k === 'bloqueio' ? '%' : ''}</b></div>`);
+    const L = it.linhas || [], grupo = ks => L.filter(l => ks.includes(l.k));
+    const enc = grupo(['encant', 'runa']), imp = grupo(['implicito']), exp = L.filter(l => !['encant', 'runa', 'implicito'].includes(l.k));
+    const lin = l => `${esc(l.t)}${l.sem ? ` <i>· ${tx('semSuporte')}</i>` : ''}`;
+    return `<div class="cf-item r-${cls} ${it.corrompido ? 'corr' : ''}">
+      <div class="cf-cab">${ic ? `<img src="https://cdn.poe2db.tw/image/${esc(ic)}.webp" alt="">` : ''}<div>${it.nome && it.nome !== it.base ? `<b>${esc(it.nome)}</b>` : ''}<b>${esc(baseTxt || '')}</b><small>${esc((tx('raridades') || {})[rar] || rar)}${it.ilvl ? ` · ${tx('ilvl')} ${it.ilvl}` : ''}</small></div></div>
+      ${props.length || it.qualidade ? `<div class="cf-props">${it.qualidade ? `<div>${tx('qualidade')}: <b class="aum">+${it.qualidade}%</b></div>` : ''}${props.join('')}</div>` : ''}
+      ${it.req ? `<div class="cf-req">${tx('req')} ${it.req}</div>` : ''}
+      ${enc.length ? `<div class="cf-ench">${enc.map(lin).join('<br>')}</div>` : ''}
+      ${imp.length ? `<div class="cf-imp"><small>${tx('implicito')}</small>${imp.map(lin).join('<br>')}</div>` : ''}
+      ${exp.length ? `<ul class="cf-mods">${exp.map(l => `<li class="cf-mod ${CLS_LINHA[l.k] || ''} ${l.sem ? 'extra' : ''}"><span>${lin(l)}</span></li>`).join('')}</ul>` : ''}
+      ${it.corrompido ? `<div class="cf-flag">${tx('corrompido')}</div>` : ''}${it.espelhado ? `<div class="cf-flag esp">${tx('espelhado')}</div>` : ''}
+    </div>`;
+  }
+  function posicionarDica(ev) {
+    const w = dicaEl.offsetWidth, h = dicaEl.offsetHeight, m = 16;
+    let x = ev.clientX + m, y = ev.clientY - 24;
+    if (x + w > innerWidth - 8) x = Math.max(8, ev.clientX - w - m);
+    y = Math.max(8, Math.min(y, innerHeight - h - 8));
+    dicaEl.style.left = x + 'px'; dicaEl.style.top = y + 'px';
+  }
+  function moverDica(ev) {
+    const li = ev.target.closest && ev.target.closest('.db-itens li[data-item]');
+    const it = li && res && res.itens && res.itens[li.dataset.item];
+    if (!it || ev.target.closest('[data-tirar]')) { dicaEl.hidden = true; return; }
+    if (dicaEl.dataset.slot !== li.dataset.item || dicaEl.hidden) { dicaEl.dataset.slot = li.dataset.item; dicaEl.innerHTML = cartaoPob(it); dicaEl.hidden = false; }
+    if (/UNIQUE|RELIC/i.test(it.raridade || '') && !(it.nome in unicos)) {
+      unicos[it.nome] = null;
+      window.imp.iconeUnico(it.nome).then(ic => { unicos[it.nome] = ic; if (ic && !dicaEl.hidden && dicaEl.dataset.slot === li.dataset.item) { dicaEl.innerHTML = cartaoPob(it); } });
+    }
+    posicionarDica(ev);
   }
   async function cliques(ev) {
     const q = s => ev.target.closest(s); let e;
@@ -254,6 +333,9 @@
     raiz = document.createElement('section'); raiz.id = 'builder'; raiz.className = 'builder'; raiz.dataset.l = window.L;
     el.innerHTML = ''; el.appendChild(raiz);
     raiz.addEventListener('click', cliques); raiz.addEventListener('change', mudancas);
+    raiz.addEventListener('mousemove', moverDica); raiz.addEventListener('mouseleave', () => { dicaEl.hidden = true; });
+    if (!dicaEl.isConnected) document.body.appendChild(dicaEl);
+    carregarIcones();
     if (!dlgEl.isConnected) document.body.appendChild(dlgEl);
     desenhar(); await preparar();
   };

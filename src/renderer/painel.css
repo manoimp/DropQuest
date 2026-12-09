@@ -658,7 +658,7 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 .builder textarea{resize:vertical;font:12px Consolas,monospace;margin:6px 0 8px}
 .builder textarea:focus,.db-linha select:focus,.db-linha input:focus{outline:none;border-color:var(--vermelho)}
 .db-itens,.db-grupos{list-style:none;margin:8px 0 0;padding:0}
-.db-itens li{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--linha);font-size:12px;color:var(--texto3)}
+.db-itens li{display:grid;grid-template-columns:118px 1fr auto;cursor:default;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--linha);font-size:12px;color:var(--texto3)}
 .db-itens li b{font-weight:600;color:var(--gelo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .db-itens li.r-magic b{color:#8888ff}.db-itens li.r-rare b{color:#ffff77}.db-itens li.r-unique b{color:#d68a3c}
 .db-itens li.vazio,.db-grupos li.vazio{display:block;color:var(--texto3)}
@@ -701,3 +701,13 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 
 /* menu dos jogos: o selo "em breve" desce de linha quando a barra lateral é estreita (inglês e janela mínima) */
 .jogo{flex-wrap:wrap;row-gap:4px}.jogo em{margin-left:auto}
+
+/* Drop Builder: ícone de cada slot, janela do item (passar o mouse) e a conferência com o PoB */
+.db-itens li>span{display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-slot-ico{width:16px;height:16px;flex:none;color:var(--texto3);transition:color .15s}
+.db-itens li[data-item]:hover{background:rgba(255,0,55,.05)}.db-itens li[data-item]:hover .db-slot-ico{color:var(--vermelho)}
+#db-dica{position:fixed;z-index:55;pointer-events:none;width:340px;max-width:calc(100vw - 16px);filter:drop-shadow(0 12px 30px rgba(0,0,0,.7))}
+#db-dica[hidden]{display:none!important}
+.db-confere{margin:8px 0 0;padding:7px 10px;border-left:3px solid var(--vermelho);background:rgba(255,0,55,.06);font-size:12px;color:var(--texto2);line-height:1.5}
+.db-confere.ok{border-left-color:var(--verde);background:rgba(61,214,140,.06);color:var(--verde)}
+.db-confere span{display:inline-block;margin:0 10px 0 0;color:var(--gelo)}.db-confere small{display:block;color:var(--texto3)}
