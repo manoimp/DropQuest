@@ -24,7 +24,7 @@
       erros: { 'codigo-invalido': 'Isso não parece um código do Path of Building. Copie o código inteiro (no PoB: Importar/Exportar → Gerar) ou cole o link da build.', 'link-desconhecido': 'Esse link não é de um site de builds conhecido. Use pobb.in, poe.ninja, Maxroll ou Pastebin, ou cole o código.', 'link-falhou': 'Não deu para baixar a build desse link (sem internet ou o link saiu do ar).', 'motor fechado': 'O motor ainda está abrindo: tente de novo em alguns segundos.' }, calcular: 'Calcular', exportar: 'Copiar código do PoB', copiado: 'Código copiado.',
       itens: 'Equipamento', doCrafting: 'Usar meu equipamento do Crafting', doCraftingDica: 'Os itens equipados no Inventário do Crafting vão para a build.', semItens: 'Nada equipado.', tirar: 'Tirar',
       habilidades: 'Habilidades', principal: 'Principal', semGemas: 'Sem gemas: importe um código do PoB para ver as habilidades.',
-      calculos: 'Cálculos', dps: 'DPS', habilidade: 'Habilidade', media: 'Dano médio por acerto', vel: 'Ataques/conjurações por segundo', crit: 'Chance de crítico', mult: 'Multiplicador de crítico', acerto: 'Chance de acertar',
+      calculos: 'Cálculos', dps: 'DPS', habilidade: 'Habilidade', media: 'Dano médio por acerto', vel: 'Ataques/​conjurações por segundo', crit: 'Chance de crítico', mult: 'Multiplicador de crítico', acerto: 'Chance de acertar',
       vida: 'Vida', es: 'Escudo de energia', mana: 'Mana', espirito: 'Espírito', ward: 'Runic Ward', ehp: 'Vida efetiva', armadura: 'Armadura', evasao: 'Evasão', bloqueio: 'Bloqueio', deflexao: 'Deflexão',
       maxHit: 'Maior golpe que você aguenta', fisico: 'Físico', fogo: 'Fogo', frio: 'Frio', raio: 'Raio', caos: 'Caos', resist: 'Resistências', atributos: 'Atributos', forca: 'Força', destreza: 'Destreza', inteligencia: 'Inteligência',
       hud: 'Usar no HUD', hudTit: 'Levar para o HUD', hudNome: 'Nome da build', hudVeio: 'O que veio do Path of Building', hudPara: 'Para onde vai cada conjunto', hudConj: 'Conjunto no PoB', hudArv: 'Árvore', hudGem: 'Gemas', hudNoHud: 'No HUD',
@@ -53,7 +53,7 @@
       erros: { 'codigo-invalido': 'That does not look like a Path of Building code. Copy the whole code (in PoB: Import/Export → Generate) or paste the build link.', 'link-desconhecido': 'That link is not from a known build site. Use pobb.in, poe.ninja, Maxroll or Pastebin, or paste the code.', 'link-falhou': 'Could not download the build from that link (no internet or the link is gone).', 'motor fechado': 'The engine is still opening: try again in a few seconds.' }, calcular: 'Calculate', exportar: 'Copy PoB code', copiado: 'Code copied.',
       itens: 'Equipment', doCrafting: 'Use my Crafting equipment', doCraftingDica: 'The items equipped in the Crafting Inventory go into the build.', semItens: 'Nothing equipped.', tirar: 'Remove',
       habilidades: 'Skills', principal: 'Main', semGemas: 'No gems: import a PoB code to see the skills.',
-      calculos: 'Calculations', dps: 'DPS', habilidade: 'Skill', media: 'Average hit', vel: 'Attacks/casts per second', crit: 'Crit chance', mult: 'Crit multiplier', acerto: 'Hit chance',
+      calculos: 'Calculations', dps: 'DPS', habilidade: 'Skill', media: 'Average hit', vel: 'Attacks/​casts per second', crit: 'Crit chance', mult: 'Crit multiplier', acerto: 'Hit chance',
       vida: 'Life', es: 'Energy shield', mana: 'Mana', espirito: 'Spirit', ward: 'Runic Ward', ehp: 'Effective HP', armadura: 'Armour', evasao: 'Evasion', bloqueio: 'Block', deflexao: 'Deflection',
       maxHit: 'Maximum hit taken', fisico: 'Physical', fogo: 'Fire', frio: 'Cold', raio: 'Lightning', caos: 'Chaos', resist: 'Resistances', atributos: 'Attributes', forca: 'Strength', destreza: 'Dexterity', inteligencia: 'Intelligence',
       hud: 'Use on HUD', hudTit: 'Send to the HUD', hudNome: 'Build name', hudVeio: 'What came from Path of Building', hudPara: 'Where each set goes', hudConj: 'Set in PoB', hudArv: 'Tree', hudGem: 'Gems', hudNoHud: 'On the HUD',
@@ -220,7 +220,8 @@
     if (!res) return `<p class="desc">${ocupado === 'abrindo' ? '◆ ' + tx('abrindo') : tx('vazio')}</p>`;
     const s = res.saida || {};
     const IC = window.ICONES_CALC || {};
-    const card = (k, v, extra = '') => `<div class="db-num">${IC[k] ? `<i class="db-ic">${IC[k]}</i>` : ''}<span>${tx(k)}</span><b>${v}</b>${extra}</div>`;
+    // rótulo e ícone na mesma linha, lado a lado: rótulo comprido quebra a linha e o ícone nunca fica em cima dele
+    const card = (k, v, extra = '') => `<div class="db-num"><div class="db-num-cab"><span>${tx(k)}</span>${IC[k] ? `<i class="db-ic">${IC[k]}</i>` : ''}</div><b>${v}</b>${extra}</div>`;
     const res4 = [['fogo', 'Fire'], ['frio', 'Cold'], ['raio', 'Lightning'], ['caos', 'Chaos']].map(([k, P]) => {
       const v = s[P + 'Resist'], tot = s[P + 'ResistTotal'], w = Math.max(0, Math.min(100, ((v || 0) / 75) * 100));
       return `<div class="cf-res db-res res-${k === 'fogo' ? 'fire' : k === 'frio' ? 'cold' : k === 'raio' ? 'light' : 'chaos'}"><i class="db-ic-res">${IC[k] || ''}</i><span>${tx(k)}</span><div class="cf-res-b"><i style="width:${w}%"></i></div><b class="${(v || 0) >= 75 ? 'max' : ''}">${n(v)}%${s[P + 'ResistOverCap'] ? `<small>+${n(s[P + 'ResistOverCap'])}</small>` : ''}</b><em>${tot != null && tot !== v ? `(${n(tot)}%)` : ''}</em></div>`;

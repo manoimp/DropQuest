@@ -74,10 +74,14 @@
     else if (b.dataset.a === 'ajustes') window.imp.janela(QUAL, 'ajustes', 'sec-hud');
     else if (b.dataset.a) window.imp.janela(QUAL, b.dataset.a);
   });
+  let opT = 0;
   op.addEventListener('input', () => {
     if (QUAL === 'hud') document.getElementById('hud').style.setProperty('--op', op.value);
-    window.imp.janela(QUAL, 'opacidade', +op.value);
+    const agora = Date.now(); if (agora - opT > 60) { opT = agora; window.imp.janela(QUAL, 'opacidade', +op.value); }
   });
+  op.addEventListener('change', () => window.imp.janela(QUAL, 'opacidade', +op.value));
+  // segurou na barrinha: a janela aceita o mouse até soltar (o PIN e a opacidade não "travam" no meio)
+  barra.addEventListener('pointerdown', () => window.imp.janela(QUAL, 'mouse', true));
   // arrastar pelo espaço vazio da barrinha (PIN solto): o app move a janela seguindo o cursor até soltar
   // (o app acompanha o botão do mouse e solta sozinho)
   barra.addEventListener('pointerdown', ev => { if (ev.button !== 0 || document.body.classList.contains('fixa') || ev.target.closest('button,input')) return; ev.preventDefault(); window.imp.janela(QUAL, 'mover-inicio'); });

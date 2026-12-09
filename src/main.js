@@ -555,7 +555,12 @@ function checarMarcos() {
   }
   feitosAntes = agora;
 }
+let enviarPend = null;
 function enviar() {
+  if (enviarPend) return;
+  enviarPend = setTimeout(() => { enviarPend = null; enviarJa(); }, 30);
+}
+function enviarJa() {
   checarMarcos();
   const e = estadoCompleto();
   for (const w of [painel, hud, introJan, barraJan]) if (w && !w.isDestroyed()) w.webContents.send('estado', e);
@@ -752,12 +757,13 @@ ipcMain.handle('dropBuilds', async (_, acao, d = {}) => {
   if (!Array.isArray(cfg.dropBuilds)) cfg.dropBuilds = [];
   const L = cfg.dropBuilds, ach = id => L.find(b => b.id === id);
   try {
-    if (acao === 'listar') return listaDropBuilds();
+    // builds repetidas (mesmo código do PoB, de importar de novo): fica só a mais nova
+    if (acao === 'listar') { const vistos = new Set(), antes = L.length; cfg.dropBuilds = L.slice().sort((x, y) => (y.data || 0) - (x.data || 0)).filter(b => { if (!b.codigo || !vistos.has(b.codigo)) { vistos.add(b.codigo); return true; } return false; }); if (cfg.dropBuilds.length !== antes) salvarCfg(); return listaDropBuilds(); }
     if (acao === 'salvar') {
       if (!builder) return { erro: 'indisponível' };
       const codigo = await builder.exportar(); if (typeof codigo !== 'string' || !codigo) return { erro: 'sem build' };
       const info = { nome: String(d.nome || '').trim().slice(0, 60) || 'Build', classe: d.classe || '', ascendencia: d.ascendencia || '', nivel: d.nivel || 1, codigo, data: Date.now() };
-      let b = d.id && ach(d.id);
+      let b = (d.id && ach(d.id)) || (!d.id && L.find(x => x.codigo === codigo));
       if (b) Object.assign(b, info); else { b = { id: 'b' + Date.now().toString(36), craft: false, ...info }; L.unshift(b); }
       cfg.dropBuildAtiva = b.id; salvarCfg(); return { ok: true, id: b.id, lista: listaDropBuilds() };
     }
@@ -798,7 +804,8 @@ function criarPainel() {
   if (painel && !painel.isDestroyed()) { painel.show(); painel.focus(); return; }
   painel = new BrowserWindow({
     // altura mínima 680: a barra lateral inteira cabe sem rolar. show: false = só aparece quando a introdução termina
-    width: 1180, height: 760, minWidth: 900, minHeight: 680, show: false, backgroundColor: COR.fundo,
+    // a janela pode ficar menor: tudo diminui junto (zoom), até um mínimo que ainda dá para ler
+    width: 1180, height: 760, minWidth: 860, minHeight: 560, show: false, backgroundColor: COR.fundo,
     title: 'DropQuest · Beta', icon: path.join(RAIZ, 'assets', 'icone.png'),
     titleBarStyle: 'hidden', titleBarOverlay: { color: COR.fundo, symbolColor: COR.simbolo, height: 38 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
@@ -809,6 +816,16 @@ function criarPainel() {
   painel.on('focus', () => { const b = lerBuilds(); if (JSON.stringify(b) !== JSON.stringify(buildsCache)) { buildsCache = b; dadosVer++; enviar(); } });
   painel.webContents.on('render-process-gone', (_, d) => !app.saindo && d.reason !== 'killed' && modoResgate('tela do painel caiu: ' + d.reason));
   vigiarTravamento(painel, 'painel');
+  // tamanho da janela = tamanho de tudo: menor que o padrão (1180 × 760), textos, ícones e cartões diminuem na mesma
+  // proporção (até 72%); maior, fica em 100%
+  const zoomPainel = () => {
+    if (!painel || painel.isDestroyed()) return;
+    const [w, h] = painel.getContentSize(), z = Math.max(0.72, Math.min(1, w / 1180, h / 760));
+    if (Math.abs(painel.webContents.getZoomFactor() - z) > 0.005) painel.webContents.setZoomFactor(z);
+  };
+  let zoomT = null;
+  painel.on('resize', () => { clearTimeout(zoomT); zoomT = setTimeout(zoomPainel, 60); });
+  painel.webContents.on('did-finish-load', zoomPainel);
   painel.webContents.on('did-fail-load', (_, c, desc) => modoResgate('painel não carregou: ' + desc));
   painel.on('close', e => { if (!app.saindo) { e.preventDefault(); esconderSobreJogo(); } });
 }
@@ -1086,13 +1103,14 @@ function vigiarMouse() {
         est = (qual === 'hud' && y < BARRA_H) || zonas[qual].some(z => x >= z[0] && x < z[0] + z[2] && y >= z[1] && y < z[1] + z[3]) ? 2 : 1;
       }
     }
+    if (est !== 2 && mouseSobre[qual] === 2) { let segura = false; try { segura = teclaApertada(0x01); } catch {} if (segura) continue; }
     if (est === mouseSobre[qual]) continue;
     mouseSobre[qual] = est;
     if (process.env.MIP_DEPURAR) process.stderr.write(`[mouse] ${qual} ${est} cursor ${p.x},${p.y} janela ${w && !w.isDestroyed() ? JSON.stringify(w.getBounds()) + ' vis ' + w.isVisible() : '-'}` + String.fromCharCode(10));
     if (w && !w.isDestroyed()) { aplicarMouse(qual, est === 2); w.webContents.send('mouseSobre', est); }
   }
 }
-let redim = null, mover = null;
+let redim = null, mover = null, opacidadeT = null;
 ipcMain.handle('janela', (_, qual, acao, valor) => {
   const w = janelaDe(qual); if (!w || w.isDestroyed()) return;
   if (acao === 'zonas') { zonas[qual] = Array.isArray(valor) ? valor.slice(0, 40) : []; mouseSobre[qual] = -1; return; }
@@ -1101,7 +1119,7 @@ ipcMain.handle('janela', (_, qual, acao, valor) => {
     cfg.hud.travado = !cfg.hud.travado;
     aplicarMouse(qual, true);
   }
-  if (acao === 'opacidade') { const v = Math.max(0.3, Math.min(1, +valor || 1)); cfg.hud.opacidade = v; }
+  if (acao === 'opacidade') { const v = Math.max(0.3, Math.min(1, +valor || 1)); cfg.hud.opacidade = v; clearTimeout(opacidadeT); opacidadeT = setTimeout(() => { salvarCfg(); enviar(); }, 300); return; }
   if (acao === 'fechar') return alternarHud(false);
   if (acao === 'ajustes') {
     if (vivo.foco === 'jogo' || dentroDoJogo()) abrirSobreJogo(); else criarPainel();
@@ -1601,6 +1619,7 @@ async function tirarPrints() {
   await espera(2500);
   painel.webContents.executeJavaScript(`window.irGuia && window.irGuia(${JSON.stringify(guia)})`);
   if (process.env.MIP_LANG) { cfg.idioma = process.env.MIP_LANG; enviar(); }
+  if (process.env.MIP_TAMANHO) { const [tw, th] = process.env.MIP_TAMANHO.split('x').map(Number); painel.setContentSize(tw, th); }   // teste: janela menor (o zoom acompanha)
   if (process.env.MIP_POS) { escolherPosicao(process.env.MIP_POS); }
   if (process.env.MIP_MARCO) { vivo.marcos.unshift({ pt: 'Campos de Caça', en: 'Hunting Grounds', premio: '+2 Pontos de Passiva', premio_en: '+2 Passive Skill Points', hora: Date.now() }); vivo.marcosNovos = 1; enviar(); }
   if (process.env.MIP_PAR) { cfg.hud.par = process.env.MIP_PAR; cfg.hud.tela = process.env.MIP_TELA || telasDoPar()[0]; sincronizarCronometro(); enviar(); }

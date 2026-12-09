@@ -1071,3 +1071,8 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .cf-erro-tela{border-left:3px solid #FF0037;margin-top:14px}.cf-erro-tela b{color:var(--gelo)}
 .av-tip-joia{display:flex;align-items:center;gap:8px;margin:-2px 0 8px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}.av-tip-joia img{width:34px;height:34px;object-fit:contain}.av-tip-joia b{display:block;color:#e6823c}.av-tip-joia small{color:var(--texto3);font-size:11px}
 .map-poe2{border-top:1px solid var(--linha);margin-top:6px;padding-top:12px}.map-tag{display:inline-block;margin:0 8px 0 0;padding:1px 7px;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:#0b0b0b;background:#FF0037;vertical-align:1px}
+/* cartões dos Cálculos: rótulo e ícone lado a lado (o ícone nunca cobre o texto) */
+.db-num{padding-right:10px}
+.db-num-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.db-num-cab>span{min-width:0;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;display:block;font-size:10.5px;color:var(--texto3);line-height:1.25}
+.db-num .db-ic{position:static;flex:none;width:18px;height:18px}
