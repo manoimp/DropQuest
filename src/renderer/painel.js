@@ -388,6 +388,8 @@ function telaAjustes() {
       <div class="campo pares-campo"><div>${t('hudPar')}<div class="desc">${t('hudParDica', esc(at.modo || 'Ctrl+F4'))}</div></div>
         <div class="pares-h">${['iniciante', 'correr', 'atlas'].map(p => `<button class="${(h.par || 'iniciante') === p ? 'on' : ''}" data-par-hud="${p}"><b>${t('par_' + p)}</b><small>${t('par_' + p + '_telas')}</small></button>`).join('')}</div></div>
       <div class="campo"><div>${t('autoAtlas')}<div class="desc">${t('autoAtlasDica')}</div></div>${chave('h-autoatlas', !!h.autoAtlas)}</div>
+      <div class="campo pares-campo"><div>${t('atlasModo')}<div class="desc">${t('atlasModoDica')}</div></div>
+        <div class="pares-h">${['gemas', 'cronometro'].map(m => `<button class="${(h.atlasModo || 'gemas') === m ? 'on' : ''}" data-atlas-modo="${m}"><b>${t('atlasModo_' + m)}</b><small>${t('atlasModo_' + m + '_d')}</small></button>`).join('')}</div></div>
       <div class="campo"><div>${t('opacidade')}</div><input type="range" id="h-op" min="0.5" max="1" step="0.02" value="${h.opacidade}"></div></div>
     ${secaoSR()}
     ${secaoMapeamento()}
@@ -476,6 +478,7 @@ function ligar() {
   on('#escolher', () => window.imp.escolherLog());
   on('#h-vis', () => window.imp.hud({ visivel: !E.cfg.hud.visivel }));
   on('#h-sojogo', () => window.imp.hud({ soJogo: !(E.cfg.hud.soJogo !== false) }));
+  on('[data-atlas-modo]', el => window.imp.hud({ atlasModo: el.dataset.atlasModo }));
   on('#h-autoatlas', () => window.imp.hud({ autoAtlas: !E.cfg.hud.autoAtlas }));
   on('#h-trava', () => window.imp.hud({ travado: !E.cfg.hud.travado }));
   on('[data-par-hud]', el => window.imp.hud({ par: el.dataset.parHud }));

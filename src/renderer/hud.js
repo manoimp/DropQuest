@@ -233,8 +233,11 @@ function desenhar(E) {
     else if (t === 'atlas') mudou = trocarParte(el, JSON.stringify([...base, 'atlas', mdK, E.mapDevice && [E.mapDevice.feitos, E.mapDevice.total, (E.mapDevice.medias || []).map(m => m.valor)]]), telaAtlas(E)) || mudou;
     else mudou = trocarParte(el, JSON.stringify([...base, 'corrida']), telaCorrida(E)) || mudou;
   }
-  caixa.querySelectorAll('.tela').forEach(el => { el.hidden = el.dataset.tela !== tela; });
-  if (tela !== telaAnt) { telaAnt = tela; mudou = true; }
+  // HUD no Atlas: "Só o cronômetro" esconde as gemas da build no par Drop Atlas e enquanto um mapa está rodando
+  const soCron = E.cfg.hud.atlasModo === 'cronometro' && (par === 'atlas' || !!mdA);
+  const visivel = soCron ? (par === 'atlas' ? 'atlas' : '') : tela;
+  caixa.querySelectorAll('.tela').forEach(el => { el.hidden = el.dataset.tela !== visivel; });
+  if (visivel !== telaAnt) { telaAnt = visivel; mudou = true; }
   // a cada segundo: só os números
   const sr = document.getElementById('sr'); if (sr) sr.innerHTML = srConteudo(E);
   const th = document.getElementById('treinos-h'); if (th) th.querySelectorAll('[data-treino-h] b').forEach((b, i) => { const x = (E.treinos || [])[i]; if (x) b.textContent = tempo(x.acumulado + (x.desde ? E.agora - x.desde : 0)); });
