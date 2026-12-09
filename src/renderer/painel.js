@@ -10,7 +10,7 @@ let E = null, guia = 'campanha', verAto = null, verBuild = null, chaveAnt = '', 
 window.irGuia = (g, secao) => {
   if (g !== 'craft' && window.fecharGuiaCraft) window.fecharGuiaCraft();
   if (g !== 'builder' && window.fecharDialogoBuilder) window.fecharDialogoBuilder();
-  guia = g; desenhar(true);
+  guia = g; window.__tela = g; desenhar(true);
   if (secao) setTimeout(() => { const el = document.getElementById(secao); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); el.classList.remove('realce'); void el.offsetWidth; el.classList.add('realce'); } }, 60);
 };
 document.querySelectorAll('.nav').forEach(b => b.onclick = () => irGuia(b.dataset.guia));
@@ -371,6 +371,7 @@ function telaAjustes() {
       <div class="linha-btn" style="margin-top:12px"><button class="btn" id="teclas-padrao">${t('teclasPadrao')}</button></div></div>
     <div class="secao cartao"><h2>${t('zerarTit')}</h2>
       <div class="campo"><div>${t('zerarRot')}<div class="desc">${t('zerarDica')}</div></div><button class="btn" id="zerar">${t('zerar')}</button></div></div>
+    ${window.htmlGuiaAjustes ? window.htmlGuiaAjustes() : ''}
     ${secaoSobre()}
     <p class="dica">${t('fonte')}: ${esc(fonte)}. ${t('ggg')}</p>
   </section>`;

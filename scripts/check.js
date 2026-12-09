@@ -6,7 +6,10 @@ const vm = require('vm');
 for (const pasta of ['src', 'src/renderer']) {
   const dir = require('path').join(__dirname, '..', pasta);
   for (const f of require('fs').readdirSync(dir).filter(f => f.endsWith('.js'))) {
-    try { new vm.Script(require('fs').readFileSync(require('path').join(dir, f), 'utf8'), { filename: f }); }
+    const cod = require('fs').readFileSync(require('path').join(dir, f), 'utf8');
+    // módulo (import/export, como o guia-avatar.js): confere a sintaxe como módulo
+    if (/^import .* from /m.test(cod)) { const r = require('child_process').spawnSync(process.execPath, ['--input-type=module', '--check'], { input: cod, encoding: 'utf8' }); if (r.status !== 0) { console.error('ERRO DE SINTAXE em ' + pasta + '/' + f + ': ' + r.stderr.split(String.fromCharCode(10)).slice(0, 5).join(' ')); process.exit(1); } continue; }
+    try { new vm.Script(cod, { filename: f }); }
     catch (e) { console.error('ERRO DE SINTAXE em ' + pasta + '/' + f + ': ' + e.message); process.exit(1); }
   }
 }
@@ -264,4 +267,10 @@ cr.resetar(); assert.ok(!cr.inicio && !cr.parado && !cr.pausa);
 // builds: todas abrem
 for (const f of fs.readdirSync(path.join(__dirname, '..', 'data', 'builds'))) JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'builds', f), 'utf8'));
 
-console.log('ok: leitor do log, cronômetro do mapa, Drop Atlas, crafting (regras, cálculo e clonar), Drop Builder → HUD, campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos) e builds');
+// guia (Lanterninha): perguntas reais caem na tela certa e "o que é X" acha o termo do jogo
+for (const t of ['teste-guia.js', 'teste-glossario.js']) {
+  const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, t)], { encoding: 'utf8' });
+  if (r.status !== 0 || /esperado/.test(r.stdout)) { console.log(r.stdout); throw new Error('guia: ' + t + ' falhou'); }
+}
+
+console.log('ok: leitor do log, cronômetro do mapa, Drop Atlas, crafting (regras, cálculo e clonar), Drop Builder → HUD, guia (vocabulário e glossário), campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos) e builds');

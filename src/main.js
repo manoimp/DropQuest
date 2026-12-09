@@ -15,7 +15,7 @@
 //   11. Início do app
 //   12. Prints de conferência (testes)
 
-const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, dialog, shell, nativeImage, screen, clipboard } = require('electron');
+const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, dialog, shell, nativeImage, screen, clipboard, safeStorage } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { LogWatcher, acharLog, logDaPasta } = require('./logwatcher');
@@ -221,6 +221,55 @@ ipcMain.handle('iconeUnico', async (_, nome) => {
     fs.writeFile(ARQ_UNICOS(), JSON.stringify(unicosCache), () => {});
     return unicosCache[nome];
   } catch { return null; }
+});
+// ---------- Guia (Lanterninha) ----------
+// O vocabulário (data/guia.json) e o glossário rodam na tela, sem internet. A IA é opcional: a pessoa coloca a
+// PRÓPRIA chave da API da OpenAI nos Ajustes; ela fica guardada criptografada pelo Windows (safeStorage) e só a
+// pergunta vai para a OpenAI, junto com o manual do app (o mesmo vocabulário), para a resposta ser sobre o DropQuest.
+let guiaBase = null;
+function lerGuia() {
+  if (!guiaBase) {
+    const g = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'guia.json'), 'utf8')), vistos = new Set(), gemas = [];
+    for (const x of Object.values(JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8')))) if (x.n && !vistos.has(x.n)) { vistos.add(x.n); gemas.push(x); }
+    guiaBase = { guia: g, gemas };
+  }
+  return guiaBase;
+}
+const chaveIA = () => { const c = (cfg.guiaIA || {}).chave; if (!c) return ''; try { return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(Buffer.from(c, 'base64')) : ''; } catch { return ''; } };
+async function perguntarIA(pergunta, tela, L, chave, modelo) {
+  const g = lerGuia().guia, en = L === 'en';
+  const manual = g.sobre + '\n' + g.intencoes.map(i => `- [${i.id}] (tela ${i.tela}) ${en ? i.e : i.p}`).join('\n');
+  const sistema = `Você é a Lanterninha, o guia do app DropQuest (by Mano Imp), um espírito de chama simpático que mora numa lanterna. Responda em ${en ? 'inglês (English)' : 'português do Brasil'}, curto (até 4 frases), direto e amigável.
+Fale só do DropQuest e de Path of Exile 2 (mecânicas, currencies, itens, classes, termos). Sobre o app, use SOMENTE o manual abaixo; não invente botões nem telas. Sobre o jogo, explique o conceito com o que você sabe e diga quando não tiver certeza. Fora desses assuntos, diga com simpatia que só ajuda com o DropQuest e o Path of Exile 2.
+Responda em JSON: {"resposta": "texto", "intencao": "id do manual que leva à tela certa, ou vazio"}.
+A pessoa está na tela: ${tela || 'desconhecida'}.
+MANUAL DO DROPQUEST:
+${manual}`;
+  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + chave },
+    body: JSON.stringify({ model: modelo || 'gpt-4o-mini', messages: [{ role: 'system', content: sistema }, { role: 'user', content: String(pergunta).slice(0, 600) }], response_format: { type: 'json_object' }, max_tokens: 350, temperature: 0.3 })
+  }).catch(e => ({ ok: false, status: 0, json: async () => ({ error: { message: e.message } }) }));
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+  let out = {}; try { out = JSON.parse(j.choices[0].message.content); } catch { out = { resposta: (j.choices && j.choices[0] && j.choices[0].message.content) || '' }; }
+  return { resposta: String(out.resposta || '').slice(0, 1200), intencao: String(out.intencao || '') };
+}
+ipcMain.handle('guia', async (_, acao, d = {}) => {
+  try {
+    if (acao === 'base') return lerGuia();
+    if (acao === 'ia') return { tem: !!chaveIA(), modelo: (cfg.guiaIA || {}).modelo || 'gpt-4o-mini', cripto: safeStorage.isEncryptionAvailable() };
+    if (acao === 'salvarChave') {
+      const chave = String(d.chave || '').trim(), modelo = String(d.modelo || 'gpt-4o-mini').trim().slice(0, 60);
+      if (!/^sk-[\w-]{20,}$/.test(chave)) return { erro: 'chave-invalida' };
+      if (!safeStorage.isEncryptionAvailable()) return { erro: 'sem-cripto' };
+      await perguntarIA('Responda só: ok', '', 'pt', chave, modelo);   // testa antes de guardar
+      cfg.guiaIA = { chave: safeStorage.encryptString(chave).toString('base64'), modelo }; salvarCfg();
+      return { ok: true };
+    }
+    if (acao === 'apagarChave') { delete cfg.guiaIA; salvarCfg(); return { ok: true }; }
+    if (acao === 'perguntar') { const c = chaveIA(); if (!c) return { erro: 'sem-chave' }; return await perguntarIA(d.pergunta, d.tela, cfg.idioma, c, (cfg.guiaIA || {}).modelo); }
+    return { erro: 'pedido desconhecido' };
+  } catch (e) { return { erro: String(e && e.message || e).slice(0, 300) }; }
 });
 ipcMain.handle('craft', () => { if (!craftCache) { try { craftCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'craft.json'), 'utf8')); } catch { craftCache = null; } } return craftCache; });
 // inventário do Crafting (itens criados, clonados e equipados): arquivo próprio, gravado do mesmo jeito seguro dos

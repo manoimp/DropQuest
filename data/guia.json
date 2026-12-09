@@ -1,0 +1,775 @@
+{
+ "v": 1,
+ "sobre": "DropQuest by Mano Imp é um app gratuito de PC para Path of Exile 2 (acesso antecipado/beta). Lê o log do jogo (Client.txt) sem mexer no jogo, mostra um HUD por cima do jogo e tem as telas: Campanha, Builds do canal, Drop Atlas, Drop Builder (Path of Exile 2), Crafting e Ajustes. Não lê a memória do jogo, não envia teclas para o jogo e não automatiza nada.",
+ "intencoes": [
+  {
+   "id": "campanha",
+   "tela": "campanha",
+   "k": [
+    "campanha",
+    "campaign",
+    "ato",
+    "act",
+    "passo",
+    "passos",
+    "roteiro",
+    "guia da campanha",
+    "onde ir",
+    "proximo passo",
+    "avancar",
+    "voltar passo",
+    "zona",
+    "area",
+    "quest",
+    "missao",
+    "levelar",
+    "leveling",
+    "upar"
+   ],
+   "p": "Na Campanha fica o roteiro de cada ato: onde ir, o que fazer e os chefes. O app avança sozinho pelas áreas que lê no log do jogo; dá para avançar e voltar um passo com Ctrl+F3 / Ctrl+Shift+F3.",
+   "e": "Campaign has each act's route: where to go, what to do and the bosses. The app moves on by itself from the areas it reads in the game log; you can move a step with Ctrl+F3 / Ctrl+Shift+F3.",
+   "s": [
+    "como funciona a campanha?",
+    "como avanço um passo?"
+   ],
+   "se": [
+    "how does the campaign work?"
+   ]
+  },
+  {
+   "id": "hud",
+   "tela": "ajustes",
+   "secao": "sec-hud",
+   "k": [
+    "hud",
+    "overlay",
+    "sobreposicao",
+    "por cima do jogo",
+    "janela no jogo",
+    "tela no jogo",
+    "transparencia",
+    "opacidade",
+    "posicao do hud",
+    "mostrar hud",
+    "esconder hud",
+    "ctrl+f1"
+   ],
+   "p": "O HUD é a janelinha por cima do jogo. Ctrl+F1 mostra/esconde, Ctrl+F6 troca a posição e Ctrl+F4 troca a tela do HUD. Tamanho, transparência e o que aparece ficam em Ajustes → HUD.",
+   "e": "The HUD is the small window over the game. Ctrl+F1 shows/hides it, Ctrl+F6 changes its position and Ctrl+F4 switches the HUD screen. Size, transparency and contents are in Settings → HUD.",
+   "s": [
+    "como mostro o HUD?",
+    "mudar a posição do HUD"
+   ],
+   "se": [
+    "how do I show the HUD?"
+   ]
+  },
+  {
+   "id": "log",
+   "tela": "ajustes",
+   "alvo": "#achar",
+   "k": [
+    "log",
+    "client.txt",
+    "client txt",
+    "achar log",
+    "nao le o jogo",
+    "nao detecta",
+    "esperando o jogo",
+    "lendo o log",
+    "pasta do jogo",
+    "steam",
+    "standalone",
+    "nao funciona",
+    "nao atualiza"
+   ],
+   "p": "O app lê o arquivo Client.txt do jogo. Se aparecer 'Esperando o jogo' com o jogo aberto, vá em Ajustes e clique em Achar o log (ou escolha o arquivo na pasta logs do Path of Exile 2).",
+   "e": "The app reads the game's Client.txt. If it says 'Waiting for the game' with the game open, go to Settings and click Find log (or pick the file in Path of Exile 2's logs folder).",
+   "s": [
+    "o app não detecta o jogo",
+    "onde fica o log?"
+   ],
+   "se": [
+    "the app does not detect the game"
+   ]
+  },
+  {
+   "id": "builds",
+   "tela": "builds",
+   "k": [
+    "builds",
+    "build do canal",
+    "builds do canal",
+    "build ativa",
+    "usar no hud",
+    "escolher build",
+    "minha build",
+    "trocar build",
+    "usar no hud",
+    "build no hud"
+   ],
+   "p": "Em Builds do canal ficam as builds: gemas por ato, árvore de passivas e o botão Usar no HUD, que deixa a build no HUD durante o jogo.",
+   "e": "Channel builds holds the builds: gems per act, passive tree and the Use on HUD button, which puts the build on the HUD while you play.",
+   "s": [
+    "como uso uma build no HUD?",
+    "trocar a build"
+   ],
+   "se": [
+    "how do I use a build on the HUD?"
+   ]
+  },
+  {
+   "id": "importar-build",
+   "tela": "builds",
+   "alvo": "#importar-build",
+   "k": [
+    "importar build",
+    "importar",
+    "import",
+    "mobalytics",
+    "arquivo build",
+    ".build",
+    "zip",
+    "baixar build",
+    "build file",
+    "adicionar build"
+   ],
+   "p": "Para importar uma build do Mobalytics, baixe o arquivo (Download Build File, .zip ou .build) e clique em Importar build em Builds do canal. Código do Path of Building vai no Drop Builder.",
+   "e": "To import a Mobalytics build, download the file (Download Build File, .zip or .build) and click Import build in Channel builds. A Path of Building code goes into Drop Builder.",
+   "s": [
+    "como importo uma build do Mobalytics?"
+   ],
+   "se": [
+    "how do I import a Mobalytics build?"
+   ]
+  },
+  {
+   "id": "gemas-build",
+   "tela": "builds",
+   "alvo": "[data-vista-build=\"gemas\"]",
+   "k": [
+    "gema",
+    "gemas",
+    "gem",
+    "gems",
+    "suporte",
+    "suportes",
+    "support",
+    "skill gem",
+    "habilidade",
+    "habilidades",
+    "lineage",
+    "pronto"
+   ],
+   "p": "As gemas da build aparecem por ato em Builds do canal e no HUD. Marque cada gema que pegou: com habilidade e suportes marcados, aparece PRONTO.",
+   "e": "The build's gems show per act in Channel builds and on the HUD. Check each gem you got: with the skill and its supports checked, it shows READY.",
+   "s": [
+    "onde vejo as gemas da build?"
+   ],
+   "se": [
+    "where are the build gems?"
+   ]
+  },
+  {
+   "id": "marcar-gema",
+   "tela": "ajustes",
+   "secao": "sec-atalhos",
+   "k": [
+    "marcar gema",
+    "marcar proxima gema",
+    "check gem",
+    "desmarcar gema",
+    "peguei gema",
+    "ctrl+f8",
+    "proxima gema",
+    "gema pega",
+    "check",
+    "check gems",
+    "marcar",
+    "desmarcar"
+   ],
+   "p": "O jogo não avisa quando você pega uma gema, então é você quem marca: Ctrl+F8 marca a próxima gema da build e Ctrl+Shift+F8 desmarca a última. No controle, escolha os botões em Ajustes → Controle.",
+   "e": "The game doesn't report picking up gems, so you check them: Ctrl+F8 checks the build's next gem and Ctrl+Shift+F8 unchecks the last one. On a controller, pick the buttons in Settings → Controller.",
+   "s": [
+    "como marco a gema que peguei?"
+   ],
+   "se": [
+    "how do I check a gem I got?"
+   ]
+  },
+  {
+   "id": "fase-build",
+   "tela": "builds",
+   "alvo": "[data-fase-build=\"auto\"]",
+   "k": [
+    "fase",
+    "early",
+    "mid",
+    "endgame",
+    "fim de jogo",
+    "configuracoes da build",
+    "trocar fase",
+    "variante"
+   ],
+   "p": "Em Configurações da build você escolhe a fase (Early, Mid, Endgame) ou deixa no automático, que segue o ato em que você está.",
+   "e": "In Build settings you pick the phase (Early, Mid, Endgame) or leave it on automatic, which follows your current act.",
+   "s": [
+    "como troco para Endgame?"
+   ],
+   "se": [
+    "how do I switch to Endgame?"
+   ]
+  },
+  {
+   "id": "arvore-hud",
+   "tela": "builds",
+   "alvo": "[data-vista-build=\"arvore\"]",
+   "k": [
+    "arvore",
+    "arvore de passivas",
+    "passivas",
+    "passive tree",
+    "tree",
+    "skill tree",
+    "notavel",
+    "notaveis",
+    "ascendencia",
+    "ctrl+f9",
+    "arvore no jogo",
+    "atributos",
+    "forca",
+    "destreza",
+    "inteligencia",
+    "str",
+    "dex",
+    "int",
+    "arma i",
+    "arma ii",
+    "weapon set"
+   ],
+   "p": "A árvore de passivas fica na build (Builds do canal → Árvore de passivas) e no Drop Builder. Ctrl+F9 mostra a árvore por cima do jogo. Vermelho = Arma I, verde = Arma II; embaixo aparecem Força, Destreza e Inteligência que a árvore dá.",
+   "e": "The passive tree is in the build (Channel builds → Passive tree) and in Drop Builder. Ctrl+F9 shows the tree over the game. Red = Weapon I, green = Weapon II; below it you see the Strength, Dexterity and Intelligence it gives.",
+   "s": [
+    "como vejo a árvore de passivas?",
+    "árvore por cima do jogo"
+   ],
+   "se": [
+    "where is the passive tree?"
+   ]
+  },
+  {
+   "id": "drop-atlas",
+   "tela": "mapas",
+   "k": [
+    "drop atlas",
+    "atlas",
+    "mapa",
+    "mapas",
+    "map",
+    "maps",
+    "tempo do mapa",
+    "map device",
+    "media",
+    "medias",
+    "waystone",
+    "endgame mapas",
+    "cronometro do mapa",
+    "tempo por mapa",
+    "map timer",
+    "timer do mapa",
+    "tempo de mapa"
+   ],
+   "p": "O Drop Atlas mede o tempo de cada mapa do Atlas: o primeiro fica verde, compara com o anterior e mostra as médias de 5, 10, 15 e 20 mapas. Voltar ao mesmo mapa continua o mesmo tempo.",
+   "e": "Drop Atlas times each Atlas map: the first is green, it compares with the previous one and shows averages of 5, 10, 15 and 20 maps. Going back into the same map keeps the same timer.",
+   "s": [
+    "onde vejo o tempo dos mapas?",
+    "o que é o Drop Atlas?"
+   ],
+   "se": [
+    "where is my map time?"
+   ]
+  },
+  {
+   "id": "cronometro",
+   "tela": "campanha",
+   "k": [
+    "cronometro",
+    "timer",
+    "tempo",
+    "corrida",
+    "tempo do ato",
+    "pausar",
+    "parar",
+    "zerar tempo",
+    "recorde",
+    "ctrl+f10",
+    "ctrl+f11"
+   ],
+   "p": "O cronômetro da corrida fica na Campanha e no HUD: Ctrl+F10 inicia, Ctrl+F11 pausa, Ctrl+Shift+F10 para e Ctrl+Shift+F11 zera. O modo speedrun fica em Ajustes.",
+   "e": "The run timer is in Campaign and on the HUD: Ctrl+F10 starts, Ctrl+F11 pauses, Ctrl+Shift+F10 stops and Ctrl+Shift+F11 resets. Speedrun mode is in Settings.",
+   "s": [
+    "como uso o cronômetro?"
+   ],
+   "se": [
+    "how do I use the timer?"
+   ]
+  },
+  {
+   "id": "speedrun",
+   "tela": "ajustes",
+   "secao": "sec-speedrun",
+   "k": [
+    "speedrun",
+    "speed run",
+    "parciais",
+    "splits",
+    "melhor tempo",
+    "pb",
+    "personal best"
+   ],
+   "p": "Em Ajustes → Speedrun você liga o modo de speedrun, com os tempos parciais de cada ato e o seu melhor tempo.",
+   "e": "In Settings → Speedrun you turn on speedrun mode, with split times for each act and your best time.",
+   "s": [
+    "como ligo o speedrun?"
+   ],
+   "se": [
+    "how do I turn on speedrun?"
+   ]
+  },
+  {
+   "id": "drop-builder",
+   "tela": "builder",
+   "k": [
+    "drop builder",
+    "builder",
+    "planner",
+    "planejador",
+    "path of building",
+    "pob",
+    "dps",
+    "dano",
+    "calcular",
+    "calculo",
+    "calculos",
+    "vida efetiva",
+    "ehp",
+    "resistencias",
+    "resistencia",
+    "maior golpe",
+    "quanto de dano",
+    "dano da build",
+    "dano da minha build",
+    "meu dps"
+   ],
+   "p": "O Drop Builder é o planejador do Path of Exile 2, com o motor do Path of Building (PoB): cole o código ou link da build e clique em Calcular para ver DPS, vida, defesas, resistências e atributos.",
+   "e": "Drop Builder is the Path of Exile 2 planner, running the Path of Building (PoB) engine: paste the build code or link and click Calculate to see DPS, life, defences, resistances and attributes.",
+   "s": [
+    "como calculo o DPS da minha build?",
+    "o que é o Drop Builder?"
+   ],
+   "se": [
+    "how do I calculate my DPS?"
+   ]
+  },
+  {
+   "id": "pob-codigo",
+   "tela": "builder",
+   "alvo": "#db-codigo",
+   "k": [
+    "codigo do pob",
+    "codigo pob",
+    "colar codigo",
+    "pobb.in",
+    "pobb",
+    "poe.ninja",
+    "ninja",
+    "maxroll",
+    "pastebin",
+    "pob code",
+    "link da build",
+    "importar pob",
+    "nao abre build",
+    "codigo invalido"
+   ],
+   "p": "Cole o código do Path of Building PoE2 (ou o link do pobb.in, poe.ninja, Maxroll, Pastebin, pob.codes ou poe2db) no campo Importar build do Drop Builder e clique em Calcular. Código do PoB do PoE1 não funciona.",
+   "e": "Paste the Path of Building PoE2 code (or a pobb.in, poe.ninja, Maxroll, Pastebin, pob.codes or poe2db link) into Drop Builder's Import build box and click Calculate. PoE1 PoB codes don't work.",
+   "s": [
+    "onde colo o código do PoB?"
+   ],
+   "se": [
+    "where do I paste the PoB code?"
+   ]
+  },
+  {
+   "id": "builder-hud",
+   "tela": "builder",
+   "alvo": "[data-db=\"hud\"]",
+   "k": [
+    "levar para o hud",
+    "builder para hud",
+    "salvar build",
+    "transformar em build",
+    "pob para o hud",
+    "build do pob no hud"
+   ],
+   "p": "No Drop Builder, o botão Usar no HUD transforma a build do PoB numa build do HUD: conjuntos com nome de ato viram os atos, os outros viram fases.",
+   "e": "In Drop Builder, Use on HUD turns the PoB build into a HUD build: sets named after acts become the acts, the others become phases.",
+   "s": [
+    "como levo a build do PoB para o HUD?"
+   ],
+   "se": [
+    "send the PoB build to the HUD"
+   ]
+  },
+  {
+   "id": "builder-atlas",
+   "tela": "builder",
+   "alvo": "[data-aba=\"atlas\"]",
+   "k": [
+    "arvore do atlas",
+    "atlas tree",
+    "passivas do atlas",
+    "planner do maxroll",
+    "atlas da build"
+   ],
+   "p": "A árvore do Atlas da build fica no Drop Builder → Árvore do Atlas: cole o link do planner do Maxroll ou escolha o arquivo do Mobalytics (o código do PoB não traz o Atlas).",
+   "e": "The build's Atlas tree is in Drop Builder → Atlas tree: paste the Maxroll planner link or pick the Mobalytics file (a PoB code doesn't carry the Atlas).",
+   "s": [
+    "como vejo a árvore do Atlas?"
+   ],
+   "se": [
+    "where is the Atlas tree?"
+   ]
+  },
+  {
+   "id": "builder-itens",
+   "tela": "builder",
+   "k": [
+    "equipamento",
+    "itens da build",
+    "item da build",
+    "ver item",
+    "janela do item",
+    "equipar",
+    "tirar item",
+    "usar meu equipamento"
+   ],
+   "p": "No Drop Builder, passe o mouse em cada item do Equipamento para ver o item inteiro. 'Usar meu equipamento do Crafting' leva os itens do seu inventário do Crafting para a build.",
+   "e": "In Drop Builder, hover each Equipment item to see the whole item. 'Use my Crafting equipment' brings your Crafting inventory items into the build.",
+   "s": [
+    "como vejo os itens da build?"
+   ],
+   "se": [
+    "how do I see the build items?"
+   ]
+  },
+  {
+   "id": "crafting",
+   "tela": "craft",
+   "k": [
+    "crafting",
+    "craft",
+    "craftar",
+    "simulador",
+    "currency",
+    "orbe",
+    "orb",
+    "exalted",
+    "chaos",
+    "regal",
+    "alch",
+    "essencia",
+    "essence",
+    "omen",
+    "presagio",
+    "bancada",
+    "mods",
+    "prefixo",
+    "sufixo",
+    "afixo",
+    "modificador"
+   ],
+   "p": "No Crafting você simula o craft: escolha a base, clique numa currency para selecionar e clique com o botão direito (ou arraste) no item para usar. Ctrl+Z desfaz e Ctrl+Y refaz.",
+   "e": "In Crafting you simulate crafting: pick the base, click a currency to select it and right-click (or drag) onto the item to use it. Ctrl+Z undoes and Ctrl+Y redoes.",
+   "s": [
+    "como funciona o crafting?",
+    "como uso uma currency?"
+   ],
+   "se": [
+    "how does crafting work?"
+   ]
+  },
+  {
+   "id": "clonar",
+   "tela": "craft",
+   "alvo": "#cf-clonar",
+   "k": [
+    "clonar",
+    "clone",
+    "copiar item",
+    "ctrl+c",
+    "item do jogo",
+    "colar item",
+    "trazer item"
+   ],
+   "p": "No jogo, passe o mouse no item e aperte Ctrl+C; no Crafting, clique em Clonar item do jogo. O item aparece igual para você continuar o craft.",
+   "e": "In game, hover the item and press Ctrl+C; in Crafting, click Clone item from game. The item shows up the same so you can keep crafting.",
+   "s": [
+    "como trago um item do jogo?"
+   ],
+   "se": [
+    "how do I bring an item from the game?"
+   ]
+  },
+  {
+   "id": "inventario",
+   "tela": "craft",
+   "k": [
+    "inventario",
+    "inventory",
+    "equipado",
+    "swap",
+    "comparar",
+    "shift",
+    "guardar item",
+    "apagar item",
+    "vazio",
+    "paperdoll"
+   ],
+   "p": "O Inventário do Crafting tem o boneco com Swap I/II e 40 espaços. Arraste para equipar ou guardar, segure Shift em cima de um item para comparar com o equipado e use o ✕ para apagar.",
+   "e": "The Crafting Inventory has the paperdoll with Swap I/II and 40 slots. Drag to equip or store, hold Shift over an item to compare with the equipped one and use ✕ to delete.",
+   "s": [
+    "como comparo dois itens?"
+   ],
+   "se": [
+    "how do I compare two items?"
+   ]
+  },
+  {
+   "id": "abismo",
+   "tela": "craft",
+   "k": [
+    "abismo",
+    "abyss",
+    "osso",
+    "ossos",
+    "bone",
+    "ulaman",
+    "amanamu",
+    "kurgal",
+    "faccao",
+    "oculto",
+    "profano",
+    "desecrated",
+    "revelar"
+   ],
+   "p": "No Crafting, os ossos do Abismo criam um modificador oculto (em verde). As listas mostram o que cada facção (Ulaman, Amanamu, Kurgal) pode dar, separado em prefixo e sufixo.",
+   "e": "In Crafting, Abyss bones create a hidden modifier (in green). The lists show what each faction (Ulaman, Amanamu, Kurgal) can roll, split into prefix and suffix.",
+   "s": [
+    "como funciona o Abismo no crafting?"
+   ],
+   "se": [
+    "how does Abyss crafting work?"
+   ]
+  },
+  {
+   "id": "calc-item",
+   "tela": "craft",
+   "k": [
+    "calculo do item",
+    "dps da arma",
+    "defesa do item",
+    "armadura do item",
+    "evasao",
+    "escudo de energia",
+    "pdps",
+    "edps",
+    "qualidade"
+   ],
+   "p": "Embaixo do item no Crafting aparece o cálculo: dano e DPS da arma ou as defesas, com ▲/▼ mostrando o que mudou no último passo. A conta é a mesma do Path of Building.",
+   "e": "Under the item in Crafting you see the calculation: weapon damage and DPS or the defences, with ▲/▼ showing what changed in the last step. The math is the same as Path of Building's.",
+   "s": [
+    "como vejo o DPS da arma?"
+   ],
+   "se": [
+    "where is the weapon DPS?"
+   ]
+  },
+  {
+   "id": "atalhos",
+   "tela": "ajustes",
+   "secao": "sec-atalhos",
+   "k": [
+    "atalho",
+    "atalhos",
+    "tecla",
+    "teclas",
+    "teclado",
+    "shortcut",
+    "hotkey",
+    "keybind",
+    "mudar tecla",
+    "trocar atalho",
+    "hotkeys"
+   ],
+   "p": "Todos os atalhos ficam em Ajustes → Atalhos: clique em Alterar e aperte a combinação nova.",
+   "e": "All shortcuts are in Settings → Shortcuts: click Change and press the new combination.",
+   "s": [
+    "como troco um atalho?"
+   ],
+   "se": [
+    "how do I change a shortcut?"
+   ]
+  },
+  {
+   "id": "controle",
+   "tela": "ajustes",
+   "secao": "sec-controle",
+   "k": [
+    "controle",
+    "controller",
+    "gamepad",
+    "joystick",
+    "xbox",
+    "ps5",
+    "playstation",
+    "dualsense",
+    "8bitdo",
+    "switch",
+    "botao",
+    "botoes",
+    "mapear",
+    "mapeamento",
+    "steam deck"
+   ],
+   "p": "Em Ajustes → Controle você liga o controle e escolhe o que cada botão faz, igual à Steam. Os comandos funcionam segurando o botão de segurar (View no Xbox, Create no PS5) + o botão da ação.",
+   "e": "In Settings → Controller you turn the controller on and pick what each button does, like Steam. Commands work by holding the hold button (View on Xbox, Create on PS5) + the action button.",
+   "s": [
+    "como configuro o controle?"
+   ],
+   "se": [
+    "how do I set up a controller?"
+   ]
+  },
+  {
+   "id": "idioma",
+   "tela": "ajustes",
+   "k": [
+    "idioma",
+    "lingua",
+    "ingles",
+    "portugues",
+    "english",
+    "language",
+    "traduzir",
+    "pt-br"
+   ],
+   "p": "Troque o idioma pelas bandeirinhas no canto de baixo do app (Brasil ou EUA). O guia responde no idioma escolhido.",
+   "e": "Switch the language with the little flags at the bottom corner of the app (Brazil or USA). The guide answers in the chosen language.",
+   "s": [
+    "como troco para inglês?"
+   ],
+   "se": [
+    "switch to Portuguese"
+   ]
+  },
+  {
+   "id": "atualizar",
+   "tela": "ajustes",
+   "alvo": "#atualizar",
+   "k": [
+    "atualizar",
+    "atualizacao",
+    "update",
+    "versao",
+    "nova versao",
+    "version",
+    "baixar versao"
+   ],
+   "p": "O app avisa quando sai uma versão nova; é só clicar em Atualizar no canto esquerdo. A versão instalada aparece ali também.",
+   "e": "The app tells you when a new version is out; just click Update on the left side. The installed version shows there too.",
+   "s": [
+    "como atualizo o app?"
+   ],
+   "se": [
+    "how do I update the app?"
+   ]
+  },
+  {
+   "id": "apoio",
+   "tela": "apoio",
+   "k": [
+    "apoiar",
+    "apoio",
+    "doar",
+    "doacao",
+    "pix",
+    "cafe",
+    "me pague um cafe",
+    "support",
+    "donate",
+    "coffee"
+   ],
+   "p": "O DropQuest é gratuito. Se quiser apoiar o projeto, clique em Me pague um Café no menu.",
+   "e": "DropQuest is free. If you want to support the project, click Buy me a Coffee in the menu.",
+   "s": [
+    "como apoio o projeto?"
+   ],
+   "se": [
+    "how can I support the project?"
+   ]
+  },
+  {
+   "id": "seguranca",
+   "tela": "ajustes",
+   "alvo": "#sec-sobre",
+   "k": [
+    "ban",
+    "banir",
+    "seguro",
+    "seguranca",
+    "permitido",
+    "tos",
+    "termos",
+    "hack",
+    "trapaca",
+    "cheat",
+    "memoria do jogo",
+    "virus"
+   ],
+   "p": "O DropQuest só lê o arquivo de log do jogo (o mesmo que qualquer um pode abrir) e mostra uma janela por cima. Ele não lê a memória do jogo, não envia teclas e não automatiza nada.",
+   "e": "DropQuest only reads the game's log file (the same one anyone can open) and shows a window on top. It doesn't read game memory, doesn't send keys and doesn't automate anything.",
+   "s": [
+    "o app pode dar ban?"
+   ],
+   "se": [
+    "can the app get me banned?"
+   ]
+  },
+  {
+   "id": "guia-ia",
+   "tela": "ajustes",
+   "secao": "sec-guia",
+   "k": [
+    "chatgpt",
+    "openai",
+    "ia",
+    "inteligencia artificial",
+    "ai",
+    "chave",
+    "api key",
+    "chave da api",
+    "conectar chatgpt",
+    "lanterninha"
+   ],
+   "p": "Eu respondo pelo meu vocabulário, sem internet. Se quiser, coloque a sua chave da API da OpenAI em Ajustes → Guia: aí as perguntas que eu não conheço vão para o ChatGPT (cobrado na sua conta da OpenAI).",
+   "e": "I answer from my own vocabulary, offline. If you want, add your OpenAI API key in Settings → Guide: then questions I don't know go to ChatGPT (billed to your OpenAI account).",
+   "s": [
+    "como ligo o ChatGPT no guia?"
+   ],
+   "se": [
+    "how do I connect ChatGPT?"
+   ]
+  }
+ ]
+}

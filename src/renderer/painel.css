@@ -769,3 +769,44 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 .av-atr-c.a-s{border-left-color:#FF0037}.av-atr-c.a-d{border-left-color:#3DD68C}.av-atr-c.a-i{border-left-color:#4FA3FF}
 .av-atr p{width:100%;margin:0;font-size:12px;color:var(--texto3)}
 .av-lado>.av-atr{grid-column:1/-1}.av-atr-c{flex:0 0 160px}
+
+/* ---------- Guia: a Lanterninha solta no canto (sem círculo), flutuando ---------- */
+#lanterninha{position:fixed;right:18px;bottom:96px;width:112px;height:140px;z-index:60;cursor:pointer;animation:lant-flutua 4.2s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));transition:filter .3s}
+#lanterninha canvas{width:100%;height:100%;display:block}
+#lanterninha:hover{filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(255,122,26,.35))}
+#lanterninha.on{filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(255,122,26,.45))}
+@keyframes lant-flutua{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+@media (prefers-reduced-motion:reduce){#lanterninha{animation:none}}
+#guia-chat{position:fixed;right:138px;bottom:40px;width:min(370px,calc(100vw - 170px));max-height:min(560px,calc(100vh - 90px));z-index:61;display:flex;flex-direction:column;background:#0b0807;border:1px solid var(--linha2);border-left:3px solid var(--vermelho);box-shadow:0 18px 40px rgba(0,0,0,.65);animation:gm-abre .22s var(--ease,ease-out)}
+#guia-chat[hidden]{display:none!important}
+@keyframes gm-abre{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+#guia-chat header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--linha)}
+#guia-chat header b{display:block;font:400 22px/1 'League Gothic',sans-serif;letter-spacing:.04em;color:var(--gelo)}#guia-chat header small{color:var(--texto3);font-size:11px}
+.gm-x{border:0;background:none;color:var(--texto3);font-size:15px;cursor:pointer}.gm-x:hover{color:var(--gelo)}
+.gm-lista{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.gm{max-width:92%;padding:8px 11px;font-size:13px;line-height:1.45}
+.gm.eu{align-self:flex-end;background:rgba(255,0,55,.12);border:1px solid rgba(255,0,55,.35);color:var(--gelo)}
+.gm.ela{align-self:flex-start;background:#15100e;border:1px solid var(--linha);color:var(--texto)}
+.gm.ela p{margin:0}.gm.ela p+p{margin-top:6px}.gm.pensa{color:var(--texto3);font-style:italic}
+.gm-termo{display:flex;gap:10px;align-items:center;margin:2px 0 6px}
+.gm-termo img{width:42px;height:42px;object-fit:contain;flex:none}
+.gm-termo b{display:block;color:#ffcf6a;font-size:14px}.gm-termo small{display:block;color:var(--texto3);font-size:11.5px}.gm-termo em{display:block;font-style:normal;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--texto3)}
+.gm-jogo{color:#8888ff!important;font-size:12px}.gm-jogo span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--texto3)}
+.gm-ir{margin-top:8px;padding:6px 11px;border:0;background:var(--vermelho);color:#fff;font:700 11px/1 inherit;letter-spacing:.08em;cursor:pointer}
+.gm-sug{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}.gm-sug span{font-size:11px;color:var(--texto3);width:100%}
+.gm-sug button,.gm-chips button{padding:4px 8px;border:1px solid var(--linha2);background:none;color:var(--texto2);font:12px/1.2 inherit;cursor:pointer;text-align:left}
+.gm-sug button:hover,.gm-chips button:hover{border-color:var(--vermelho);color:var(--gelo)}
+.gm-dica{color:var(--texto3)!important;font-size:11.5px;margin-top:6px!important}
+.gm-chips{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 8px}
+.gm-form{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--linha)}
+.gm-form input{flex:1;min-width:0;padding:8px 10px;background:#120d0c;border:1px solid var(--linha2);color:var(--gelo);font:13px/1.2 inherit}
+.gm-form input:focus{outline:none;border-color:var(--vermelho)}
+/* "Me leve lá": o botão/campo certo acende em neon vermelho por alguns segundos */
+.guia-neon{animation:guia-neon 1.1s ease-in-out 3;position:relative;z-index:2}
+@keyframes guia-neon{0%,100%{box-shadow:0 0 0 2px #FF0037,0 0 8px 2px rgba(255,0,55,.55)}50%{box-shadow:0 0 0 3px #FF0037,0 0 22px 6px rgba(255,0,55,.75)}}
+/* Ajustes → Guia */
+.gm-aj{display:grid;grid-template-columns:1fr 200px;gap:10px;margin:10px 0}
+.gm-aj label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--texto3)}
+.gm-aj input{padding:8px 10px;background:#0b0908;border:1px solid var(--linha2);color:var(--gelo);font:13px/1.2 inherit}
+.gm-aj-st{color:var(--texto3);font-size:12.5px;margin:8px 0 0}.gm-aj-st.on{color:var(--verde)}
+.gm-aj-msg{font-size:12.5px;color:var(--verde)}.gm-aj-msg.erro{color:var(--vermelho)}

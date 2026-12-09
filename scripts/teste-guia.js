@@ -1,0 +1,39 @@
+// Teste do guia (Lanterninha): perguntas reais → a intenção certa. Uso: node scripts/teste-guia.js
+const G = require('../src/renderer/guia-busca'); const base = require('../data/guia.json'); const g = G.criar(base);
+const casos = [
+  ['como importo minha build do mobalytics', 'importar-build'], ['onde coloco o codigo do pob', 'pob-codigo'], ['cola link do pobb.in onde?', 'pob-codigo'],
+  ['como calculo o dps', 'drop-builder'], ['quanto de dano minha build da', 'drop-builder'], ['ver resistencias da build', 'drop-builder'],
+  ['onde vejo o tempo dos mapas', 'drop-atlas'], ['media dos mapas', 'drop-atlas'], ['map device', 'drop-atlas'],
+  ['como uso o cronometro', 'cronometro'], ['pausar o timer', 'cronometro'], ['quero fazer speedrun', 'speedrun'],
+  ['como mostro o hud', 'hud'], ['esconder o overlay', 'hud'], ['mudar posição do hud', 'hud'],
+  ['app nao detecta o jogo', 'log'], ['onde fica o client.txt', 'log'], ['esta esperando o jogo e nao muda', 'log'],
+  ['como marco a gema que peguei', 'marcar-gema'], ['marcar proxima gema no controle', 'marcar-gema'], ['ctrl f8 faz o que', 'marcar-gema'],
+  ['onde vejo as gemas da build', 'gemas-build'], ['quais suportes usar', 'gemas-build'], ['gema lineage', 'gemas-build'],
+  ['trocar para endgame', 'fase-build'], ['fase early mid', 'fase-build'],
+  ['ver a arvore de passivas', 'arvore-hud'], ['arvore por cima do jogo', 'arvore-hud'], ['quanto de forca a arvore da', 'arvore-hud'], ['passive tree', 'arvore-hud'],
+  ['como funciona o crafting', 'crafting'], ['como uso um exalted orb', 'crafting'], ['simulador de craft', 'crafting'], ['craftar um anel', 'crafting'],
+  ['trazer item do jogo', 'clonar'], ['ctrl+c no item', 'clonar'], ['clonar item', 'clonar'],
+  ['comparar dois itens', 'inventario'], ['apagar item do inventario', 'inventario'], ['swap de arma no inventario', 'inventario'],
+  ['como funciona o abismo', 'abismo'], ['ossos do abyss', 'abismo'], ['kurgal', 'abismo'],
+  ['dps da arma no craft', 'calc-item'], ['qualidade aumenta defesa?', 'calc-item'],
+  ['trocar atalho', 'atalhos'], ['mudar as teclas', 'atalhos'], ['hotkeys', 'atalhos'],
+  ['configurar controle de xbox', 'controle'], ['meu dualsense', 'controle'], ['mapear botoes', 'controle'],
+  ['mudar para ingles', 'idioma'], ['change language', 'idioma'],
+  ['atualizar o app', 'atualizar'], ['tem versao nova?', 'atualizar'],
+  ['como doar', 'apoio'], ['pix', 'apoio'],
+  ['isso da ban?', 'seguranca'], ['é seguro usar?', 'seguranca'], ['le a memoria do jogo?', 'seguranca'],
+  ['conectar chatgpt', 'guia-ia'], ['colocar chave da openai', 'guia-ia'],
+  ['como funciona a campanha', 'campanha'], ['proximo passo do ato 2', 'campanha'], ['onde ir agora', 'campanha'],
+  ['usar build no hud', 'builds'], ['trocar de build', 'builds'],
+  ['levar build do pob para o hud', 'builder-hud'], ['arvore do atlas da build', 'builder-atlas'], ['ver item da build', 'builder-itens'],
+  ['improtar bild', 'importar-build'], ['cronometo', 'cronometro'], ['controli', 'controle'], ['crafitng', 'crafting'],
+  ['how do i import a build', 'importar-build'], ['how to check gems', 'marcar-gema'], ['where is the passive tree', 'arvore-hud'], ['map timer', 'drop-atlas'],
+  ['qual o melhor jogo do mundo', null], ['bom dia', null], ['quanto custa uma pizza', null]
+];
+let ok = 0; const erros = [];
+for (const [q, esperado] of casos) {
+  const r = g.buscar(q), id = r.melhor ? r.melhor.id : null;
+  if (id === esperado) ok++; else erros.push(`  "${q}" → ${id} (esperado ${esperado}; sugestões: ${r.sugestoes.map(s => s.id).join(', ')})`);
+}
+console.log(`guia: ${ok}/${casos.length} perguntas na intenção certa`); if (erros.length) console.log(erros.join('\n'));
+process.exit(erros.length ? 1 : 0);

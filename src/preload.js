@@ -45,6 +45,7 @@ contextBridge.exposeInMainWorld('imp', {
   craft: () => ipcRenderer.invoke('craft'),
   iconesGemas: () => ipcRenderer.invoke('iconesGemas'),
   atlas: () => ipcRenderer.invoke('atlas'),
+  guia: (acao, d) => ipcRenderer.invoke('guia', acao, d),
   iconeUnico: nome => ipcRenderer.invoke('iconeUnico', nome),
   builder: (acao, dados) => ipcRenderer.invoke('builder', acao, dados),
   craftInv: (acao, dados) => ipcRenderer.invoke('craftInv', acao, dados),
