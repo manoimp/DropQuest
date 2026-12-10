@@ -11,7 +11,8 @@ const BASE = 'https://www.pathofexile.com';
 const SEMANA = 7 * 24 * 3600 * 1000;
 
 function criarTrade({ pastaUsuario, versao }) {
-  const UA = `DropQuest/${versao} (+https://github.com/manoimp/DropQuest)`;
+  // identificação pedida pela GGG para apps de terceiros: nome/versão e um contato (as Issues do GitHub do projeto)
+  const UA = `DropQuest/${versao} (contact: https://github.com/manoimp/DropQuest/issues)`;
   const arqStats = path.join(pastaUsuario, 'trade-stats.json');
   let stats = null, indice = null;
   // Limite do trade, separado por tipo de pedido (a busca e a leitura dos anúncios têm contadores próprios).

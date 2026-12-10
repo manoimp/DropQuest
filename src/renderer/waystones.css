@@ -107,3 +107,53 @@
 .ws-importar-linha input { flex: 1; min-width: 0; margin: 0; }
 .ws-importar .desc { margin: 8px 0 0; font-size: 12px; }
 .ws-erro { margin: 8px 0 0; font-size: 12.5px; color: #ff6b85; }
+
+/* ---------- Regex · busca do jogo ---------- */
+.ws-rx { margin-top: 14px; border: 1px solid var(--linha); background: var(--sup); border-radius: var(--raio); padding: 14px 16px 16px; }
+.ws-rx > header h2 { margin: 0; font-family: var(--titulo); font-weight: 400; font-size: 20px; letter-spacing: .06em; text-transform: uppercase; color: var(--gelo); position: relative; padding-bottom: 3px; display: inline-block; }
+.ws-rx > header h2::after { content: ""; position: absolute; left: 0; bottom: -3px; width: 22px; height: 3px; background: var(--vermelho); }
+.ws-rx > header .desc { margin: 10px 0 0; font-size: 12.5px; max-width: 900px; }
+.ws-rx-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.ws-rx-card { background: var(--bg); border: 1px solid var(--linha); border-radius: var(--raio); padding: 12px; min-width: 0; display: flex; flex-direction: column; }
+.ws-rx-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.ws-rx-cab h3 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--texto3); }
+.ws-rx-modo button { width: auto; padding: 0 10px; font-size: 11.5px; height: 26px; }
+.ws-rx-vazio { margin: 4px 0; font-size: 12.5px; color: var(--texto3); line-height: 1.5; }
+/* cada mod: rótulo, texto com o pedaço marcado, seta e o pedaço */
+.ws-rx-passos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.ws-rx-passos li { display: grid; grid-template-columns: 74px 1fr auto auto auto; align-items: center; gap: 8px; padding: 6px 8px; border-left: 2px solid var(--texto3); background: rgba(255,255,255,.02); font-size: 12.5px; color: var(--texto2); }
+.ws-rx-passos li > em { font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--texto3); }
+.ws-rx-mod { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-rx-mod mark { background: rgba(232,226,220,.14); color: var(--gelo); font-weight: 700; padding: 0 1px; border-radius: 2px; }
+.ws-rx-seta { font-style: normal; color: var(--texto3); }
+.ws-rx-passos code, .ws-rx-txt { font-family: Consolas, 'Cascadia Mono', monospace; }
+.ws-rx-passos code { font-size: 12px; color: var(--gelo); background: var(--sup2); border: 1px solid var(--linha2); padding: 2px 6px; border-radius: 3px; white-space: nowrap; }
+.ws-rx-aprox { color: #ffcf5a; font-weight: 700; cursor: help; }
+.ws-rx-passos li.ws-rx-evitar { border-left-color: var(--vermelho); background: linear-gradient(90deg, rgba(255,0,55,.10), transparent 70%); }
+.ws-rx-passos li.ws-rx-evitar > em, .ws-rx-passos li.ws-rx-evitar code { color: #ff6b85; }
+.ws-rx-passos li.ws-rx-evitar mark { background: rgba(255,0,55,.22); color: #ffd0d8; }
+.ws-rx-passos li.ws-rx-quero, .ws-rx-passos li.ws-rx-obrig { border-left-color: var(--gelo); }
+.ws-rx-passos li.ws-rx-tipo { border-left-color: var(--texto2); }
+.ws-rx-passos li.ws-rx-opc { opacity: .55; grid-template-columns: 74px 1fr auto; }
+.ws-rx-fora { font-size: 10.5px; font-style: italic; color: var(--texto3); white-space: nowrap; }
+/* o regex final: grupos coloridos e o botão de copiar */
+.ws-rx-saida { margin-top: auto; padding-top: 12px; }
+.ws-rx-txt { display: block; padding: 10px 12px; background: #0b0807; border: 1px solid var(--linha2); border-left: 3px solid var(--vermelho); border-radius: var(--raio); font-size: 13.5px; line-height: 1.7; color: var(--gelo); word-break: break-all; user-select: text; }
+.ws-rx-p { display: inline-block; }
+.ws-rx-p.evitar { color: #ff6b85; }
+.ws-rx-pe { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.ws-rx-cont { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: var(--texto3); font-variant-numeric: tabular-nums; }
+.ws-rx-cont.passou { color: #ff6b85; }
+.ws-rx-leg { margin: 12px 0 0; font-size: 11.5px; color: var(--texto3); }
+/* montagem animada (só quando o regex muda): os mods entram em cascata, depois os grupos do regex */
+@keyframes ws-rx-passo { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes ws-rx-seta { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@keyframes ws-rx-grupo { 0% { opacity: 0; transform: translateY(6px) scale(.96); } 70% { opacity: 1; transform: translateY(-1px) scale(1.02); } 100% { opacity: 1; transform: none; } }
+.ws-rx-card.anima .ws-rx-passos li { animation: ws-rx-passo .26s var(--ease) both; animation-delay: calc(var(--i) * 55ms); }
+.ws-rx-card.anima .ws-rx-passos li .ws-rx-seta, .ws-rx-card.anima .ws-rx-passos li code { animation: ws-rx-seta .22s var(--ease) both; animation-delay: calc(var(--i) * 55ms + 160ms); }
+.ws-rx-card.anima .ws-rx-p { animation: ws-rx-grupo .32s var(--ease) both; animation-delay: calc(var(--i) * 55ms + 220ms); }
+@media (prefers-reduced-motion: reduce) { .ws-rx-card.anima .ws-rx-passos li, .ws-rx-card.anima .ws-rx-passos li .ws-rx-seta, .ws-rx-card.anima .ws-rx-passos li code, .ws-rx-card.anima .ws-rx-p { animation: none; } }
+@media (max-width: 1100px) { .ws-rx-grade { grid-template-columns: 1fr; } }
+
+.ws-rx-btns { display: flex; gap: 8px; }
+.ws-rx-nota { margin: 8px 0 0; font-size: 11.5px; color: var(--texto3); }

@@ -133,7 +133,7 @@ const PASTA_BUILDS = () => path.join(app.getPath('userData'), 'builds');
 const PADRAO = {
   logPath: '', idioma: 'pt', jogo: 'poe2', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, speedrun: { ativo: false, ref: null }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', par: 'iniciante', tela: 'campanha' },
   buildAtiva: '', progresso: {}, atalhos: {
-    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', arvore: 'Ctrl+F9', corridaIniciar: 'Ctrl+F10', corridaPausar: 'Ctrl+F11', corridaParar: 'Ctrl+Shift+F10', corridaResetar: 'Ctrl+Shift+F11', mapaIniciar: 'Ctrl+Alt+F10', mapaPausar: 'Ctrl+Alt+F11', mapaParar: 'Ctrl+Alt+Shift+F10', mapaZerar: 'Ctrl+Alt+Shift+F11', gemaProxima: 'Ctrl+F8', gemaDesfazer: 'Ctrl+Shift+F8', precoItem: 'Ctrl+D',
+    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', arvore: 'Ctrl+F9', corridaIniciar: 'Ctrl+F10', corridaPausar: 'Ctrl+F11', corridaParar: 'Ctrl+Shift+F10', corridaResetar: 'Ctrl+Shift+F11', mapaIniciar: 'Ctrl+Alt+F10', mapaPausar: 'Ctrl+Alt+F11', mapaParar: 'Ctrl+Alt+Shift+F10', mapaZerar: 'Ctrl+Alt+Shift+F11', gemaProxima: 'Ctrl+F8', gemaDesfazer: 'Ctrl+Shift+F8', precoItem: 'Ctrl+D', compararItem: 'Ctrl+Shift+D',
     // price check com a janelinha aberta (não são atalhos globais: só valem dentro dela)
     pcBuscar: 'Ctrl+Enter', pcTrade: 'Ctrl+T', pcEconomia: 'Ctrl+E'
   }
@@ -427,6 +427,16 @@ const ligaInfo = id => (ligasCache || []).find(l => l.id === id) || null;
 let tradeApi = null;
 const trade = () => tradeApi || (tradeApi = require('./trade').criarTrade({ pastaUsuario: app.getPath('userData'), versao: app.getVersion() }));
 const priceCheck = () => pcApi || (pcApi = require('./price-check').criarPriceCheck({ precos: precos(), trade: trade(), cfg: () => cfg, listaLigas, ligaInfo: id => ligaInfo(id), definirLiga: id => { cfg.liga = id; salvarCfg(); }, pastaApp: RAIZ, preload: path.join(__dirname, 'preload.js'), abrirEconomia: (cat, id) => { criarPainel(); if (painel) { painel.show(); painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('economia'); setTimeout(() => window.economiaAbrirItem && window.economiaAbrirItem(${JSON.stringify(cat)}, ${JSON.stringify(id)}), 400)`); } } }));
+// Comparar item (atalho compararItem, só com o jogo na frente): ver src/comparar-item.js. A cópia do item é a mesma do
+// Price check (uma tecla = uma cópia); a conta é do motor do PoB com a build do Drop Builder, sem mudar a build.
+let cmpApi = null;
+const comparador = () => cmpApi || (cmpApi = require('./comparar-item').criarComparador({
+  builder: { acao: (c, d) => builder.acao(c, d), calcular: e => builder.calcular(e) }, cfg: () => cfg, preload: path.join(__dirname, 'preload.js'),
+  copiar: () => priceCheck().copiarItem(),
+  dados: () => { const t = lerItensPt(); let nomesEn = {}; try { for (const [en, pt] of Object.entries(precos().nomes() || {})) nomesEn[pt] = en; } catch {} return { moldes: t.moldes || {}, bases: t.bases || {}, nomesEn }; },
+  buildAtiva: () => (Array.isArray(cfg.dropBuilds) ? cfg.dropBuilds : []).find(b => b.id === cfg.dropBuildAtiva) || null
+}));
+ipcMain.handle('comparar', (_, acao, a) => comparador().acao(acao, a));
 ipcMain.handle('precos', async (_, acao, a, b) => {
   if (acao === 'ligas') return precos().ligas(!!a);
   // a liga em que o jogador joga é UMA só no app (Economia, Price check e busca no trade): cfg.liga
@@ -479,58 +489,28 @@ ipcMain.handle('retrato', async (_, nome) => {
 // tradução dos itens (EN ↔ PT-BR): a baixada em Ajustes (dados do usuário) vale mais que a que vem com o app
 let itensPtCache = null;
 const ARQ_ITENS_PT = () => path.join(PASTA_DADOS(), 'itens-pt.json');
-// idiomas do jogo além do PT (textos lidos do jogo instalado): um arquivo por idioma
-const IDIOMAS_JOGO = ['pt', 'en', 'es', 'fr', 'de', 'ru', 'ja', 'ko', 'th', 'zh-TW'];
-const ARQ_ITENS = cod => cod === 'pt' ? ARQ_ITENS_PT() : path.join(PASTA_DADOS(), 'itens-' + cod + '.json');
+// A tradução vem SÓ de banco de dados públicos (POE2WAY, com os textos oficiais do jogo). O app não lê os arquivos do
+// jogo instalado: a GGG proíbe apps que interagem com o jogo ou com os arquivos dele (Termos de Uso 7b, 7c, 7i).
+// Pacotes antigos que versões anteriores tiraram do jogo (origem 'jogo', itens-<idioma>.json) são apagados ao abrir.
+const IDIOMAS_ANTIGOS = ['es', 'fr', 'de', 'ru', 'ja', 'ko', 'th', 'zh-TW'];
+function apagarTraducaoDoJogo() {
+  try { const t = JSON.parse(fs.readFileSync(ARQ_ITENS_PT(), 'utf8')); if (t && t.origem === 'jogo') fs.rmSync(ARQ_ITENS_PT(), { force: true }); } catch {}
+  for (const c of IDIOMAS_ANTIGOS) { try { fs.rmSync(path.join(PASTA_DADOS(), 'itens-' + c + '.json'), { force: true }); } catch {} }
+  try { fs.rmSync(path.join(PASTA_DADOS(), 'dat-schema.json'), { force: true }); } catch {}
+}
 // liberados por enquanto: os outros idiomas aparecem no menu, apagados, até ficarem prontos
 const IDIOMAS_LIBERADOS = ['pt', 'en'];
 const idiomaJogo = () => IDIOMAS_LIBERADOS.includes(cfg.idiomaJogo) ? cfg.idiomaJogo : (cfg.idioma === 'en' ? 'en' : 'pt');
-// pacote de tradução em uso: o do idioma do jogo escolhido (sem ele, o PT); só o PT é usado por dentro (POE2WAY etc.)
-function lerItensPt(soPt) {
-  const cod = soPt ? 'pt' : idiomaJogo();
-  if (!soPt && cod !== 'pt' && cod !== 'en') { try { return JSON.parse(fs.readFileSync(ARQ_ITENS(cod), 'utf8')); } catch {} }
-  if (!itensPtCache) { for (const f of [ARQ_ITENS_PT(), path.join(RAIZ, 'data', 'itens-pt.json')]) { try { itensPtCache = JSON.parse(fs.readFileSync(f, 'utf8')); break; } catch {} } }
+// pacote de tradução em uso (PT-BR e EN): o que o usuário baixou do POE2WAY ou o que vem com o app
+function lerItensPt() {
+  if (!itensPtCache) { for (const f of [ARQ_ITENS_PT(), path.join(RAIZ, 'data', 'itens-pt.json')]) { try { const t = JSON.parse(fs.readFileSync(f, 'utf8')); if (t && t.origem === 'jogo') continue; itensPtCache = t; break; } catch {} } }
   return itensPtCache || { bases: {}, moldes: {} };
 }
 ipcMain.handle('itensPt', () => lerItensPt());
-ipcMain.handle('traducaoInfo', () => { const t = lerItensPt(true), pj = pastaDoJogo(); return { data: t.gerado || '', versao: t.versao || '', vista: cfg.traducaoVista || 0, doSite: !!t.arvores, origem: t.origem || (t.arvores ? 'site' : ''), jogo: !!pj, mudou: !!pj && t.origem === 'jogo' && t.marca !== marcaDoJogo(pj), nomes: Object.keys(t.bases || {}).length, linhas: Object.keys(t.moldes || {}).length }; });
+ipcMain.handle('traducaoInfo', () => { const t = lerItensPt(); return { data: t.gerado || '', versao: t.versao || '', vista: cfg.traducaoVista || 0, doSite: !!t.arvores, origem: t.arvores ? 'site' : '', jogo: false, mudou: false, nomes: Object.keys(t.bases || {}).length, linhas: Object.keys(t.moldes || {}).length }; });
 // Ajustes → "Atualizar tradução PT-BR / EN-US": baixa de novo os textos dos itens nos dois idiomas (um só pacote:
 // o inglês reconhece a linha do item, o português é o que aparece) e guarda nos dados do usuário
 const tradAtual = { rodando: false, feito: 0, total: 0, erro: '', fim: null };
-// ---------- tradução a partir do jogo instalado (só leitura) ----------
-// A fonte principal é o próprio Path of Exile 2 instalado: o app lê (sem alterar nada) os textos oficiais do jogo em
-// inglês e português nos pacotes da pasta Bundles2. Só lê de novo quando o jogo mudou (patch): a marca é o tamanho e a
-// data do índice dos pacotes. Sem o jogo no PC, usa o POE2WAY como antes. O mapa das colunas das tabelas do jogo é o
-// dat-schema da comunidade (baixado do GitHub; sem internet, a cópia guardada ou a que vem com o app).
-const DAT_SCHEMA_URL = 'https://github.com/poe-tool-dev/dat-schema/releases/download/latest/schema.min.json';
-function pastaDoJogo() {
-  const tem = p => { try { return p && fs.existsSync(path.join(p, 'Bundles2', '_.index.bin')); } catch { return false; } };
-  const cand = [];
-  if (cfg.logPath) cand.push(path.dirname(path.dirname(cfg.logPath)));
-  try { const a = acharLog(); if (a) cand.push(path.dirname(path.dirname(a))); } catch {}
-  cand.push('C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2', 'C:/Program Files (x86)/Grinding Gear Games/Path of Exile 2');
-  return cand.find(tem) || null;
-}
-function marcaDoJogo(pasta) { try { const st = fs.statSync(path.join(pasta, 'Bundles2', '_.index.bin')); return st.size + ':' + Math.round(st.mtimeMs); } catch { return ''; } }
-async function lerSchema() {
-  const arq = path.join(PASTA_DADOS(), 'dat-schema.json');
-  try { const r = await fetch(DAT_SCHEMA_URL, { headers: { 'User-Agent': 'DropQuest (github.com/manoimp/DropQuest)' } }); if (r.ok) { const t = await r.text(); JSON.parse(t); fs.mkdirSync(PASTA_DADOS(), { recursive: true }); fs.writeFileSync(arq, t); return JSON.parse(t); } } catch {}
-  for (const f of [arq, path.join(RAIZ, 'data', 'dat-schema.json')]) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch {} }
-  throw new Error('sem o mapa das tabelas do jogo (dat-schema)');
-}
-function traducaoDoJogo(pastaJogo, schema, aviso) {
-  return new Promise((ok, falha) => {
-    const { utilityProcess } = require('electron');
-    const p = utilityProcess.fork(path.join(__dirname, 'traducao-jogo-proc.js'), [], { serviceName: 'DropQuest · tradução do jogo', stdio: 'ignore' });
-    const limite = setTimeout(() => { p.kill(); falha(new Error('a leitura do jogo passou de 3 minutos')); }, 180000);
-    p.on('message', m => {
-      if (m.aviso) return aviso(m.aviso);
-      clearTimeout(limite); p.kill(); m.ok ? ok(m.resultado) : falha(new Error(m.erro));
-    });
-    p.on('exit', c => { clearTimeout(limite); falha(new Error('a leitura do jogo parou (código ' + c + ')')); });
-    p.postMessage({ pastaJogo, schema });
-  });
-}
 async function atualizarTraducaoFn(idioma) {
   if (tradAtual.rodando) return { ...tradAtual };
   const { gerarTraducaoItens, versaoDoSite, TOTAL } = require('./traducao-itens');
@@ -538,31 +518,7 @@ async function atualizarTraducaoFn(idioma) {
   const avisar = () => { for (const w of [painel]) if (w && !w.isDestroyed()) w.webContents.send('traducao', { ...tradAtual }); };
   avisar();
   try {
-    const pastaJogo = pastaDoJogo();
-    if (pastaJogo) {
-      const atual = lerItensPt(true), marca = marcaDoJogo(pastaJogo);
-      const faltaIdioma = !['pt', 'en'].includes(idiomaJogo()) && !fs.existsSync(ARQ_ITENS(idiomaJogo()));
-      if (atual.origem === 'jogo' && atual.marca === marca && !faltaIdioma) {
-        tradAtual.emDia = true; tradAtual.fim = { bases: Object.keys(atual.bases || {}).length, linhas: Object.keys(atual.moldes || {}).length, data: atual.gerado, versao: atual.versao, origem: 'jogo' };
-        cfg.traducaoVista = Date.now(); salvarCfg(); tradAtual.rodando = false; avisar(); return { ...tradAtual };
-      }
-      Object.assign(tradAtual, { total: 3, feito: 0 }); avisar();
-      const fases = { indice: 1, nomes: 2, moldes: 3 };
-      const todos = await traducaoDoJogo(pastaJogo, await lerSchema(), a => { tradAtual.feito = fases[a.fase] || tradAtual.feito; avisar(); });
-      fs.mkdirSync(PASTA_DADOS(), { recursive: true });
-      for (const [cod, pac] of Object.entries(todos)) if (cod !== 'pt') { pac.marca = marca; pac.versao = ''; fs.writeFileSync(ARQ_ITENS(cod), JSON.stringify(pac)); }
-      const r = todos.pt;
-      // o que o jogo não trouxe (nomes montados pelo site, linhas com faixa de valores) continua vindo da tradução anterior
-      for (const k of ['bases', 'moldes']) for (const [en, pt] of Object.entries(atual[k] || {})) if (!(en in r[k])) r[k][en] = pt;
-      r.marca = marca; r.versao = ''; r.pastaJogo = pastaJogo;
-      fs.mkdirSync(PASTA_DADOS(), { recursive: true });
-      fs.writeFileSync(ARQ_ITENS_PT(), JSON.stringify(r));
-      itensPtCache = null; craftCache = null;
-      tradAtual.fim = { bases: Object.keys(r.bases).length, linhas: Object.keys(r.moldes).length, data: r.gerado, versao: r.versao, origem: 'jogo' };
-      cfg.traducaoVista = Date.now(); salvarCfg(); dadosVer++; enviar();
-      tradAtual.rodando = false; avisar(); return { ...tradAtual };
-    }
-    const atual = lerItensPt(true), versao = await versaoDoSite().catch(() => '');
+    const atual = lerItensPt(), versao = await versaoDoSite().catch(() => '');
     if (versao && atual.versao === versao && atual.arvores && (Date.now() - Date.parse(atual.gerado || 0)) < 30 * 86400e3) {
       tradAtual.emDia = true; tradAtual.fim = { bases: Object.keys(atual.bases || {}).length, linhas: Object.keys(atual.moldes || {}).length, data: atual.gerado, versao };
       cfg.traducaoVista = Date.now(); salvarCfg(); tradAtual.rodando = false; avisar(); return { ...tradAtual };
@@ -843,7 +799,12 @@ let mestresCache = null;
 // Drop Atlas › Waystones: dados do jogo (mods de Waystone/Tábua, mapas, biomas) e os setups do jogador (variantes)
 let waystonesCache = null;
 const ARQ_WS = () => path.join(app.getPath('userData'), 'waystones-setups.json');
-const lerWaystones = () => waystonesCache || (waystonesCache = (() => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'waystones.json'), 'utf8')); } catch { return null; } })());
+const lerWaystones = () => waystonesCache || (waystonesCache = (() => {
+  let w; try { w = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'waystones.json'), 'utf8')); } catch { return null; }
+  // filtros do trade de cada mod (scripts/gerar-waystones-trade.js): o botão "Abrir no trade" monta o link com eles
+  try { const t = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'waystones-trade.json'), 'utf8')); w.trade = { mods: t.mods || {}, tabuas: t.tabuas || {} }; } catch { w.trade = { mods: {}, tabuas: {} }; }
+  return w;
+})());
 // código DQW1- e importação do SET-UP do Maxroll: src/waystones-codigo.js (puro, testado em scripts/check.js)
 const WSC = require('./waystones-codigo');
 async function waystonesDoMaxroll(link) {
@@ -1081,7 +1042,7 @@ function lerCodigoBuild(txt) {
   if (!j || typeof j.c !== 'string' || !j.c) throw new Error('codigo-invalido');
   return { nome: String(j.n || '').slice(0, 80), codigo: j.c };
 }
-const ACOES_BUILDER = new Set(['novaClasse', 'atual', 'equipar', 'nivel', 'classe', 'principal', 'tirar', 'classes', 'vazia', 'testar', 'daBuild']);
+const ACOES_BUILDER = new Set(['comparar', 'novaClasse', 'atual', 'equipar', 'nivel', 'classe', 'principal', 'tirar', 'classes', 'vazia', 'testar', 'daBuild']);
 ipcMain.handle('builder', async (_, acao, dadosB = {}) => {
   if (!builder) return { erro: 'indisponível' };
   try {
@@ -1754,6 +1715,7 @@ function marcarGema(acao) {
 function acaoControle(a) {
   if (cfg.controle.ativo === false) return;
   if (a === 'precoItem') return priceCheck().verificar();
+  if (a === 'compararItem') return builder ? comparador().verificar() : null;
   if (/^pc[A-Z]/.test(a)) return priceCheck().comando(a);   // comandos da janelinha do price check pelo controle
   if (a === 'avancar') campanha.avancar();
   else if (a === 'marcar') campanha.marcar();
@@ -1771,6 +1733,7 @@ function acaoControle(a) {
   else if (a === 'gemaDesfazer') marcarGema('desfazer');
   else if (a === 'voltar') campanha.voltar();
   else if (a === 'hud') return alternarHud();
+  else if (a === 'painel') return painel && painel.isVisible() ? esconderSobreJogo() : vivo.foco === 'jogo' ? abrirSobreJogo() : criarPainel();   // o mesmo do atalho Ctrl+F2
   else if (a === 'modo') trocarTela('controle');
   else if (a === 'posProxima' || a === 'posAnterior') { const i = ORDEM_POS.indexOf(cfg.hud.posicao); return escolherPosicao(ORDEM_POS[(i + (a === 'posProxima' ? 1 : 2)) % 3]); }
   salvarCfg(); enviar();
@@ -1846,7 +1809,8 @@ function registrarAtalhos() {
     modo: () => { trocarTela('teclado'); salvarCfg(); enviar(); },
     gemaProxima: () => { marcarGema('proxima'); salvarCfg(); enviar(); },
     gemaDesfazer: () => { marcarGema('desfazer'); salvarCfg(); enviar(); },
-    precoItem: () => priceCheck().verificar()
+    precoItem: () => priceCheck().verificar(),
+    compararItem: () => { if (builder) comparador().verificar(); }
   };
   for (const [k, fn] of Object.entries(acoes)) { try { if (cfg.atalhos[k]) globalShortcut.register(cfg.atalhos[k], fn); } catch {} }
 }
@@ -1966,8 +1930,6 @@ ipcMain.handle('idioma', (_, l) => {
   const cod = l;
   cfg.idioma = cod === 'pt' ? 'pt' : 'en'; cfg.idiomaJogo = cod; salvarCfg();
   itensPtCache = null; craftCache = null; dadosVer++; enviar(); montarMenu();
-  // idioma novo ainda sem os textos: lê do jogo instalado (se houver)
-  if (!['pt', 'en'].includes(cod) && !fs.existsSync(ARQ_ITENS(cod)) && pastaDoJogo()) atualizarTraducaoFn(cod).then(() => { dadosVer++; enviar(); }).catch(() => {});
 });
 ipcMain.handle('build', (_, id) => { ativarBuild(id); salvarCfg(); enviar(); });
 // fase da build no HUD e na árvore: 'auto' (o ato em que você está) ou uma variante fixa (a3, eg0 = Early...)
@@ -2108,6 +2070,7 @@ app.whenReady().then(async () => {
   { const achado = acharLog(), mt = p => { try { return fs.statSync(p).mtimeMs; } catch { return 0; } };
     if (achado && (!cfg.logPath || !fs.existsSync(cfg.logPath) || mt(achado) > mt(cfg.logPath) + 60e3)) cfg.logPath = achado; }
   criarPainel(); criarHud(); criarBarra();
+  apagarTraducaoDoJogo();   // pacotes que versões antigas tiraram dos arquivos do jogo deixam de existir
   if (!PRINT) criarIntro();
   conferirJogo(); setInterval(conferirJogo, 4000);
   setInterval(vigiarMouse, 60);
@@ -2161,6 +2124,14 @@ async function tirarPrints() {
       fs.writeFileSync(path.join(PRINT, `preco-${i + 1}-${cfg.idioma}.png`), (await w.webContents.capturePage()).toPNG());
     }
     if (process.env.MIP_SEGURAR) await espera(+process.env.MIP_SEGURAR);   // testes por CDP: segura o app aberto com a janelinha
+    app.saindo = true; app.quit(); return;
+  }
+  if (guia === 'comparar') {   // teste do Comparar item: MIP_COMPARAR=<texto do item>, MIP_BUILD=<arquivo com um código do PoB>
+    if (process.env.MIP_BUILD) await builder.calcular({ codigo: fs.readFileSync(process.env.MIP_BUILD, 'utf8').trim() });
+    const r = await comparador().testar(fs.readFileSync(process.env.MIP_COMPARAR, 'utf8')); await espera(1800);
+    process.stderr.write('[comparar] ' + JSON.stringify({ erro: r.erro, msg: r.msg, slots: (r.slots || []).map(x => x.slot) }) + String.fromCharCode(10));
+    const w = comparador().janela(); if (w) fs.writeFileSync(path.join(PRINT, `comparar-${cfg.idioma}.png`), (await w.webContents.capturePage()).toPNG());
+    if (process.env.MIP_SEGURAR) await espera(+process.env.MIP_SEGURAR);
     app.saindo = true; app.quit(); return;
   }
   if (guia === 'intro') {

@@ -12,9 +12,9 @@
     generico: { get nome() { return window.L === 'en' ? 'Generic' : 'Genérico'; }, mod: 'Select', menu: 'Start', baixo: '1', dir: '2', esq: '3', cima: '4', lb: 'L', rb: 'R', lt: 'LT', rt: 'RT', home: 'Guia', simetrico: false }
   };
   const NOMES_B = e => ({ 0: e.baixo, 1: e.dir, 2: e.esq, 3: e.cima, 4: e.lb, 5: e.rb, 6: e.lt, 7: e.rt, 8: e.mod, 9: e.menu, 10: 'LS', 11: 'RS', 12: '↑', 13: '↓', 14: '←', 15: '→', 16: e.home });
-  const ACOES = [['mod', 'cModificador'], ['avancar', 'cAvancar'], ['voltar', 'cVoltar'], ['marcar', 'cMarcar'], ['corridaIniciar', 'cCorIniciar'], ['corridaPausar', 'cCorPausar'], ['corridaParar', 'cCorParar'], ['corridaResetar', 'cCorResetar'], ['mapaIniciar', 'cMapIniciar'], ['mapaPausar', 'cMapPausar'], ['mapaParar', 'cMapParar'], ['mapaZerar', 'cMapZerar'], ['arvore', 'cArvore'], ['gemas', 'cGemas'], ['gemaProxima', 'cGemaProx'], ['gemaDesfazer', 'cGemaDesf'], ['hud', 'cHud'], ['posProxima', 'cPosProx'], ['posAnterior', 'cPosAnt'], ['modo', 'cModo']];
+  const ACOES = [['mod', 'cModificador'], ['avancar', 'cAvancar'], ['voltar', 'cVoltar'], ['marcar', 'cMarcar'], ['corridaIniciar', 'cCorIniciar'], ['corridaPausar', 'cCorPausar'], ['corridaParar', 'cCorParar'], ['corridaResetar', 'cCorResetar'], ['mapaIniciar', 'cMapIniciar'], ['mapaPausar', 'cMapPausar'], ['mapaParar', 'cMapParar'], ['mapaZerar', 'cMapZerar'], ['arvore', 'cArvore'], ['gemas', 'cGemas'], ['gemaProxima', 'cGemaProx'], ['gemaDesfazer', 'cGemaDesf'], ['hud', 'cHud'], ['painel', 'cPainel'], ['posProxima', 'cPosProx'], ['posAnterior', 'cPosAnt'], ['modo', 'cModo']];
   // comandos do price check no controle (telinha "Price Check" dos Ajustes → Mapeamentos)
-  const ACOES_PC = [['precoItem', 'cPrecoItem'], ['pcBuscar', 'pcBuscar'], ['pcTrade', 'pcTrade'], ['pcEconomia', 'pcEconomia'], ['pcFechar', 'pcFechar']];
+  const ACOES_PC = [['precoItem', 'cPrecoItem'], ['compararItem', 'cCompararItem'], ['pcBuscar', 'pcBuscar'], ['pcTrade', 'pcTrade'], ['pcEconomia', 'pcEconomia'], ['pcFechar', 'pcFechar']];
   const TODAS = [...ACOES, ...ACOES_PC];
   window.__ACOES_CONTROLE = TODAS;
   window.nomeAcaoControle = (a, t) => t((TODAS.find(x => x[0] === a) || [0, a])[1]);
@@ -41,8 +41,8 @@
     const tx = i => apertados.has(i) ? TINTA : usa.has(i) || i === alvo ? GELO : '#8A817D';
     const cls = i => `class="bt${i === alvo ? ' alvo' : ''}${i === sel ? ' sel' : ''}" data-slot="${i}"`;
     // nomes curtos do price check (os inteiros não cabem na coluna)
-    const CURTO = window.L === 'en' ? { precoItem: 'Price check', pcBuscar: 'Search price', pcTrade: 'Open trade', pcEconomia: 'See in Economy', pcFechar: 'Close window' }
-      : { precoItem: 'Price check', pcBuscar: 'Buscar preço', pcTrade: 'Abrir no trade', pcEconomia: 'Ver na Economia', pcFechar: 'Fechar janelinha' };
+    const CURTO = window.L === 'en' ? { precoItem: 'Price check', compararItem: 'Compare item', pcBuscar: 'Search price', pcTrade: 'Open trade', pcEconomia: 'See in Economy', pcFechar: 'Close window' }
+      : { precoItem: 'Price check', compararItem: 'Comparar item', pcBuscar: 'Buscar preço', pcTrade: 'Abrir no trade', pcEconomia: 'Ver na Economia', pcFechar: 'Fechar janelinha' };
     const nomeAcao = a => CURTO[a] || t((TODAS.find(x => x[0] === a) || [0, a])[1]);
     // posições (viewBox 1000 x 470, controle centrado em x = 500). PlayStation e 8BitDo: direcional em cima à esquerda
     // e analógicos embaixo, simétricos; Xbox, Switch e genérico: analógico esquerdo em cima.

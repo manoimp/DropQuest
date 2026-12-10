@@ -58,6 +58,7 @@ function abrirMotor(pastaPob) {
     classe: (classe, ascendencia) => JSON.parse(chamar('dq_classe', JSON.stringify({ classe, ascendencia }))),
     daBuild: entrada => JSON.parse(chamar('dq_daBuild', entrada)),
     principal: g => JSON.parse(chamar('dq_principal', String(g))), atual: () => JSON.parse(chamar('dq_atual')), paraHud: () => JSON.parse(chamar('dq_paraHud')), tirar: slot => JSON.parse(chamar('dq_tirar', slot)), classes: () => JSON.parse(chamar('dq_classes')),
+    comparar: texto => JSON.parse(chamar('dq_comparar', JSON.stringify({ texto }))),
     equipar: (texto, slot) => JSON.parse(chamar('dq_equipar', JSON.stringify({ texto, slot }))), nivel: n => JSON.parse(chamar('dq_nivel', String(n))) };
 }
 
@@ -73,7 +74,7 @@ if (process.parentPort) {
       if (!motor) throw new Error('motor fechado');
       const r = { calcular: () => motor.calcular(m.xml), vazia: () => motor.vazia(), novaClasse: () => motor.novaClasse(m.classe, m.ascendencia), xml: () => motor.xml(), testar: () => motor.testar(m.arquivos || []),
         equipar: () => motor.equipar(m.texto, m.slot), nivel: () => motor.nivel(m.nivel), classe: () => motor.classe(m.classe, m.ascendencia),
-        principal: () => motor.principal(m.grupo), daBuild: () => motor.daBuild(m.entrada), atual: () => motor.atual(), paraHud: () => motor.paraHud(), tirar: () => motor.tirar(m.slot), classes: () => motor.classes() }[m.cmd];
+        principal: () => motor.principal(m.grupo), daBuild: () => motor.daBuild(m.entrada), atual: () => motor.atual(), paraHud: () => motor.paraHud(), tirar: () => motor.tirar(m.slot), classes: () => motor.classes(), comparar: () => motor.comparar(m.texto) }[m.cmd];
       if (!r) throw new Error('pedido desconhecido: ' + m.cmd);
       process.parentPort.postMessage({ id: m.id, ok: true, resultado: r() });
     } catch (e) { process.parentPort.postMessage({ id: m.id, ok: false, erro: String(e && e.message || e).slice(0, 2000) }); }

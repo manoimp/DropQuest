@@ -303,6 +303,32 @@ function dq_classes()
 	table.sort(o, function(a, b) return a.nome < b.nome end)
 	return json.encode(o)
 end
+-- Comparar item: o item (texto no formato do PoB) no lugar do que está equipado em cada slot em que ele cabe, SEM mudar
+-- a build: é a mesma conta que o PoB mostra ao passar o mouse num item ("replacing ..."). Frasco e patuá: ligado/desligado.
+function dq_comparar(entrada)
+	local p = json.decode(entrada)
+	local item = new("Item"):Item(p.texto)
+	if not item.base then error("item-nao-reconhecido") end
+	local tab = build.itemsTab
+	local calcFunc, base = build.calcsTab:GetMiscCalculator()
+	local o = { item = infoItem(item), antes = numeros(base), slots = { } }
+	if item.base.flask then
+		o.slots[1] = { slot = "Flask", atual = false, depois = numeros(calcFunc({ toggleFlask = item })) }
+	elseif item.base.charm then
+		o.slots[1] = { slot = "Charm", atual = false, depois = numeros(calcFunc({ toggleCharm = item })) }
+	else
+		for nome, slot in pairs(tab.slots) do
+			local valido = not slot.nodeId and not slot.inactive and (not slot.weaponSet or slot.weaponSet == 1) and (slot.weaponSet or not slot.shown or slot.shown())
+			if valido and tab:IsItemValidForSlot(item, nome) then
+				local atual = slot.selItemId and slot.selItemId ~= 0 and tab.items[slot.selItemId]
+				o.slots[#o.slots + 1] = { slot = nome, atual = atual and infoItem(atual) or false, depois = numeros(calcFunc({ repSlotName = nome, repItem = item })) }
+			end
+		end
+	end
+	table.sort(o.slots, function(a, b) return a.slot < b.slot end)
+	return json.encode(o)
+end
+
 -- a build que está aberta agora (sem mudar nada): a tela pergunta ao voltar para o Drop Builder
 function dq_atual()
 	return json.encode(resumo())

@@ -66,6 +66,7 @@ O planejador com o **motor de cálculo do Path of Building PoE2** rodando dentro
 - **Estratégias de Atlas:** cole o link do planner do Maxroll ou monte a sua clicando nas passivas, com o caminho de evolução passo a passo e as árvores das mecânicas da liga (Breach, Expedition, Delirium, Ritual, Abyss e as outras) na mesma tela.
 - **Mestres do Atlas** (Doryani, Hilda e Jado) com as habilidades de cada um, e a **Genesis Tree** com salvar, importar e exportar por código (`DQG1`).
 - **Waystones e Tábuas:** o set-up do que procurar ao rolar, layouts de mapa preferidos e os que evitar, com variantes para cada fase do farm.
+- **Regex da busca do jogo:** o app monta, pedaço por pedaço, o texto para colar com `Ctrl+V` na busca do baú ou do Map Device (rolls para ter e para evitar, tipos de Tábua), e o botão **Abrir no trade** abre o site oficial com os mesmos filtros.
 
 ### Crafting
 
@@ -95,9 +96,13 @@ Os preços do câmbio do Path of Exile 2 (Currency Exchange da GGG), atualizados
 
 Com o item no mouse dentro do jogo, aperte **Ctrl+D**: a janelinha mostra o item traduzido, os prefixos e sufixos com o tier, e você marca o que importa para buscar o preço no trade.
 
+### Comparar item
+
+Com o item no mouse, aperte **Ctrl+Shift+D** (ou LT no controle): o motor do Path of Building do Drop Builder troca o item no slot **só na conta** e mostra, para cada slot em que ele cabe, o que melhora (▲ verde) e o que piora (▼ vermelho) na sua build: DPS, vida efetiva, vida, defesas, resistências e atributos, com o selo **Melhor**, **Pior** ou **Troca**.
+
 ### Tradução no idioma do jogo
 
-O ícone de tradutor, no canto do painel, troca o idioma em que os itens aparecem: português, inglês, espanhol, francês, alemão, russo, japonês, coreano, tailandês e chinês tradicional. O botão **Verificar traduções** (em Ajustes) lê os textos direto dos arquivos do jogo instalado, só para leitura, e só quando o jogo mudou num patch.
+O ícone de tradutor, no canto do painel, troca o idioma do app e dos itens: por enquanto português e inglês (os outros idiomas aparecem no menu como **em breve**). O botão **Atualizar tradução** (em Ajustes) baixa de novo os textos oficiais do jogo pelo banco de dados do POE2WAY; o app não abre os arquivos do jogo.
 
 ### Ajustes e Jarvimp
 
@@ -112,8 +117,8 @@ O ícone de tradutor, no canto do painel, troca o idioma em que os itens aparece
 |---|---|---|
 | **Windows 10/11 (64 bits)** | `DropQuest-Setup-<versão>.exe` | **Versão oficial**, completa |
 | Linux (64 bits) | `DropQuest-<versão>-linux-x86_64.AppImage` | ⚠️ **Versão de teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-<versão>-mac-arm64.zip` | ⚠️ **Versão de teste**: por enquanto só na [1.0.0](https://github.com/manoimp/DropQuest/releases/tag/v1.0.0) |
-| Mac com processador Intel | `DropQuest-<versão>-mac-x64.zip` | ⚠️ **Versão de teste**: por enquanto só na [1.0.0](https://github.com/manoimp/DropQuest/releases/tag/v1.0.0) |
+| Mac com chip Apple (M1 a M4) | `DropQuest-<versão>-mac-arm64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-<versão>-mac-x64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
 
 ### Windows
 
@@ -138,27 +143,53 @@ Achou um problema? Abra uma *Issue* aqui no GitHub dizendo o sistema (Linux/Mac 
 
 ## Atalhos
 
-| Teclado | Controle (segure View / Create / − / Select +) | O que faz |
+Todos podem ser trocados em **Ajustes → Mapeamentos**, no teclado e no controle. No controle, segure o botão modificador (**View / Create / − / Select**) e aperte o botão da ação.
+
+| Teclado | Controle (com o modificador) | O que faz |
 |---|---|---|
 | `Ctrl+F1` | ↓ | Mostra ou esconde o HUD |
-| `Ctrl+F2` | | Abre ou esconde o painel |
-| `Ctrl+F3` / `Ctrl+Shift+F3` | → / ← | Avança / volta um passo |
+| `Ctrl+F2` | (livre para mapear) | Abre ou esconde o painel |
+| `Ctrl+F3` / `Ctrl+Shift+F3` | → / ← | Avança / volta um passo da campanha |
 | `Ctrl+F4` | botão de cima (Y / △ / X) | HUD com a campanha ou com a build |
-| `Ctrl+F5` | ↑ | Liga ou desliga o mapa da área |
 | `Ctrl+F6` | RB / LB | Troca a posição do HUD |
-| `Ctrl+D` | | Price Check do item no mouse |
+| `Ctrl+F7` | (livre para mapear) | Marca a quest como feita |
+| `Ctrl+F8` / `Ctrl+Shift+F8` | (livre para mapear) | Marca a próxima gema / desfaz |
+| `Ctrl+F9` | ↑ | Árvore da build por cima do jogo |
+| `Ctrl+F10` / `Ctrl+F11` / `Ctrl+Shift+F10` / `Ctrl+Shift+F11` | (livre para mapear) | Corrida: iniciar / pausar / parar / resetar |
+| `Ctrl+Alt+F10` / `Ctrl+Alt+F11` / `Ctrl+Alt+Shift+F10` / `Ctrl+Alt+Shift+F11` | (livre para mapear) | Cronômetro do mapa: iniciar / pausar / parar / zerar |
+| `Ctrl+D` | botão da esquerda (X / □ / Y) | **Price Check** do item no mouse |
+| `Ctrl+Shift+D` | LT / L2 / ZL | **Comparar item** com o equipado |
+| `Ctrl+Enter` / `Ctrl+T` / `Ctrl+E` / `Esc` | A / Menu / RT / B | Com a janelinha do Price Check aberta: buscar preço / abrir no trade / ver na Economia / fechar |
 
-## Segurança
+## Segurança e regras da GGG
 
-O app **só lê**: o arquivo de log do jogo (`Client.txt`), os botões do controle e, no botão Verificar traduções, os arquivos de texto do jogo instalado (sem alterar nada). Ele não lê a memória do jogo, não lê a tela e não automatiza nada no jogo. A única tecla que o app manda ao jogo é a do **Price Check**: quando você aperta `Ctrl+D`, ele pede ao jogo uma cópia do item no mouse (`Ctrl+Alt+C`), uma ação por tecla apertada, como as ferramentas de preço da comunidade. Não coleta dados de ninguém; só baixa as páginas públicas das fontes abaixo quando você atualiza os dados.
+O DropQuest é um **overlay**: um programa que roda **separado do jogo**, mostra informação por cima dele e não mexe no jogo. Ele foi feito para seguir as **regras públicas da Grinding Gear Games para ferramentas de terceiros** ([política para desenvolvedores](https://www.pathofexile.com/developer/docs) e [Termos de Uso](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy)). Conferido na versão atual:
+
+| Regra da GGG | O que o DropQuest faz |
+|---|---|
+| Apps que rodam fora do jogo são permitidos; não pode interagir com o cliente do jogo nem com os **arquivos do jogo** (Termos 7b, 7c, 7i) | Roda separado do jogo. **Não abre os arquivos do jogo**: as traduções vêm de bancos de dados públicos (POE2WAY e poe2db). |
+| Nada de bots, automação, leitura da **memória** do jogo ou conexão com os servidores do jogo (7c, 7e) | Não lê a memória, não fala com os servidores do jogo e não automatiza nada. Do Windows, o app só pergunta **qual janela está na frente** (para mostrar o HUD só com o jogo aberto). |
+| Macros: acionadas **à mão**, **uma ação no jogo por tecla** | A única tecla que o app manda ao jogo é a cópia do item (`Ctrl+Alt+C`), **uma vez** a cada `Ctrl+D` (Price Check) ou `Ctrl+Shift+D` (Comparar item) que você aperta. Nada dispara sozinho, por tempo ou lendo a tela. |
+| Ler a área de transferência ou a tela: só **uma vez por tecla apertada**, com o jogador sabendo | A área de transferência só é lida na hora do `Ctrl+D`, do `Ctrl+Shift+D` ou do `Ctrl+V` no app (a cópia que você tinha volta no fim). **A tela nunca é lida.** |
+| Ler o log do jogo é permitido, com o jogador sabendo | O app lê o `Client.txt` (área atual e nível do personagem) para a campanha, os cronômetros de campanha e de mapa e o HUD. |
+| Sites e APIs: respeitar os limites de pedidos e se identificar | O Price Check e o Custo da build seguem os limites que o trade informa e esperam quando ele pede. Cada pedido diz o nome do app e um contato (as Issues deste GitHub). O "Abrir no trade" só abre o site com os filtros prontos. |
+| Uso não comercial da propriedade da GGG; não imitar o visual oficial | App **gratuito**, com visual próprio do Impstudio. |
+| Aviso obrigatório | *This product isn't affiliated with or endorsed by Grinding Gear Games in any way.* (também no app, em Ajustes) |
+
+O app não coleta dados de ninguém; só baixa as páginas públicas das fontes abaixo quando você atualiza os dados. Viu algo que parece fora das regras? Abra uma *Issue* aqui no GitHub.
 
 ## Créditos e fontes
 
 O DropQuest foi **desenvolvido pelo Mano Imp no Impstudio**, usando referências da internet como base e bancos de dados públicos para alimentar o programa:
 
-- **[POE2WAY](https://www.poe2way.com)**: guia dos atos (passos, prêmios, dicas e mapas das áreas), em português e inglês.
+- **[POE2WAY](https://www.poe2way.com)**: o **banco de dados** (itens, bases, modificadores, únicos e a arte deles, dados do simulador de crafting), a **tradução PT-BR** (itens, gemas, passivas, patuás, Waystones e nomes da Economia) e o **guia dos atos** da campanha, em português e inglês.
 - **[poe2db](https://poe2db.tw)**: áreas, monstros, chefes e os ícones oficiais de minimapa do jogo.
-- **Inspiração:** o projeto é inspirado em aplicativos e sites como [Overwolf](https://www.overwolf.com), [Maxroll](https://maxroll.gg), [Mobalytics](https://mobalytics.gg) e [POE2WAY](https://www.poe2way.com). Nenhum código deles foi copiado.
+- **[poe.ninja](https://poe.ninja)**: preços da Economia, do Top 5 mecânicas, do Price check e do Custo da build.
+- **[Trade oficial](https://www.pathofexile.com/trade2)** (Grinding Gear Games): itens parecidos para o Price check e o Custo da build.
+- **[Path of Building Community PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2)** (MIT): o motor de cálculo do Drop Builder e os dados da árvore de passivas.
+- **[Maxroll](https://maxroll.gg)**: os planners de Atlas e de Waystones e Tábuas que o app importa pelo link.
+- **[Mobalytics](https://mobalytics.gg)**: o arquivo de build que o app importa.
+- **Agradecimentos e inspiração:** [Overwolf](https://www.overwolf.com), [Exile UI](https://github.com/Lailloken/Exile-UI), Solved Exile, [Maxroll](https://maxroll.gg), [Mobalytics](https://mobalytics.gg) e [POE2WAY](https://www.poe2way.com), que mostraram o caminho para um companheiro de Path of Exile 2. Nenhum código deles foi copiado, e nenhum dado do Solved Exile é usado.
 
 Os dados das fontes pertencem aos seus autores; o app só os lê e mostra, sempre com crédito. Mais detalhes em [NOTICE.md](NOTICE.md).
 
@@ -191,4 +222,4 @@ A única versão oficial é a deste repositório. O app mostra em *Ajustes → S
 
 ## Licença
 
-**Código** sob licença **GPL-3.0-or-later** ([LICENSE](LICENSE)), desde a versão 0.14.5 (antes era MIT), porque o app usa o ooz-wasm (GPL). **Identidade visual** © Mano Imp, todos os direitos reservados ([IDENTIDADE-VISUAL.md](IDENTIDADE-VISUAL.md)). Fontes, ícones do jogo e dados das fontes têm as licenças e os donos listados em [NOTICE.md](NOTICE.md).
+**Código** sob licença **GPL-3.0-or-later** ([LICENSE](LICENSE)), desde a versão 0.14.5 (antes era MIT). **Identidade visual** © Mano Imp, todos os direitos reservados ([IDENTIDADE-VISUAL.md](IDENTIDADE-VISUAL.md)). Fontes, ícones do jogo e dados das fontes têm as licenças e os donos listados em [NOTICE.md](NOTICE.md).

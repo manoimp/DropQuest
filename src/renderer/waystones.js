@@ -24,6 +24,14 @@
       importou: (n, f) => `${n} variante${n === 1 ? '' : 's'} importada${n === 1 ? '' : 's'}${f ? ' de ' + f : ''}.`,
       codigo: 'Copiar código', codigoDica: 'Copia um código com todas as variantes deste set-up: cole no DropQuest de outro PC (Importar set-up) para ficar igualzinho.',
       codigoCopiado: 'Código copiado. No outro PC, cole em Importar set-up e clique em Importar.',
+      rollsEvitar: 'Rolls para evitar',
+      rxTit: 'Regex · busca do jogo', rxSub: 'O regex sai do set-up acima, no idioma do jogo. Copie e cole com Ctrl+V na busca do baú ou do Map Device: o jogo acende só as Waystones e Tábuas que batem. O DropQuest só copia o texto, não digita nada no jogo.',
+      rxWay: 'Waystones', rxTab: 'Tábuas', rxAlgum: 'Pelo menos 1', rxTodos: 'Todos', rxModoDica: 'Pelo menos 1: acende a Waystone que tem qualquer um dos rolls. Todos: só a que tem todos ao mesmo tempo.',
+      rxVazioW: 'Escolha rolls em Waystones (para ter ou para evitar) e o regex aparece aqui, pedaço por pedaço.', rxVazioT: 'Escolha tipos de Tábua e mods obrigatórios ou para evitar e o regex aparece aqui.',
+      rxQuero: 'Ter', rxEvito: 'Evitar', rxObrig: 'Obrigatório', rxTipo: 'Tipo', rxOpc: 'Opcional', rxFora: 'fora do regex', rxAprox: 'Aproximado: este mod tem o texto igual a parte de outro mod; o pedaço também pode acender o parecido.',
+      rxCopiar: 'Copiar regex', rxCopiado: 'Regex copiado. No jogo, clique na busca do baú ou do Map Device e cole com Ctrl+V.', rxPassou: n => `Passou ${n} caracteres do limite da busca: tire alguns rolls ou divida em duas buscas.`,
+      rxTrade: 'Abrir no trade', rxTradeDica: 'Abre o site do trade oficial no navegador com estes filtros prontos (tier, rolls para ter e para evitar). O DropQuest só monta o link; a busca é do site.', rxTradeFalta: n => `${n} roll${n === 1 ? '' : 's'} sem filtro no trade (fica${n === 1 ? '' : 'm'} só no regex)`, rxTradeTipos: 'No trade dá para escolher um tipo de Tábua por vez: o link abre com todos os tipos.',
+      rxLeg: '"!a|b" esconde o que tiver a ou b · "a|b" pede pelo menos um · grupos separados por espaço precisam bater todos', rxPersonal: 'Personalizado',
       erros: { 'link-invalido': 'Cole um link do planner do Maxroll (maxroll.gg/poe2/…) ou um código que comece com DQW1-.', 'link-falhou': 'Não consegui abrir esse link do Maxroll. Confira o link e a internet.', 'codigo-invalido': 'Esse código não é um set-up de Waystones válido.', 'sem-setup': 'Essa estratégia do Maxroll não tem Waystones nem Tábuas no SET-UP.', vazio: 'Não há nada para copiar.' }
     },
     en: {
@@ -45,6 +53,14 @@
       importou: (n, f) => `${n} variant${n === 1 ? '' : 's'} imported${f ? ' from ' + f : ''}.`,
       codigo: 'Copy code', codigoDica: 'Copies a code with every variant of this set-up: paste it into DropQuest on another PC (Import set-up) to get it exactly the same.',
       codigoCopiado: 'Code copied. On the other PC, paste it into Import set-up and click Import.',
+      rollsEvitar: 'Rolls to avoid',
+      rxTit: 'Regex · in-game search', rxSub: 'The regex comes from the set-up above, in the game language. Copy it and paste with Ctrl+V into the stash or Map Device search: the game highlights only the Waystones and Tablets that match. DropQuest only copies the text, it never types into the game.',
+      rxWay: 'Waystones', rxTab: 'Tablets', rxAlgum: 'At least 1', rxTodos: 'All', rxModoDica: 'At least 1: highlights a Waystone with any of the rolls. All: only one with every roll at once.',
+      rxVazioW: 'Pick Waystone rolls (to have or to avoid) and the regex shows up here, piece by piece.', rxVazioT: 'Pick Tablet types and must-have or avoid mods and the regex shows up here.',
+      rxQuero: 'Have', rxEvito: 'Avoid', rxObrig: 'Must have', rxTipo: 'Type', rxOpc: 'Optional', rxFora: 'not in the regex', rxAprox: 'Approximate: this mod text is part of another mod; the piece may also highlight the similar one.',
+      rxCopiar: 'Copy regex', rxCopiado: 'Regex copied. In game, click the stash or Map Device search and paste with Ctrl+V.', rxPassou: n => `${n} characters over the search limit: remove some rolls or split it into two searches.`,
+      rxTrade: 'Open on trade', rxTradeDica: 'Opens the official trade site in your browser with these filters ready (tier, rolls to have and to avoid). DropQuest only builds the link; the search is the site’s.', rxTradeFalta: n => `${n} roll${n === 1 ? '' : 's'} with no trade filter (regex only)`, rxTradeTipos: 'The trade site takes one Tablet type at a time: the link opens with every type.',
+      rxLeg: '"!a|b" hides anything with a or b · "a|b" needs at least one · groups split by spaces must all match', rxPersonal: 'Custom',
       erros: { 'link-invalido': 'Paste a Maxroll planner link (maxroll.gg/poe2/…) or a code starting with DQW1-.', 'link-falhou': 'Could not open that Maxroll link. Check the link and your connection.', 'codigo-invalido': 'That code is not a valid Waystones set-up.', 'sem-setup': 'That Maxroll strategy has no Waystones or Tablets in its SET-UP.', vazio: 'There is nothing to copy.' }
     }
   };
@@ -59,7 +75,7 @@
 
   let raiz = null, D = null, S = null, aberto = null, busca = '', recolhido = { w: false, t: false }, renomeando = false, aviso = '', avisoAte = 0, timerSalvar = 0;
   let entrada = '', importando = false, erroImp = '';   // o campo "Importar set-up" (link do Maxroll ou código DQW1-)
-  const vazia = n => ({ nome: '', tier: 0, minMods: 1, rolls: [], custom: [], mapasPref: [], mapasEvitar: [], biomas: [], area: [], slots: ['', '', ''], tabObrig: [], tabRec: [], tabEvitar: [], n });
+  const vazia = n => ({ nome: '', tier: 0, minMods: 1, rolls: [], rollsEvitar: [], rxTodos: false, custom: [], mapasPref: [], mapasEvitar: [], biomas: [], area: [], slots: ['', '', ''], tabObrig: [], tabRec: [], tabEvitar: [], n });
   const V = () => S.variantes[S.ativa] || S.variantes[0];
   const nomeVar = (v, i) => v.nome || tx('variante', i + 1);
 
@@ -78,7 +94,7 @@
   const nomeBioma = b => LG() === 'pt' ? (BIOMA_PT[b] || b) : b;
   // cada campo da variante: de qual lista ele tira os itens e o texto do botão
   const CAMPOS = {
-    rolls: { fonte: 'rolls', ph: 'addMod' }, mapasPref: { fonte: 'mapas', ph: 'addMapa' }, mapasEvitar: { fonte: 'mapas', ph: 'addMapa', tipo: 'evitar' },
+    rolls: { fonte: 'rolls', ph: 'addMod' }, rollsEvitar: { fonte: 'rolls', ph: 'addMod', tipo: 'evitar' }, mapasPref: { fonte: 'mapas', ph: 'addMapa' }, mapasEvitar: { fonte: 'mapas', ph: 'addMapa', tipo: 'evitar' },
     biomas: { fonte: 'biomas', ph: 'addBioma', chip: true }, area: { fonte: 'area', ph: 'addArea' },
     tabObrig: { fonte: 'tab', ph: 'addMod', tipo: 'obrig' }, tabRec: { fonte: 'tab', ph: 'addMod', tipo: 'rec' }, tabEvitar: { fonte: 'tab', ph: 'addMod', tipo: 'evitar' }
   };
@@ -114,6 +130,7 @@
       <div class="ws-bloco">${rot(tx('rolls'))}${seletor('rolls')}
         ${v.custom.length ? `<ul class="ws-sel ws-custom">${v.custom.map((c, i) => `<li><div><span>${esc(c)}</span></div><em>${tx('personalizado')}</em><button data-ws-tirar-custom="${i}">×</button></li>`).join('')}</ul>` : ''}
         <form class="ws-custom-form" data-ws-custom><input name="c" placeholder="${esc(tx('customPh'))}" spellcheck="false" maxlength="140"><button class="ws-link" type="submit">${tx('addCustom')}</button></form></div>
+      <div class="ws-bloco">${rot(tx('rollsEvitar'))}${seletor('rollsEvitar')}</div>
       <div class="ws-bloco">${rot(tx('mapasPref'))}${seletor('mapasPref')}</div>
       <div class="ws-bloco">${rot(tx('mapasEvitar'))}${seletor('mapasEvitar')}</div>
       <div class="ws-bloco">${rot(tx('biomas'))}${seletor('biomas')}</div>
@@ -131,6 +148,68 @@
   function painel(lado, titulo, corpo) {
     const fechado = recolhido[lado];
     return `<section class="ws-col ${fechado ? 'fechado' : ''}"><header><h2>${esc(titulo)}</h2><button class="ws-recolher" data-ws-recolher="${lado}" title="${esc(tx(fechado ? 'expandir' : 'recolher'))}" aria-expanded="${!fechado}">${SETA}</button></header>${fechado ? '' : `<div class="ws-corpo">${corpo}</div>`}</section>`;
+  }
+
+  // ---------- regex da busca do jogo (src/waystones-regex.js) ----------
+  // O regex é montado passo a passo na tela: cada mod escolhido mostra o texto dele com o pedaço marcado, o pedaço
+  // vira um grupo da busca e o resultado final aparece colorido (vermelho = esconder, gelo = ter). A animação só roda
+  // quando o regex muda (não a cada clique na tela).
+  let rxUltimo = { w: '', t: '' };
+  const RX = () => window.WaystonesRegex;
+  function regexDe(v) {
+    const R = RX(); if (!R) return null;
+    const lg = LG(), w = [], t = [];
+    const ws = (ks, tipo) => R.pedacos(D.mods, lg, ks).forEach(x => w.push({ ...x, tipo }));
+    ws(v.rolls, 'quero'); ws(v.rollsEvitar, 'evitar');
+    v.custom.forEach(c => w.push({ k: c, texto: c, pedaco: R.pedacoLivre(c), tipo: 'quero', livre: true }));
+    const way = R.montar([{ tipo: 'evitar', pedacos: w.filter(x => x.tipo === 'evitar').map(x => x.pedaco) }, { tipo: v.rxTodos ? 'todos' : 'quero', pedacos: w.filter(x => x.tipo === 'quero').map(x => x.pedaco) }]);
+    // tábuas: tipos escolhidos (pelo menos um deles), mods obrigatórios (todos), mods a evitar (nenhum); opcionais ficam fora
+    const tipos = [...new Set(v.slots.filter(Boolean))].map(id => D.tabuas.tipos.find(x => x.id === id)).filter(Boolean);
+    tipos.forEach(x => { const nome = lg === 'pt' ? x.pt : x.en; t.push({ k: x.id, texto: nome, pedaco: R.norm(nome), tipo: 'tipo' }); });
+    const tb = (ks, tipo) => R.pedacos(D.tabuas.mods, lg, ks).forEach(x => t.push({ ...x, tipo }));
+    tb(v.tabObrig, 'obrig'); tb(v.tabEvitar, 'evitar'); tb(v.tabRec, 'opc');
+    const tab = R.montar([{ tipo: 'evitar', pedacos: t.filter(x => x.tipo === 'evitar').map(x => x.pedaco) }, { tipo: 'quero', pedacos: t.filter(x => x.tipo === 'tipo').map(x => x.pedaco) }, { tipo: 'todos', pedacos: t.filter(x => x.tipo === 'obrig').map(x => x.pedaco) }]);
+    return { w, way, t, tab };
+  }
+  // texto do mod com o pedaço marcado (o pedaço pode ter ".+" no lugar do número)
+  function marcado(texto, p) {
+    if (!p) return esc(texto);
+    let m = null; try { m = new RegExp(p.split('.+').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?'), 'i').exec(texto); } catch {}
+    if (!m) return esc(texto);
+    return esc(texto.slice(0, m.index)) + '<mark>' + esc(m[0]) + '</mark>' + esc(texto.slice(m.index + m[0].length));
+  }
+  const ROT_RX = { quero: 'rxQuero', evitar: 'rxEvito', obrig: 'rxObrig', tipo: 'rxTipo', opc: 'rxOpc' };
+  function passos(lista) {
+    return `<ol class="ws-rx-passos">${lista.map((x, i) => `<li class="ws-rx-${x.tipo}" style="--i:${i}">
+      <em>${esc(x.livre ? tx('rxPersonal') : tx(ROT_RX[x.tipo]))}</em><span class="ws-rx-mod">${marcado(x.texto, x.pedaco)}</span>
+      ${x.tipo === 'opc' ? `<small class="ws-rx-fora">${esc(tx('rxFora'))}</small>` : `<i class="ws-rx-seta" aria-hidden="true">→</i><code>${esc(x.pedaco || '—')}</code>${x.aprox ? `<b class="ws-rx-aprox" title="${esc(tx('rxAprox'))}">≈</b>` : ''}`}</li>`).join('')}</ol>`;
+  }
+  function saida(r, lado, n) {
+    const partes = r.partes.map((p, i) => `<span class="ws-rx-p ${p.tipo}" style="--i:${n + i}">${esc(p.txt)}</span>`).join(' ');
+    return `<div class="ws-rx-saida"><code class="ws-rx-txt">${partes}</code>
+      <div class="ws-rx-pe"><span class="ws-rx-cont ${r.passou ? 'passou' : ''}">${r.tamanho} / ${r.limite}</span><div class="ws-rx-btns"><button class="btn" data-ws-trade="${lado}" title="${esc(tx('rxTradeDica'))}">↗ ${tx('rxTrade')}</button><button class="btn prim" data-ws-rx="${lado}">${tx('rxCopiar')}</button></div></div>
+      ${notaTrade(lado)}
+      ${r.passou ? `<p class="ws-erro">${esc(tx('rxPassou', r.tamanho - r.limite))}</p>` : ''}</div>`;
+  }
+  // aviso embaixo do botão do trade: rolls sem filtro no trade e tábuas de tipos diferentes
+  let tradeAtual = null;
+  function notaTrade(lado) {
+    if (!tradeAtual) return '';
+    const notas = [];
+    if (lado === 'w') { const n = tradeAtual.falta.filter(k => (D.mods || []).some(m => m.en.join(' | ') === k) || V().custom.includes(k)).length; if (n) notas.push(tx('rxTradeFalta', n)); }
+    if (lado === 't') { const n = tradeAtual.falta.filter(k => (D.tabuas.mods || []).some(m => m.en.join(' | ') === k)).length; if (n) notas.push(tx('rxTradeFalta', n)); if (tradeAtual.variosTipos) notas.push(tx('rxTradeTipos')); }
+    return notas.length ? `<p class="ws-rx-nota">${notas.map(esc).join(' · ')}</p>` : '';
+  }
+  function secaoRegex(v) {
+    tradeAtual = RX() && RX().linksTrade ? RX().linksTrade(v, D, 'Standard') : null;
+    const r = regexDe(v); if (!r) return '';
+    const anima = { w: r.way.texto !== rxUltimo.w, t: r.tab.texto !== rxUltimo.t }; rxUltimo = { w: r.way.texto, t: r.tab.texto };
+    const modo = `<div class="ws-seg ws-rx-modo" title="${esc(tx('rxModoDica'))}"><button data-ws-rxmodo="0" class="${v.rxTodos ? '' : 'on'}">${tx('rxAlgum')}</button><button data-ws-rxmodo="1" class="${v.rxTodos ? 'on' : ''}">${tx('rxTodos')}</button></div>`;
+    const cartao = (lado, tit, lista, res, vazio, extra) => `<div class="ws-rx-card ${anima[lado] ? 'anima' : ''}"><div class="ws-rx-cab"><h3>${esc(tit)}</h3>${extra || ''}</div>
+      ${lista.length ? passos(lista) + (res.partes.length ? saida(res, lado, lista.length) : '') : `<p class="ws-rx-vazio">${esc(tx(vazio))}</p>`}</div>`;
+    return `<section class="ws-rx"><header><h2>${tx('rxTit')}</h2><p class="desc">${tx('rxSub')}</p></header>
+      <div class="ws-rx-grade">${cartao('w', tx('rxWay'), r.w, r.way, 'rxVazioW', modo)}${cartao('t', tx('rxTab'), r.t, r.tab, 'rxVazioT')}</div>
+      <p class="ws-rx-leg">${esc(tx('rxLeg'))}</p></section>`;
   }
 
   function desenhar() {
@@ -151,7 +230,7 @@
       <div class="ws-importar-linha"><input id="ws-entrada" class="db-at-campo" type="text" spellcheck="false" placeholder="${esc(tx('importarPh'))}" value="${esc(entrada)}" ${importando ? 'disabled' : ''}>
       <button class="btn prim" data-ws-importar ${importando ? 'disabled' : ''}>${tx(importando ? 'importando' : 'importar')}</button></div>
       ${erroImp ? `<p class="ws-erro">${esc(erroImp)}</p>` : `<p class="desc">${tx('importarDica')}</p>`}</div>`;
-    raiz.innerHTML = topo + importar + `<div class="ws-quadro">${barra}<div class="ws-grade">${painel('w', tx('waystones'), colunaWaystones(v))}${painel('t', tx('tabuas'), colunaTabuas(v))}</div></div>
+    raiz.innerHTML = topo + importar + `<div class="ws-quadro">${barra}<div class="ws-grade">${painel('w', tx('waystones'), colunaWaystones(v))}${painel('t', tx('tabuas'), colunaTabuas(v))}</div></div>${secaoRegex(v)}
       <div class="ws-rodape"><span class="desc">${tx('fonte')}</span><div class="linha-btn"><button class="btn leve" data-ws-limpar>${tx('limpar')}</button><button class="btn" data-ws-copiar title="${esc(tx('resumo'))}">${tx('copiar')}</button><button class="btn" data-ws-codigo title="${esc(tx('codigoDica'))}">⧉ ${tx('codigo')}</button></div></div>
       <p class="ws-aviso" ${aviso && Date.now() < avisoAte ? '' : 'hidden'}>${esc(aviso)}</p>`;
     if (raiz.parentElement) raiz.parentElement.scrollTop = y;
@@ -165,7 +244,7 @@
     const add = (t, xs) => { if (xs.length) L.push(t + ': ' + xs.join('; ')); };
     L.push('DropQuest · ' + tx('waystones') + ' · ' + nomeVar(v, i));
     L.push(tx('tier') + ': ' + (v.tier ? tx('tierN', v.tier) : tx('qualquerTier')) + ' · ' + tx('minMods') + ': ' + v.minMods);
-    add(tx('rolls'), nomes('rolls').concat(v.custom)); add(tx('mapasPref'), nomes('mapasPref')); add(tx('mapasEvitar'), nomes('mapasEvitar'));
+    add(tx('rolls'), nomes('rolls').concat(v.custom)); add(tx('rollsEvitar'), nomes('rollsEvitar')); add(tx('mapasPref'), nomes('mapasPref')); add(tx('mapasEvitar'), nomes('mapasEvitar'));
     add(tx('biomas'), nomes('biomas')); add(tx('area'), nomes('area'));
     const tp = v.slots.map(id => { const t = D.tabuas.tipos.find(x => x.id === id); return t ? (LG() === 'pt' ? t.pt : t.en) : null; }).filter(Boolean);
     add(tx('slots'), tp); add(tx('obrig'), nomes('tabObrig')); add(tx('recom'), nomes('tabRec')); add(tx('evitar'), nomes('tabEvitar'));
@@ -181,7 +260,7 @@
     let r; try { r = await window.imp.waystones('importar', txt); } catch { r = { erro: 'link-falhou' }; }
     importando = false;
     if (!r || r.erro || !(r.variantes || []).length) { erroImp = tx('erros')[(r && r.erro) || 'link-falhou'] || tx('erros')['link-falhou']; desenhar(); return; }
-    const vazio = v => !v.nome && !v.tier && v.minMods === 1 && !['rolls', 'custom', 'mapasPref', 'mapasEvitar', 'biomas', 'area', 'tabObrig', 'tabRec', 'tabEvitar'].some(c => (v[c] || []).length) && !v.slots.some(Boolean);
+    const vazio = v => !v.nome && !v.tier && v.minMods === 1 && !['rolls', 'rollsEvitar', 'custom', 'mapasPref', 'mapasEvitar', 'biomas', 'area', 'tabObrig', 'tabRec', 'tabEvitar'].some(c => (v[c] || []).length) && !v.slots.some(Boolean);
     if (S.variantes.length === 1 && vazio(S.variantes[0])) S.variantes = [];
     const inicio = S.variantes.length;
     for (const v of r.variantes) S.variantes.push(Object.assign(vazia(S.variantes.length + 1), v, { n: S.variantes.length + 1 }));
@@ -196,7 +275,7 @@
       let el;
       if ((el = q('[data-da-aba]'))) { if (el.dataset.daAba !== 'waystones') window.irMapas(el.dataset.daAba); return; }
       if ((el = q('[data-ws-abrir]'))) { const c = el.dataset.wsAbrir; aberto = aberto === c ? null : c; busca = ''; desenhar(); return; }
-      if ((el = q('[data-ws-por]'))) { const c = el.dataset.wsPor, v = V(); if (!v[c].includes(el.dataset.k)) v[c].push(el.dataset.k); if (c === 'mapasPref') v.mapasEvitar = v.mapasEvitar.filter(k => k !== el.dataset.k); if (c === 'mapasEvitar') v.mapasPref = v.mapasPref.filter(k => k !== el.dataset.k); aberto = null; busca = ''; salvar(); desenhar(); return; }
+      if ((el = q('[data-ws-por]'))) { const c = el.dataset.wsPor, v = V(); if (!v[c].includes(el.dataset.k)) v[c].push(el.dataset.k); if (c === 'mapasPref') v.mapasEvitar = v.mapasEvitar.filter(k => k !== el.dataset.k); if (c === 'mapasEvitar') v.mapasPref = v.mapasPref.filter(k => k !== el.dataset.k); if (c === 'rolls') v.rollsEvitar = v.rollsEvitar.filter(k => k !== el.dataset.k); if (c === 'rollsEvitar') v.rolls = v.rolls.filter(k => k !== el.dataset.k); aberto = null; busca = ''; salvar(); desenhar(); return; }
       if ((el = q('[data-ws-tirar]'))) { const c = el.dataset.wsTirar, v = V(); v[c] = v[c].filter(k => k !== el.dataset.k); salvar(); desenhar(); return; }
       if ((el = q('[data-ws-tirar-custom]'))) { V().custom.splice(+el.dataset.wsTirarCustom, 1); salvar(); desenhar(); return; }
       if ((el = q('[data-ws-min]'))) { V().minMods = +el.dataset.wsMin; salvar(); desenhar(); return; }
@@ -211,6 +290,18 @@
       // código DQW1- com todas as variantes (para outro PC ou outro jogador)
       if (q('[data-ws-codigo]')) { window.imp.waystones('codigo', S).then(r => { if (r && r.codigo) { window.imp.copiarTexto(r.codigo); avisar(tx('codigoCopiado')); } else avisar(tx('erros').vazio); }).catch(() => {}); return; }
       if (q('[data-ws-importar]')) { importarSetup(); return; }
+      if ((el = q('[data-ws-rxmodo]'))) { V().rxTodos = el.dataset.wsRxmodo === '1'; salvar(); desenhar(); return; }
+      if ((el = q('[data-ws-trade]'))) {
+        // a liga do app (a mesma da Economia e do Price check); liga SSF ou sem trade cai na Standard
+        const lado = el.dataset.wsTrade;
+        window.imp.precos('listaLigas').then(r => {
+          const l = r && (r.ligas || []).find(x => x.id === r.escolhida), liga = l && l.trade ? l.id : (l && l.precoDe) || 'Standard';
+          const t = RX().linksTrade(V(), D, liga), url = lado === 'w' ? t.way : t.tab;
+          if (url) window.imp.abrirLink(url);
+        }).catch(() => { const t = RX().linksTrade(V(), D, 'Standard'); const url = lado === 'w' ? t.way : t.tab; if (url) window.imp.abrirLink(url); });
+        return;
+      }
+      if ((el = q('[data-ws-rx]'))) { const r = regexDe(V()); const t = r && (el.dataset.wsRx === 'w' ? r.way.texto : r.tab.texto); if (t) window.imp.copiarTexto(t).then(() => avisar(tx('rxCopiado'))).catch(() => {}); return; }
       // clique fora do menu aberto fecha o menu
       if (aberto && !q('.ws-menu')) { aberto = null; busca = ''; desenhar(); }
     });

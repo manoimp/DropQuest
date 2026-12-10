@@ -64,6 +64,8 @@ contextBridge.exposeInMainWorld('imp', {
   descricoes: () => ipcRenderer.invoke('descricoes'),
   precos: (acao, a, b) => ipcRenderer.invoke('precos', acao, a, b),
   aoPreco: fn => ipcRenderer.on('preco', (_, d) => fn(d)),
+  aoComparar: fn => ipcRenderer.on('comparar', (_, d) => fn(d)),
+  comparar: (acao, a) => ipcRenderer.invoke('comparar', acao, a),
   aoPcComando: fn => ipcRenderer.on('pcComando', (_, a) => fn(a)),
   mapeamento: m => ipcRenderer.invoke('mapeamento', m),
   iconeUnico: (nome, base) => ipcRenderer.invoke('iconeUnico', nome, base),

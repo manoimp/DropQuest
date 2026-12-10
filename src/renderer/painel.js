@@ -437,9 +437,9 @@ document.addEventListener('click', ev => {
   localStorage.setItem('secFechadas', JSON.stringify([...secFechadas])); aplicarSecoes();
 });
 // nomes de todas as ações de teclado (app e price check): usados nas listas e no aviso de "saiu de lá"
-const ATALHOS_PC = ['precoItem', 'pcBuscar', 'pcTrade', 'pcEconomia'];
+const ATALHOS_PC = ['precoItem', 'compararItem', 'pcBuscar', 'pcTrade', 'pcEconomia'];
 function nomesAtalhos() {
-  return { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), arvore: t('aArvore'), corridaIniciar: t('cCorIniciar'), corridaPausar: t('cCorPausar'), corridaParar: t('cCorParar'), corridaResetar: t('cCorResetar'), mapaIniciar: t('cMapIniciar'), mapaPausar: t('cMapPausar'), mapaParar: t('cMapParar'), mapaZerar: t('cMapZerar'), gemaProxima: t('cGemaProx'), gemaDesfazer: t('cGemaDesf'), posicao: t('aPosicao'), modo: t('aModo'), precoItem: t('aPrecoItem'), pcBuscar: t('pcBuscar'), pcTrade: t('pcTrade'), pcEconomia: t('pcEconomia') };
+  return { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), arvore: t('aArvore'), corridaIniciar: t('cCorIniciar'), corridaPausar: t('cCorPausar'), corridaParar: t('cCorParar'), corridaResetar: t('cCorResetar'), mapaIniciar: t('cMapIniciar'), mapaPausar: t('cMapPausar'), mapaParar: t('cMapParar'), mapaZerar: t('cMapZerar'), gemaProxima: t('cGemaProx'), gemaDesfazer: t('cGemaDesf'), posicao: t('aPosicao'), modo: t('aModo'), precoItem: t('aPrecoItem'), compararItem: t('aCompararItem'), pcBuscar: t('pcBuscar'), pcTrade: t('pcTrade'), pcEconomia: t('pcEconomia') };
 }
 // uma linha de tecla (Alterar / gravando / erro)
 function linhaTecla(k, n, at) {
@@ -730,10 +730,10 @@ if (window.imp.aoTraducao) window.imp.aoTraducao(d => { tradEst = d; if (!d.roda
 let tradInfo = null;
 if (window.imp.traducaoInfo) window.imp.traducaoInfo().then(i => { tradInfo = i; const s = document.querySelector('#sec-traducao'); if (s) s.outerHTML = secaoTraducao(); }).catch(() => {});
 function secaoTraducao() {
-  // regra: a tradução vem dos arquivos do jogo instalado (só leitura) e só é lida de novo quando o jogo muda (patch);
-  // o botão "Verificar traduções" confere e, se o jogo mudou, lê tudo de novo. Sem o jogo no PC, usa o POE2WAY.
+  // regra: a tradução vem do banco de dados do POE2WAY (textos oficiais do jogo); o app não lê os arquivos do jogo
+  // (Termos de Uso da GGG). O botão "Atualizar tradução" baixa de novo só quando o site mudou.
   const d = tradEst, I = tradInfo || {};
-  const msg = !d ? (I.jogo === false ? t('tradSemJogo') : t('tradDica')) : d.rodando ? t('tradBaixando', d.feito, d.total) : d.erro ? t('tradErro', d.erro)
+  const msg = !d ? t('tradDica') : d.rodando ? t('tradBaixando', d.feito, d.total) : d.erro ? t('tradErro', d.erro)
     : d.emDia ? (d.fim && d.fim.origem === 'jogo' ? t('tradEmDiaJogo') : t('tradEmDia', d.fim.versao)) : d.fim ? t('tradPronta', d.fim.bases, d.fim.linhas) : t('tradDica');
   const ultima = (d && d.fim && d.fim.data) || I.data || '', versao = (d && d.fim && d.fim.versao) || I.versao || '';
   const origem = (d && d.fim && d.fim.origem) || I.origem || '', dias = ultima ? Math.floor((Date.now() - Date.parse(ultima)) / 86400e3) : null;

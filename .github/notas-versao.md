@@ -1,8 +1,18 @@
-# DROP QUEST v1.1.7 · Impstudio
+# DROP QUEST v1.1.8 · Impstudio
 
-Itens sem preço destacados no Drop Builder e a volta da versão de teste para Mac no DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
+Comparar item, regex de Waystones e um overlay ainda mais dentro das regras da GGG no DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
-## O que mudou na 1.1.7
+## O que mudou na 1.1.8
+
+- **Comparar item** (`Ctrl+Shift+D` ou LT no controle): com o item no mouse, o motor do Path of Building do Drop Builder troca o item no slot só na conta e mostra o que melhora (▲ verde) e o que piora (▼ vermelho) na sua build, com o selo **Melhor**, **Pior** ou **Troca** para cada slot.
+- **Regex de Waystones e Tábuas**: no Drop Atlas, o app monta pedaço por pedaço o texto para colar na busca do baú ou do Map Device (rolls para ter e para evitar, tipos de Tábua), com contador do limite da busca.
+- **Abrir no trade**: o mesmo set-up abre o site oficial do trade com tier, rolls e tipo de Tábua já filtrados.
+- **Tradução só por banco de dados**: o app não abre mais os arquivos do jogo; o botão **Atualizar tradução** baixa os textos oficiais pelo POE2WAY.
+- **Regras da GGG para overlays**: o Crafting só lê a área de transferência quando você aperta `Ctrl+V` (antes olhava a cada 1,5 s) e as buscas no trade levam um contato. O README ganhou a seção **Segurança e regras da GGG**.
+- **Mapeamento**: abrir ou fechar o painel agora também pode ir para um botão do controle; a tabela de atalhos do README foi refeita com todos os atalhos.
+- **Créditos**: Overwolf, Exile UI, Solved Exile, Maxroll, Mobalytics, poe.ninja e o detalhe do que usamos do POE2WAY (banco de dados, tradução e guia dos atos).
+
+## Na 1.1.7
 
 - **Itens sem preço destacados** no Drop Builder: depois do **Calcular custo**, o item que o trade não achou (nenhum anúncio parecido) pisca em vermelho no slot. Passe o mouse: o aviso diz que ele não entrou na conta e deve ser procurado à mão no site do trade, afrouxando os afixos.
 - **Idiomas**: por enquanto o app fica em português e inglês. Os outros idiomas aparecem no menu apagados, com **EM BREVE**.
@@ -45,10 +55,10 @@ Itens sem preço destacados no Drop Builder e a volta da versão de teste para M
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.1.7.exe` | **Versão oficial**, completa |
-| Linux (64 bits) | `DropQuest-1.1.7-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.1.7-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.1.7-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.1.8.exe` | **Versão oficial**, completa |
+| Linux (64 bits) | `DropQuest-1.1.8-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.1.8-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.1.8-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 

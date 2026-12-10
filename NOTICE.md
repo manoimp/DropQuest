@@ -4,6 +4,11 @@
 
 ## Dados
 
+- **POE2WAY (https://www.poe2way.com): o que o DropQuest usa hoje.** São três coisas, todas com crédito:
+  1. **Banco de dados:** bases, modificadores e tiers dos itens, itens únicos (textos e a arte de cada um), dados do simulador de crafting e nomes da Economia.
+  2. **Tradução PT-BR:** nomes e textos em português de itens, modificadores, gemas, passivas, ascendências, patuás e Waystones (textos oficiais do jogo, pelo banco de dados do site). O botão *Atualizar tradução* de Ajustes baixa de novo essas páginas públicas.
+  3. **Guia dos atos:** os passos, prêmios e dicas da campanha (`data/campanha.json` e o botão *Atualizar dados*).
+  Nenhum código do POE2WAY é usado. O detalhe de cada arquivo está nos itens abaixo.
 - **POE2WAY** (https://www.poe2way.com): guia dos atos de Path of Exile 2 (passos, prêmios e dicas). O app lê o guia público quando o usuário clica em *Atualizar dados* e mostra o conteúdo com crédito. Os textos que vêm dentro do app (`data/campanha.json`) são um resumo feito a partir desse guia.
 - **poe2db** (https://poe2db.tw): áreas, monstros e chefes. Conteúdo do site sob CC BY-NC-SA 3.0, salvo indicação em contrário.
 
@@ -42,9 +47,26 @@
 - **League Gothic** (The League of Moveable Type): SIL Open Font License 1.1.
 - **Poppins** (Indian Type Foundry): SIL Open Font License 1.1.
 
-## Inspiração
+## Preços, trade e importações
 
-- O projeto é inspirado em aplicativos e sites como Overwolf (https://www.overwolf.com), Maxroll (https://maxroll.gg), Mobalytics (https://mobalytics.gg) e POE2WAY (https://www.poe2way.com). Nenhum código deles foi usado.
+- **poe.ninja** (https://poe.ninja): preços de moedas e itens da Economia, do Top 5 mecânicas, do Price check e do Custo da build (Currency Exchange da GGG), lidos pelo servidor de preços do DropQuest.
+- **Trade oficial do Path of Exile 2** (https://www.pathofexile.com/trade2, © Grinding Gear Games): o Price check e o Custo da build pesquisam itens parecidos no trade, respeitando o limite de pedidos que o site informa.
+- **Waystones e Tábuas** (`data/waystones.json`): mods, tábuas, mapas e biomas do poe2db.tw; traduções em PT-BR que faltavam do POE2WAY; o set-up segue o formato do planner do Maxroll. O regex da busca do jogo é montado pelo próprio DropQuest a partir desses textos.
+- **Maxroll** (https://maxroll.gg): quando o usuário cola o link de um planner, o app lê a estratégia de Atlas ou o SET-UP de Waystones e Tábuas daquele link.
+- **Mobalytics** (https://mobalytics.gg): o app lê o arquivo de build que o usuário baixa no site (Download Build File).
+- **pobb.in**, **pob.codes** e **Pastebin**: o Drop Builder aceita links desses sites para importar um código do Path of Building.
+- **OpenAI** (opcional): o Jarvimp só usa a API da OpenAI se o usuário colocar a própria chave em Ajustes.
+
+## Agradecimentos e inspiração
+
+O DropQuest é inspirado em aplicativos e sites que a comunidade usa e que mostraram o caminho. Nenhum código deles foi usado.
+
+- **Overwolf** (https://www.overwolf.com): a ideia de um companheiro por cima do jogo, com HUD e painel.
+- **Exile UI** (https://github.com/Lailloken/Exile-UI), de Lailloken: o overlay da comunidade para Path of Exile que inspirou o HUD por cima do jogo, a leitura do log e o acompanhamento de mapas. Nenhum código do Exile UI é usado.
+- **Solved Exile**: a ideia de reunir guias e ferramentas de Path of Exile 2 num lugar só. Nenhum dado do Solved Exile é usado no app.
+- **Maxroll** (https://maxroll.gg): os planners de Atlas e de estratégia de farm (Waystones e Tábuas) que serviram de modelo, além da importação de links.
+- **Mobalytics** (https://mobalytics.gg): os guias de build por ato e o arquivo de build que o app importa.
+- **POE2WAY** (https://www.poe2way.com): o guia de campanha, o banco de dados em português e o simulador de crafting.
 
 ## Bibliotecas
 
@@ -57,6 +79,4 @@
 - Emblemas dos Mestres e ícones das habilidades (assets/mestres/emblemas, icones): arte do Path of Exile 2 (Grinding Gear Games).
 - Genesis Tree (data/genesis.json): dados do jogo pelo ExileData (data.exiledata.dev), árvore BrequelTree.
 - Cartões dos Mestres (assets/mestres/cartao): artes enviadas pelo Mano Imp com os mestres do Path of Exile 2 (Grinding Gear Games), do joelho para cima.
-- Tradução PT-BR/EN: textos oficiais do Path of Exile 2 (Grinding Gear Games).
-- Mapa das tabelas do jogo: dat-schema, da comunidade poe-tool-dev (github.com/poe-tool-dev/dat-schema), cópia em data/dat-schema.json.
-- ooz-wasm, de Alexander Drozdov (SnosMe), licença GPL-3.0-or-later (github.com/SnosMe/ooz-wasm).
+- Tradução PT-BR/EN: textos oficiais do Path of Exile 2 (Grinding Gear Games), obtidos pelo banco de dados do POE2WAY. O app não abre os arquivos do jogo instalado.

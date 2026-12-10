@@ -351,4 +351,48 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   for (const k of ['tabObrig', 'tabRec', 'tabEvitar']) assert.ok(chaves(W.tabuas.mods).has(v[k][0]), 'tábua ' + k);
   assert.strictEqual(C.doMaxroll({ profiles: [{ name: 'x' }] }, W.maxroll, 'y').erro, 'sem-setup');
 }
-console.log('ok: leitor do log, cronômetro do mapa, Drop Atlas, crafting (regras, cálculo e clonar), Drop Builder → HUD, guia (vocabulário e glossário), campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos), builds, Top 5 mecânicas, Modo nuvem e Waystones');
+// Comparar item: o texto copiado do jogo em português volta para o inglês no formato do PoB (base, implícitos, linhas)
+{
+  const T = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'itens-pt.json'), 'utf8')), M = require('../src/renderer/itens-pt-molde.js');
+  const conv = require('../src/comparar-item').criarConversor({ moldes: T.moldes, bases: T.bases, nomesEn: {} }), tr = l => M.traduzir(l, T.moldes);
+  const txt = ['Classe do Item: Anéis', 'Raridade: Raro', 'Garra da Tempestade', T.bases['Unset Ring'], '--------', 'Nível do Item: 82', '--------',
+    '{ Implícito Modificador }', tr('+12% to Cold Resistance'), '--------', '{ Prefixo "Vital" (Grau: 1) }', tr('+150 to maximum Life'), '{ Sufixo "do Fogo" (Grau: 1) }', tr('+40% to Fire Resistance')].join('\n');
+  const r = conv(txt).texto.split('\n');
+  assert.deepStrictEqual(r.slice(0, 5), ['Rarity: RARE', 'Garra da Tempestade', 'Unset Ring', 'Item Level: 82', 'Implicits: 1']);
+  assert.deepStrictEqual(r.slice(5).map(l => l.toLowerCase()), ['+12% to cold resistance', '+150 to maximum life', '+40% to fire resistance']);
+  assert.strictEqual(conv('Classe do Item: Moedas\nRaridade: Moeda\nOrbe Divino').erro, 'naoEquipavel');
+}
+// Waystones: regex da busca do jogo. Todo mod ganha um pedaço; o pedaço não pode estar em nenhuma linha de outro mod
+// (fora os iguais de outro tier) nem nas propriedades do item; os "aproximados" são poucos e conhecidos
+{
+  const W = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'waystones.json'), 'utf8')), R = require('../src/waystones-regex');
+  for (const lg of ['pt', 'en']) for (const mods of [W.mods, W.tabuas.mods]) {
+    const linhas = m => (lg === 'pt' && m.pt && m.pt.length ? m.pt : m.en);
+    const r = R.pedacos(mods, lg, mods.map(m => m.en.join(' | ')));
+    assert.ok(r.every(x => x.pedaco), 'regex: todo mod com pedaço (' + lg + ')');
+    assert.ok(r.filter(x => x.aprox).length <= 3, 'regex: poucos aproximados (' + lg + ')');
+    for (const x of r.filter(y => !y.aprox)) {
+      const re = new RegExp(x.pedaco.split('.+').map(z => z.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+'));
+      assert.ok(re.test(R.norm(x.texto)), 'regex: pedaço dentro do próprio mod ' + x.pedaco);
+      assert.ok(!/^[\s]|[\s]$/.test(x.pedaco) && x.pedaco.length >= 4, 'regex: pedaço limpo ' + x.pedaco);
+    }
+    if (mods === W.mods) for (const x of r) assert.ok(!(R.RUIDO[lg]).some(n => R.norm(n).includes(x.pedaco)), 'regex: pedaço fora das propriedades ' + x.pedaco);
+  }
+  const m = R.montar([{ tipo: 'evitar', pedacos: ['blin', 'evas'] }, { tipo: 'quero', pedacos: ['fogo', 'frio', 'fogo'] }, { tipo: 'todos', pedacos: [] }]);
+  assert.strictEqual(m.texto, '"!blin|evas" "fogo|frio"'); assert.strictEqual(m.passou, false);
+  assert.strictEqual(R.montar([{ tipo: 'todos', pedacos: ['a1', 'b2'] }]).texto, '"a1" "b2"');
+  assert.strictEqual(R.pedacoLivre('Monstros têm 30% de vida aumentada'), 'de vida aumentada');
+  // "Abrir no trade": todo mod de Waystone tem filtro do trade; o link leva tier, "pelo menos 1" e "evitar"
+  const WT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'waystones-trade.json'), 'utf8'));
+  assert.strictEqual(Object.keys(WT.mods).length, W.mods.length, 'trade: todo mod de Waystone com filtro');
+  assert.ok(Object.keys(WT.tabuas).length >= W.tabuas.mods.length - 2, 'trade: quase todo mod de Tábua com filtro');
+  const D = Object.assign({}, W, { trade: WT }), kk = x => x.en.join(' | ');
+  const lt = R.linksTrade({ tier: 15, rolls: [kk(W.mods[1])], rollsEvitar: [kk(W.mods[30])], custom: ['x'], slots: ['Breach_Tablet', '', ''], tabObrig: [], tabEvitar: [] }, D, 'Standard');
+  const qw = JSON.parse(decodeURIComponent(lt.way.split('?q=')[1])), qt = JSON.parse(decodeURIComponent(lt.tab.split('?q=')[1]));
+  assert.ok(lt.way.startsWith('https://www.pathofexile.com/trade2/search/poe2/Standard?q='));
+  assert.deepStrictEqual(qw.query.filters.map_filters.filters.map_tier, { min: 15, max: 15 });
+  assert.deepStrictEqual(qw.query.stats.map(s => s.type), ['count', 'not']); assert.deepStrictEqual(lt.falta, ['x']);
+  assert.strictEqual(qt.query.type, 'Breach Tablet'); assert.strictEqual(qt.query.filters.type_filters.filters.category.option, 'map.tablet');
+  assert.strictEqual(R.linksTrade({ tier: 0, rolls: [], rollsEvitar: [], custom: [], slots: ['', '', ''], tabObrig: [], tabEvitar: [] }, D, 'Standard').way, null);
+}
+console.log('ok: leitor do log, cronômetro do mapa, Drop Atlas, crafting (regras, cálculo e clonar), Drop Builder → HUD, guia (vocabulário e glossário), campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos), builds, Top 5 mecânicas, Modo nuvem e Waystones (com regex)');

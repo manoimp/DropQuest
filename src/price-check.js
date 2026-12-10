@@ -108,14 +108,21 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade,
     if (w.webContents.isLoading()) w.webContents.once('did-finish-load', enviar); else enviar();
   }
 
-  async function verificar() {
+  // UMA cópia avançada do item embaixo do mouse (Ctrl+Alt+C) e UMA leitura da área de transferência; o que o jogador
+  // tinha copiado volta no fim. Também usada pelo Comparar item. null = sem teclado; '' = não era item
+  async function copiarItem() {
     const antes = clipboard.readText();
     clipboard.writeText('');
-    if (!copiaAvancada()) { mostrar({ erro: 'semTeclado' }); return; }
+    if (!copiaAvancada()) { clipboard.writeText(antes || ''); return null; }
     let texto = '';
     for (let i = 0; i < 20 && !ehItem(texto); i++) { await esperar(25); texto = clipboard.readText(); }
     clipboard.writeText(antes || '');                // devolve o que o jogador tinha copiado
-    if (!ehItem(texto)) { mostrar({ erro: 'naoItem' }); return; }
+    return ehItem(texto) ? texto : '';
+  }
+  async function verificar() {
+    const texto = await copiarItem();
+    if (texto === null) { mostrar({ erro: 'semTeclado' }); return; }
+    if (!texto) { mostrar({ erro: 'naoItem' }); return; }
     ultimoTexto = texto; ultimo = await calcular(texto);
     mostrar(ultimo);
   }
@@ -158,7 +165,7 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade,
     jan.webContents.send('pcComando', a);
   }
 
-  return { verificar, testar, acao, comando, janela: () => jan };
+  return { verificar, testar, acao, comando, copiarItem, janela: () => jan };
 }
 
 module.exports = { criarPriceCheck };

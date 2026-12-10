@@ -1115,18 +1115,17 @@
     const t = ev.target, k = { 'cf-busca-base': 'buscaBase', 'cf-busca-moeda': 'buscaMoeda', 'cf-busca-mod': 'buscaMod', 'cf-busca-guia': 'buscaGuia' }[t.id];
     if (k) { st[k] = t.value; desenhar(); }
   }
-  // item copiado (Ctrl+C no Drop Builder ou no jogo): o Crafting confere a área de transferência e mostra o slot do
-  // tipo do item piscando; Ctrl+V cola o item nele (o que estava no slot vai para o inventário)
+  // item copiado (Ctrl+C no Drop Builder ou no jogo): Ctrl+V lê a área de transferência UMA vez e cola o item no slot
+  // do tipo dele (o que estava no slot vai para o inventário). Regra da GGG para overlays: a área de transferência só é
+  // lida quando o jogador aperta uma tecla, nunca de tempos em tempos (antes o Crafting olhava a cada 1,5 s).
   let usadoTxt = '';
-  async function verCopiado() {
+  async function verCopiado(txt) {
     if (!st || !raiz || !raiz.isConnected || !X) return;
-    let txt = ''; try { txt = await window.imp.itemCopiado(); } catch {}
     let novo = null;
     if (txt && txt !== usadoTxt) { const r = X.ler(txt); if (r.ok) { const b = D.bases[r.item.base], tipo = TIPO(b.cls); if (tipo) novo = { txt, item: r.item, tipo, nome: r.item.nomeJogo || nmTxt(b.nome) }; } }
     const antes = st.copiado ? st.copiado.txt : '', agora = novo ? novo.txt : '';
     if (antes !== agora) { st.copiado = novo; desenhar(); }
   }
-  setInterval(verCopiado, 1500); window.addEventListener('focus', verCopiado);
   function colar() {
     const c = st && st.copiado; if (!c) return false;
     const ks = Object.keys(SLOTS).filter(k => SLOTS[k] === c.tipo && doSwap(k, st.inv.swap));
@@ -1155,7 +1154,8 @@
   document.addEventListener('keydown', ev => {
     if (!st || !raiz || !raiz.isConnected || !ev.ctrlKey || ev.key.toLowerCase() !== 'v' || (ev.target && ev.target.id === 'cf-colar') || /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target || {}).tagName || '')) return;
     ev.preventDefault();
-    if (st.copiado) { colar(); desenhar(); } else clonar();
+    // uma leitura só: item do jogo/Drop Builder vai para o slot; o resto (texto de item clonado) vai para a bancada
+    window.imp.itemCopiado().catch(() => '').then(async txt => { await verCopiado(txt); if (st.copiado) { colar(); desenhar(); } else clonar(txt || ''); });
   });
   // Ctrl+Z desfaz e Ctrl+Y (ou Ctrl+Shift+Z) refaz, com a tela de Crafting aberta e fora dos campos de texto
   document.addEventListener('keydown', ev => {

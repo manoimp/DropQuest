@@ -13,14 +13,14 @@ const zlib = require('zlib');
 const DQW = 'DQW1-';
 const curto = (x, n) => String(x == null ? '' : x).slice(0, n);
 const lista = (l, n = 60) => (Array.isArray(l) ? l : []).map(x => curto(x, 300)).filter(Boolean).slice(0, n);
-const CAMPOS_LISTA = ['rolls', 'custom', 'mapasPref', 'mapasEvitar', 'biomas', 'area', 'tabObrig', 'tabRec', 'tabEvitar'];
+const CAMPOS_LISTA = ['rolls', 'rollsEvitar', 'custom', 'mapasPref', 'mapasEvitar', 'biomas', 'area', 'tabObrig', 'tabRec', 'tabEvitar'];
 
 // variante vinda de fora (código ou site): só os campos conhecidos, com limite de tamanho
 function limpar(vs) {
   return (Array.isArray(vs) ? vs : []).slice(0, 20).map((v, i) => {
     v = v && typeof v === 'object' ? v : {};
     return { nome: curto(v.nome, 32), tier: Math.max(0, Math.min(16, Math.round(+v.tier || 0))), minMods: Math.max(1, Math.min(6, Math.round(+v.minMods || 1))),
-      rolls: lista(v.rolls), custom: lista(v.custom, 30), mapasPref: lista(v.mapasPref, 120), mapasEvitar: lista(v.mapasEvitar, 120),
+      rolls: lista(v.rolls), rollsEvitar: lista(v.rollsEvitar), rxTodos: !!v.rxTodos, custom: lista(v.custom, 30), mapasPref: lista(v.mapasPref, 120), mapasEvitar: lista(v.mapasEvitar, 120),
       biomas: lista(v.biomas, 20), area: lista(v.area, 80), slots: [0, 1, 2].map(k => curto((v.slots || [])[k], 60)),
       tabObrig: lista(v.tabObrig), tabRec: lista(v.tabRec), tabEvitar: lista(v.tabEvitar), n: i + 1 };
   });
