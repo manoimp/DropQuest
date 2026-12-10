@@ -307,6 +307,8 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   // as telas da tabela existem no menu do painel
   const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'painel.html'), 'utf8');
   for (const tl of [...Object.keys(N.TELAS), 'glossario']) assert.ok(html.includes(`data-guia="${tl}"`), 'menu tem ' + tl);
+  // o "oculta" usa o atributo hidden: o CSS do menu (display:flex) não pode passar por cima dele
+  assert.ok(/\.nav\[hidden\]\{display:none/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'glossario.css'), 'utf8')), 'menu esconde .nav[hidden]');
 }
 // sugestões do Jarvimp (Iniciante): só o log; fala como lembrete; nenhuma sugestão abre tela
 {
@@ -332,6 +334,28 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   const base = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guia.json'), 'utf8')), ids = new Set(base.intencoes.map(i => i.id));
   const { DUVIDAS } = require('../src/renderer/duvidas-dados');
   for (const c of DUVIDAS) { assert.ok(c.pt && c.en && c.topicos.length); for (const tp of c.topicos) { assert.ok(tp.pt && tp.en && tp.tpt && tp.ten && (tp.id || tp.q), c.id + ': ' + tp.pt); if (tp.id) assert.ok(ids.has(tp.id), 'dúvida aponta para ' + tp.id); } }
+}
+// Meu farm (Intermediário): contas dos mapas, loot do dia, avisos da build e lembretes
+{
+  const F = require('../src/farm'), N = require('../src/niveis');
+  assert.strictEqual(N.telaInicial('intermediario'), 'farm'); assert.strictEqual(N.mostrar('avancado', 'farm'), 'oculta'); assert.strictEqual(N.mostrar('iniciante', 'farm'), 'oculta'); assert.strictEqual(N.mostrar('intermediario', 'builder'), 'trancada');
+  const agora = new Date(2026, 11, 10, 20, 0).getTime(), ontem = agora - 86400e3;
+  const runs = [200, 210, 190, 205, 195, 300, 300, 300, 300, 300].map((s, i) => ({ tempo: s * 1000, fim: i < 7 ? agora - i * 6e5 : ontem }));
+  const r = F.resumoMapas({ sessao: runs, atual: { nome: 'Map Grove', nivel: 10, tempo: 61000 } }, agora);
+  assert.strictEqual(r.media5, 200000); assert.strictEqual(r.difAnt, -100000); assert.strictEqual(r.hojeN, 7); assert.strictEqual(r.atual.nome, 'Map Grove');
+  assert.deepStrictEqual(F.resumoMapas(null, agora).hojeN, 0);
+  let l = F.registrarLoot(null, { tipo: 'item', nome: 'Anel raro', raridade: 'Rare' }, agora);
+  l = F.registrarLoot(l, { tipo: 'preco', preco: { valor: 40, moeda: 'exalted' } }, agora);
+  assert.deepStrictEqual(l.itens[0].preco, { valor: 40, moeda: 'exalted' });
+  assert.strictEqual(F.lootDeHoje(l, agora).length, 1); assert.strictEqual(F.lootDeHoje(l, agora + 86400e3).length, 0, 'loot zera no dia seguinte');
+  for (let i = 0; i < 40; i++) l = F.registrarLoot(l, { tipo: 'item', nome: 'x' + i }, agora);
+  assert.strictEqual(l.itens.length, 30);
+  const av = F.avisosBuild({ FireResist: 75, ColdResist: 61, LightningResist: 80 });
+  assert.deepStrictEqual(av.map(a => a.id), ['ColdResist']); assert.deepStrictEqual(F.avisosBuild(null), []);
+  const lm = F.lembretes({ ...r, ultimo: { tempo: 260000 }, n5: 5, hojeN: 9 }, 'breach', [{ id: 'breach', tendencia: -20 }], 'Breach');
+  assert.deepStrictEqual(lm.map(x => x.id), ['lento', 'bau', 'caiu', 'atlas']);
+  assert.ok(lm.every(x => x.pt && x.en) && !JSON.stringify(lm).match(/irGuia/));
+  assert.strictEqual(F.lembretes(null, null, null)[0].id, 'escolher');
 }
 // rodapé "Pergunte ao Jarvimp" e Glossário: toda palavra aponta para um assunto que existe no vocabulário do Jarvimp
 {

@@ -5,7 +5,7 @@
 (function (raiz) {
   const B = (typeof module !== 'undefined' && module.exports) ? require('./guia-busca') : raiz.GuiaBusca;
   // ordem das telas no Glossário; 'topo' = assuntos sem tela (o seletor de idioma no canto do painel)
-  const ORDEM = ['campanha', 'builds', 'mapas', 'builder', 'craft', 'mecanicas', 'economia', 'inicio', 'duvidas', 'ajustes', 'apoio', 'topo'];
+  const ORDEM = ['campanha', 'builds', 'mapas', 'builder', 'craft', 'mecanicas', 'economia', 'inicio', 'farm', 'duvidas', 'ajustes', 'apoio', 'topo'];
   // os assuntos do vocabulário agrupados pela tela de destino, na ordem do menu
   function agrupar(base) {
     const g = {};

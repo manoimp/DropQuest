@@ -16,12 +16,13 @@
     economia: ['intermediario', 'avancado'],
     builder: ['avancado'],
     inicio: ['iniciante'],
+    farm: ['intermediario'],
     duvidas: ['iniciante', 'intermediario']
   };
   // telas feitas para um nível: nos níveis de cima elas nem aparecem no menu (não ficam com cadeado)
-  const OCULTAS = { inicio: ['intermediario', 'avancado'], duvidas: ['avancado'] };
+  const OCULTAS = { inicio: ['intermediario', 'avancado'], farm: ['iniciante', 'avancado'], duvidas: ['avancado'] };
   // tela inicial de cada nível (quando o app abre)
-  const INICIAL = { iniciante: 'inicio' };
+  const INICIAL = { iniciante: 'inicio', intermediario: 'farm' };
   // telas que qualquer nível vê sempre (o app inteiro depende delas)
   const SEMPRE = ['ajustes', 'apoio', 'glossario'];
   const normalizar = n => NIVEIS.includes(n) ? n : PADRAO;

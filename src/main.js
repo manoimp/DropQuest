@@ -23,6 +23,7 @@ const { LogWatcher, acharLog, logDaPasta, ehLogPoe1 } = require('./logwatcher');
 const { TimerMapa } = require('./timer-mapa');
 const Niveis = require('./niveis');
 const { Contexto: ContextoIniciante } = require('./sugestoes');
+const Farm = require('./farm');
 const { MapDevice } = require('./map-device');
 const { criarBuilder } = require('./builder/builder');
 const { Campanha, norm } = require('./campanha');
@@ -428,7 +429,7 @@ async function listaLigas() {
 const ligaInfo = id => (ligasCache || []).find(l => l.id === id) || null;
 let tradeApi = null;
 const trade = () => tradeApi || (tradeApi = require('./trade').criarTrade({ pastaUsuario: app.getPath('userData'), versao: app.getVersion() }));
-const priceCheck = () => pcApi || (pcApi = require('./price-check').criarPriceCheck({ precos: precos(), trade: trade(), cfg: () => cfg, listaLigas, ligaInfo: id => ligaInfo(id), definirLiga: id => { cfg.liga = id; salvarCfg(); }, pastaApp: RAIZ, preload: path.join(__dirname, 'preload.js'), abrirEconomia: (cat, id) => { criarPainel(); if (painel) { painel.show(); painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('economia'); setTimeout(() => window.economiaAbrirItem && window.economiaAbrirItem(${JSON.stringify(cat)}, ${JSON.stringify(id)}), 400)`); } } }));
+const priceCheck = () => pcApi || (pcApi = require('./price-check').criarPriceCheck({ precos: precos(), trade: trade(), cfg: () => cfg, listaLigas, ligaInfo: id => ligaInfo(id), definirLiga: id => { cfg.liga = id; salvarCfg(); }, aoChecar: ev => { cfg.lootDia = Farm.registrarLoot(cfg.lootDia, ev); salvarCfg(); enviar(); }, pastaApp: RAIZ, preload: path.join(__dirname, 'preload.js'), abrirEconomia: (cat, id) => { criarPainel(); if (painel) { painel.show(); painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('economia'); setTimeout(() => window.economiaAbrirItem && window.economiaAbrirItem(${JSON.stringify(cat)}, ${JSON.stringify(id)}), 400)`); } } }));
 // Comparar item (atalho compararItem, só com o jogo na frente): ver src/comparar-item.js. A cópia do item é a mesma do
 // Price check (uma tecla = uma cópia); a conta é do motor do PoB com a build do Drop Builder, sem mudar a build.
 let cmpApi = null;
@@ -682,7 +683,7 @@ const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
     plataforma: process.platform,
-    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, nuvem: cfg.nuvem || { ativo: false }, jogo: cfg.jogo, idioma: cfg.idioma, idiomaJogo: idiomaJogo(), logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, nivel: Niveis.normalizar(cfg.nivel), telasLiberadas: Niveis.limparLiberadas(cfg.telasLiberadas), gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
+    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, nuvem: cfg.nuvem || { ativo: false }, jogo: cfg.jogo, idioma: cfg.idioma, idiomaJogo: idiomaJogo(), logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, nivel: Niveis.normalizar(cfg.nivel), telasLiberadas: Niveis.limparLiberadas(cfg.telasLiberadas), estrategia: cfg.estrategia || null, loot: Farm.lootDeHoje(cfg.lootDia), resumoBuild: cfg.resumoBuild || null, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
     parciais: campanha.parciais(), ultimaCorrida, treinos, timerMapa: timerMapa ? timerMapa.estado() : null, mapDevice: mapDevice ? mapDevice.estado() : null, builder: builder ? builder.estado() : null, temposMapa: cfg.temposMapa || {},
     campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
   };
@@ -1048,13 +1049,27 @@ function lerCodigoBuild(txt) {
   return { nome: String(j.n || '').slice(0, 80), codigo: j.c };
 }
 const ACOES_BUILDER = new Set(['comparar', 'novaClasse', 'atual', 'equipar', 'nivel', 'classe', 'principal', 'tirar', 'classes', 'vazia', 'testar', 'daBuild']);
+// Meu farm (Intermediário): o resumo da última build calculada no Drop Builder (DPS, vida, resistências)
+function guardarResumo(r) {
+  try { if (r && r.saida && typeof r.saida === 'object') { cfg.resumoBuild = { ...pegarStats(r.saida), hora: Date.now() }; salvarCfg(); setTimeout(enviar, 0); } } catch {}
+  return r;
+}
+// Meu farm: a estratégia ativa (a mecânica escolhida) e os passos do guia marcados
+const MECS_FARM = ['ritual', 'abismo', 'breach', 'delirium', 'expedicao', 'essencias'];
+ipcMain.handle('farm', (_, m) => {
+  if (!m || typeof m !== 'object') return;
+  if (m.mec === null) delete cfg.estrategia;
+  else if (MECS_FARM.includes(m.mec)) cfg.estrategia = { mec: m.mec, feitos: cfg.estrategia && cfg.estrategia.mec === m.mec ? cfg.estrategia.feitos : [] };
+  if (Number.isInteger(m.marcar) && m.marcar >= 0 && m.marcar < 20 && cfg.estrategia) { const f = new Set(cfg.estrategia.feitos || []); f.has(m.marcar) ? f.delete(m.marcar) : f.add(m.marcar); cfg.estrategia.feitos = [...f].sort((a, b) => a - b); }
+  salvarCfg(); enviar();
+});
 ipcMain.handle('builder', async (_, acao, dadosB = {}) => {
   if (!builder) return { erro: 'indisponível' };
   try {
     if (acao === 'estado') return builder.estado();
     if (acao === 'verificar') return await builder.verificar(true);
     if (acao === 'instalar') return await builder.instalar();
-    if (acao === 'calcular') return await builder.calcular({ codigo: dadosB.codigo, xml: dadosB.xml });
+    if (acao === 'calcular') return guardarResumo(await builder.calcular({ codigo: dadosB.codigo, xml: dadosB.xml }));
     if (acao === 'exportar') return await builder.exportar();
     // Drop Builder → HUD: prévia (para onde vai cada conjunto) e salvar como build do HUD, já ativa
     if (acao === 'previaHud' || acao === 'paraHud') return await levarParaHud(acao === 'paraHud', dadosB.nome);
@@ -1063,7 +1078,7 @@ ipcMain.handle('builder', async (_, acao, dadosB = {}) => {
     if (acao === 'daBuildImportada') return await buildParaPob(dadosB.id);
     if (acao === 'codigoDQ') return { codigo: await codigoDaBuild(dadosB.nome) };
     if (acao === 'lerCodigoDQ') return lerCodigoBuild(dadosB.codigo);
-    if (ACOES_BUILDER.has(acao)) return await builder.acao(acao, dadosB);
+    if (ACOES_BUILDER.has(acao)) return guardarResumo(await builder.acao(acao, dadosB));
     return { erro: 'pedido desconhecido' };
   } catch (e) { return { erro: String(e && e.message || e).slice(0, 600) }; }
 });

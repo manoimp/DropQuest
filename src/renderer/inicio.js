@@ -8,7 +8,8 @@
   const en = () => raiz.L === 'en';
   // a coluna do Jarvimp é criada uma vez só (um avatar 3D por app): sai e volta para a tela, sem recriar o WebGL
   let col = null, avatar = null, falas = [], iFala = 0, timerFala = 0, chaveLista = '', chaveFalas = '';
-  const feitos = new Set();   // itens marcados da lista, valem só para esta visita à cidade
+  const feitos = new Set();
+  let ofertaFechada = false;   // "Agora não" na oferta do Intermediário: não pergunta de novo nesta sessão   // itens marcados da lista, valem só para esta visita à cidade
   let visitaAtual = null;
   function criarColuna() {
     col = document.createElement('aside'); col.className = 'in-jv';
@@ -58,6 +59,7 @@
     if (!col) criarColuna();
     m.innerHTML = `<section id="inicio" data-l="${raiz.L}"><h1>${esc(t('navInicio'))}</h1><p class="sub">${esc(t('inSub'))}</p>
       <div class="in-corpo"><div class="in-esq">
+        <div class="cartao in-oferta" hidden></div>
         <div class="cartao in-agora"></div>
         <div class="in-g2"><div class="cartao in-build"></div><div class="cartao in-item"></div></div>
       </div><div class="in-dir"></div></div></section>`;
@@ -69,6 +71,8 @@
     ligarAvatar(); if (avatar) avatar.pausar(false);
     chaveLista = ''; chaveFalas = ''; iFala = 0;
     m.querySelector('#inicio').addEventListener('click', ev => {
+      const o = ev.target.closest('[data-in-oferta]');
+      if (o) { if (o.dataset.inOferta === 'sim') raiz.mudarNivel && raiz.mudarNivel('intermediario'); else { ofertaFechada = true; raiz.atualizarInicio(raiz.__E, true); } return; }
       const b = ev.target.closest('[data-in-ir], [data-in-feito]'); if (!b) return;
       if (b.dataset.inIr) return raiz.irGuia(b.dataset.inIr);
       raiz.imp.avancar();
@@ -90,6 +94,14 @@
         ${(ingl ? p.premio_en : p.premio) ? `<p class="in-linha"><span>${esc(t('inPremio'))}</span>${esc(ingl ? p.premio_en : p.premio)}</p>` : ''}
         <p class="in-dica">${esc(t('inMudaSozinho'))}</p>
         <div class="linha-btn"><button class="btn prim" data-in-feito>${esc(t('inJaFiz'))}</button><button class="btn" data-in-ir="campanha">${esc(t('inVerCampanha'))}</button></div>`;
+    }
+    // chegou aos mapas (o Drop Atlas já contou um mapa, ou a área é de endgame): o Jarvimp oferece o Intermediário.
+    // Só oferece; nada muda sem o clique da pessoa.
+    const md = E.mapDevice, nosMapas = !!(md && (md.atual || md.feitos > 0)) || ((E.vivo && E.vivo.nivelArea) || 0) >= 65;
+    const of = el.querySelector('.in-oferta'), mostrarOf = nosMapas && !ofertaFechada;
+    if (of.hidden === mostrarOf || forcar) {
+      of.hidden = !mostrarOf;
+      of.innerHTML = mostrarOf ? `<div class="rot">${esc(t('inOfertaRot'))}</div><b class="in-nome">${esc(t('inOfertaTit'))}</b><p>${esc(t('inOfertaTxt'))}</p><div class="linha-btn"><button class="btn prim" data-in-oferta="sim">${esc(t('inOfertaSim'))}</button><button class="btn" data-in-oferta="nao">${esc(t('inOfertaNao'))}</button></div>` : '';
     }
     const bd = el.querySelector('.in-build'), b = (E.builds || []).find(x => x.id === E.cfg.buildAtiva), k2 = JSON.stringify([raiz.L, b && b.id]);
     if (forcar || bd.dataset.k !== k2) {

@@ -1149,6 +1149,28 @@
     "I have a question"
    ],
    "tela": "duvidas"
+  },
+  {
+   "id": "meu-farm",
+   "k": [
+    "meu farm",
+    "estrategia ativa",
+    "estrategia de farm",
+    "como comeco a farmar",
+    "loot de hoje",
+    "itens checados",
+    "my farm",
+    "farming strategy"
+   ],
+   "p": "O Meu farm é a tela do modo Intermediário: você escolhe a mecânica no Top 5, monta a estratégia passo a passo, vê a média dos últimos mapas, os itens que checou hoje com o Price Check e o resumo da sua build.",
+   "e": "My farm is the Intermediate mode screen: pick a mechanic in Top 5, build the strategy step by step, see your recent map average, the items you price checked today and your build summary.",
+   "s": [
+    "como começo a farmar?"
+   ],
+   "se": [
+    "how do I start farming?"
+   ],
+   "tela": "farm"
   }
  ]
 }

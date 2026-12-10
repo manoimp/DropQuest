@@ -84,3 +84,57 @@ body.tela-inicio #lanterninha,body.tela-inicio #jarvimp-balao{display:none!impor
 .dv-top.on .dv-seta{transform:rotate(225deg)}
 .dv-txt{padding:0 14px 12px}.dv-txt p{margin:0 0 10px;font-size:13.5px;color:var(--texto2)}
 @media (max-width:860px){.dv-corpo{grid-template-columns:1fr}.dv-cats{position:static;flex-direction:row;overflow-x:auto}.dv-cat{white-space:nowrap;border-left:0;border-bottom:3px solid transparent}.dv-cat.on{border-bottom-color:var(--acento)}}
+
+/* ---------- Meu farm (Intermediário) ---------- */
+#farm .cartao{margin:0;position:relative}
+#farm .fm-faixa{margin-top:24px}
+.fm-n{position:absolute;top:-9px;left:-9px;width:20px;height:20px;border-radius:50%;background:var(--acento);color:var(--tinta);font:700 11px/20px Poppins,sans-serif;text-align:center;box-shadow:0 0 0 3px var(--bg)}
+.fm-faixa{display:flex;align-items:center;gap:12px;margin-top:22px;padding-top:12px;padding-bottom:12px;color:var(--texto2);font-size:13.5px}
+.fm-faixa b{color:var(--gelo)}.fm-faixa .btn{margin-left:auto}
+.fm-prog{width:160px;height:6px;background:var(--linha2);border-radius:3px;overflow:hidden}.fm-prog i{display:block;height:100%;background:var(--acento)}
+.fm-dim{color:var(--texto3);font-size:12.5px}
+.fm-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.fm-st b{display:block;font-family:var(--titulo);font-weight:400;font-size:34px;color:var(--gelo);line-height:1.05;margin:2px 0}
+.fm-bom{color:var(--verde);font-size:12.5px;font-weight:600}.fm-ruim{color:var(--acento);font-size:12.5px;font-weight:600}
+.fm-corpo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px 14px;margin-top:20px;align-items:start}
+.fm-esq,.fm-dir{display:grid;gap:20px;min-width:0}
+.fm-res{font-size:13px;color:var(--texto2);margin:2px 0 8px}
+.fm-passos{list-style:none;margin:0;padding:0}
+.fm-passos li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--linha);cursor:pointer;font-size:13px;color:var(--texto)}
+.fm-passos li:last-child{border:0}
+.fm-passos li.agora{background:var(--acento-suave);margin:0 -20px 0 -24px;padding-left:24px;padding-right:20px;box-shadow:inset 3px 0 0 var(--acento)}
+.fm-passos li.feito{color:var(--texto3);text-decoration:line-through}
+.fm-passos li:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.fm-ck{width:15px;height:15px;flex:none;margin-top:2px;border:2px solid var(--linha2);border-radius:3px}.fm-passos li.feito .fm-ck{background:var(--acento);border-color:var(--acento)}
+.fm-ferr{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fm-lista{list-style:none;margin:4px 0 8px;padding:0}
+.fm-lista li{display:flex;align-items:baseline;gap:10px;padding:5px 0;border-bottom:1px solid var(--linha);font-size:13px}
+.fm-lista li:last-child{border:0}
+.fm-nome{flex:1;min-width:0;color:var(--gelo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fm-lista b{color:var(--gelo);font-weight:600;white-space:nowrap}
+.fm-ativa{font-size:10.5px;font-weight:700;background:var(--acento);color:var(--tinta);padding:0 7px;border-radius:3px}
+.fm-lnk{color:var(--acento);font-weight:600;font-size:12.5px}.fm-lnk:hover,.fm-lnk:focus-visible{text-decoration:underline;outline:none}
+.fm-aviso span{color:var(--acento);font-size:12.5px}
+.fm-nota{font-size:11.5px;color:var(--texto3);margin:0}
+.fm-jv{display:flex;align-items:flex-end;gap:12px}
+.fm-lant{width:44px;height:56px;flex:none;filter:drop-shadow(0 0 8px rgba(255,140,40,.45))}.fm-lant svg{width:100%;height:100%}
+.fm-bal{position:relative;background:var(--gelo);color:var(--tinta);border-radius:16px;padding:8px 14px;font-size:13px;font-weight:500;line-height:1.35;box-shadow:inset 0 -3px 0 rgba(255,0,55,.85);animation:in-estoura .45s cubic-bezier(.34,1.56,.64,1) both;transform-origin:0 100%}
+.fm-bal b{display:block;font-size:11.5px}
+.fm-bal::before{content:"";position:absolute;left:-7px;bottom:6px;border:7px solid transparent;border-right-color:var(--gelo);border-left:0}
+@media (prefers-reduced-motion:reduce){.fm-bal{animation:none}}
+@media (max-width:1100px){.fm-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.fm-corpo{grid-template-columns:1fr}}
+
+/* ---------- cartão "Modo Intermediário liberado" ---------- */
+.nv-cartao-fundo{position:fixed;inset:0;z-index:70;background:rgba(5,4,3,.72);display:grid;place-items:center;padding:20px}
+.nv-cartao{position:relative;width:min(760px,100%);background:var(--sup);border:1px solid var(--linha2);border-radius:var(--raio);padding:24px 28px;box-shadow:0 40px 120px rgba(0,0,0,.8),inset 4px 0 0 var(--acento);animation:nv-abre .45s cubic-bezier(.22,1,.36,1) both}
+.nv-cartao h2{font-family:var(--titulo);font-weight:400;font-size:44px;color:var(--gelo);margin:4px 0 12px;line-height:1}
+.nv-cartao h2 em{font-style:normal;background:var(--acento);color:var(--tinta);padding:0 .18em;margin-left:.2em}
+.nv-novos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.nv-novos div{background:var(--bg);border:1px solid var(--linha);border-radius:var(--raio);padding:9px 12px;font-size:12.5px;color:var(--texto2);animation:nv-cai .5s cubic-bezier(.34,1.56,.64,1) both}
+.nv-novos b{display:block;color:var(--gelo);font-size:13.5px}
+.nv-muda{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}.nv-muda span{font-size:12px;border:1px solid var(--linha2);border-radius:3px;padding:2px 9px;color:var(--texto2)}
+@keyframes nv-abre{from{opacity:0;transform:translateY(16px) scale(.97)}}
+@keyframes nv-cai{from{opacity:0;transform:translateY(12px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){.nv-cartao,.nv-novos div{animation:none}}
+/* oferta do Intermediário no Meu próximo passo (fim da campanha) */
+.in-oferta{border-color:var(--acento)!important}.in-oferta p{margin:4px 0 10px;color:var(--texto2);font-size:13.5px}

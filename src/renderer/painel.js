@@ -43,6 +43,29 @@ function avisarTrancada(g) {
   const nome = (document.querySelector(`.nav[data-guia="${g}"]`) || {}).textContent || g;
   if (window.guiaTrancada) window.guiaTrancada(g, nome.trim(), NOMES_NIVEL(window.Niveis.nivelDaTela(g)));
 }
+// trocar de nível (sempre um clique da pessoa): subir para o Intermediário mostra o cartão do que foi liberado
+window.mudarNivel = async n => {
+  const antes = E && window.Niveis ? window.Niveis.normalizar(E.cfg.nivel) : null;
+  try { await window.imp.nivel({ nivel: n }); } catch { return; }
+  if (n === 'intermediario' && antes === 'iniciante') cartaoNivel(n);
+};
+function cartaoNivel(n) {
+  const fundo = document.createElement('div'); fundo.className = 'nv-cartao-fundo';
+  const novos = [['navFarm', 'nvcFarm'], ['navMapas', 'nvcAtlas'], ['navCraft', 'nvcCraft'], ['navMecanicas', 'nvcTop'], ['navEconomia', 'nvcEco'], ['nvcPrecoT', 'nvcPreco']];
+  fundo.innerHTML = `<div class="nv-cartao" role="dialog" aria-modal="true" aria-labelledby="nvc-tit"><div class="rot"><span class="los"></span>${esc(t('nvcRot'))}</div>
+    <h2 id="nvc-tit">${esc(t('nvcTit'))}<em>${esc(t('nvcLiberado'))}</em></h2>
+    <div class="rot">${esc(t('nvcEntram'))}</div>
+    <div class="nv-novos">${novos.map(([a, b], i) => `<div style="animation-delay:${(0.15 + i * 0.07).toFixed(2)}s"><b>${esc(t(a))}</b>${esc(t(b))}</div>`).join('')}</div>
+    <div class="rot">${esc(t('nvcMuda'))}</div>
+    <div class="nv-muda">${['nvcM1', 'nvcM2', 'nvcM3'].map(k => `<span>${esc(t(k))}</span>`).join('')}</div>
+    <div class="linha-btn"><button class="btn prim" data-nvc="farm">${esc(t('nvcIr'))}</button><button class="btn" data-nvc="fechar">${esc(t('nvcFechar'))}</button></div></div>`;
+  const fechar = () => { fundo.remove(); document.removeEventListener('keydown', esc_); };
+  const esc_ = ev => { if (ev.key === 'Escape') fechar(); };
+  fundo.addEventListener('click', ev => { const b = ev.target.closest('[data-nvc]'); if (ev.target === fundo || (b && b.dataset.nvc === 'fechar')) return fechar(); if (b) { fechar(); window.irGuia('farm'); } });
+  document.addEventListener('keydown', esc_);
+  document.body.appendChild(fundo);
+  setTimeout(() => fundo.querySelector('[data-nvc="farm"]')?.focus(), 50);
+}
 window.liberarTela = async g => { liberadasAgora.add(g); try { await window.imp.nivel({ liberar: g }); } catch {} window.irGuia(g); };
 window.irGuia = (g, secao) => {
   if (!telaLiberada(g)) return avisarTrancada(g);
@@ -120,7 +143,7 @@ function desenhar(forcar) {
   window.L = E.cfg.idioma || 'pt'; { const lj = E.cfg.idiomaJogo || window.L; if (lj !== window.LJ) { window.LJ = lj; if (window.carregarItensPt) Promise.resolve(window.carregarItensPt()).then(() => { if (typeof desenhar === 'function') desenhar(true); }); } }
   document.documentElement.lang = window.L === 'en' ? 'en' : 'pt-BR';
   { const c = E.cfg.idiomaJogo || window.L, it = IDIOMAS.find(x => x[0] === c); $('#tradutor-cod').textContent = it ? it[2] : 'PT'; $('#tradutor-band').innerHTML = bandeira(it ? it[0] : 'pt'); $('#tradutor').title = (it ? it[1] : '') + ' · ' + (window.L === 'en' ? 'Language' : 'Idioma'); }
-  const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), mecanicas: t('navMecanicas'), economia: t('navEconomia'), ajustes: t('navAjustes'), glossario: t('navGlossario'), inicio: t('navInicio'), duvidas: t('navDuvidas') };
+  const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), mecanicas: t('navMecanicas'), economia: t('navEconomia'), ajustes: t('navAjustes'), glossario: t('navGlossario'), inicio: t('navInicio'), duvidas: t('navDuvidas'), farm: t('navFarm') };
   document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia && (!b.dataset.grupoNav || b.dataset.grupoNav === jogoAtual())); if (nomesNav[b.dataset.guia] && !b.dataset.fixo) { const tn = [...b.childNodes].reverse().find(n => n.nodeType === 3); if (tn) tn.textContent = nomesNav[b.dataset.guia]; } });   // o texto do botão (o cadeado, quando tem, fica depois dele)
   $('#apoio-nome').textContent = t('apoioNav'); $('#apoio-sub').textContent = t('apoioSub');
   // níveis: cadeado nas telas de outro nível (só as do PoE2; o Diablo IV ainda é "em breve")
@@ -137,7 +160,7 @@ function desenhar(forcar) {
   // primeira vez que o estado chega: o Iniciante começa no Meu próximo passo
   if (!window.__telaInicialFeita) { window.__telaInicialFeita = true; const ini = window.Niveis && window.Niveis.telaInicial(E.cfg.nivel); if (ini && ini !== guia && guia === 'campanha') { guia = ini; window.__tela = guia; } }
   if (!telaLiberada(guia)) { guia = window.Niveis ? window.Niveis.telaInicial(E.cfg.nivel) : 'campanha'; window.__tela = guia; }
-  window.__E = E; if (window.atualizarInicio) window.atualizarInicio(E);
+  window.__E = E; if (window.atualizarInicio) window.atualizarInicio(E); if (window.atualizarFarm) window.atualizarFarm(E);
   document.body.classList.toggle('tela-inicio', guia === 'inicio' && E.cfg.jogo !== 'd4');   // trocou para um nível que não vê esta tela
   if (window.atualizarRodape) window.atualizarRodape(guia, E.cfg.jogo === 'd4' && guia !== 'ajustes' && guia !== 'apoio');
   { const sb = $('#selo-beta'); if (sb) { const v = String((E.appAtual && E.appAtual.atual) || '1.0.0').replace(/-.*$/, ''); sb.innerHTML = 'v' + v.replace(/^(\d+\.\d+)\.0$/, '$1') + ' <em>BETA</em>'; sb.title = t('seloVersaoDica'); } }   // Beta até o lançamento oficial (2.0)
@@ -185,6 +208,7 @@ function desenhar(forcar) {
     if (guia === 'mecanicas' && !d4) { const mc = $('#mecanicas'); if (novaAba || !mc || mc.dataset.l !== window.L) { window.montarMecanicas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'economia' && !d4) { const ec = $('#economia'); if (novaAba || !ec || ec.dataset.l !== window.L) { window.montarEconomia(m, novaAba); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'inicio' && !d4) { const ii = $('#inicio'); if (novaAba || !ii || ii.dataset.l !== window.L) { window.montarInicio(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
+    if (guia === 'farm' && !d4) { const fm = $('#farm'); if (novaAba || !fm || fm.dataset.l !== window.L) { window.montarFarm(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } else window.atualizarFarm(E); relogios(); return; }
     if (guia === 'duvidas' && !d4) { const dv = $('#duvidas'); if (novaAba || !dv || dv.dataset.l !== window.L) { window.montarDuvidas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'glossario' && !d4) { const gl = $('#glossario'); if (novaAba || !gl || gl.dataset.l !== window.L) { window.montarGlossario(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'craft' && !d4) { const cr = $('#craft'); if (novaAba || !cr || cr.dataset.l !== window.L) { window.montarCraft(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
@@ -504,7 +528,7 @@ function secaoNivel() {
 }
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-nivel-set], [data-nivel-trancar]'); if (!b) return;
-  if (b.dataset.nivelSet) window.imp.nivel({ nivel: b.dataset.nivelSet });
+  if (b.dataset.nivelSet) window.mudarNivel(b.dataset.nivelSet);
   else { liberadasAgora.clear(); window.imp.nivel({ trancarTudo: true }); }
 });
 function telaAjustes() {

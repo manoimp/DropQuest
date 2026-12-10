@@ -32,7 +32,9 @@ function copiaAvancada() {
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 const ehItem = t => /^(Item Class|Classe d[oe] Item|Rarity|Raridade)\s*:/m.test(t || '');
 
-function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade, listaLigas, ligaInfo, definirLiga }) {
+function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade, listaLigas, ligaInfo, definirLiga, aoChecar }) {
+  // aoChecar: avisa o app que a pessoa checou um item (Meu farm · loot checado hoje). Erro ali nunca quebra o Price Check.
+  const avisar = ev => { try { if (aoChecar) aoChecar(ev); } catch {} };
   let ultimoTexto = '';
   let jan = null, ultimo = null, inversos = null, bases = null, moldes = null;
   const Molde = require('./renderer/itens-pt-molde.js');
@@ -125,6 +127,7 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade,
     if (!texto) { mostrar({ erro: 'naoItem' }); return; }
     ultimoTexto = texto; ultimo = await calcular(texto);
     mostrar(ultimo);
+    if (ultimo && ultimo.item) { const it = ultimo.item, a = ultimo.achado; avisar({ tipo: 'item', nome: it.nome || it.base, raridade: it.raridade, preco: a && a.it && typeof a.it.v === 'number' ? { valor: +(a.it.v * (it.pilha || 1)).toFixed(2), moeda: 'divine' } : null }); }
   }
 
   // testes e prévia: abre a janelinha com um texto de item pronto (sem mexer no jogo)
@@ -152,7 +155,7 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade,
     if (tipo === 'buscar' && ultimo && ultimo.item) {
       const it = ultimo.item;
       return trade.buscar({ liga: ultimo.liga || cfg().liga, tipo: it.baseEn, raridade: it.raridade, nome: it.nomeEn, ilvl: dado.ilvl, stats: dado.stats })
-        .then(r => ({ ok: true, ...r, core: ultimo.core }))
+        .then(r => { const p0 = r && r.precos && r.precos[0]; if (p0) avisar({ tipo: 'preco', preco: { valor: p0.valor, moeda: p0.moeda } }); return { ok: true, ...r, core: ultimo.core }; })
         .catch(e => ({ ok: false, espera: e.espera || 0, msg: String(e.message || e) }));
     }
     return false;
