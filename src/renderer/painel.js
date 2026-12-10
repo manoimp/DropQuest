@@ -21,6 +21,19 @@ let mapasAba = 'mapas';
 window.irMapas = a => { mapasAba = a === 'passivas' || a === 'waystones' ? a : 'mapas'; desenhar(true); };
 
 // ir para uma aba e, se pedido, rolar até uma seção (a engrenagem das janelinhas usa isso)
+// Campanha: o painel do passo (à direita) ocupa só o espaço visível da tela, do ponto onde começa até acima dos botões
+// do canto de baixo (idioma e redes). Fica na coluna da direita desde o topo da Campanha, preso no alto da tela.
+function ajustarFoco() {
+  const f = document.querySelector('.foco'), m = document.getElementById('conteudo'); if (!f || !m) return;
+  const cm = m.getBoundingClientRect(), topo = Math.max(f.getBoundingClientRect().top, cm.top + 12);
+  const cantos = ['redes', 'idiomas'].map(id => document.getElementById(id)).filter(e => e && e.getClientRects().length).map(e => e.getBoundingClientRect().top), rr = cantos.length ? { top: Math.min(...cantos) } : null;
+  const baixo = Math.min(cm.bottom, rr ? rr.top - 8 : cm.bottom) - 12;
+  const mh = Math.max(220, Math.round(baixo - topo)) + 'px'; if (f.style.maxHeight !== mh) f.style.maxHeight = mh;
+}
+document.addEventListener('scroll', e => { if (e.target && e.target.id === 'conteudo') ajustarFoco(); }, true);
+window.addEventListener('resize', ajustarFoco);
+setInterval(ajustarFoco, 400);   // barato (uma medida); pega também mudanças de layout sem evento (tela entrando, abas, avisos)
+document.addEventListener('animationend', e => { if (e.target && e.target.closest && e.target.closest('#conteudo')) ajustarFoco(); }, true);   // a tela terminou de entrar: posição final
 window.irGuia = (g, secao) => {
   if (g !== 'craft' && window.fecharGuiaCraft) window.fecharGuiaCraft();
   if (g !== 'builder' && window.fecharDialogoBuilder) window.fecharDialogoBuilder();
@@ -148,6 +161,7 @@ function desenhar(forcar) {
     m.innerHTML = d4 ? telaEmBreve() : guia === 'campanha' ? telaCampanha() : guia === 'builds' ? telaBuilds() : guia === 'mapas' ? telaMapas() : guia === 'apoio' ? telaApoio() : telaAjustes();
     if (novaAba) m.firstElementChild?.classList.add('entra');
     else { m.scrollTop = rol[0]; const f = $('.foco'); if (f && rol[1] != null) f.scrollTop = rol[1]; }
+    ajustarFoco(); requestAnimationFrame(ajustarFoco); setTimeout(ajustarFoco, 450); setTimeout(ajustarFoco, 1200);
     ligar();
   } else if (chaveCtl !== ctlAnt) {
     ctlAnt = chaveCtl;
@@ -299,7 +313,7 @@ function telaCampanha() {
       <div class="txt">${esc(textoP(p))}</div>${pr ? `<div class="pr premio ${premioImportante(pr) ? 'imp' : ''} ${cls === 'feito' ? 'pego' : ''}">${iconesPremio(pr, '../../')}${esc(pr)}${cls === 'feito' && premioImportante(pr) ? `<span class="ck-pego">✓ ${t('pego')}</span>` : ''}</div>` : ''}</div></li>`;
   }).join('');
   const atual = c.atual, prox = c.proximo, prA = premioP(atual), outro = outroP(atual);
-  return `<section>
+  return `<section><div class="grade camp-grade"><div class="camp-esq">
     <h1>${t('navCampanha')}</h1><p class="sub">${t('campSub')} ${t('liga')} ${esc(String(E.versao).replace(/^\D+/, ''))}.</p>
     ${orientacao()}
     <div class="agora">
@@ -314,8 +328,7 @@ function telaCampanha() {
     ${temposMapa()}
     ${tabelaSR()}
     <div class="atos">${E.atos.map((a, i) => `<button class="ato ${i === ia ? 'ver' : ''} ${i === c.ato ? 'aqui' : ''} ${i < c.ato ? 'completo' : ''}" data-ato="${i}">${esc(rotA(a))}</button>`).join('')}</div>
-    <div class="grade">
-      <ol class="passos">${passos}</ol>
+      <ol class="passos">${passos}</ol></div>
       <aside class="foco cartao">
         <div class="rot"><span class="los" style="width:6px;height:6px;margin-right:8px"></span>${esc(rotA(E.atos[c.ato]))} · ${t('passoDe', c.passo + 1, c.total)}</div>
         <div class="area">${esc(nomeP(atual))}</div>${outro ? `<div class="en">${esc(outro)}</div>` : ''}

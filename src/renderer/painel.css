@@ -67,7 +67,7 @@ main{flex:1}
 .passo.atual{background:var(--acento-suave)}
 .passo.atual .marca{border-color:var(--acento);background:var(--acento)}
 
-.foco{position:sticky;top:0;max-height:calc(100vh - 90px);overflow-y:auto}
+.foco{position:sticky;top:12px;max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain}
 .foco .area{font-size:20px;margin-top:6px}
 .foco .txt{color:var(--texto);margin-top:12px}
 .foco dl{margin-top:16px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
@@ -1758,3 +1758,7 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .cf-gdica-q em{font:700 10px Poppins,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8f8a84}
 .cf-gdica-niv{font-style:normal;color:#6f6a64}
 .cf-gdica-cor{display:flex;align-items:center;gap:6px;font:700 10px Poppins,sans-serif;font-variant:normal;letter-spacing:.14em;text-transform:uppercase;color:#8f8a84;padding-top:8px;border-top:1px solid #2a2321}
+/* Campanha: duas colunas desde o topo; o painel do passo fica no alto da coluna da direita e acompanha a rolagem */
+.camp-grade{align-items:start}
+.camp-esq{min-width:0}
+.camp-grade>.foco{top:12px}
