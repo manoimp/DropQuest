@@ -1,15 +1,21 @@
-# DROP QUEST v1.1.0 · by Mano Imp
+# DROP QUEST v1.1.1 · Impstudio
 
-Price Check, Economia e o set-up de Waystones chegaram ao DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
+Ajustes na Economia do DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
+
+## O que mudou na 1.1.1
+
+- **Economia sempre abre em Moedas**, sem ficar presa numa categoria vazia da última visita (a liga escolhida continua).
+- **Novo seletor de Liga**, no visual do app: as ligas separadas em Com trade e Solo Self-Found, a escolhida marcada em vermelho, e fecha clicando fora ou com ESC.
+- A tela de carregamento agora assina **Impstudio**, o estúdio de desenvolvimento do Mano Imp.
 
 ## Qual arquivo baixar
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.1.0.exe` | **Versão oficial**, completa |
-| Linux (64 bits) | `DropQuest-1.1.0-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.1.0-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.1.0-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.1.1.exe` | **Versão oficial**, completa |
+| Linux (64 bits) | `DropQuest-1.1.1-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.1.1-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.1.1-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 

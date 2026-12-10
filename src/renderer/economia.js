@@ -272,9 +272,20 @@
         <div class="ec-cot" title="${esc(tx('cotacao'))}"><span class="rot">${tx('cotacao')}</span><span>${icone(icMoeda('divine'), 'ec-mi')}<b>1</b></span><i>=</i><span><b>${cheio(t.exalted)}</b>${icone(icMoeda('exalted'), 'ec-mi')}</span><i>=</i><span><b>${cheio(t.chaos)}</b>${icone(icMoeda('chaos'), 'ec-mi')}</span></div></div>
       <div class="ec-barra">
         <label class="ec-campo ec-busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input id="ec-busca" type="search" placeholder="${esc(tx('buscar'))}" value="${esc(st.busca)}" autocomplete="off">${htmlSugestoes()}</label>
-        <label class="ec-campo ec-liga"><span>${tx('liga')}</span><select id="ec-liga">${['trade', 'ssf', 'privada'].map(g => { const x = (R.ligas || []).filter(l => (l.grupo || 'trade') === g); return x.length ? `<optgroup label="${esc(tx('grupos')[g])}">${x.map(l => `<option value="${esc(l.id)}" ${l.id === st.liga ? 'selected' : ''}>${esc(l.nome)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></label>
+        ${htmlLiga()}
         <div class="ec-hora"><small>${esc(tx('atualizado', hora, (T[window.L] || T.pt).origem[R.origem] || ''))}</small><button class="btn leve" id="ec-atualizar" ${st.carregando ? 'disabled' : ''}>↻ ${tx('atualizar')}</button></div>
       </div>${aviso ? `<div class="ec-aviso">${esc(aviso)}</div>` : ''}`;
+  }
+
+  // seletor de liga próprio (o <select> nativo abre um menu branco do Windows)
+  function htmlLiga() {
+    const ls = R.ligas || [], at = ls.find(l => l.id === st.liga), nome = at ? at.nome : (st.liga || (R.dados && R.dados.liga) || '');
+    const sub = g => ({ trade: 'TRADE', ssf: 'SSF', privada: 'PRIV' })[g] || '';
+    const menu = st.ligaAberta ? `<div class="ec-liga-menu" role="listbox">${['trade', 'ssf', 'privada'].map(g => {
+      const x = ls.filter(l => (l.grupo || 'trade') === g); if (!x.length) return '';
+      return `<div class="ec-liga-g">${esc(tx('grupos')[g])}</div>${x.map(l => `<button class="ec-liga-op ${l.id === st.liga ? 'on' : ''}" data-liga="${esc(l.id)}" role="option" aria-selected="${l.id === st.liga}"><span>${esc(l.nome)}</span><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></button>`).join('')}`;
+    }).join('')}</div>` : '';
+    return `<div class="ec-campo ec-liga ${st.ligaAberta ? 'aberta' : ''}"><span>${tx('liga')}</span><button id="ec-liga-bt" class="ec-liga-bt" aria-haspopup="listbox" aria-expanded="${!!st.ligaAberta}"><b>${esc(nome)}</b>${at ? `<em>${sub(at.grupo || 'trade')}</em>` : ''}<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>${menu}</div>`;
   }
 
   function desenhar() {
@@ -302,7 +313,10 @@
 
   function eventos() {
     raiz.addEventListener('click', ev => {
+      if (st.ligaAberta && !ev.target.closest('.ec-liga')) { st.ligaAberta = false; desenhar(); }
       const b = ev.target.closest('button,[data-ord]'); if (!b || !raiz.contains(b)) return;
+      if (b.id === 'ec-liga-bt') { st.ligaAberta = !st.ligaAberta; desenhar(); return; }
+      if (b.dataset.liga) { st.ligaAberta = false; if (b.dataset.liga !== st.liga) { st.liga = b.dataset.liga; st.item = null; window.imp.precos('definirLiga', st.liga); carregar(); } else desenhar(); return; }
       if (b.dataset.link) { window.imp.abrirLink(b.dataset.link); return; }
       if (b.dataset.cat) { st.cat = b.dataset.cat; st.item = null; st.filtro = ''; st.pagina = 1; st.ordem = null; st.dir = -1; desenhar(); return; }
       if (b.dataset.item) { st.item = b.dataset.item; desenhar(); raiz.querySelector('.ec-corpo')?.scrollTo(0, 0); return; }
@@ -320,13 +334,14 @@
     });
     raiz.addEventListener('change', ev => {
       if (ev.target.id === 'ec-modo') { st.modo = ev.target.value; try { localStorage.setItem('dq-eco-modo', st.modo); } catch {} st.manterRolagem = true; desenhar(); }
-      if (ev.target.id === 'ec-liga') { st.liga = ev.target.value; st.item = null; window.imp.precos('definirLiga', st.liga); carregar(); }
     });
-    raiz.addEventListener('keydown', ev => { if (ev.key === 'Escape' && st.busca) { st.busca = ''; desenhar(); } });
+    raiz.addEventListener('keydown', ev => { if (ev.key === 'Escape' && st.ligaAberta) { st.ligaAberta = false; desenhar(); return; } if (ev.key === 'Escape' && st.busca) { st.busca = ''; desenhar(); } });
   }
 
-  window.montarEconomia = function (m) {
+  window.montarEconomia = function (m, entrou) {
     try { st.modo = localStorage.getItem('dq-eco-modo') || st.modo; } catch {}
+    // a tela sempre abre em Moedas (a liga escolhida continua)
+    if (entrou !== false) Object.assign(st, { cat: 'Currency', item: null, filtro: '', busca: '', pagina: 1, ordem: null, dir: -1, ligaAberta: false });
     m.innerHTML = '<div id="economia" class="economia"></div>';
     raiz = m.firstElementChild; eventos();
     if (R) desenhar(); else carregar();
