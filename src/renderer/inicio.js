@@ -7,19 +7,21 @@
   const esc = raiz.esc, t = (...a) => raiz.t(...a);
   const en = () => raiz.L === 'en';
   // a coluna do Jarvimp é criada uma vez só (um avatar 3D por app): sai e volta para a tela, sem recriar o WebGL
-  let col = null, avatar = null, falas = [], iFala = 0, timerFala = 0, chaveLista = '', chaveFalas = '';
+  let col = null, palco = null, avatar = null, falas = [], iFala = 0, timerFala = 0, chaveLista = '', chaveFalas = '';
   const feitos = new Set();
   let ofertaFechada = false;   // "Agora não" na oferta do Intermediário: não pergunta de novo nesta sessão   // itens marcados da lista, valem só para esta visita à cidade
   let visitaAtual = null;
   function criarColuna() {
     col = document.createElement('aside'); col.className = 'in-jv';
     col.innerHTML = `<div class="in-jv-top"><b>JARVIMP</b><span class="in-jv-st"></span></div>
-      <div class="in-palco"><div class="in-cb"><span class="in-ras"><i></i><i></i><i></i></span><div class="in-cb-top"><b>Jarvimp</b><span></span></div><div class="in-sw"><div class="in-bal"><svg class="in-rabo" viewBox="0 0 34 30" aria-hidden="true"><path d="M30 0 C26 14 16 24 0 30 C16 30 28 26 34 18 Z" fill="currentColor"/></svg><span class="in-txt"></span></div></div></div>
-        <div class="in-lant"><canvas aria-label="Jarvimp"></canvas></div></div>
-      <p class="in-dica-jv"></p>
       <div class="in-lista"></div>
       <button class="btn prim in-duvida" data-in-ir="duvidas"></button>`;
-    const cv = col.querySelector('canvas');
+    // o Jarvimp fica fora da caixa, grande, embaixo dela na coluna da direita (termina junto com os blocos da esquerda)
+    palco = document.createElement("div"); palco.className = "in-palco";
+    palco.innerHTML = `<div class="in-cb"><span class="in-ras"><i></i><i></i><i></i></span><div class="in-cb-top"><b>Jarvimp</b><span></span></div><div class="in-sw"><div class="in-bal"><svg class="in-rabo" viewBox="0 0 34 30" aria-hidden="true"><path d="M30 0 C26 14 16 24 0 30 C16 30 28 26 34 18 Z" fill="currentColor"/></svg><span class="in-txt"></span></div></div></div>
+
+        <div class="in-lant"><canvas aria-label="Jarvimp"></canvas></div><p class="in-dica-jv"></p>`;
+    const cv = palco.querySelector('canvas');
     cv.addEventListener('click', () => { if (avatar) avatar.mudar('comemorar', 1.6, 'acesa'); if (raiz.abrirGuia) raiz.abrirGuia(); });   // clicar nele abre a conversa (é um clique da pessoa)
     col.addEventListener('keydown', ev => { const li = ev.target.closest('[data-in-item]'); if (li && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); li.click(); } });
     col.addEventListener('click', ev => {
@@ -32,12 +34,12 @@
   }
   function ligarAvatar() {
     if (avatar || !raiz.LanterninhaAvatar) return;
-    try { avatar = raiz.LanterninhaAvatar.criar(col.querySelector('canvas')); avatar.mudar('acesa'); } catch { avatar = null; }
+    try { avatar = raiz.LanterninhaAvatar.criar(palco.querySelector('canvas')); avatar.mudar('acesa'); } catch { avatar = null; }
   }
   raiz.addEventListener && raiz.addEventListener('lanterninha-pronta', () => { if (col && col.isConnected) ligarAvatar(); });
   // balão: estoura do rabicho, o texto entra palavra por palavra, balança devagar e sai antes da próxima fala
   function dizer(txt) {
-    const cb = col && col.querySelector('.in-cb'); if (!cb) return;
+    const cb = palco && col && col.isConnected && palco.querySelector('.in-cb'); if (!cb) return;
     cb.classList.add('sai');
     setTimeout(() => {
       const w = String(txt).split(' ');
@@ -64,11 +66,11 @@
         <div class="cartao in-agora"></div>
         <div class="in-g2"><div class="cartao in-build"></div><div class="cartao in-item"></div></div>
       </div><div class="in-dir"></div></div></section>`;
-    m.querySelector('.in-dir').appendChild(col);
+    m.querySelector('.in-dir').append(col, palco);
     col.querySelector('.in-duvida').textContent = t('navDuvidas');
-    col.querySelector('.in-cb-top span').textContent = '· ' + t('inAgora');
+    palco.querySelector('.in-cb-top span').textContent = '· ' + t('inAgora');
     col.querySelector('.in-jv-top b').textContent = 'JARVIMP';
-    col.querySelector('.in-dica-jv').textContent = t('inConversar');
+    palco.querySelector('.in-dica-jv').textContent = t('inConversar');
     ligarAvatar(); if (avatar) avatar.pausar(false);
     chaveLista = ''; chaveFalas = ''; iFala = 0;
     m.querySelector('#inicio').addEventListener('click', ev => {
@@ -82,6 +84,16 @@
     if (falas.length) dizer(falas[0][en() ? 'en' : 'pt']);
     rodarFalas();
   };
+  // a caixa do Jarvimp tem a mesma altura do primeiro bloco da esquerda (as bordas de baixo ficam na mesma linha)
+  function alinhar() {
+    const el = document.getElementById('inicio'); if (!el || !col) return;
+    const pri = [...el.querySelectorAll('.in-esq > .cartao')].find(c => !c.hidden);
+    el.querySelectorAll('.in-esq > .cartao').forEach(c => { if (c !== pri) c.style.minHeight = ''; });
+    col.style.minHeight = ''; if (!pri) return; pri.style.minHeight = '';
+    const h = Math.max(pri.offsetHeight, col.offsetHeight) + 'px';   // os dois ficam com a altura do maior
+    col.style.minHeight = h; pri.style.minHeight = h;
+  }
+  raiz.addEventListener && raiz.addEventListener('resize', alinhar);
   // chamado a cada estado novo (uma vez por segundo): só refaz o pedaço que mudou
   raiz.atualizarInicio = (E, forcar) => {
     const el = document.getElementById('inicio'); if (!el || !E) { if (avatar && col && !col.isConnected) avatar.pausar(true); return; }
@@ -132,5 +144,6 @@
         ? `<div class="rot">${esc(t('inAntesSair'))}</div><ul>${sg.checklist.map(x => `<li class="${feitos.has(x.id) ? 'feito' : ''}" data-in-item="${esc(x.id)}" role="checkbox" aria-checked="${feitos.has(x.id)}" tabindex="0"><span class="in-ck"></span><span>${esc(ingl ? x.en : x.pt)}<small>${esc(x.motivo[ingl ? 'en' : 'pt'])}</small></span></li>`).join('')}</ul>`
         : `<p class="in-vazio">${esc(t('inSemLista'))}</p>`;
     }
+    alinhar();
   };
 })(window);

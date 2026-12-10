@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.2.2
+
+- Meu próximo passo: Jarvimp fora da caixa, maior, na coluna da direita; blocos alinhados (caixa do Jarvimp na altura do primeiro bloco, Jarvimp até o fim dos blocos da esquerda).
+
 ## 1.2.1
 
 - Telas mais limpas: saíram as linhas de fonte/referência do rodapé das telas (Waystones, Árvore de passivas, Passivas do Atlas, Drop Builder, Crafting, gemas, Economia, Top 5, Price Check, Builds e Ajustes); os créditos ficam no GitHub.

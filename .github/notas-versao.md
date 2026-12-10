@@ -1,10 +1,10 @@
-# DROP QUEST v1.2.1 · Beta · Impstudio
+# DROP QUEST v1.2.2 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.2.1
+## O que mudou na 1.2.2
 
-- **Telas mais limpas**: saíram as linhas de fonte e de referência do rodapé das telas (Waystones, Árvore de passivas, Passivas do Atlas, Drop Builder, Crafting, janela de gemas, Economia, Top 5, Price Check, Builds e Ajustes). Os créditos de todas as referências ficam aqui no GitHub.
+- **Meu próximo passo**: o Jarvimp saiu da caixa e ficou maior, na coluna da direita, com o balão por cima. Os blocos da tela ficaram alinhados: a caixa do Jarvimp tem a mesma altura do primeiro bloco, e o Jarvimp termina na mesma linha dos blocos da esquerda.
 - O histórico completo fica no [CHANGELOG.md](https://github.com/manoimp/DropQuest/blob/main/CHANGELOG.md).
