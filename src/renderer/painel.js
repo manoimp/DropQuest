@@ -48,6 +48,7 @@ window.mudarNivel = async n => {
   const antes = E && window.Niveis ? window.Niveis.normalizar(E.cfg.nivel) : null;
   try { await window.imp.nivel({ nivel: n }); } catch { return; }
   if (n === 'intermediario' && antes === 'iniciante') cartaoNivel(n);
+  else if (n === 'avancado' && antes && antes !== 'avancado' && window.cartaoAvancado) window.cartaoAvancado();
 };
 function cartaoNivel(n) {
   const fundo = document.createElement('div'); fundo.className = 'nv-cartao-fundo';

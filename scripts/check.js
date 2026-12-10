@@ -373,7 +373,7 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   assert.strictEqual(G.buscar(base, '   ').length, 0);
   // os textos novos existem nas duas línguas
   const i18n = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'i18n.js'), 'utf8');
-  for (const k of ['navGlossario', 'rpTit', 'rpSub', 'rpGlos', 'glosTotal', 'glosIaTxt', 'nivelTit', 'nivelTrancadaDica', ...grupos.map(g => 'glosNome_' + g.tela), ...grupos.map(g => 'glosFaz_' + g.tela)]) assert.strictEqual((i18n.match(new RegExp('\\b' + k + ':', 'g')) || []).length, 2, 'texto em PT e EN: ' + k);
+  for (const k of ['avcTit', 'avcTxt', 'avcFala1', 'avcFala2', 'avcQuieto', 'avcPalavras', 'navBuilder', 'nvcTit', 'navFarm', 'navInicio', 'navDuvidas', 'navGlossario', 'rpTit', 'rpSub', 'rpGlos', 'glosTotal', 'glosIaTxt', 'nivelTit', 'nivelTrancadaDica', ...grupos.map(g => 'glosNome_' + g.tela), ...grupos.map(g => 'glosFaz_' + g.tela)]) assert.strictEqual((i18n.match(new RegExp('\\b' + k + ':', 'g')) || []).length, 2, 'texto em PT e EN: ' + k);
 }
 // Top 5 mecânicas: o ranking sai da amostra de preços, ordenado pela nota, no máximo 5, com guia para cada uma
 {

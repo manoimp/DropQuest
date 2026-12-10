@@ -295,6 +295,13 @@ window.notasP = p => window.L === 'en' ? (p.notas_en || []) : (p.notas || []);
 // níveis do jogador, Glossário e rodapé "Pergunte ao Jarvimp"
 Object.assign(TEXTOS.pt, {
   navGlossario: 'Glossário',
+  navBuilder: 'Drop Builder', avcRot: 'Acesso completo', avcTit: 'Modo Avançado', avcAtivado: 'ativado',
+  avcTxt: 'Agora você tem acesso a tudo, na forma mais avançada do jogo: todas as telas sem cadeado, incluindo o Drop Builder. Nada mudou no que você já usa; o Meu farm, o Meu próximo passo e o Tenho uma dúvida saem do menu.',
+  avcLiberado: 'Liberado agora · todas as telas', avcNovo: 'NOVO', avcPalavras: 'Pergunte ao Jarvimp · palavras de cada menu avançado', avcIr: 'Abrir o Drop Builder',
+  avcQuieto: 'No Avançado o Jarvimp só fala quando você chama: pela lanterninha, pelo rodapé ou pelo Glossário.',
+  avcFala1: 'Modo Avançado ativado! Agora você tem acesso a tudo, do jeito mais completo do jogo.',
+  avcFala2: 'Ficou com dúvida num menu avançado? Clica numa palavra aqui do lado, ou me chama e fala a palavra-chave.',
+  avcSemVocab: 'Ainda estou carregando as minhas palavras. Tenta de novo em um segundo.',
   navFarm: 'Meu farm',
   fmSub: 'O ciclo do farm numa tela: escolha a mecânica, monte a estratégia, rode mapas, veja o loot que checou e melhore a build.',
   fmAtiva: 'Estratégia ativa:', fmPasso: (a, b) => `passo ${a} de ${b}`, fmTrocar: 'Trocar', fmSemEst: 'Nenhuma estratégia ativa ainda.', fmEscolher: 'Escolher no Top 5',
@@ -343,6 +350,13 @@ Object.assign(TEXTOS.pt, {
 });
 Object.assign(TEXTOS.en, {
   navGlossario: 'Glossary',
+  navBuilder: 'Drop Builder', avcRot: 'Full access', avcTit: 'Advanced mode', avcAtivado: 'on',
+  avcTxt: 'You now have access to everything, in the most advanced form: every screen without locks, including Drop Builder. Nothing you already use changed; My farm, My next step and Have a question leave the menu.',
+  avcLiberado: 'Unlocked now · every screen', avcNovo: 'NEW', avcPalavras: 'Ask Jarvimp · words for each advanced menu', avcIr: 'Open Drop Builder',
+  avcQuieto: 'In Advanced mode Jarvimp only talks when you call him: through the lantern, the footer or the Glossary.',
+  avcFala1: 'Advanced mode on! You now have access to everything, in its most complete form.',
+  avcFala2: 'Unsure about an advanced menu? Click a word right here, or call me and say the keyword.',
+  avcSemVocab: 'Still loading my words. Try again in a second.',
   navFarm: 'My farm',
   fmSub: 'The farming loop on one screen: pick a mechanic, build the strategy, run maps, see the loot you checked and improve your build.',
   fmAtiva: 'Active strategy:', fmPasso: (a, b) => `step ${a} of ${b}`, fmTrocar: 'Change', fmSemEst: 'No active strategy yet.', fmEscolher: 'Pick in Top 5',

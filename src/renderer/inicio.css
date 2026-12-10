@@ -138,3 +138,26 @@ body.tela-inicio #lanterninha,body.tela-inicio #jarvimp-balao{display:none!impor
 @media (prefers-reduced-motion:reduce){.nv-cartao,.nv-novos div{animation:none}}
 /* oferta do Intermediário no Meu próximo passo (fim da campanha) */
 .in-oferta{border-color:var(--acento)!important}.in-oferta p{margin:4px 0 10px;color:var(--texto2);font-size:13.5px}
+
+/* ---------- cartão "Modo Avançado ativado" ---------- */
+.avc-cartao{width:min(1000px,100%);display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;padding:22px 26px;max-height:calc(100vh - 40px);overflow:auto}
+.avc-esq{display:flex;flex-direction:column;justify-content:flex-end;border-right:1px solid var(--linha);padding-right:18px}
+.avc-palco{position:relative;height:330px}
+.avc-lant{position:absolute;left:10px;bottom:0;width:150px;height:180px}
+.avc-lant canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(255,122,26,.3))}
+.avc-cb{left:56px;bottom:178px;width:236px}
+.avc-cb .in-bal{font-size:12.5px}.avc-cb.longo .in-bal{font-size:11.5px}
+.avc-sub{font-size:12.5px;color:var(--texto3);margin:8px 0 0}
+.avc-txt{font-size:13.5px;color:var(--texto2);margin:0 0 12px}
+.avc-telas{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.avc-telas span{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;background:var(--bg);border:1px solid var(--linha2);border-radius:var(--raio);font-size:12.5px;color:var(--gelo);animation:nv-cai .5s cubic-bezier(.34,1.56,.64,1) both}
+.avc-telas span.novo{border-color:var(--acento)}
+.avc-telas i{font-style:normal;font-size:10px;font-weight:700;background:var(--acento);color:var(--tinta);padding:0 6px;border-radius:3px}
+.avc-kw{display:grid;gap:6px;margin:6px 0 14px}
+.avc-kw div{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.avc-kw b{width:110px;flex:none;font-size:12.5px;color:var(--gelo)}
+.avc-kw button{height:22px;padding:0 9px;font-size:11px;color:var(--texto);border:1px solid var(--linha2);border-radius:var(--raio);background:var(--bg)}
+.avc-kw button:hover,.avc-kw button:focus-visible{border-color:var(--acento);outline:none}
+.avc-kw button.on{background:var(--acento);border-color:var(--acento);color:var(--tinta)}
+@media (max-width:860px){.avc-cartao{grid-template-columns:1fr}.avc-esq{border-right:0;padding-right:0}}
+@media (prefers-reduced-motion:reduce){.avc-telas span{animation:none}}
