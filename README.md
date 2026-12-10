@@ -52,12 +52,33 @@
 
 ## Como instalar
 
+| Sistema | Arquivo na página de Releases | Situação |
+|---|---|---|
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-<versão>.exe` | **Versão oficial**, completa |
+| Linux (64 bits) | `DropQuest-<versão>-linux-x86_64.AppImage` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-<versão>-mac-arm64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-<versão>-mac-x64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
+
+### Windows
+
 1. Abra a página de **[Releases](https://github.com/manoimp/DropQuest/releases/latest)** e baixe `DropQuest-Setup-<versão>.exe`.
 2. Rode o instalador. O Windows pode mostrar "O Windows protegeu o computador" porque o app é novo e não tem assinatura paga: clique em **Mais informações → Executar assim mesmo**.
 3. O DropQuest abre com a tela de introdução e fica na bandeja do Windows, perto do relógio. Ele acha sozinho o log do jogo na Steam (ou escolha o `Client.txt` em **Ajustes**).
 4. Jogue em **janela** ou **tela cheia sem bordas**, para o HUD aparecer por cima do jogo.
 
 Quando sair uma versão nova, o app avisa e o botão **Atualizar** (no menu ao lado) acende. Sem versão nova, ele fica travado. Também dá para atualizar pelo menu da bandeja. Se um dia o app não conseguir abrir direito, ele percebe sozinho e baixa e instala a versão corrigida (resgate).
+
+### Linux e Mac (versões de teste)
+
+As versões de Linux e Mac **ainda estão em teste e podem apresentar bugs**. O próprio app mostra esse aviso no alto do painel. A versão completa é a do Windows.
+
+- **Funciona:** as telas do painel (Campanha, Builds, Drop Atlas, Crafting, Top 5 mecânicas, Ajustes), a leitura do log da Steam, o guia Jarvimp e o backup.
+- **Em teste:** a detecção do jogo e o HUD por cima dele. No Linux precisa do `xdotool` numa sessão X11 (no Wayland não dá para saber qual janela está na frente); no Mac o sistema pede permissão de Automação na primeira vez.
+- **Ainda não funciona:** o Drop Builder (o motor do Path of Building) e segurar ESC para abrir o painel por cima do jogo.
+- **Linux:** dê permissão de execução (`chmod +x DropQuest-*.AppImage`) e abra o arquivo. O botão Atualizar funciona.
+- **Mac:** o app não é assinado pela Apple. Descompacte o .zip, arraste o DropQuest para Aplicativos e, na primeira vez, clique com o botão direito → **Abrir**. Se aparecer "está danificado", rode no Terminal `xattr -cr /Applications/DropQuest.app`. No Mac o botão Atualizar abre a página da versão nova para baixar à mão.
+
+Achou um problema? Abra uma *Issue* aqui no GitHub dizendo o sistema (Linux/Mac e a versão) e o que aconteceu. O arquivo `erros.log` fica na pasta de dados do app.
 
 ## Atalhos
 
@@ -103,7 +124,7 @@ npm run dist       # gera o instalador em release/
 - `src/renderer/`: painel, HUD, mapa central e guia do controle
 - `data/`: a campanha que vem junto com o app e as builds
 
-Uma versão nova é publicada sozinha: ao subir para a `main` um `package.json` com o número de versão novo, o GitHub Actions gera o instalador e cria a Release. O botão **Atualizar** dos apps instalados passa a avisar.
+Uma versão nova é publicada sozinha: ao subir para a `main` um `package.json` com o número de versão novo, o GitHub Actions gera os instaladores (Windows primeiro; depois Linux e Mac, marcados como teste) e cria a Release com as notas de `.github/notas-versao.md`. O botão **Atualizar** dos apps instalados passa a avisar.
 
 ## Identidade visual: patrimônio do Mano Imp
 
@@ -113,4 +134,4 @@ A única versão oficial é a deste repositório. O app mostra em *Ajustes → S
 
 ## Licença
 
-**Código** sob licença **GPL-3.0-or-later** ([LICENSE](LICENSE)), desde a versão 0.14.5 (antes era MIT), porque o app usa o ooz-wasm (GPL) para ler os arquivos do jogo instalado. **Identidade visual** © Mano Imp, todos os direitos reservados ([IDENTIDADE-VISUAL.md](IDENTIDADE-VISUAL.md)). Fontes, ícones do jogo e dados das fontes têm as licenças e os donos listados em [NOTICE.md](NOTICE.md).
+**Código** sob licença **GPL-3.0-or-later** ([LICENSE](LICENSE)), desde a versão 0.14.5 (antes era MIT), porque o app usa o ooz-wasm (GPL). **Identidade visual** © Mano Imp, todos os direitos reservados ([IDENTIDADE-VISUAL.md](IDENTIDADE-VISUAL.md)). Fontes, ícones do jogo e dados das fontes têm as licenças e os donos listados em [NOTICE.md](NOTICE.md).

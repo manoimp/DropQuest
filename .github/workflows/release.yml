@@ -1,5 +1,5 @@
 # Publica uma versão nova do app quando o número de versão do package.json muda na main.
-# Gera os instaladores de Windows, Linux (AppImage) e Mac (dmg) e coloca os três na mesma Release;
+# Gera os instaladores de Windows, Linux (AppImage) e Mac (zip) e coloca os três na mesma Release;
 # os apps instalados passam a mostrar o botão Atualizar (no Mac sem assinatura da Apple a atualização é manual).
 name: Publicar versão
 
@@ -85,3 +85,17 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx electron-builder ${{ matrix.alvo }} --publish always
+
+  # 4. título e notas da Release (.github/notas-versao.md), com Linux e Mac marcados como teste
+  notas:
+    needs: [versao, windows, outros]
+    if: always() && needs.versao.outputs.existe == 'nao' && needs.windows.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Colocar o título e as notas
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V="${{ needs.versao.outputs.versao }}"
+          gh release edit "v$V" --title "DROP QUEST v$V" --notes-file .github/notas-versao.md

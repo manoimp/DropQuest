@@ -656,6 +656,7 @@ function origemApp() {
 const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
+    plataforma: process.platform,
     vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, nuvem: cfg.nuvem || { ativo: false }, jogo: cfg.jogo, idioma: cfg.idioma, idiomaJogo: idiomaJogo(), logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
     parciais: campanha.parciais(), ultimaCorrida, treinos, timerMapa: timerMapa ? timerMapa.estado() : null, mapDevice: mapDevice ? mapDevice.estado() : null, builder: builder ? builder.estado() : null, temposMapa: cfg.temposMapa || {},
     campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
@@ -1093,7 +1094,7 @@ function criarPainel() {
     // altura mínima 680: a barra lateral inteira cabe sem rolar. show: false = só aparece quando a introdução termina
     // a janela pode ficar menor: tudo diminui junto (zoom), até um mínimo que ainda dá para ler
     width: 1180, height: 760, minWidth: 860, minHeight: 560, show: false, backgroundColor: COR.fundo,
-    title: 'DropQuest · Beta', icon: path.join(RAIZ, 'assets', 'icone.png'),
+    title: 'DropQuest', icon: path.join(RAIZ, 'assets', 'icone.png'),
     titleBarStyle: 'hidden', titleBarOverlay: { color: COR.fundo, symbolColor: COR.simbolo, height: 38 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
@@ -1746,7 +1747,8 @@ ipcMain.handle('atalho', (_, k, acc) => {
 // ---------- pedidos das telas ----------
 ipcMain.handle('estado', () => estadoCompleto());
 function baixarAtualizacao() { if (updater && appAtual.estado === 'disponivel') { appAtual.estado = 'baixando'; appAtual.pct = 0; enviar(); updater.downloadUpdate().catch(() => {}); } }
-ipcMain.handle('atualizarApp', () => baixarAtualizacao());
+// Mac sem assinatura da Apple: o atualizador não consegue instalar sozinho, então o botão abre a página da versão nova
+ipcMain.handle('atualizarApp', () => process.platform === 'darwin' ? shell.openExternal('https://github.com/manoimp/DropQuest/releases/latest') : baixarAtualizacao());
 // as telas avisam que desenharam (ok) ou que quebraram (erro) — sem o ok em 20 s, entra o resgate
 let painelOk = false;
 ipcMain.handle('telaOk', () => { painelOk = true; });

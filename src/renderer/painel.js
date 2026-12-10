@@ -62,7 +62,7 @@ const bandeira = c => `<svg class="im-band" viewBox="0 0 28 20" width="24" heigh
 const menuIdiomas = () => {
   const atual = (E && E.cfg && (E.cfg.idiomaJogo || E.cfg.idioma)) || 'pt', m = $('#idiomas-menu');
   m.innerHTML = `<div class="im-tit">${window.L === 'en' ? 'Language' : 'Idioma'}</div>` + IDIOMAS.map(([c, n, s]) => `<button role="menuitemradio" aria-checked="${c === atual}" class="${c === atual ? 'on' : ''}" data-idioma="${c}">${bandeira(c)}<span class="im-nome">${n}</span><span class="im-cod">${s}</span>${c === atual ? '<i>✓</i>' : ''}</button>`).join('')
-    + `<p class="im-nota">${window.L === 'en' ? 'Interface in Portuguese or English. Other languages: game texts (items, modifiers, gems, passives) read from your installed game.' : 'Interface em português ou inglês. Nos outros idiomas, os textos do jogo (itens, modificadores, gemas, passivas) vêm do jogo instalado.'}</p>`;
+    + `<p class="im-nota">${window.L === 'en' ? 'Interface in Portuguese or English. Other languages: the game’s official texts (items, modifiers, gems, passives).' : 'Interface em português ou inglês. Nos outros idiomas, os textos oficiais do jogo (itens, modificadores, gemas, passivas).'}</p>`;
 };
 const abrirIdiomas = abrir => { const m = $('#idiomas-menu'), b = $('#tradutor'); if (abrir) menuIdiomas(); m.hidden = !abrir; b.setAttribute('aria-expanded', String(!!abrir)); b.classList.toggle('on', !!abrir); };
 $('#tradutor').onclick = ev => { ev.stopPropagation(); abrirIdiomas($('#idiomas-menu').hidden); };
@@ -84,7 +84,9 @@ function desenhar(forcar) {
   const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), mecanicas: t('navMecanicas'), ajustes: t('navAjustes') };
   document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia && (!b.dataset.grupoNav || b.dataset.grupoNav === jogoAtual())); if (nomesNav[b.dataset.guia] && !b.dataset.fixo) b.lastChild.textContent = nomesNav[b.dataset.guia]; });
   $('#apoio-nome').textContent = t('apoioNav'); $('#apoio-sub').textContent = t('apoioSub');
-  { const sb = $('#selo-beta'); if (sb) { sb.textContent = t('seloBeta'); sb.title = t('seloBetaDica'); } }
+  { const sb = $('#selo-beta'); if (sb) { sb.textContent = 'DROP QUEST v' + ((E.appAtual && E.appAtual.atual) || ''); sb.title = t('seloVersaoDica'); } }
+  // Linux e Mac: versões de teste, com aviso fixo no alto do painel
+  { const so = $('#aviso-so'), teste = E.plataforma && E.plataforma !== 'win32'; if (so) { so.hidden = !teste; if (teste) so.innerHTML = `<b>${t('soTesteTag')}</b><span>${esc(t('soTeste', E.plataforma === 'darwin' ? 'Mac' : 'Linux'))}</span>`; } }
   desenharRedes();
   const st = $('#status');
   st.className = 'status ' + (E.vivo.lendo ? 'ok' : 'falta');
