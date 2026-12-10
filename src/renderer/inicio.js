@@ -114,7 +114,8 @@
       it.dataset.k = k3;
       it.innerHTML = `<div class="rot">${esc(t('inItemRot'))}</div>
         <ol class="in-passos"><li>${esc(t('inItem1'))}</li><li>${t('inItem2', kbd(at.precoItem || 'Ctrl+D'))}</li><li>${esc(t('inItem3'))}</li></ol>
-        <p class="in-dica">${t('inItemComparar', kbd(at.compararItem || 'Ctrl+Shift+D'))}</p>`;
+        <p class="in-dica">${t('inItemComparar', kbd(at.compararItem || 'Ctrl+Shift+D'))}</p>
+        <button class="btn" data-in-ir="receitas">${esc(t('inAprenderCraft'))}</button>`;
     }
     // falas e lista do Jarvimp (src/sugestoes.js)
     const sg = raiz.Sugestoes ? raiz.Sugestoes.sugerir({ ini: E.vivo && E.vivo.ini, nivel: E.vivo && E.vivo.nivel, nivelArea: E.vivo && E.vivo.nivelArea, passo: p, agora: Date.now() }) : { checklist: [], falas: [] };

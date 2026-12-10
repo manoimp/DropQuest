@@ -118,9 +118,8 @@ body.tela-inicio #lanterninha,body.tela-inicio #jarvimp-balao{display:none!impor
 .fm-nota{font-size:11.5px;color:var(--texto3);margin:0}
 .fm-jv{display:flex;align-items:flex-end;gap:12px}
 .fm-lant{width:44px;height:56px;flex:none;filter:drop-shadow(0 0 8px rgba(255,140,40,.45))}.fm-lant svg{width:100%;height:100%}
-.fm-bal{position:relative;background:var(--gelo);color:var(--tinta);border-radius:16px;padding:8px 14px;font-size:13px;font-weight:500;line-height:1.35;box-shadow:inset 0 -3px 0 rgba(255,0,55,.85);animation:in-estoura .45s cubic-bezier(.34,1.56,.64,1) both;transform-origin:0 100%}
+.fm-bal{position:relative;flex:1;background:var(--gelo);color:var(--tinta);border-radius:16px;padding:8px 14px;font-size:13px;font-weight:500;line-height:1.35;box-shadow:inset 0 -3px 0 rgba(255,0,55,.85);animation:in-estoura .45s cubic-bezier(.34,1.56,.64,1) both;transform-origin:0 100%}
 .fm-bal b{display:block;font-size:11.5px}
-.fm-bal::before{content:"";position:absolute;left:-7px;bottom:6px;border:7px solid transparent;border-right-color:var(--gelo);border-left:0}
 @media (prefers-reduced-motion:reduce){.fm-bal{animation:none}}
 @media (max-width:1100px){.fm-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.fm-corpo{grid-template-columns:1fr}}
 
@@ -161,3 +160,41 @@ body.tela-inicio #lanterninha,body.tela-inicio #jarvimp-balao{display:none!impor
 .avc-kw button.on{background:var(--acento);border-color:var(--acento);color:var(--tinta)}
 @media (max-width:860px){.avc-cartao{grid-template-columns:1fr}.avc-esq{border-right:0;padding-right:0}}
 @media (prefers-reduced-motion:reduce){.avc-telas span{animation:none}}
+
+/* ---------- Receitas de craft ---------- */
+.rc-abas{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.rc-aba{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:1px solid var(--linha2);border-radius:6px;color:var(--texto2);font-size:13.5px;font-weight:600}
+.rc-aba small{font-size:11px;color:var(--texto3);font-weight:500}
+.rc-aba:hover{color:var(--gelo)}
+.rc-aba.on{color:var(--gelo);background:var(--sup2);border-color:transparent;box-shadow:0 0 0 1px rgba(255,0,55,.9),0 0 10px rgba(255,0,55,.35)}
+.rc-aba:focus-visible{outline:none;box-shadow:0 0 0 1px var(--acento),0 0 8px rgba(255,0,55,.4)}
+.rc-corpo{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+.rc-lista{display:flex;flex-direction:column;gap:4px;padding:8px}
+.rc-item{display:block;text-align:left;padding:10px 12px;border-radius:6px;color:var(--texto2);border:1px solid transparent}
+.rc-item b{display:block;color:var(--gelo);font-size:13.5px;font-weight:600}
+.rc-item small{font-size:12px;color:var(--texto3)}
+.rc-item:hover{background:var(--sup2)}
+.rc-item.on{background:var(--sup2);box-shadow:0 0 0 1px rgba(255,0,55,.9),0 0 10px rgba(255,0,55,.35)}
+.rc-item:focus-visible{outline:none;box-shadow:0 0 0 1px var(--acento),0 0 8px rgba(255,0,55,.4)}
+.rc-custo{color:var(--acento);letter-spacing:1px}.rc-apag{color:var(--linha2)}
+.rc-det{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+#receitas .cartao{margin:0}
+.rc-dir{display:grid;gap:12px}.rc-dir p{margin:4px 0 0;font-size:13.5px;color:var(--texto2)}
+.rc-passos{list-style:none;margin:8px 0 14px;padding:0}
+.rc-passos li{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--linha);font-size:13.5px;color:var(--texto)}
+.rc-passos li:last-child{border:0}
+.rc-passos li.agora{background:var(--acento-suave);margin:0 -20px 0 -24px;padding-left:24px;padding-right:20px;box-shadow:inset 3px 0 0 var(--acento)}
+.rc-passos li.feito .rc-tx{color:var(--texto3);text-decoration:line-through}
+.rc-ck{width:16px;height:16px;flex:none;margin-top:2px;border:2px solid var(--linha2);border-radius:3px;background:none}
+.feito .rc-ck{background:var(--acento);border-color:var(--acento)}
+.rc-ck:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.rc-n{width:20px;height:20px;flex:none;border-radius:50%;background:var(--sup2);color:var(--texto2);font-size:11px;font-weight:700;display:grid;place-items:center}
+.agora .rc-n{background:var(--acento);color:var(--tinta)}
+.rc-q{margin-left:4px;font-size:11.5px;font-weight:600;color:var(--acento)}.rc-q:hover,.rc-q:focus-visible{text-decoration:underline;outline:none}
+.rc-nota{font-size:12.5px;color:var(--texto3);margin:0 0 12px}
+.rc-bal{position:relative;background:var(--gelo);color:var(--tinta);border-radius:14px;padding:8px 12px;font-size:12.5px;font-weight:500;line-height:1.35;box-shadow:inset 0 -3px 0 rgba(255,0,55,.85)}
+.rc-bal b{display:block;font-size:11px}
+.rc-bal::before{content:"";position:absolute;left:-7px;bottom:8px;border:7px solid transparent;border-right-color:var(--gelo);border-left:0}
+@media (max-width:1500px){.rc-det{grid-template-columns:1fr}.rc-dir{grid-template-columns:1fr 1fr}}
+@media (max-width:1100px){.rc-dir{grid-template-columns:1fr}}
+@media (max-width:860px){.rc-corpo{grid-template-columns:1fr}}

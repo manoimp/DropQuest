@@ -360,6 +360,16 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   assert.ok(lm.every(x => x.pt && x.en) && !JSON.stringify(lm).match(/irGuia/));
   assert.strictEqual(F.lembretes(null, null, null)[0].id, 'escolher');
 }
+// Receitas de craft: PT e EN em tudo, 3+ passos, custo de 1 a 3, ids únicos
+{
+  const { RECEITAS } = require('../src/renderer/receitas-dados');
+  assert.ok(RECEITAS.length >= 5); assert.strictEqual(new Set(RECEITAS.map(r => r.id)).size, RECEITAS.length);
+  for (const r of RECEITAS) { assert.ok(r.pt && r.en && r.quando.pt && r.quando.en && r.dica.pt && r.dica.en && r.custo >= 1 && r.custo <= 3, r.id); assert.ok(r.passos.length >= 3 && r.passos.every(p => p.pt && p.en), r.id); }
+  for (const n of ['iniciante', 'intermediario', 'avancado']) assert.ok(require('../src/niveis').podeVer(n, 'receitas'), 'receitas para ' + n);
+  const { FAIXAS } = require('../src/renderer/receitas-dados');
+  for (const f of FAIXAS) assert.ok(RECEITAS.filter(r => r.nivel === f).length >= 3, 'faixa ' + f);
+  assert.ok(RECEITAS.every(r => FAIXAS.includes(r.nivel)));
+}
 // rodapé "Pergunte ao Jarvimp" e Glossário: toda palavra aponta para um assunto que existe no vocabulário do Jarvimp
 {
   const base = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guia.json'), 'utf8'));
@@ -376,7 +386,7 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   assert.strictEqual(G.buscar(base, '   ').length, 0);
   // os textos novos existem nas duas línguas
   const i18n = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'i18n.js'), 'utf8');
-  for (const k of ['nivelSelo', 'menuAjuda', 'bvNivTit', 'bvNivTxt', 'bvNiv_iniciante', 'bvNiv_intermediario', 'bvNiv_avancado', 'avcTit', 'avcTxt', 'avcFala1', 'avcFala2', 'avcQuieto', 'avcPalavras', 'navBuilder', 'nvcTit', 'navFarm', 'navInicio', 'navDuvidas', 'navGlossario', 'rpTit', 'rpSub', 'rpGlos', 'glosTotal', 'glosIaTxt', 'nivelTit', 'nivelTrancadaDica', ...grupos.map(g => 'glosNome_' + g.tela), ...grupos.map(g => 'glosFaz_' + g.tela)]) assert.strictEqual((i18n.match(new RegExp('\\b' + k + ':', 'g')) || []).length, 2, 'texto em PT e EN: ' + k);
+  for (const k of ['rcFaixa_basico', 'rcFaixa_intermediario', 'rcFaixa_avancado', 'navReceitas', 'rcSub', 'rcTestar', 'rcQuando', 'rcDica', 'rcFala', 'nivelSelo', 'menuAjuda', 'bvNivTit', 'bvNivTxt', 'bvNiv_iniciante', 'bvNiv_intermediario', 'bvNiv_avancado', 'avcTit', 'avcTxt', 'avcFala1', 'avcFala2', 'avcQuieto', 'avcPalavras', 'navBuilder', 'nvcTit', 'navFarm', 'navInicio', 'navDuvidas', 'navGlossario', 'rpTit', 'rpSub', 'rpGlos', 'glosTotal', 'glosIaTxt', 'nivelTit', 'nivelTrancadaDica', ...grupos.map(g => 'glosNome_' + g.tela), ...grupos.map(g => 'glosFaz_' + g.tela)]) assert.strictEqual((i18n.match(new RegExp('\\b' + k + ':', 'g')) || []).length, 2, 'texto em PT e EN: ' + k);
 }
 // Top 5 mecânicas: o ranking sai da amostra de preços, ordenado pela nota, no máximo 5, com guia para cada uma
 {

@@ -295,6 +295,8 @@ window.notasP = p => window.L === 'en' ? (p.notas_en || []) : (p.notas || []);
 // níveis do jogador, Glossário e rodapé "Pergunte ao Jarvimp"
 Object.assign(TEXTOS.pt, {
   navGlossario: 'Glossário',
+  rcLibera: 'No Iniciante, o simulador abre por aqui para você praticar.', inAprenderCraft: 'Aprender a craftar', navReceitas: 'Receitas de craft', rcSub: 'Aprenda o craft do básico ao avançado, passo a passo, com as mesmas regras do simulador. Marque cada passo e teste no Crafting antes de gastar no jogo.', rcFaixa_basico: 'Básico', rcFaixa_intermediario: 'Intermediário', rcFaixa_avancado: 'Avançado', rcPassos: n => `${n} passos`, rcCustoDica: 'Quanto custa em moedas: ◆ barato, ◆◆ médio, ◆◆◆ caro', rcPasso: (a, b) => `passo ${a} de ${b}`, rcPronto: 'pronto', rcMarcar: 'Marcar o passo como feito', rcOque: 'O que é?', rcTestar: 'Testar no simulador', rcZerar: 'Recomeçar a receita', rcQuando: 'Quando usar', rcDica: 'Dica', rcFala: 'Marque o passo quando fizer, e teste no simulador antes de gastar no jogo.', rcFalaPronto: 'Receita completa! Se o item ficou bom, vale ver o preço dele na Economia.',
+  glosNome_receitas: 'Receitas de craft', glosFaz_receitas: 'O craft do básico ao avançado, passo a passo: do zero, Essência, trocar o ruim, Presságios, Fratura, Divina, Abismo e Vaal.',
   nivelSelo: n => `Modo ${n}`, nivelSeloDica: 'O nível do app: clique para trocar em Ajustes', menuAjuda: 'Ajuda',
   bvNivTit: 'Como você joga?', bvNivTxt: 'O DropQuest se ajusta a você. Escolha o que combina mais com você agora; dá para trocar quando quiser em Ajustes, sem perder nada.', bvNivDica: 'Na dúvida, comece pelo Iniciante: o Jarvimp avisa quando for hora de subir.',
   bvNiv_iniciante: 'Nunca joguei / estou começando', bvNiv_intermediario: 'Já zerei a campanha', bvNiv_avancado: 'Quero tudo',
@@ -353,6 +355,8 @@ Object.assign(TEXTOS.pt, {
 });
 Object.assign(TEXTOS.en, {
   navGlossario: 'Glossary',
+  rcLibera: 'In Beginner mode, the simulator opens from here so you can practise.', inAprenderCraft: 'Learn to craft', navReceitas: 'Craft recipes', rcSub: 'Learn crafting from basic to advanced, step by step, with the same rules as the simulator. Check each step and test it in Crafting before spending in game.', rcFaixa_basico: 'Basic', rcFaixa_intermediario: 'Intermediate', rcFaixa_avancado: 'Advanced', rcPassos: n => `${n} steps`, rcCustoDica: 'Currency cost: ◆ cheap, ◆◆ medium, ◆◆◆ expensive', rcPasso: (a, b) => `step ${a} of ${b}`, rcPronto: 'done', rcMarcar: 'Mark the step as done', rcOque: 'What is it?', rcTestar: 'Test in the simulator', rcZerar: 'Restart the recipe', rcQuando: 'When to use', rcDica: 'Tip', rcFala: 'Check each step when you do it, and test in the simulator before spending in game.', rcFalaPronto: 'Recipe complete! If the item turned out good, check its price in Economy.',
+  glosNome_receitas: 'Craft recipes', glosFaz_receitas: 'Crafting from basic to advanced, step by step: from scratch, Essence, replace the bad one, Omens, Fracturing, Divine, Abyss and Vaal.',
   nivelSelo: n => `${n} mode`, nivelSeloDica: 'The app level: click to change it in Settings', menuAjuda: 'Help',
   bvNivTit: 'How do you play?', bvNivTxt: 'DropQuest adapts to you. Pick what fits you best right now; you can change it any time in Settings without losing anything.', bvNivDica: 'Not sure? Start with Beginner: Jarvimp lets you know when it is time to move up.',
   bvNiv_iniciante: 'Never played / just starting', bvNiv_intermediario: 'Campaign done', bvNiv_avancado: 'I want everything',

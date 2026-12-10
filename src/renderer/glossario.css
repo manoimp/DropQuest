@@ -5,7 +5,7 @@
 /* ---------- rodapé padrão: as palavras do Jarvimp de cada tela ---------- */
 .rodape-palavras{flex:none;display:flex;align-items:center;gap:10px;min-height:38px;padding:5px 16px 5px 12px;background:var(--sup);border-top:1px solid var(--linha);box-shadow:inset 3px 0 0 var(--acento)}
 .rodape-palavras[hidden]{display:none}
-.rp-lant{width:16px;height:20px;flex:none;filter:drop-shadow(0 0 6px rgba(255,140,40,.5))}.rp-lant svg{width:100%;height:100%;display:block}
+.rp-lant{width:18px;height:18px;flex:none;filter:drop-shadow(0 0 6px rgba(255,140,40,.5))}.rp-lant svg{width:100%;height:100%;display:block}
 .rp-t{flex:none;font-size:11px;line-height:1;color:var(--texto3);white-space:nowrap}.rp-t b{font-size:11.5px;color:var(--texto);font-weight:600;margin-right:5px}
 .rp-chips{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.rp-chips::-webkit-scrollbar{display:none}
 .rp-chips.corta{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}

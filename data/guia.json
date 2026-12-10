@@ -1171,6 +1171,28 @@
     "how do I start farming?"
    ],
    "tela": "farm"
+  },
+  {
+   "id": "receitas",
+   "k": [
+    "receitas de craft",
+    "receita de craft",
+    "receitas",
+    "como craftar",
+    "passo a passo de craft",
+    "metodo de craft",
+    "craft recipes",
+    "crafting recipe"
+   ],
+   "p": "Em Receitas de craft você aprende o craft do básico ao avançado, passo a passo. Básico: mágico para subir de nível, raro do zero, qualidade e runas. Intermediário: Essência, trocar o modificador ruim, encher um lado com Presságio e Divina. Avançado: Fratura, Essência perfeita, Abismo com facção e Vaal. Cada passo tem \"O que é?\" e o botão para testar no simulador.",
+   "e": "In Craft recipes you learn crafting from basic to advanced, step by step. Basic: a magic item for levelling, rare from scratch, quality and runes. Intermediate: Essence, replace the bad modifier, fill one side with an Omen and Divine. Advanced: Fracturing, Perfect Essence, Abyss with faction and Vaal. Each step has \"What is it?\" and a button to test it in the simulator.",
+   "s": [
+    "tem receita de craft?"
+   ],
+   "se": [
+    "are there craft recipes?"
+   ],
+   "tela": "receitas"
   }
  ]
 }

@@ -17,6 +17,7 @@
     builder: ['avancado'],
     inicio: ['iniciante'],
     farm: ['intermediario'],
+    receitas: NIVEIS,   // Básico > Intermediário > Avançado: uma faixa para cada nível
     duvidas: ['iniciante', 'intermediario']
   };
   // telas feitas para um nível: nos níveis de cima elas nem aparecem no menu (não ficam com cadeado)

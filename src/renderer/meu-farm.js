@@ -98,8 +98,7 @@
     const lm = F.lembretes(r, est && est.mec, top, est && nomeMec(est.mec));
     if (lem || mudou('jv', [raiz.L, lm.map(x => x.id)], forcar)) {
       const f = lm[iLem % lm.length];
-      el.querySelector('.fm-jv').innerHTML = `<span class="fm-lant"><svg viewBox="0 0 160 200" aria-hidden="true"><rect x="62" y="6" width="36" height="8" fill="#3a2a20"/><rect x="40" y="32" width="80" height="14" fill="#4a3628"/><rect x="34" y="46" width="92" height="8" fill="#2a1e17"/><rect x="40" y="54" width="80" height="98" fill="#ffd36a"/><rect x="48" y="62" width="64" height="82" fill="#ffb347"/><rect x="40" y="54" width="8" height="98" fill="#3a2a20"/><rect x="112" y="54" width="8" height="98" fill="#3a2a20"/><rect x="60" y="82" width="40" height="44" fill="#ff7a2e"/><rect x="66" y="94" width="9" height="11" fill="#050403"/><rect x="85" y="94" width="9" height="11" fill="#050403"/><rect x="34" y="152" width="92" height="10" fill="#2a1e17"/><rect x="44" y="162" width="72" height="12" fill="#4a3628"/></svg></span>
-        <div class="fm-bal" key="${esc(f.id)}"><b>Jarvimp</b><span>${esc(f[en ? 'en' : 'pt'])}</span></div>`;
+      el.querySelector('.fm-jv').innerHTML = `<div class="fm-bal" key="${esc(f.id)}"><b>Jarvimp</b><span>${esc(f[en ? 'en' : 'pt'])}</span></div>`;
     }
   };
 })(window);

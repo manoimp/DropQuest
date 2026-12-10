@@ -39,6 +39,7 @@ const casos = [
   ['quem sao os mestres do atlas', 'mestres'], ['doryani', 'mestres'],
   ['o que eu faco agora', 'meu-passo'], ['tenho uma duvida', 'tenho-duvida'], ['menu de duvidas', 'tenho-duvida'],
   ['como comeco a farmar', 'meu-farm'], ['minha estrategia ativa', 'meu-farm'],
+  ['tem receita de craft', 'receitas'], ['receitas de craft', 'receitas'],
   ['qual o melhor jogo do mundo', null], ['bom dia', null], ['quanto custa uma pizza', null]
 ];
 let ok = 0; const erros = [];

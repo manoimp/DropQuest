@@ -5,8 +5,9 @@
 (function (raiz) {
   // tela → [palavra PT, palavra EN, id do assunto no guia.json]
   const PALAVRAS = {
-    inicio: [['próximo passo', 'next step', 'campanha'], ['gemas', 'gems', 'gemas-build'], ['quanto vale', 'price check', 'price-check'], ['comparar item', 'compare item', 'comparar-item'], ['árvore de passivas', 'passive tree', 'arvore-hud'], ['HUD', 'HUD', 'hud']],
+    inicio: [['próximo passo', 'next step', 'campanha'], ['aprender a craftar', 'learn to craft', 'receitas'], ['gemas', 'gems', 'gemas-build'], ['quanto vale', 'price check', 'price-check'], ['comparar item', 'compare item', 'comparar-item'], ['árvore de passivas', 'passive tree', 'arvore-hud'], ['HUD', 'HUD', 'hud']],
     farm: [['top 5', 'top 5', 'top5'], ['regex', 'regex', 'regex'], ['Tábuas', 'Tablets', 'tabuas'], ['Genesis Tree', 'Genesis Tree', 'genesis'], ['Mestres', 'Masters', 'mestres'], ['economia', 'economy', 'economia'], ['price check', 'price check', 'price-check'], ['tempo do mapa', 'map time', 'drop-atlas']],
+    receitas: [['como funciona', 'how it works', 'crafting'], ['trazer item do jogo', 'bring an item', 'clonar'], ['inventário', 'inventory', 'inventario'], ['Abismo', 'Abyss', 'abismo'], ['preços', 'prices', 'economia']],
     duvidas: [['importar build', 'import build', 'importar-build'], ['atalhos', 'shortcuts', 'atalhos'], ['é seguro?', 'is it safe?', 'seguranca'], ['ChatGPT', 'ChatGPT', 'guia-ia']],
     campanha: [['próximo passo', 'next step', 'campanha'], ['cronômetro', 'timer', 'cronometro'], ['speedrun', 'speedrun', 'speedrun'], ['marcar gema', 'check gem', 'marcar-gema'], ['HUD', 'HUD', 'hud'], ['o que é o DropQuest', 'what is DropQuest', 'dropquest']],
     builds: [['importar build', 'import build', 'importar-build'], ['gemas', 'gems', 'gemas-build'], ['fase da build', 'build phase', 'fase-build'], ['árvore de passivas', 'passive tree', 'arvore-hud'], ['usar no HUD', 'use on HUD', 'builds']],
@@ -23,7 +24,7 @@
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   raiz.RodapePalavras = api;
 
-  const LANT = '<svg viewBox="0 0 160 200" aria-hidden="true"><rect x="62" y="6" width="36" height="8" fill="#3a2a20"/><rect x="40" y="32" width="80" height="14" fill="#4a3628"/><rect x="34" y="46" width="92" height="8" fill="#2a1e17"/><rect x="40" y="54" width="80" height="98" fill="#ffd36a"/><rect x="48" y="62" width="64" height="82" fill="#ffb347"/><rect x="40" y="54" width="8" height="98" fill="#3a2a20"/><rect x="112" y="54" width="8" height="98" fill="#3a2a20"/><rect x="60" y="82" width="40" height="44" fill="#ff7a2e"/><rect x="66" y="94" width="9" height="11" fill="#050403"/><rect x="85" y="94" width="9" height="11" fill="#050403"/><rect x="34" y="152" width="92" height="10" fill="#2a1e17"/><rect x="44" y="162" width="72" height="12" fill="#4a3628"/></svg>';
+  const LANT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3h15A2.5 2.5 0 0 1 22 5.5v10a2.5 2.5 0 0 1-2.5 2.5H11l-5.5 4v-4h-1A2.5 2.5 0 0 1 2 15.5v-10A2.5 2.5 0 0 1 4.5 3z" fill="#FF0037"/><path d="M9.6 8.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.7v.3" fill="none" stroke="#0B0807" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15.2" r="1.2" fill="#0B0807"/></svg>';
   let chave = '';
   // os botões fixos do canto (idioma e redes) ficam por cima da faixa: as palavras param antes deles
   function folga(el) {
@@ -35,7 +36,7 @@
   }
   window.addEventListener('resize', () => { const el = document.getElementById('rodape-palavras'); if (el && !el.hidden) folga(el); });
   // chamado pelo painel a cada desenho: só refaz a faixa quando a tela ou o idioma mudam
-  raiz.atualizarRodape = (tela, oculto) => {
+  raiz.atualizarRodape = (tela, oculto) => {   // ícone de dúvida (o Jarvimp de verdade é a lanterninha 3D do canto)
     const el = document.getElementById('rodape-palavras'); if (!el) return;
     const lista = !oculto && PALAVRAS[tela];
     if (!lista) { el.hidden = true; chave = ''; return; }
