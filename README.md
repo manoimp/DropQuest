@@ -2,7 +2,7 @@
 
 # DropQuest · um projeto Impstudio
 
-**O companheiro gratuito para Path of Exile 2: campanha, builds, Atlas, crafting e economia num app só.**
+**O companheiro gratuito para Path of Exile 2: campanha, builds, Atlas, crafting e economia num app só, do jeito certo para Iniciante, Intermediário e Avançado.**
 
 > 🧪 **Versão Beta.** O DropQuest está em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona e as atualizações chegam pelo botão **Atualizar** do app. O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md).
 
@@ -10,7 +10,7 @@
 
 > 🇧🇷 O **DropQuest** é um companheiro gratuito para **Path of Exile 2**: o guia da campanha que avança sozinho, as builds com os cálculos do Path of Building, as estratégias de Atlas, um simulador de crafting e os preços do mercado, tudo num painel e num HUD discreto por cima do jogo.
 >
-> 🇺🇸 **DropQuest** is a free companion app for **Path of Exile 2**: a campaign guide that follows you through the acts, builds with Path of Building calculations, Atlas strategies, a crafting simulator and market prices, in one panel and a small overlay on top of the game. The app is in Portuguese and English. It is in **Beta** until the official launch, DropQuest 2.0.
+> 🇺🇸 **DropQuest** is a free companion app for **Path of Exile 2**: a campaign guide that follows you through the acts, builds with Path of Building calculations, Atlas strategies, a crafting simulator with step-by-step recipes and market prices, in one panel and a small overlay on top of the game. It adapts to you with Beginner, Intermediate and Advanced modes. The app is in Portuguese and English. It is in **Beta** until the official launch, DropQuest 2.0.
 
 ## Impstudio
 
@@ -19,6 +19,20 @@ O **Impstudio** é o estúdio de desenvolvimento do **[Mano Imp](https://www.you
 O DropQuest é o primeiro projeto do Impstudio. Ele usa como referência os bancos de dados públicos da comunidade, como **[poe2db](https://poe2db.tw)**, **[POE2WAY](https://www.poe2way.com)**, **[poe.ninja](https://poe.ninja/poe2)**, o **[Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2)** e o **RePoE**, sempre com crédito. A lista completa está em [Créditos e fontes](#créditos-e-fontes) e no [NOTICE.md](NOTICE.md).
 
 **Drop** é o loot, a recompensa de cada área. **Quest** é a missão, o caminho da campanha. O DropQuest junta os dois: te leva pelo jogo mostrando o que fazer, onde ir e quanto vale o que você ganha.
+
+## Um app para cada jogador: Iniciante, Intermediário e Avançado
+
+Na primeira vez, o DropQuest pergunta **"Como você joga?"** e mostra só o que faz sentido para você agora. Dá para trocar a qualquer momento em **Ajustes → Nível do jogador**, sem perder build, cronômetro, estratégia ou progresso.
+
+| Nível | Para quem | O que você ganha |
+|---|---|---|
+| **Iniciante** | Está começando no jogo | **Meu próximo passo**: o passo da campanha em frase simples, a build e "esse item presta?". O **Jarvimp** fica grande do lado, lembrando pelo log do jogo do que fazer, com a lista "antes de sair da cidade", e o menu **Tenho uma dúvida** com as perguntas de todo iniciante |
+| **Intermediário** | Já fechou a campanha | **Meu farm**: Top 5 do mercado, estratégia ativa passo a passo, tempo dos mapas, o loot que você checou hoje e o resumo da build. Drop Atlas, Crafting, Top 5 e Economia liberados |
+| **Avançado** | Quer tudo | O app completo, com o Drop Builder e todos os atalhos |
+
+- Telas de outro nível ficam no menu com **cadeado**: um clique e o Jarvimp oferece liberar só aquela.
+- Quem já usava o DropQuest continua no **Avançado**, com tudo como antes.
+- **Nada abre sozinho**: o Jarvimp só sugere, e as telas abrem pelo seu clique.
 
 ## Um tour pelas telas
 
@@ -106,11 +120,20 @@ Com o item no mouse, aperte **Ctrl+Shift+D** (ou LT no controle): o motor do Pat
 
 O ícone de tradutor, no canto do painel, troca o idioma do app e dos itens: por enquanto português e inglês (os outros idiomas aparecem no menu como **em breve**). O botão **Atualizar tradução** (em Ajustes) baixa de novo os textos oficiais do jogo pelo banco de dados do POE2WAY; o app não abre os arquivos do jogo.
 
+### Receitas de craft
+
+Aprenda o craft do **Básico ao Avançado**, passo a passo, com as mesmas regras do simulador: mágico para subir de nível, raro do zero, Essência, trocar o modificador ruim, Presságios, Divina, Fratura, Essência perfeita, Abismo com facção e Vaal. Cada passo tem **"O que é?"** (o Jarvimp explica) e o botão **Testar no simulador**.
+
+### Glossário e "Pergunte ao Jarvimp"
+
+- **Glossário:** todas as palavras que o Jarvimp entende, separadas pela tela para onde cada uma leva, com busca sem acento e com erro de digitação.
+- **Rodapé "Pergunte ao Jarvimp"** no fim de toda tela: clique numa palavra e o Jarvimp explica, mesmo sem abrir o guia.
+
 ### Ajustes e Jarvimp
 
 ![Ajustes](docs/telas/11-ajustes.jpg)
 
-- **Ajustes:** HUD, barra no jogo, atalhos, controle (PS5, Xbox, Switch Pro, 8BitDo e genéricos, com mapeamento automático igual ao da Steam), backup e atualização.
+- **Ajustes:** nível do jogador (Iniciante, Intermediário, Avançado), HUD, barra no jogo, atalhos, controle (PS5, Xbox, Switch Pro, 8BitDo e genéricos, com mapeamento automático igual ao da Steam), backup e atualização.
 - **Jarvimp**, a lanterninha no canto da tela, é o guia do app: faz o tour pelas telas e tira dúvidas.
 
 ## Como instalar

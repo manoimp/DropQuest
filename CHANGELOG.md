@@ -2,6 +2,16 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.2.0
+
+- **Níveis do jogador (Iniciante, Intermediário, Avançado)**: pergunta "Como você joga?" na primeira abertura, troca em Ajustes → Nível do jogador sem perder nada; quem já usava o app continua no Avançado. Telas de outro nível ficam com cadeado e podem ser liberadas uma a uma.
+- **Iniciante · Meu próximo passo**: passo da campanha em frase simples, build, "esse item presta?" e o Jarvimp 3D grande com lembretes tirados do log e a lista "antes de sair da cidade". **Tenho uma dúvida**: 8 assuntos com 5 perguntas cada.
+- **Intermediário · Meu farm**: Top 5 com "Farmar esta", estratégia ativa passo a passo, média dos últimos mapas, loot checado hoje (Price Check) e resumo da build. Oferta do Intermediário ao chegar aos mapas e cartão "Modo Intermediário liberado".
+- **Avançado**: cartão "Modo Avançado ativado" com as palavras-chave de cada menu.
+- **Receitas de craft**: 11 receitas em Básico, Intermediário e Avançado, com "O que é?" e "Testar no simulador".
+- **Glossário** com todas as palavras do Jarvimp e o rodapé **"Pergunte ao Jarvimp"** em toda tela. O Jarvimp aprendeu Economia, Top 5, Price Check, Comparar item, regex, Tábuas, Genesis Tree, Mestres e Receitas.
+- Menu com borda de neon no item ativo, selo do modo no topo e seção Ajuda; rótulos ◆ alinhados em todo o app; barra no jogo com as telas do nível; selo **BETA** na versão.
+
 ## 1.1.9
 
 - **Path of Exile 1 não confunde mais o app**: o PoE1 usa os mesmos nomes de executável do PoE2 e, com ele aberto, o DropQuest ligava o HUD e passava a ler o log do PoE1. Agora o app separa os dois pela pasta do jogo e pelo conteúdo do log; quem ficou com o log do PoE1 gravado volta sozinho para o do PoE2, e escolher à mão um log do PoE1 mostra um aviso.

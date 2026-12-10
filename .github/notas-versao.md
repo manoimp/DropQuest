@@ -6,8 +6,27 @@ O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 ## O que mudou na 1.2.0
 
-- **Versão Beta**: o selo da versão no alto do app mostra **BETA** até o lançamento oficial do DropQuest 2.0.
-- Notas de versão mais curtas: cada Release mostra só o que mudou nela; o histórico completo fica no [CHANGELOG.md](https://github.com/manoimp/DropQuest/blob/main/CHANGELOG.md).
+### Um DropQuest para cada jogador: Iniciante, Intermediário e Avançado
+Na primeira vez que abre, o app pergunta **"Como você joga?"** e mostra só o que faz sentido para você. Dá para trocar quando quiser em **Ajustes → Nível do jogador**, sem perder nada. Quem já usava o app continua no **Avançado**, com tudo como antes.
+
+- **Iniciante:** a tela **Meu próximo passo** mostra o passo da campanha em frase simples, a sua build e como saber se um item presta. O **Jarvimp** fica grande do lado, lembrando do que fazer pelo log do jogo (subiu de nível, voltou à cidade, área perigosa) e montando a lista **"antes de sair da cidade"**. E tem o menu **Tenho uma dúvida**, com 40 perguntas de iniciante por assunto.
+- **Intermediário:** a tela **Meu farm** junta o ciclo do farm: o **Top 5** do mercado com "Farmar esta", a **estratégia ativa** passo a passo, a média dos últimos mapas, o **loot que você checou hoje** com o Price Check e o resumo da build com aviso de resistência baixa. Ao terminar a campanha, o Jarvimp oferece o Intermediário.
+- **Avançado:** o app completo. Ao subir de nível, um cartão mostra tudo que foi liberado e as palavras-chave de cada menu para perguntar ao Jarvimp.
+- Telas de outro nível ficam no menu com **cadeado**: clique e o Jarvimp oferece liberar só aquela tela.
+
+### Receitas de craft
+Aprenda o craft do **Básico ao Avançado**, passo a passo, com as mesmas regras do simulador: mágico para subir de nível, raro do zero, Essência, trocar o modificador ruim, Presságios, Divina, Fratura, Essência perfeita, Abismo com facção e Vaal. Cada passo tem **"O que é?"** e o botão para testar no simulador (no Iniciante, ele libera o Crafting para você praticar).
+
+### Glossário e "Pergunte ao Jarvimp"
+- **Glossário:** todas as palavras que o Jarvimp entende, separadas pela tela para onde cada uma leva, com busca sem acento e com erro de digitação.
+- **Rodapé "Pergunte ao Jarvimp"** em toda tela: clique numa palavra e o Jarvimp explica, mesmo sem abrir o guia.
+- O Jarvimp aprendeu Economia, Top 5, Price Check, Comparar item, regex, Tábuas, Genesis Tree, Mestres do Atlas e Receitas.
+
+### Visual e detalhes
+- Borda fina de neon no menu clicado, selo do modo no topo e a seção **Ajuda** no menu.
+- **Versão Beta**: o selo da versão mostra **BETA** até o lançamento oficial do DropQuest 2.0.
+- A barra no jogo mostra só as telas do seu nível. Nada abre sozinho: toda tela abre pelo seu clique.
+- O histórico completo fica no [CHANGELOG.md](https://github.com/manoimp/DropQuest/blob/main/CHANGELOG.md).
 
 ## Qual arquivo baixar
 
