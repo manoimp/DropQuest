@@ -8,6 +8,7 @@
 // outros atalhos do app, que só vale com o jogo na frente.
 'use strict';
 const { BrowserWindow, clipboard, screen, shell } = require('electron');
+const { escalaPerto } = require('./escala');
 const path = require('path');
 const { ler } = require('./item-texto');
 
@@ -67,6 +68,7 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade,
     });
     jan.setAlwaysOnTop(true, 'screen-saver');
     jan.loadFile(path.join(__dirname, 'renderer', 'preco.html'));
+    jan.webContents.on('did-finish-load', () => jan.webContents.setZoomFactor(escalaPerto(screen.getCursorScreenPoint())));   // 2K/4K: cresce com a tela
     jan.on('blur', () => { if (!process.env.MIP_PRINT && jan && !jan.isDestroyed()) jan.hide(); });   // clicou no jogo: fecha
     return jan;
   }
@@ -106,7 +108,8 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade,
 
   function mostrar(dados) {
     const w = janela();
-    const c = screen.getCursorScreenPoint(), a = screen.getDisplayNearestPoint(c).workArea;
+    const c = screen.getCursorScreenPoint(), a = screen.getDisplayNearestPoint(c).workArea, k = escalaPerto(c);
+    if (w.getSize()[0] !== Math.round(460 * k)) { w.setSize(Math.round(460 * k), Math.round(w.getSize()[1] * k / (w.webContents.getZoomFactor() || 1))); w.webContents.setZoomFactor(k); }   // monitor de outra escala
     const [lw, lh] = w.getSize();
     // ao lado do mouse, sem cobrir o item; vira para o outro lado na borda da tela
     let x = c.x + 28, y = c.y - 60;
@@ -155,8 +158,9 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade,
     if (tipo === 'economia' && ultimo && ultimo.achado) { if (jan) jan.hide(); abrirEconomia(ultimo.achado.cat, ultimo.achado.it.id); return true; }
     if (tipo === 'altura' && jan && !jan.isDestroyed()) {   // a janela cresce com o resultado, sem sair da tela
       const [x, y] = jan.getPosition(), area = screen.getDisplayNearestPoint({ x, y }).workArea;
-      const h = Math.max(160, Math.min(area.height - 16, Math.round(dado)));
-      jan.setBounds({ x, y: Math.max(area.y + 8, Math.min(y, area.y + area.height - h - 8)), width: 460, height: h });
+      const k = escalaPerto({ x, y }), h = Math.max(160 * k, Math.min(area.height - 16, Math.round(dado * k)));   // a altura vem em px da janelinha (× zoom)
+      jan.webContents.setZoomFactor(k);
+      jan.setBounds({ x, y: Math.max(area.y + 8, Math.min(y, area.y + area.height - h - 8)), width: Math.round(460 * k), height: Math.round(h) });
       return true;
     }
     if (tipo === 'buscar' && ultimo && ultimo.item) {

@@ -61,6 +61,7 @@ function criarConversor(ctx) {
 // ---------- a janelinha e o atalho (Electron) ----------
 function criarComparador({ builder, cfg, preload, copiar, dados, buildAtiva }) {
   const { BrowserWindow, screen } = require('electron');
+  const { escalaPerto } = require('./escala');
   let jan = null, conv = null;
   const conversor = () => conv || (conv = criarConversor(dados()));
   function janela() {
@@ -72,12 +73,14 @@ function criarComparador({ builder, cfg, preload, copiar, dados, buildAtiva }) {
     });
     jan.setAlwaysOnTop(true, 'screen-saver');
     jan.loadFile(path.join(__dirname, 'renderer', 'comparar.html'));
+    jan.webContents.on('did-finish-load', () => jan.webContents.setZoomFactor(escalaPerto(screen.getCursorScreenPoint())));   // 2K/4K: cresce com a tela
     jan.on('blur', () => { if (!process.env.MIP_PRINT && jan && !jan.isDestroyed()) jan.hide(); });   // clicou no jogo: fecha
     return jan;
   }
   function mostrar(d) {
     const w = janela();
-    const c = screen.getCursorScreenPoint(), a = screen.getDisplayNearestPoint(c).workArea;
+    const c = screen.getCursorScreenPoint(), a = screen.getDisplayNearestPoint(c).workArea, k = escalaPerto(c);
+    if (w.getSize()[0] !== Math.round(440 * k)) { w.setSize(Math.round(440 * k), Math.round(w.getSize()[1] * k / (w.webContents.getZoomFactor() || 1))); w.webContents.setZoomFactor(k); }   // monitor de outra escala
     const [lw, lh] = w.getSize();
     let x = c.x + 28, y = c.y - 60;
     if (x + lw > a.x + a.width) x = c.x - lw - 28;
@@ -116,8 +119,9 @@ function criarComparador({ builder, cfg, preload, copiar, dados, buildAtiva }) {
     if (tipo === 'fechar') { if (jan && !jan.isDestroyed()) jan.hide(); return true; }
     if (tipo === 'altura' && jan && !jan.isDestroyed()) {
       const [x, y] = jan.getPosition(), area = screen.getDisplayNearestPoint({ x, y }).workArea;
-      const h = Math.max(160, Math.min(Math.round(+dado || 0), area.height - 16));
-      jan.setSize(jan.getSize()[0], h); if (y + h > area.y + area.height - 8) jan.setPosition(x, Math.max(area.y + 8, area.y + area.height - h - 8));
+      const k = escalaPerto({ x, y }), h = Math.round(Math.max(160 * k, Math.min(Math.round((+dado || 0) * k), area.height - 16)));   // altura em px da janelinha (× zoom)
+      jan.webContents.setZoomFactor(k);
+      jan.setSize(Math.round(440 * k), h); if (y + h > area.y + area.height - 8) jan.setPosition(x, Math.max(area.y + 8, area.y + area.height - h - 8));
       return true;
     }
     return false;

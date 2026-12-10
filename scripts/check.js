@@ -493,4 +493,27 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   assert.strictEqual(qt.query.type, 'Breach Tablet'); assert.strictEqual(qt.query.filters.type_filters.filters.category.option, 'map.tablet');
   assert.strictEqual(R.linksTrade({ tier: 0, rolls: [], rollsEvitar: [], custom: [], slots: ['', '', ''], tabObrig: [], tabEvitar: [] }, D, 'Standard').way, null);
 }
-console.log('ok: leitor do log, cronômetro do mapa, Drop Atlas, crafting (regras, cálculo e clonar), Drop Builder → HUD, guia (vocabulário e glossário), campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos), builds, Top 5 mecânicas, Modo nuvem e Waystones (com regex)');
+// escala da tela: o app na mesma proporção em 1080p, 2K, 4K e ultrawide
+{
+  const E = require('../src/escala');
+  const perto = (a, b) => assert.ok(Math.abs(a - b) < 0.02, a + ' ≠ ' + b);
+  perto(E.escalaDaArea({ width: 1920, height: 1040 }), 1);      // 1080p
+  perto(E.escalaDaArea({ width: 2560, height: 1400 }), 1.346);  // 2K (ou 4K em 150%)
+  perto(E.escalaDaArea({ width: 3840, height: 2120 }), 2.038);  // 4K em 100%
+  perto(E.escalaDaArea({ width: 3440, height: 1400 }), 1.346);  // ultrawide 3440 × 1440: segue a altura
+  perto(E.escalaDaArea({ width: 1366, height: 728 }), 1);       // notebook: nunca menor que 1 (o painel encolhe pelo zoom)
+  // maximizado, o painel mostra o mesmo tanto de conteúdo em 1080p, 2K e 4K (cerca de 1900 × 1000 px de tela do app)
+  for (const [w, h] of [[1920, 1040], [2560, 1400], [3840, 2120]]) { const z = E.zoomPainel([w, h - 38], { width: w, height: h }); assert.ok(Math.abs((h - 38) / z - 1000) < 25, w + ': ' + (h - 38) / z); }
+  // janela menor que o padrão × escala: encolhe junto, até 72% × escala
+  perto(E.zoomPainel([1180, 760], { width: 1920, height: 1040 }), 1);
+  perto(E.zoomPainel([590, 380], { width: 1920, height: 1040 }), 0.72);
+  perto(E.zoomPainel([2360, 1520], { width: 3840, height: 2080 }), 2);
+  // tamanho inicial: base × escala, sem passar de 94% da área útil
+  assert.deepStrictEqual(E.tamanhoPainel({ width: 1920, height: 1040 }), { width: 1180, height: 760 });
+  assert.deepStrictEqual(E.tamanhoPainel({ width: 3840, height: 2080 }), { width: 2360, height: 1520 });
+  assert.deepStrictEqual(E.tamanhoPainel({ width: 1366, height: 728 }), { width: 1180, height: 684 });
+  // ultrawide: o conteúdo centraliza com largura máxima (16:9 não muda)
+  const tema = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'tema-suave.css'), 'utf8');
+  assert.ok(/@media \(min-width:2700px\)\{#conteudo>\*\{max-width:2400px/.test(tema), 'falta a regra do ultrawide');
+}
+console.log('ok: escala da tela (1080p, 2K, 4K, ultrawide), leitor do log, cronômetro do mapa, Drop Atlas, crafting (regras, cálculo e clonar), Drop Builder → HUD, guia (vocabulário e glossário), campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos), builds, Top 5 mecânicas, Modo nuvem e Waystones (com regex)');

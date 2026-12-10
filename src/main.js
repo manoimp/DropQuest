@@ -16,6 +16,7 @@
 //   12. Prints de conferência (testes)
 
 const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, dialog, shell, nativeImage, screen, clipboard, safeStorage } = require('electron');
+const Escala = require('./escala');   // o app na mesma proporção da tela em 1080p, 2K, 4K e ultrawide
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -1161,10 +1162,12 @@ function recuperarSeCair(w, nome) {
 }
 function criarPainel() {
   if (painel && !painel.isDestroyed()) { painel.show(); painel.focus(); return; }
+  const areaIni = screen.getPrimaryDisplay().workArea, tamIni = Escala.tamanhoPainel(areaIni);
   painel = new BrowserWindow({
     // altura mínima 680: a barra lateral inteira cabe sem rolar. show: false = só aparece quando a introdução termina
     // a janela pode ficar menor: tudo diminui junto (zoom), até um mínimo que ainda dá para ler
-    width: 1180, height: 760, minWidth: 860, minHeight: 560, show: false, backgroundColor: COR.fundo,
+    // tamanho inicial proporcional ao monitor (1180 × 760 num 1080p; 2K e 4K na mesma proporção da tela)
+    ...tamIni, minWidth: 860, minHeight: 560, show: false, backgroundColor: COR.fundo,
     title: 'DropQuest', icon: path.join(RAIZ, 'assets', 'icone.png'),
     titleBarStyle: 'hidden', titleBarOverlay: { color: COR.fundo, symbolColor: COR.simbolo, height: 38 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
@@ -1175,15 +1178,16 @@ function criarPainel() {
   painel.on('focus', () => { const b = lerBuilds(); if (JSON.stringify(b) !== JSON.stringify(buildsCache)) { buildsCache = b; dadosVer++; enviar(); } });
   painel.webContents.on('render-process-gone', (_, d) => !app.saindo && d.reason !== 'killed' && modoResgate('tela do painel caiu: ' + d.reason));
   vigiarTravamento(painel, 'painel');
-  // tamanho da janela = tamanho de tudo: menor que o padrão (1180 × 760), textos, ícones e cartões diminuem na mesma
-  // proporção (até 72%); maior, fica em 100%
+  // tamanho da janela = tamanho de tudo. A escala do monitor (altura útil ÷ 1040) faz o app ocupar a mesma proporção
+  // da tela em 1080p, 2K, 4K e ultrawide; janela menor que o padrão × escala, tudo diminui junto (até 72%)
   const zoomPainel = () => {
     if (!painel || painel.isDestroyed()) return;
-    const [w, h] = painel.getContentSize(), z = Math.max(0.72, Math.min(1, w / 1180, h / 760));
+    const z = +process.env.MIP_ZOOM || Escala.zoomPainel(painel.getContentSize(), screen.getDisplayMatching(painel.getBounds()).workArea);
     if (Math.abs(painel.webContents.getZoomFactor() - z) > 0.005) painel.webContents.setZoomFactor(z);
   };
   let zoomT = null;
   painel.on('resize', () => { clearTimeout(zoomT); zoomT = setTimeout(zoomPainel, 60); });
+  painel.on('moved', () => { clearTimeout(zoomT); zoomT = setTimeout(zoomPainel, 60); });   // levou para outro monitor
   painel.webContents.on('did-finish-load', zoomPainel);
   painel.webContents.on('did-fail-load', (_, c, desc) => modoResgate('painel não carregou: ' + desc));
   painel.on('close', e => { if (!app.saindo) { e.preventDefault(); esconderSobreJogo(); } });
@@ -1193,10 +1197,12 @@ function criarPainel() {
 // ---------- tela de introdução: barra de leitura do log que termina com o check ----------
 const intro = { pct: 0, etapa: 'inicio', ok: false, erro: false, personagem: '', nivel: null };
 function criarIntro() {
-  introJan = new BrowserWindow({ width: 760, height: 430, frame: false, resizable: false, show: false, center: true, skipTaskbar: false,
+  const kIntro = Escala.escalaPerto();
+  introJan = new BrowserWindow({ width: Math.round(760 * kIntro), height: Math.round(430 * kIntro), frame: false, resizable: false, show: false, center: true, skipTaskbar: false,
     backgroundColor: '#0B0807', title: 'DropQuest', icon: path.join(RAIZ, 'assets', 'icone.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   introJan.loadFile(path.join(__dirname, 'renderer', 'intro.html'));
+  introJan.webContents.on('did-finish-load', () => introJan.webContents.setZoomFactor(kIntro));
   introJan.once('ready-to-show', () => introJan.show());
   introJan.on('closed', () => { introJan = null; });
 }
@@ -1223,7 +1229,9 @@ async function rodarIntro() {
 const LARG = { esquerda: 360, direita: 300 };
 let introJan = null, movendoPorCodigo = false;
 function areaJogo() { return screen.getPrimaryDisplay().workArea; }
-function larguraHud() { if (cfg.hud.largura) return cfg.hud.largura; return cfg.hud.posicao === 'meio' ? 400 : LARG[cfg.hud.posicao] || 360; }
+// escala do HUD e da barra: a do monitor do jogo (a janela cresce, e o conteúdo cresce junto pelo zoom)
+function escalaJogo() { return Escala.escalaDaArea(areaJogo()); }
+function larguraHud() { if (cfg.hud.largura) return cfg.hud.largura; return Math.round((cfg.hud.posicao === 'meio' ? 400 : LARG[cfg.hud.posicao] || 360) * escalaJogo()); }
 function lugarHud(altura) {
   const a = areaJogo(), w = larguraHud(), p = cfg.hud.posicao;
   if (cfg.hud.manual && cfg.hud.x != null) return { x: cfg.hud.x, y: cfg.hud.y, w };
@@ -1253,6 +1261,7 @@ function criarHud() {
   hud.setAlwaysOnTop(true, 'screen-saver');
   hud.setVisibleOnAllWorkspaces(true);
   hud.loadFile(path.join(__dirname, 'renderer', 'hud.html')); recuperarSeCair(hud, 'hud.html');
+  hud.webContents.on('did-finish-load', () => hud.webContents.setZoomFactor(escalaJogo()));
   vigiarTravamento(hud, 'hud');
   hud.once('ready-to-show', () => { aplicarVisibilidade(); aplicarTrava(); });
   // arrastar o HUD com a mão guarda o lugar; escolher uma posição nos Ajustes volta para ela
@@ -1262,22 +1271,23 @@ function criarHud() {
 // Uma janela transparente no canto de cima, à esquerda do minimapa: o ícone do app e as funções do jogo que está na
 // frente. Só aparece com um jogo do app na frente; o clique só vale em cima da barra (o resto vai para o jogo).
 let barraJan = null, moverBarra = null;
-const BARRA_W = 380, BARRA_H_JAN = 330;
+// tamanho da barra em 1080p; em 2K, 4K e ultrawide cresce na mesma proporção da tela
+const barraW = () => Math.round(380 * escalaJogo()), barraH = () => Math.round(330 * escalaJogo());
 function lugarBarra() {
   const a = areaJogo(), b = cfg.barra || {};
   if (b.manual && b.x != null) {
     // enquadramento: a barra nunca fica fora da tela (monitor trocado, resolução diferente)
-    const t = screen.getDisplayNearestPoint({ x: b.x + BARRA_W - 60, y: b.y + 10 }).workArea;
-    return { x: Math.max(t.x - BARRA_W + 120, Math.min(b.x, t.x + t.width - BARRA_W + 8)), y: Math.max(t.y, Math.min(b.y, t.y + t.height - 60)) };
+    const W = barraW(), t = screen.getDisplayNearestPoint({ x: b.x + W - 60, y: b.y + 10 }).workArea;
+    return { x: Math.max(t.x - W + 120, Math.min(b.x, t.x + t.width - W + 8)), y: Math.max(t.y, Math.min(b.y, t.y + t.height - 60)) };
   }
   // a direita da barra fica onde começa o minimapa (cerca de 15% da largura da tela, a partir da direita)
-  return { x: a.x + a.width - Math.round(a.width * 0.15) - BARRA_W + 8, y: a.y + 2 };
+  return { x: a.x + a.width - Math.round(a.width * 0.15) - barraW() + 8, y: a.y + 2 };
 }
 function criarBarra() {
   const l = lugarBarra();
   barraJan = new BrowserWindow({
     // focusable: o Windows só entrega o clique a uma janela que pode receber foco (sem isso o clique sumia)
-    width: BARRA_W, height: BARRA_H_JAN, x: l.x, y: l.y, frame: false, transparent: true, resizable: false, skipTaskbar: true, alwaysOnTop: true, focusable: true,
+    width: barraW(), height: barraH(), x: l.x, y: l.y, frame: false, transparent: true, resizable: false, skipTaskbar: true, alwaysOnTop: true, focusable: true,
     hasShadow: false, show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
@@ -1285,6 +1295,7 @@ function criarBarra() {
   barraJan.setVisibleOnAllWorkspaces(true);
   barraJan.setIgnoreMouseEvents(true, { forward: true });
   barraJan.loadFile(path.join(__dirname, 'renderer', 'barra-jogo.html')); recuperarSeCair(barraJan, 'barra-jogo.html');
+  barraJan.webContents.on('did-finish-load', () => barraJan.webContents.setZoomFactor(escalaJogo()));
   barraJan.once('ready-to-show', () => aplicarBarra());
   barraJan.on('closed', () => { barraJan = null; });
 }
@@ -1293,7 +1304,7 @@ function aplicarBarra() {
   const ligada = (cfg.barra || {}).ligada !== false;
   const ver = PRINT ? !!process.env.MIP_BARRA : ligada && dentroDoJogo() && !!vivo.jogoFrente;
   if (!ver) { if (barraJan.isVisible()) barraJan.hide(); return; }
-  if (!barraJan.isVisible()) { const l = lugarBarra(); barraJan.setBounds({ x: l.x, y: l.y, width: BARRA_W, height: BARRA_H_JAN }); barraJan.showInactive(); }
+  if (!barraJan.isVisible()) { const l = lugarBarra(); barraJan.setBounds({ x: l.x, y: l.y, width: barraW(), height: barraH() }); barraJan.webContents.setZoomFactor(escalaJogo()); barraJan.showInactive(); }
   aplicarMouse('barra', false);
 }
 // o que cada botão da barra faz: abre a tela certa do app por cima do jogo (ou só o app, fora do jogo)
@@ -1479,7 +1490,7 @@ function vigiarMouse() {
 }
 let redim = null, mover = null, opacidadeT = null;
 function larguraNoCentro(w, largura, c, tela, b) {
-  largura = Math.max(300, Math.min(1400, tela.width - 40, largura));
+  const k = escalaJogo(); largura = Math.max(300 * k, Math.min(1400 * k, tela.width - 40, largura));
   const x = Math.max(tela.x, Math.min(Math.round(c - largura / 2), tela.x + tela.width - largura));
   cfg.hud.largura = largura; if (cfg.hud.manual) cfg.hud.x = x;
   movendoPorCodigo = true; w.setBounds({ x, y: b.y, width: largura, height: b.height });
@@ -1505,7 +1516,7 @@ ipcMain.handle('janela', (_, qual, acao, valor) => {
     clearInterval(redim);
     redim = setInterval(() => {
       const p = screen.getCursorScreenPoint(), b = w.getBounds();
-      const largura = Math.max(260, Math.min(900, p.x - b.x + 6));
+      const k = escalaJogo(), largura = Math.max(260 * k, Math.min(900 * k, p.x - b.x + 6));
       cfg.hud.largura = largura; movendoPorCodigo = true; w.setBounds({ x: b.x, y: b.y, width: largura, height: b.height }); Object.assign(cfg.hud, { x: b.x, y: b.y, manual: true });
     }, 16);
     return;
@@ -1522,7 +1533,7 @@ ipcMain.handle('janela', (_, qual, acao, valor) => {
     return;
   }
   if (acao === 'largura' && !fixa(qual)) {
-    const b = w.getBounds(), tela = screen.getDisplayMatching(b).workArea, PASSOS = [400, 560, 720, 900, 1100];
+    const b = w.getBounds(), tela = screen.getDisplayMatching(b).workArea, PASSOS = [400, 560, 720, 900, 1100].map(v => Math.round(v * escalaJogo()));
     const prox = PASSOS.find(v => v > b.width + 10) || PASSOS[0];
     larguraNoCentro(w, prox, b.x + b.width / 2, tela, b); salvarCfg();
     setTimeout(() => { movendoPorCodigo = false; hud.webContents.executeJavaScript('window.medir && window.medir()').catch(() => {}); }, 80);
@@ -2027,7 +2038,7 @@ ipcMain.handle('escolherLog', async () => {
   cfg.logPath = r.filePaths[0]; salvarCfg(); log.iniciar(cfg.logPath); return cfg.logPath;
 });
 ipcMain.handle('abrirPastaBuilds', () => { fs.mkdirSync(PASTA_BUILDS(), { recursive: true }); shell.openPath(PASTA_BUILDS()); });
-ipcMain.handle('hudAltura', (_, h) => { posicionarHud(Math.max(60, Math.min(980, Math.round(h)))); });
+ipcMain.handle('hudAltura', (_, h) => { const k = escalaJogo(); posicionarHud(Math.max(60 * k, Math.min(980 * k, Math.round(h * k)))); });   // h vem em px da tela do HUD (× zoom)
 ipcMain.handle('posicao', (_, p) => escolherPosicao(p));
 ipcMain.handle('controleAcao', (_, a) => { if (PRINT) process.stderr.write('[acao] ' + Date.now() + ' ' + a + '\n'); acaoControle(a); });
 ipcMain.handle('controleEstado', (_, e) => { vivo.controle = e; enviar(); });
@@ -2179,7 +2190,16 @@ async function tirarPrints() {
   await espera(2500);
   painel.webContents.executeJavaScript(`window.irGuia && window.irGuia(${JSON.stringify(guia)})`);
   if (process.env.MIP_LANG) { cfg.idioma = process.env.MIP_LANG; enviar(); }
-  if (process.env.MIP_TAMANHO) { const [tw, th] = process.env.MIP_TAMANHO.split('x').map(Number); painel.setContentSize(tw, th); }   // teste: janela menor (o zoom acompanha)
+  if (process.env.MIP_TAMANHO) { const [tw, th] = process.env.MIP_TAMANHO.split('x').map(Number); painel.setContentSize(tw, th); }
+  // teste: MIP_TELA=WxH simula o painel maximizado num monitor de W × H (já com a escala do Windows): calcula a área
+  // útil, a escala e o zoom de verdade e desenha o mesmo tanto de conteúdo, reduzido para caber no monitor de quem testa
+  if (process.env.MIP_TELA) {
+    const [tw, th] = process.env.MIP_TELA.split('x').map(Number), area = { width: tw, height: th - 40 }, cont = [tw, th - 40 - 38];
+    const zReal = Escala.zoomPainel(cont, area), real = screen.getPrimaryDisplay().workArea;
+    const f = Math.min(1, (real.width - 40) / cont[0], (real.height - 40) / cont[1]);
+    process.env.MIP_ZOOM = String(zReal * f); painel.setContentSize(Math.round(cont[0] * f), Math.round(cont[1] * f));
+    process.stderr.write(`[tela] ${tw}x${th} escala ${Escala.escalaDaArea(area).toFixed(2)} zoom ${zReal.toFixed(2)} área do app ${Math.round(cont[0] / zReal)}x${Math.round(cont[1] / zReal)} px\n`);
+  }   // teste: janela menor (o zoom acompanha)
   if (process.env.MIP_POS) { escolherPosicao(process.env.MIP_POS); }
   if (process.env.MIP_MARCO) { vivo.marcos.unshift({ pt: 'Campos de Caça', en: 'Hunting Grounds', premio: '+2 Pontos de Passiva', premio_en: '+2 Passive Skill Points', hora: Date.now() }); vivo.marcosNovos = 1; enviar(); }
   if (process.env.MIP_PAR) { cfg.hud.par = process.env.MIP_PAR; cfg.hud.tela = process.env.MIP_TELA || telasDoPar()[0]; sincronizarCronometro(); enviar(); }

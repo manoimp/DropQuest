@@ -71,3 +71,6 @@ html body .barra-j{border-radius:var(--raio-m);border-top:1px solid var(--linha2
 
 /* selo da versão: Beta até o lançamento oficial (2.0) */
 .barra .selo-beta em{font-style:normal;margin-left:5px;padding:0 4px;background:var(--vermelho);color:#fff;font-weight:800;letter-spacing:.12em;border-radius:2px}
+/* ultrawide (21:9 e 32:9): o app cresce pela altura do monitor; a largura a mais vira margem dos dois lados e o
+   conteúdo fica centralizado, sem linhas esticadas de uma ponta à outra. 16:9 (1080p, 2K, 4K) não muda. */
+@media (min-width:2700px){#conteudo>*{max-width:2400px;margin-left:auto!important;margin-right:auto!important}}
