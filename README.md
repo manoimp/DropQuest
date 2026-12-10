@@ -6,9 +6,13 @@
 
 ![DropQuest](docs/imagens/intro.png)
 
-> 🇧🇷 O **DropQuest** é um companheiro gratuito para **Path of Exile 2**, feito pelo **[Mano Imp](https://www.youtube.com/@ManoImp)**: o guia da campanha que avança sozinho, os mapas das áreas, as fraquezas dos chefes e as builds do canal, tudo num HUD discreto por cima do jogo.
+> 🇧🇷 O **DropQuest** é um companheiro gratuito para **Path of Exile 2**, desenvolvido pelo **[Mano Imp](https://www.youtube.com/@ManoImp)**: o guia da campanha que avança sozinho, os mapas das áreas, as fraquezas dos chefes e as builds do canal, tudo num HUD discreto por cima do jogo.
 >
-> 🇺🇸 **DropQuest** is a free companion app for **Path of Exile 2** by **Mano Imp**: a campaign guide that follows you through the acts, area maps, boss weaknesses and the channel's builds, in a small overlay on top of the game. The app is in Portuguese and English.
+> O software é criado e mantido pelo Mano Imp e usa como referência, no desenvolvimento da ferramenta, os bancos de dados públicos da comunidade disponíveis na internet, como **[poe2db](https://poe2db.tw)**, **[POE2WAY](https://www.poe2way.com)**, **[poe.ninja](https://poe.ninja/poe2)**, o **[Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2)** e o **RePoE**. Os créditos completos estão em [Créditos e fontes](#créditos-e-fontes) e no [NOTICE.md](NOTICE.md).
+>
+> 🇺🇸 **DropQuest** is a free companion app for **Path of Exile 2**, developed by **Mano Imp**: a campaign guide that follows you through the acts, area maps, boss weaknesses and the channel's builds, in a small overlay on top of the game. The app is in Portuguese and English.
+>
+> The software is built and maintained by Mano Imp and, as reference for developing the tool, uses the community's public databases available online, such as **poe2db**, **POE2WAY**, **poe.ninja**, **Path of Building Community** and **RePoE**. Full credits are in [NOTICE.md](NOTICE.md).
 
 ![Painel da campanha](docs/imagens/painel-campanha.png)
 
