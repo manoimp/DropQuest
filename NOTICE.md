@@ -63,7 +63,7 @@ O DropQuest é inspirado em aplicativos e sites que a comunidade usa e que mostr
 
 - **Overwolf** (https://www.overwolf.com): a ideia de um companheiro por cima do jogo, com HUD e painel.
 - **Exile UI** (https://github.com/Lailloken/Exile-UI), de Lailloken: o overlay da comunidade para Path of Exile que inspirou o HUD por cima do jogo, a leitura do log e o acompanhamento de mapas. Nenhum código do Exile UI é usado.
-- **Solved Exile**: a ideia de reunir guias e ferramentas de Path of Exile 2 num lugar só. Nenhum dado do Solved Exile é usado no app.
+- **[Solved Exile](https://solvedexile.com)**: a ideia de reunir guias e ferramentas de Path of Exile 2 num lugar só. Nenhum dado do Solved Exile é usado no app.
 - **Maxroll** (https://maxroll.gg): os planners de Atlas e de estratégia de farm (Waystones e Tábuas) que serviram de modelo, além da importação de links.
 - **Mobalytics** (https://mobalytics.gg): os guias de build por ato e o arquivo de build que o app importa.
 - **POE2WAY** (https://www.poe2way.com): o guia de campanha, o banco de dados em português e o simulador de crafting.

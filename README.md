@@ -24,6 +24,8 @@ O DropQuest é o primeiro projeto do Impstudio. Ele usa como referência os banc
 
 Na primeira vez, o DropQuest pergunta **"Como você joga?"** e mostra só o que faz sentido para você agora. Dá para trocar a qualquer momento em **Ajustes → Nível do jogador**, sem perder build, cronômetro, estratégia ou progresso.
 
+![Como você joga? Iniciante, Intermediário ou Avançado](docs/telas/13-niveis.jpg)
+
 | Nível | Para quem | O que você ganha |
 |---|---|---|
 | **Iniciante** | Está começando no jogo | **Meu próximo passo**: o passo da campanha em frase simples, a build e "esse item presta?". O **Jarvimp** fica grande do lado, lembrando pelo log do jogo do que fazer, com a lista "antes de sair da cidade", e o menu **Tenho uma dúvida** com as perguntas de todo iniciante |
@@ -33,6 +35,19 @@ Na primeira vez, o DropQuest pergunta **"Como você joga?"** e mostra só o que 
 - Telas de outro nível ficam no menu com **cadeado**: um clique e o Jarvimp oferece liberar só aquela.
 - Quem já usava o DropQuest continua no **Avançado**, com tudo como antes.
 - **Nada abre sozinho**: o Jarvimp só sugere, e as telas abrem pelo seu clique.
+
+### Iniciante: Meu próximo passo e Tenho uma dúvida
+
+O passo da campanha em frase simples, a sua build e como saber se um item presta, com o **Jarvimp** grande do lado lembrando do que fazer. No menu **Tenho uma dúvida**, as perguntas de todo iniciante por assunto, com resposta curta.
+
+| ![Meu próximo passo](docs/telas/14-proximo-passo.jpg) | ![Tenho uma dúvida](docs/telas/15-duvidas.jpg) |
+|---|---|
+
+### Intermediário: Meu farm
+
+O ciclo do farm numa tela só: o **Top 5** do mercado com "Farmar esta", a **estratégia ativa** passo a passo, o tempo dos mapas, o **loot que você checou hoje** e o resumo da build com aviso de resistência baixa.
+
+![Meu farm](docs/telas/16-meu-farm.jpg)
 
 ## Um tour pelas telas
 
@@ -122,12 +137,16 @@ O ícone de tradutor, no canto do painel, troca o idioma do app e dos itens: por
 
 ### Receitas de craft
 
-Aprenda o craft do **Básico ao Avançado**, passo a passo, com as mesmas regras do simulador: mágico para subir de nível, raro do zero, Essência, trocar o modificador ruim, Presságios, Divina, Fratura, Essência perfeita, Abismo com facção e Vaal. Cada passo tem **"O que é?"** (o Jarvimp explica) e o botão **Testar no simulador**.
+Aprenda o craft do **Básico ao Avançado**, passo a passo, com as mesmas regras do simulador: mágico para subir de nível, raro do zero, Essência, trocar o modificador ruim, Presságios, Divina, Fratura, Essência perfeita, Abismo com facção e Vaal. Cada passo tem **"O que é?"** (o Jarvimp explica) e o botão **Testar no simulador**. No Iniciante, esse botão libera o Crafting para você praticar.
+
+![Receitas de craft](docs/telas/17-receitas.jpg)
 
 ### Glossário e "Pergunte ao Jarvimp"
 
 - **Glossário:** todas as palavras que o Jarvimp entende, separadas pela tela para onde cada uma leva, com busca sem acento e com erro de digitação.
 - **Rodapé "Pergunte ao Jarvimp"** no fim de toda tela: clique numa palavra e o Jarvimp explica, mesmo sem abrir o guia.
+
+![Glossário](docs/telas/18-glossario.jpg)
 
 ### Ajustes e Jarvimp
 
@@ -214,7 +233,7 @@ O DropQuest foi **desenvolvido pelo Mano Imp no Impstudio**, usando referências
 - **[Path of Building Community PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2)** (MIT): o motor de cálculo do Drop Builder e os dados da árvore de passivas.
 - **[Maxroll](https://maxroll.gg)**: os planners de Atlas e de Waystones e Tábuas que o app importa pelo link.
 - **[Mobalytics](https://mobalytics.gg)**: o arquivo de build que o app importa.
-- **Agradecimentos e inspiração:** [Overwolf](https://www.overwolf.com), [Exile UI](https://github.com/Lailloken/Exile-UI), Solved Exile, [Maxroll](https://maxroll.gg), [Mobalytics](https://mobalytics.gg) e [POE2WAY](https://www.poe2way.com), que mostraram o caminho para um companheiro de Path of Exile 2. Nenhum código deles foi copiado, e nenhum dado do Solved Exile é usado.
+- **Agradecimentos e inspiração:** [Overwolf](https://www.overwolf.com), [Exile UI](https://github.com/Lailloken/Exile-UI), [Solved Exile](https://solvedexile.com), [Maxroll](https://maxroll.gg), [Mobalytics](https://mobalytics.gg) e [POE2WAY](https://www.poe2way.com), que mostraram o caminho para um companheiro de Path of Exile 2. Nenhum código deles foi copiado, e nenhum dado do Solved Exile é usado.
 
 Os dados das fontes pertencem aos seus autores; o app só os lê e mostra, sempre com crédito. Mais detalhes em [NOTICE.md](NOTICE.md).
 
