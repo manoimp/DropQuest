@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="tema-suave.css">
 </head>
 <body data-papel="painel">
-<header class="barra"><span class="los"></span><b>DROP<i>QUEST</i></b><span class="selo-beta" id="selo-beta">v1.0</span><span class="sep">·</span><span id="jogo-nome">Path of Exile 2</span></header>
+<header class="barra"><span class="los"></span><b>DROP<i>QUEST</i></b><span class="selo-beta" id="selo-beta">v1.0</span><span class="sep">·</span><span id="jogo-nome">Path of Exile 2</span><button class="selo-nivel" id="selo-nivel" hidden></button></header>
 <div class="corpo">
   <nav class="lado">
     <!-- um grupo por jogo: cabeçalho (ícone + nome + setinha) e os menus daquele jogo -->
@@ -41,6 +41,7 @@
       </div>
     </div>
     <div class="lado-sep"></div>
+    <div class="lado-rot" id="rot-ajuda">Ajuda</div>
     <button class="nav" data-guia="duvidas"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3h15A2.5 2.5 0 0 1 22 5.5v10a2.5 2.5 0 0 1-2.5 2.5H11l-5.5 4v-4h-1A2.5 2.5 0 0 1 2 15.5v-10A2.5 2.5 0 0 1 4.5 3z" fill="currentColor"/><path d="M9.6 8.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.7v.3" fill="none" stroke="var(--bg,#0B0807)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15.2" r="1.2" fill="var(--bg,#0B0807)"/></svg></span>Tenho uma dúvida</button>
     <button class="nav" data-guia="glossario"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5h13a2 2 0 0 1 2 2v17H6a2 2 0 0 1-2-2z" fill="currentColor"/><path d="M19 4.5h1.5v17H19z" fill="currentColor" opacity=".55"/><path d="M8.2 14.5l2.6-7h1.4l2.6 7h-1.6l-.6-1.7h-2.6l-.6 1.7zm2.6-3h1.8l-.9-2.6z" fill="var(--bg,#0B0807)"/></svg></span>Glossário</button>
     <button class="nav" data-guia="ajustes"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(0 12 12)"/><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(45 12 12)"/><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(90 12 12)"/><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(135 12 12)"/><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(180 12 12)"/><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(225 12 12)"/><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(270 12 12)"/><rect x="10.4" y="1.4" width="3.2" height="4.6" rx=".7" fill="currentColor" transform="rotate(315 12 12)"/><path fill="currentColor" fill-rule="evenodd" d="M12 4.6a7.4 7.4 0 1 0 0 14.8a7.4 7.4 0 1 0 0-14.8zM12 8.9a3.1 3.1 0 1 1 0 6.2a3.1 3.1 0 1 1 0-6.2z"/></svg></span>Ajustes</button>

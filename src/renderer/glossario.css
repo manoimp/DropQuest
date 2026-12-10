@@ -62,3 +62,24 @@
 .nv-op.on{border-color:var(--acento);background:var(--acento-suave)}
 .nv-lib{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--texto3)}
 @media (max-width:760px){.nv-opcoes{grid-template-columns:1fr}}
+
+/* ---------- menus: borda fina de neon no item ativo (o que foi clicado) ---------- */
+.nav.ativo,.gl-tela.on,.dv-cat.on,.nv-op.on{box-shadow:0 0 0 1px rgba(255,0,55,.9),0 0 10px rgba(255,0,55,.35),inset 0 0 10px rgba(255,0,55,.08)}
+.nav.ativo{border-radius:8px}
+.gl-tela,.dv-cat{border-radius:6px;margin:2px 6px}   /* todos com a mesma margem: o ativo não sai do alinhamento */
+.nav:focus-visible,.gl-tela:focus-visible,.dv-cat:focus-visible,.nv-op:focus-visible{outline:none;box-shadow:0 0 0 1px var(--acento),0 0 8px rgba(255,0,55,.4)}
+@media (prefers-reduced-motion:no-preference){.nav.ativo{transition:box-shadow .25s}}
+/* seção "Ajuda" do menu */
+.lado-rot{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--texto3);padding:4px 12px 2px}
+/* selo do nível no topo: mostra o modo e leva para Ajustes */
+.selo-nivel{margin-left:10px;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--texto2);border:1px solid var(--linha2);border-radius:var(--raio-p,4px);padding:2px 9px;-webkit-app-region:no-drag}
+.selo-nivel:hover,.selo-nivel:focus-visible{color:var(--gelo);border-color:var(--acento);box-shadow:0 0 8px rgba(255,0,55,.35);outline:none}
+.selo-nivel[hidden]{display:none}
+/* boas-vindas: a pergunta do nível */
+.jbv-nivel{width:min(720px,calc(100vw - 40px))}
+.jbv-nivel .nv-opcoes{margin:12px 0 6px}
+.jbv-dica{font-size:12px;color:var(--texto3);margin:6px 0 0}
+
+/* ---------- rótulo com o losango (◆ TEXTO) em todo o app: losango centralizado na linha e sempre o mesmo espaço ---------- */
+.rot:has(> .los){display:flex;align-items:center;gap:8px}
+.rot:has(> .los) > .los{margin:0;flex:none}

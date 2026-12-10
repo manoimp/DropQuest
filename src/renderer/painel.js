@@ -44,9 +44,12 @@ function avisarTrancada(g) {
   if (window.guiaTrancada) window.guiaTrancada(g, nome.trim(), NOMES_NIVEL(window.Niveis.nivelDaTela(g)));
 }
 // trocar de nível (sempre um clique da pessoa): subir para o Intermediário mostra o cartão do que foi liberado
-window.mudarNivel = async n => {
+window.mudarNivel = async (n, abrirInicial) => {
   const antes = E && window.Niveis ? window.Niveis.normalizar(E.cfg.nivel) : null;
   try { await window.imp.nivel({ nivel: n }); } catch { return; }
+  // espera o estado novo chegar do processo principal antes de trocar de tela (senão a tela nova ainda parece trancada)
+  for (let i = 0; i < 20 && E && window.Niveis && window.Niveis.normalizar(E.cfg.nivel) !== n; i++) await new Promise(r => setTimeout(r, 100));
+  if (abrirInicial && window.Niveis) window.irGuia(window.Niveis.telaInicial(n));
   if (n === 'intermediario' && antes === 'iniciante') cartaoNivel(n);
   else if (n === 'avancado' && antes && antes !== 'avancado' && window.cartaoAvancado) window.cartaoAvancado();
 };
@@ -147,6 +150,9 @@ function desenhar(forcar) {
   const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), mecanicas: t('navMecanicas'), economia: t('navEconomia'), ajustes: t('navAjustes'), glossario: t('navGlossario'), inicio: t('navInicio'), duvidas: t('navDuvidas'), farm: t('navFarm') };
   document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia && (!b.dataset.grupoNav || b.dataset.grupoNav === jogoAtual())); if (nomesNav[b.dataset.guia] && !b.dataset.fixo) { const tn = [...b.childNodes].reverse().find(n => n.nodeType === 3); if (tn) tn.textContent = nomesNav[b.dataset.guia]; } });   // o texto do botão (o cadeado, quando tem, fica depois dele)
   $('#apoio-nome').textContent = t('apoioNav'); $('#apoio-sub').textContent = t('apoioSub');
+  // selo do nível no topo (clicar leva para Ajustes → Nível) e o rótulo "Ajuda" do menu
+  { const sn = $('#selo-nivel'); if (sn && window.Niveis) { const nv = window.Niveis.normalizar(E.cfg.nivel); sn.hidden = false; sn.dataset.nivel = nv; sn.textContent = t('nivelSelo', t('nivelNome_' + nv)); sn.title = t('nivelSeloDica'); } }
+  { const ra = $('#rot-ajuda'); if (ra) ra.textContent = t('menuAjuda'); }
   // níveis: cadeado nas telas de outro nível (só as do PoE2; o Diablo IV ainda é "em breve")
   document.querySelectorAll('.nav[data-guia]').forEach(b => {
     const doPoe2 = !b.dataset.grupoNav || b.dataset.grupoNav === 'poe2';
@@ -517,10 +523,9 @@ function linhaTecla(k, n, at) {
     <button class="btn" data-tecla="${k}">${window.__tecla === k ? t('cCancelar') : t('teclaAlterar')}</button></div></div>`;
 }
 const avisoMap = () => window.__mapAviso ? `<p class="map-aviso">${esc(window.__mapAviso)}</p>` : '';
-// Ajustes → Nível do jogador. Por enquanto só no modo de desenvolvimento: as telas próprias do Iniciante e do
-// Intermediário ainda estão sendo feitas, e quem baixa o app continua no Avançado (o app completo de sempre).
+// Ajustes → Nível do jogador (o primeiro cartão dos Ajustes). Quem já usava o app continua no Avançado.
 function secaoNivel() {
-  if (!window.Niveis || !E.appAtual || E.appAtual.estado !== 'dev') return '';
+  if (!window.Niveis) return '';
   const atual = window.Niveis.normalizar(E.cfg.nivel), lib = E.cfg.telasLiberadas || [];
   const nomes = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), builder: 'Drop Builder', craft: t('navCraft'), mecanicas: t('navMecanicas'), economia: t('navEconomia') };
   return `<div class="secao cartao" id="sec-nivel"><h2>${t('nivelTit')}</h2><p class="desc">${t('nivelDica')}</p>
@@ -528,6 +533,7 @@ function secaoNivel() {
     ${lib.length ? `<div class="nv-lib">${t('nivelLiberadas')} <b>${lib.map(x => esc(nomes[x] || x)).join(', ')}</b><button class="btn" data-nivel-trancar>${t('nivelTrancar')}</button></div>` : ''}</div>`;
 }
 document.addEventListener('click', ev => {
+  if (ev.target.closest('#selo-nivel')) return window.irGuia('ajustes', 'sec-nivel');
   const b = ev.target.closest('[data-nivel-set], [data-nivel-trancar]'); if (!b) return;
   if (b.dataset.nivelSet) window.mudarNivel(b.dataset.nivelSet);
   else { liberadasAgora.clear(); window.imp.nivel({ trancarTudo: true }); }
@@ -538,6 +544,7 @@ function telaAjustes() {
   const nomes = nomesAtalhos(), _nomesAntigos = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), arvore: t('aArvore'), corridaIniciar: t('cCorIniciar'), corridaPausar: t('cCorPausar'), corridaParar: t('cCorParar'), corridaResetar: t('cCorResetar'), mapaIniciar: t('cMapIniciar'), mapaPausar: t('cMapPausar'), mapaParar: t('cMapParar'), mapaZerar: t('cMapZerar'), gemaProxima: t('cGemaProx'), gemaDesfazer: t('cGemaDesf'), posicao: t('aPosicao'), modo: t('aModo'), precoItem: t('aPrecoItem') };
   const fonte = window.L === 'en' ? (E.fonteEn || E.fonte) : E.fonte;
   return `<section><h1>${t('navAjustes')}</h1>
+    ${secaoNivel()}
     <div class="secao cartao" id="sec-log"><h2>${t('logJogo')}</h2>
       <div class="campo"><div><div class="cam">${esc(E.cfg.logPath || t('naoEncontrado'))}</div>
         <div class="desc">${t('logSeguro')}</div></div>
@@ -578,7 +585,6 @@ function telaAjustes() {
     ${secaoBackup()}
     <div class="secao cartao" id="sec-zerar"><h2>${t('zerarTit')}</h2>
       <div class="campo"><div>${t('zerarRot')}<div class="desc">${t('zerarDica')}</div></div><button class="btn" id="zerar">${t('zerar')}</button></div></div>
-    ${secaoNivel()}
     ${window.htmlGuiaAjustes ? window.htmlGuiaAjustes() : ''}
     ${secaoSobre()}
     <p class="dica">${t('fonte')}: ${esc(fonte)}. ${t('ggg')}</p>

@@ -295,6 +295,9 @@ window.notasP = p => window.L === 'en' ? (p.notas_en || []) : (p.notas || []);
 // níveis do jogador, Glossário e rodapé "Pergunte ao Jarvimp"
 Object.assign(TEXTOS.pt, {
   navGlossario: 'Glossário',
+  nivelSelo: n => `Modo ${n}`, nivelSeloDica: 'O nível do app: clique para trocar em Ajustes', menuAjuda: 'Ajuda',
+  bvNivTit: 'Como você joga?', bvNivTxt: 'O DropQuest se ajusta a você. Escolha o que combina mais com você agora; dá para trocar quando quiser em Ajustes, sem perder nada.', bvNivDica: 'Na dúvida, comece pelo Iniciante: o Jarvimp avisa quando for hora de subir.',
+  bvNiv_iniciante: 'Nunca joguei / estou começando', bvNiv_intermediario: 'Já zerei a campanha', bvNiv_avancado: 'Quero tudo',
   navBuilder: 'Drop Builder', avcRot: 'Acesso completo', avcTit: 'Modo Avançado', avcAtivado: 'ativado',
   avcTxt: 'Agora você tem acesso a tudo, na forma mais avançada do jogo: todas as telas sem cadeado, incluindo o Drop Builder. Nada mudou no que você já usa; o Meu farm, o Meu próximo passo e o Tenho uma dúvida saem do menu.',
   avcLiberado: 'Liberado agora · todas as telas', avcNovo: 'NOVO', avcPalavras: 'Pergunte ao Jarvimp · palavras de cada menu avançado', avcIr: 'Abrir o Drop Builder',
@@ -328,7 +331,7 @@ Object.assign(TEXTOS.pt, {
   glosNome_inicio: 'Meu próximo passo', glosNome_duvidas: 'Tenho uma dúvida',
   glosFaz_inicio: 'A tela do modo Iniciante: o passo da campanha em frase simples, a build, como saber se um item presta e o Jarvimp com a lista da cidade.',
   glosFaz_duvidas: 'As perguntas que todo iniciante faz, separadas por assunto, com resposta curta e o Jarvimp para completar.',
-  nivelTit: 'Nível do jogador', nivelDica: 'Escolha o quanto do app aparece. Trocar de nível não apaga nada: build, cronômetro, estratégias e progresso continuam iguais. As telas de outro nível ficam no menu com cadeado e podem ser liberadas uma a uma. (Prévia: só no modo de desenvolvimento.)',
+  nivelTit: 'Nível do jogador', nivelDica: 'Escolha o quanto do app aparece. Trocar de nível não apaga nada: build, cronômetro, estratégias e progresso continuam iguais. As telas de outro nível ficam no menu com cadeado e podem ser liberadas uma a uma. ',
   nivelNome_iniciante: 'Iniciante', nivelNome_intermediario: 'Intermediário', nivelNome_avancado: 'Avançado',
   nivelDesc_iniciante: 'Para quem está começando: campanha, build e o Jarvimp do lado.', nivelDesc_intermediario: 'Já fechou a campanha: farm, Atlas, crafting e economia.', nivelDesc_avancado: 'O app completo, com todas as telas e atalhos.',
   nivelLiberadas: 'Telas liberadas à mão:', nivelTrancar: 'Trancar de novo', nivelTrancadaDica: 'Tela de outro nível: clique para o Jarvimp explicar e liberar',
@@ -350,6 +353,9 @@ Object.assign(TEXTOS.pt, {
 });
 Object.assign(TEXTOS.en, {
   navGlossario: 'Glossary',
+  nivelSelo: n => `${n} mode`, nivelSeloDica: 'The app level: click to change it in Settings', menuAjuda: 'Help',
+  bvNivTit: 'How do you play?', bvNivTxt: 'DropQuest adapts to you. Pick what fits you best right now; you can change it any time in Settings without losing anything.', bvNivDica: 'Not sure? Start with Beginner: Jarvimp lets you know when it is time to move up.',
+  bvNiv_iniciante: 'Never played / just starting', bvNiv_intermediario: 'Campaign done', bvNiv_avancado: 'I want everything',
   navBuilder: 'Drop Builder', avcRot: 'Full access', avcTit: 'Advanced mode', avcAtivado: 'on',
   avcTxt: 'You now have access to everything, in the most advanced form: every screen without locks, including Drop Builder. Nothing you already use changed; My farm, My next step and Have a question leave the menu.',
   avcLiberado: 'Unlocked now · every screen', avcNovo: 'NEW', avcPalavras: 'Ask Jarvimp · words for each advanced menu', avcIr: 'Open Drop Builder',
@@ -383,7 +389,7 @@ Object.assign(TEXTOS.en, {
   glosNome_inicio: 'My next step', glosNome_duvidas: 'Have a question',
   glosFaz_inicio: 'The Beginner mode screen: the campaign step in plain words, the build, how to tell if an item is good and Jarvimp with the town list.',
   glosFaz_duvidas: 'The questions every beginner asks, grouped by topic, with a short answer and Jarvimp to add more.',
-  nivelTit: 'Player level', nivelDica: 'Choose how much of the app shows. Changing level erases nothing: build, timer, strategies and progress stay the same. Screens from another level stay in the menu with a lock and can be unlocked one by one. (Preview: development mode only.)',
+  nivelTit: 'Player level', nivelDica: 'Choose how much of the app shows. Changing level erases nothing: build, timer, strategies and progress stay the same. Screens from another level stay in the menu with a lock and can be unlocked one by one. ',
   nivelNome_iniciante: 'Beginner', nivelNome_intermediario: 'Intermediate', nivelNome_avancado: 'Advanced',
   nivelDesc_iniciante: 'Just starting: campaign, build and Jarvimp by your side.', nivelDesc_intermediario: 'Campaign done: farming, Atlas, crafting and economy.', nivelDesc_avancado: 'The full app, with every screen and shortcut.',
   nivelLiberadas: 'Screens unlocked by hand:', nivelTrancar: 'Lock again', nivelTrancadaDica: 'Screen from another level: click and Jarvimp explains and unlocks it',

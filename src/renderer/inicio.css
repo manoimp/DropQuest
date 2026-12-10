@@ -66,7 +66,7 @@ body.tela-inicio #lanterninha,body.tela-inicio #jarvimp-balao{display:none!impor
 @media (max-width:720px){.in-g2{grid-template-columns:1fr}}
 
 /* ---------- Tenho uma dúvida ---------- */
-.dv-corpo{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+.dv-corpo{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
 .dv-cats{display:flex;flex-direction:column;padding:6px 0;position:sticky;top:0}
 .dv-cat{display:flex;align-items:center;gap:10px;padding:10px 14px;text-align:left;color:var(--texto2);font-size:13.5px;border-left:3px solid transparent}
 .dv-cat small{margin-left:auto;color:var(--texto3);font-size:11.5px}

@@ -103,8 +103,10 @@
     let n = 0; const tenta = () => { const el = sel.split(',').map(x => document.querySelector(x.trim())).find(Boolean); if (!el) { if (n++ < 6) setTimeout(tenta, 400); return; } el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('guia-neon'); };
     tenta();
   }
+  // o tour mostra só as telas que o nível do jogador vê (sem cadeado e sem tela oculta)
+  const passosTour = () => tt('passos').filter(p => !p[0] || !window.Niveis || !window.__E || window.Niveis.podeVer(window.__E.cfg.nivel, p[0], window.__E.cfg.telasLiberadas));
   function mostrarPasso() {
-    const ps = tt('passos'), p = ps[passoTour]; if (!p) return fimTour();
+    const ps = passosTour(), p = ps[passoTour]; if (!p) return fimTour();
     if (p[0]) window.irGuia(p[0], p[1] && p[1].startsWith('#sec-') ? p[1].slice(1) : undefined);
     setTimeout(() => acenderTour(p[1]), p[0] ? 450 : 0);
     humor(passoTour === ps.length - 1 ? 'comemorar' : 'falar', 2.4);
@@ -122,12 +124,22 @@
   window.iniciarTour = iniciarTour;
   // boas-vindas: só na primeira vez (instalação nova), logo depois que o app carrega
   const bv = document.createElement('div'); bv.id = 'jarvimp-bv'; bv.hidden = true; document.body.appendChild(bv);
+  // instalação nova: primeiro "como você joga?" (o nível), depois "com o Jarvimp ou no manual?"
   function boasVindas() {
+    if (window.Niveis && !bv.dataset.nivel) {
+      const tg = (...a) => window.t(...a);
+      bv.innerHTML = `<div class="jbv-caixa jbv-nivel"><div class="rot"><span class="los"></span>DropQuest</div><h2>${esc(tg('bvNivTit'))}</h2><p>${esc(tg('bvNivTxt'))}</p>
+        <div class="nv-opcoes">${window.Niveis.NIVEIS.map(n => `<button class="nv-op" data-bv-nivel="${n}"><b>${esc(tg('bvNiv_' + n))}</b><small>${esc(tg('nivelDesc_' + n))}</small></button>`).join('')}</div>
+        <p class="jbv-dica">${esc(tg('bvNivDica'))}</p></div>`;
+      bv.hidden = false; humor('espiar'); return;
+    }
     bv.innerHTML = `<div class="jbv-caixa"><div class="rot"><span class="los"></span>DropQuest</div><h2>${tt('bvTit')}</h2><p>${tt('bvTxt')}</p>
       <div class="jbv-bts"><button class="btn prim" data-bv="jarvimp">${tt('bvJarvimp')}</button><button class="btn" data-bv="manual">${tt('bvManual')}</button></div></div>`;
     bv.hidden = false; humor('espiar');
   }
   bv.addEventListener('click', ev => {
+    const nv = ev.target.closest('[data-bv-nivel]');
+    if (nv) { bv.dataset.nivel = nv.dataset.bvNivel; if (window.mudarNivel) window.mudarNivel(nv.dataset.bvNivel, true); return boasVindas(); }
     const b = ev.target.closest('[data-bv]'); if (!b) return;
     bv.hidden = true; window.imp.guia('boasVindasFeita');
     if (b.dataset.bv === 'jarvimp') iniciarTour(); else humor('dormindo');
