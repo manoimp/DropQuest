@@ -445,8 +445,10 @@ const custoBuild = () => custoApi || (custoApi = require('./custo-build').criarC
   ligaDePreco: () => { const inf = ligaInfo(cfg.liga); return inf ? inf.precoDe : (cfg.liga || 'Standard'); },
   ligaDoTrade: () => { const inf = ligaInfo(cfg.liga); return inf && !inf.trade ? inf.precoDe : (cfg.liga || 'Standard'); }
 }));
-ipcMain.handle('custoBuild', async (_, itens) => {
-  try { if (!ligasCache) await listaLigas().catch(() => {}); return await custoBuild().estimar(Array.isArray(itens) ? itens.slice(0, 40) : []); }
+ipcMain.handle('custoBuild', async (ev, itens) => {
+  // a tela recebe o andamento ("Lendo N de M") enquanto o trade responde
+  const andar = (feitos, total, parcial) => { try { if (!ev.sender.isDestroyed()) ev.sender.send('custoProgresso', { feitos, total, parcial }); } catch {} };
+  try { if (!ligasCache) await listaLigas().catch(() => {}); return await custoBuild().estimar(Array.isArray(itens) ? itens.slice(0, 40) : [], andar); }
   catch (e) { return { erro: String(e.message || e) }; }
 });
 // retrato da ascendência (ou da classe) para o centro da árvore de passivas: o arquivo "<Nome> portrait.png" da wiki

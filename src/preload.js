@@ -69,6 +69,7 @@ contextBridge.exposeInMainWorld('imp', {
   iconeUnico: (nome, base) => ipcRenderer.invoke('iconeUnico', nome, base),
   builder: (acao, dados) => ipcRenderer.invoke('builder', acao, dados),
   custoBuild: itens => ipcRenderer.invoke('custoBuild', itens),
+  aoCustoProgresso: fn => ipcRenderer.on('custoProgresso', (_, p) => fn(p)),
   dropBuilds: (acao, dados) => ipcRenderer.invoke('dropBuilds', acao, dados),
   craftInv: (acao, dados) => ipcRenderer.invoke('craftInv', acao, dados),
   itemCopiado: () => ipcRenderer.invoke('itemCopiado'),

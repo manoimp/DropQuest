@@ -1,8 +1,14 @@
-# DROP QUEST v1.1.4 · Impstudio
+# DROP QUEST v1.1.5 · Impstudio
 
-O custo total da build no Drop Builder chegou ao DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
+Custo da build mais rápido e Minhas builds com a arte da ascendência no DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
-## O que mudou na 1.1.4
+## O que mudou na 1.1.5
+
+- **Custo da build até 8x mais rápido**: numa build de 13 itens a primeira leitura caiu de cerca de 8 minutos para cerca de 1 minuto (o trade aceita 15 buscas por minuto; o app agora espera só o necessário). A tela mostra **Lendo N de M** enquanto calcula, e frascos e patuás mágicos não entram na conta.
+- O quadro do custo aparece em **todas as builds**, de código do DropQuest ou do PoB; sem itens para precificar, ele avisa.
+- **Minhas builds** com a arte da ascendência de cada build no canto direito.
+
+## Na 1.1.4
 
 - **Custo total estimado da build** no Drop Builder: o botão **Calcular custo** faz o price check de todos os itens da build (únicos pelo poe.ninja ou pelo trade; raros e mágicos pelo trade, pela base e pelos principais afixos) e mostra o total em Divines. Passe o mouse para ver o valor de cada item; item com só 1 anúncio vem marcado.
 
@@ -25,10 +31,10 @@ O custo total da build no Drop Builder chegou ao DropQuest, o companheiro gratui
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.1.4.exe` | **Versão oficial**, completa |
-| Linux (64 bits) | `DropQuest-1.1.4-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.1.4-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.1.4-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.1.5.exe` | **Versão oficial**, completa |
+| Linux (64 bits) | `DropQuest-1.1.5-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.1.5-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.1.5-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 
