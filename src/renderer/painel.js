@@ -83,7 +83,7 @@ window.irGuia = (g, secao) => {
 // app todo. Clicar num menu de outro jogo troca o jogo; clicar no nome do jogo seleciona o jogo e abre o grupo.
 document.querySelectorAll('.grupo-itens').forEach(g => g.querySelectorAll('.nav').forEach(n => { n.dataset.grupoNav = n.dataset.grupoNav || g.dataset.pai; }));
 const jogoAtual = () => (E && E.cfg && E.cfg.jogo) || 'poe2';
-document.querySelectorAll('.nav').forEach(b => b.onclick = () => { const g = b.dataset.grupoNav; if (g && g !== jogoAtual()) window.imp.jogo(g); irGuia(b.dataset.guia); });
+document.querySelectorAll('.nav').forEach(b => b.onclick = () => { const g = b.dataset.grupoNav; if (g && g !== jogoAtual() && telaLiberada(b.dataset.guia)) window.imp.jogo(g); irGuia(b.dataset.guia); });
 // abrir/fechar o grupo de um jogo (a setinha); aberto ou fechado fica lembrado neste PC
 function submenu(pai, aberto) {
   const seta = document.querySelector(`.nav-seta[data-sub="${pai}"]`); if (!seta) return;

@@ -50,7 +50,8 @@
   function rodarFalas() {
     clearInterval(timerFala);
     timerFala = setInterval(() => {
-      if (!col || !col.isConnected || document.hidden || !falas.length) return;
+      if (!col || !col.isConnected) return clearInterval(timerFala);
+      if (document.hidden || !falas.length) return;
       iFala = (iFala + 1) % falas.length; dizer(falas[iFala][en() ? 'en' : 'pt']);
     }, 7500);
   }
@@ -88,7 +89,7 @@
     const ag = el.querySelector('.in-agora'), k1 = JSON.stringify([raiz.L, c.ato, c.passo, E.vivo && E.vivo.area]);
     if (forcar || ag.dataset.k !== k1) {
       ag.dataset.k = k1;
-      ag.innerHTML = `<div class="rot">${esc(t('inAgoraRot', (ingl ? c.rotulo_en : null) || c.rotulo || '', (c.passo || 0) + 1, c.total || 0))}</div>
+      ag.innerHTML = `<div class="rot">${esc(t('inAgoraRot', (ingl && E.atos && E.atos[c.ato] && E.atos[c.ato].rotulo_en) || c.rotulo || '', (c.passo || 0) + 1, c.total || 0))}</div>
         <div class="in-passo">${esc((ingl ? p.texto_en : p.texto) || p.texto || '')}</div>
         ${p.chefe ? `<p class="in-linha"><span>${esc(t('inChefe'))}</span>${esc(p.chefe)}</p>` : ''}
         ${(ingl ? p.premio_en : p.premio) ? `<p class="in-linha"><span>${esc(t('inPremio'))}</span>${esc(ingl ? p.premio_en : p.premio)}</p>` : ''}

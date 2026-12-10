@@ -39,10 +39,11 @@
   function desenhar() {
     if (!E) return;
     window.L = E.cfg.idioma || 'pt'; { const lj = E.cfg.idiomaJogo || window.L; if (lj !== window.LJ) { window.LJ = lj; if (window.carregarItensPt) window.carregarItensPt(); } }
-    const jogo = jogoDe(E), fs = FUNCS[jogo] || [], b = E.cfg.barra || {};
+    const jogo = jogoDe(E), b = E.cfg.barra || {};
+    const fs = (FUNCS[jogo] || []).filter(g => jogo !== 'poe2' || !window.Niveis || window.Niveis.podeVer(E.cfg.nivel, g, E.cfg.telasLiberadas));   // só as telas do nível do jogador
     document.body.style.setProperty('--op', b.opacidade ?? 1);
     const md = E.mapDevice || {}, a = md.atual;
-    const chave = JSON.stringify([window.L, jogo, aberto, hover, E.cfg.hud.visivel, (E.vivo || {}).telaApp, a && [a.nome, a.rodando, a.cor], md.feitos, aberto === 'mapas' && (md.sessao || []).length]);
+    const chave = JSON.stringify([window.L, jogo, fs.join(), aberto, hover, E.cfg.hud.visivel, (E.vivo || {}).telaApp, a && [a.nome, a.rodando, a.cor], md.feitos, aberto === 'mapas' && (md.sessao || []).length]);
     if (chave !== chaveAnt) {
       chaveAnt = chave;
       raiz.innerHTML = `<div class="barra" id="barra"><div class="app neon" data-f="app" aria-label="DropQuest"><span class="dq-neon">DQ</span></div><span class="jogo-neon" title="${esc(jogo === 'd4' ? 'Diablo IV' : 'Path of Exile 2')}">${JOGO_TXT[jogo] || ''}</span>

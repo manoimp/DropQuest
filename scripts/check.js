@@ -348,6 +348,9 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   l = F.registrarLoot(l, { tipo: 'preco', preco: { valor: 40, moeda: 'exalted' } }, agora);
   assert.deepStrictEqual(l.itens[0].preco, { valor: 40, moeda: 'exalted' });
   assert.strictEqual(F.lootDeHoje(l, agora).length, 1); assert.strictEqual(F.lootDeHoje(l, agora + 86400e3).length, 0, 'loot zera no dia seguinte');
+  const l2 = F.registrarLoot(F.registrarLoot(null, { tipo: 'item', nome: 'Anel' }, agora), { tipo: 'item', nome: 'Anel' }, agora + 3000);
+  assert.strictEqual(l2.itens.length, 1, 'Ctrl+D de novo no mesmo item não duplica');
+  assert.strictEqual(F.hashCodigo('abc'), F.hashCodigo(' abc ')); assert.notStrictEqual(F.hashCodigo('abc'), F.hashCodigo('abd')); assert.strictEqual(F.hashCodigo(''), '');
   for (let i = 0; i < 40; i++) l = F.registrarLoot(l, { tipo: 'item', nome: 'x' + i }, agora);
   assert.strictEqual(l.itens.length, 30);
   const av = F.avisosBuild({ FireResist: 75, ColdResist: 61, LightningResist: 80 });

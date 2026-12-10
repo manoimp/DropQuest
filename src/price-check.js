@@ -35,6 +35,13 @@ const ehItem = t => /^(Item Class|Classe d[oe] Item|Rarity|Raridade)\s*:/m.test(
 function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade, listaLigas, ligaInfo, definirLiga, aoChecar }) {
   // aoChecar: avisa o app que a pessoa checou um item (Meu farm · loot checado hoje). Erro ali nunca quebra o Price Check.
   const avisar = ev => { try { if (aoChecar) aoChecar(ev); } catch {} };
+  // preço do item para o loot do dia: em divine; abaixo de 1, em exaltado (mesma regra da janelinha); nunca arredonda para 0
+  const precoLoot = (a, it, core) => {
+    if (!a || !a.it || typeof a.it.v !== 'number') return null;
+    const v = a.it.v * (it.pilha || 1), ex = core && core.taxas && core.taxas.exalted;
+    if (v < 1 && ex) return { valor: +(v * ex).toPrecision(3), moeda: 'exalted' };
+    return { valor: +v.toPrecision(3), moeda: 'divine' };
+  };
   let ultimoTexto = '';
   let jan = null, ultimo = null, inversos = null, bases = null, moldes = null;
   const Molde = require('./renderer/itens-pt-molde.js');
@@ -127,7 +134,7 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade,
     if (!texto) { mostrar({ erro: 'naoItem' }); return; }
     ultimoTexto = texto; ultimo = await calcular(texto);
     mostrar(ultimo);
-    if (ultimo && ultimo.item) { const it = ultimo.item, a = ultimo.achado; avisar({ tipo: 'item', nome: it.nome || it.base, raridade: it.raridade, preco: a && a.it && typeof a.it.v === 'number' ? { valor: +(a.it.v * (it.pilha || 1)).toFixed(2), moeda: 'divine' } : null }); }
+    if (ultimo && ultimo.item) { const it = ultimo.item, a = ultimo.achado; avisar({ tipo: 'item', nome: it.nome || it.base, raridade: it.raridade, preco: precoLoot(a, it, ultimo.core) }); }
   }
 
   // testes e prévia: abre a janelinha com um texto de item pronto (sem mexer no jogo)

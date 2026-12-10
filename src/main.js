@@ -643,7 +643,7 @@ function iniEntrou(nome, hora) { ctxIni.entrou(nome, ehCidade(nome), vivo.nivel 
 function timerEntrou(nome) { if (!timerMapa) return; if (timerMapa.entrou(nome, ehCidade(nome), Date.now())) salvarCfg(); }
 log.on('status', s => { vivo.lendo = s.lendo; vivo.caminho = s.caminho; enviar(); });
 log.on('inicial', u => {
-  if (u.area) { vivo.area = u.area.nome; iniEntrou(u.area.nome, u.area.hora); }
+  if (u.area) { vivo.area = u.area.nome; iniEntrou(u.area.nome); }   // conta a partir de agora (não dispara o "ficou preso?" na hora)
   // app aberto com você já dentro de um mapa (entrou há pouco): o cronômetro começa agora
   if (u.area && timerMapa && !timerMapa.area && Date.now() - u.area.hora < 120e3) timerEntrou(u.area.nome);
   if (u.gerada) { vivo.nivelArea = u.gerada.nivelArea; vivo.areaId = u.gerada.id; }
@@ -683,7 +683,7 @@ const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
     plataforma: process.platform,
-    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, nuvem: cfg.nuvem || { ativo: false }, jogo: cfg.jogo, idioma: cfg.idioma, idiomaJogo: idiomaJogo(), logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, nivel: Niveis.normalizar(cfg.nivel), telasLiberadas: Niveis.limparLiberadas(cfg.telasLiberadas), estrategia: cfg.estrategia || null, loot: Farm.lootDeHoje(cfg.lootDia), resumoBuild: cfg.resumoBuild || null, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
+    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, nuvem: cfg.nuvem || { ativo: false }, jogo: cfg.jogo, idioma: cfg.idioma, idiomaJogo: idiomaJogo(), logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, nivel: Niveis.normalizar(cfg.nivel), nivelEscolhido: !!cfg.nivel, telasLiberadas: Niveis.limparLiberadas(cfg.telasLiberadas), estrategia: cfg.estrategia || null, loot: Farm.lootDeHoje(cfg.lootDia), resumoBuild: cfg.resumoBuild || null, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
     parciais: campanha.parciais(), ultimaCorrida, treinos, timerMapa: timerMapa ? timerMapa.estado() : null, mapDevice: mapDevice ? mapDevice.estado() : null, builder: builder ? builder.estado() : null, temposMapa: cfg.temposMapa || {},
     campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
   };
@@ -1050,8 +1050,8 @@ function lerCodigoBuild(txt) {
 }
 const ACOES_BUILDER = new Set(['comparar', 'novaClasse', 'atual', 'equipar', 'nivel', 'classe', 'principal', 'tirar', 'classes', 'vazia', 'testar', 'daBuild']);
 // Meu farm (Intermediário): o resumo da última build calculada no Drop Builder (DPS, vida, resistências)
-function guardarResumo(r) {
-  try { if (r && r.saida && typeof r.saida === 'object') { cfg.resumoBuild = { ...pegarStats(r.saida), hora: Date.now() }; salvarCfg(); setTimeout(enviar, 0); } } catch {}
+function guardarResumo(r, codigo) {
+  try { if (r && r.saida && typeof r.saida === 'object' && codigo) { cfg.resumoBuild = { ...pegarStats(r.saida), hora: Date.now(), cod: Farm.hashCodigo(codigo) }; salvarCfg(); setTimeout(enviar, 0); } } catch {}
   return r;
 }
 // Meu farm: a estratégia ativa (a mecânica escolhida) e os passos do guia marcados
@@ -1069,7 +1069,7 @@ ipcMain.handle('builder', async (_, acao, dadosB = {}) => {
     if (acao === 'estado') return builder.estado();
     if (acao === 'verificar') return await builder.verificar(true);
     if (acao === 'instalar') return await builder.instalar();
-    if (acao === 'calcular') return guardarResumo(await builder.calcular({ codigo: dadosB.codigo, xml: dadosB.xml }));
+    if (acao === 'calcular') return guardarResumo(await builder.calcular({ codigo: dadosB.codigo, xml: dadosB.xml }), dadosB.codigo);
     if (acao === 'exportar') return await builder.exportar();
     // Drop Builder → HUD: prévia (para onde vai cada conjunto) e salvar como build do HUD, já ativa
     if (acao === 'previaHud' || acao === 'paraHud') return await levarParaHud(acao === 'paraHud', dadosB.nome);
@@ -1078,7 +1078,7 @@ ipcMain.handle('builder', async (_, acao, dadosB = {}) => {
     if (acao === 'daBuildImportada') return await buildParaPob(dadosB.id);
     if (acao === 'codigoDQ') return { codigo: await codigoDaBuild(dadosB.nome) };
     if (acao === 'lerCodigoDQ') return lerCodigoBuild(dadosB.codigo);
-    if (ACOES_BUILDER.has(acao)) return guardarResumo(await builder.acao(acao, dadosB));
+    if (ACOES_BUILDER.has(acao)) return await builder.acao(acao, dadosB);   // testes no Drop Builder (vazia, equipar…) não mexem no resumo do Meu farm
     return { erro: 'pedido desconhecido' };
   } catch (e) { return { erro: String(e && e.message || e).slice(0, 600) }; }
 });
@@ -1311,7 +1311,7 @@ ipcMain.handle('barra', (_, acao, valor) => {
     if (painelSobreJogo) esconderSobreJogo(); else animarPainel(false, () => marcarTela(''));
     return;
   }
-  if (acao === 'abrir') { const g = TELAS_BARRA.has(valor) ? valor : ''; abrirTelaDoApp(g); return marcarTela(g || 'app'); }
+  if (acao === 'abrir') { const g = TELAS_BARRA.has(valor) && Niveis.podeVer(cfg.nivel, valor, cfg.telasLiberadas) ? valor : ''; abrirTelaDoApp(g); return marcarTela(g || 'app'); }
   if (acao === 'jarvimp') { abrirTelaDoApp('', 'window.abrirGuia && window.abrirGuia();'); return marcarTela('jarvimp'); }
   if (acao === 'hud') return alternarHud();
   // arrastar pelo ícone DQ: segue o mouse até soltar; quase sem mexer = foi um clique (abre o app)

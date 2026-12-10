@@ -37,7 +37,7 @@
       if (b.dataset.dvJv) {
         const tp = raiz.DUVIDAS[cat].topicos[+b.dataset.dvJv];
         if (tp.id) return raiz.guiaResponder && raiz.guiaResponder(tp.id, tp[L()]);
-        return raiz.guiaPerguntar && raiz.guiaPerguntar(tp.q || tp[L()]);
+        return raiz.guiaPerguntar && raiz.guiaPerguntar(L() === 'en' ? tp.en : (tp.q || tp.pt));
       }
     });
   };

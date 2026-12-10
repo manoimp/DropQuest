@@ -105,8 +105,9 @@
   }
   // o tour mostra só as telas que o nível do jogador vê (sem cadeado e sem tela oculta)
   const passosTour = () => tt('passos').filter(p => !p[0] || !window.Niveis || !window.__E || window.Niveis.podeVer(window.__E.cfg.nivel, p[0], window.__E.cfg.telasLiberadas));
+  let listaTour = [];
   function mostrarPasso() {
-    const ps = passosTour(), p = ps[passoTour]; if (!p) return fimTour();
+    const ps = listaTour, p = ps[passoTour]; if (!p) return fimTour();
     if (p[0]) window.irGuia(p[0], p[1] && p[1].startsWith('#sec-') ? p[1].slice(1) : undefined);
     setTimeout(() => acenderTour(p[1]), p[0] ? 450 : 0);
     humor(passoTour === ps.length - 1 ? 'comemorar' : 'falar', 2.4);
@@ -115,7 +116,7 @@
       <div class="jt-bts">${passoTour ? `<button class="btn leve" data-tour="volta">${tt('volta')}</button>` : ''}<button class="btn leve" data-tour="sair">${tt('sair')}</button><button class="btn prim" data-tour="prox">${ult ? tt('fim') : tt('prox')}</button></div>`;
     cartaoTour.hidden = false;
   }
-  function iniciarTour() { fechar(); passoTour = 0; caixa.classList.add('on'); humor('acesa'); mostrarPasso(); }
+  function iniciarTour() { fechar(); passoTour = 0; listaTour = passosTour(); caixa.classList.add('on'); humor('acesa'); mostrarPasso(); }
   function fimTour() { passoTour = -1; cartaoTour.hidden = true; document.querySelectorAll('.guia-neon').forEach(e => e.classList.remove('guia-neon')); caixa.classList.remove('on'); humor('dormindo'); }
   cartaoTour.addEventListener('click', ev => {
     const b = ev.target.closest('[data-tour]'); if (!b) return;
@@ -126,6 +127,7 @@
   const bv = document.createElement('div'); bv.id = 'jarvimp-bv'; bv.hidden = true; document.body.appendChild(bv);
   // instalação nova: primeiro "como você joga?" (o nível), depois "com o Jarvimp ou no manual?"
   function boasVindas() {
+    if (window.__E && window.__E.cfg.nivelEscolhido) bv.dataset.nivel = bv.dataset.nivel || window.__E.cfg.nivel;   // já escolheu antes (fechou o app no meio)
     if (window.Niveis && !bv.dataset.nivel) {
       const tg = (...a) => window.t(...a);
       bv.innerHTML = `<div class="jbv-caixa jbv-nivel"><div class="rot"><span class="los"></span>DropQuest</div><h2>${esc(tg('bvNivTit'))}</h2><p>${esc(tg('bvNivTxt'))}</p>
@@ -256,6 +258,8 @@
   // "Me leve lá": abre a tela e acende o botão/campo com neon (ou a seção)
   function levar(id) {
     const it = busca && busca.porId(id); if (!it) return;
+    const E = window.__E;
+    if (it.tela && E && window.Niveis && !window.Niveis.podeVer(E.cfg.nivel, it.tela, E.cfg.telasLiberadas)) return window.irGuia(it.tela);   // trancada: só o aviso, sem clicar em abas de outra tela
     humor('comemorar', 1.6);
     if (it.tela) window.irGuia(it.tela, it.secao);
     document.querySelectorAll('.guia-neon').forEach(e => e.classList.remove('guia-neon'));
@@ -314,7 +318,7 @@
   chat.addEventListener('click', ev => { const a = ev.target.closest('a[data-link]'); if (a) { ev.preventDefault(); window.imp.abrirLink(a.dataset.link); } });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && aberto) fechar(); });
   // trocou o idioma: os textos fixos acompanham
-  window.atualizarGuia = () => { if (!balao.hidden) balao.textContent = tx('chama'); desenhar(); };
+  window.atualizarGuia = () => { if (!balao.hidden) balao.textContent = tx('chama'); if (!bv.hidden) boasVindas(); desenhar(); };   // a pergunta de boas-vindas acompanha o idioma
   caixa.setAttribute('aria-label', tx('abrir'));
   let ultimoL = window.L;
   window.imp.aoMudar(() => setTimeout(() => { if (window.L !== ultimoL) { ultimoL = window.L; window.atualizarGuia(); } }, 0));

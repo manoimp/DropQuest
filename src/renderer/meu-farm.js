@@ -41,10 +41,11 @@
       }
     });
     el.addEventListener('keydown', ev => { const li = ev.target.closest('[data-fm-passo]'); if (li && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); li.click(); } });
+    if (mec && mec.erro) mec = null;   // sem preços da última vez: tenta de novo ao voltar à tela
     pedirTop();
     raiz.atualizarFarm(raiz.__E, true);
     clearInterval(timerLem);
-    timerLem = setInterval(() => { const el2 = document.getElementById('farm'); if (!el2 || document.hidden) return; iLem++; raiz.atualizarFarm(raiz.__E, false, true); }, 8000);
+    timerLem = setInterval(() => { const el2 = document.getElementById('farm'); if (!el2) return clearInterval(timerLem); if (document.hidden) return; iLem++; raiz.atualizarFarm(raiz.__E, false, true); }, 8000);
   };
   const ks = {};
   const mudou = (k, v, f) => { const s = JSON.stringify(v); if (!f && ks[k] === s) return false; ks[k] = s; return true; };
@@ -85,7 +86,8 @@
         ${loot.length ? `<ul class="fm-lista">${loot.slice(0, 6).map(x => `<li><span class="fm-nome">${esc(x.nome)}</span><span class="fm-dim">${esc(x.raridade || '')}</span><b>${esc(preco(x.preco))}</b></li>`).join('')}</ul>` : `<p class="fm-dim">${esc(t('fmLootVazio'))}</p>`}
         <p class="fm-nota">${esc(t('fmLootNota'))}</p>`;
     }
-    const st = E.cfg.resumoBuild, bd = (E.builds || []).find(x => x.id === E.cfg.buildAtiva);
+    const bd = (E.builds || []).find(x => x.id === E.cfg.buildAtiva), rb = E.cfg.resumoBuild;
+    const st = rb && bd && bd.pob && rb.cod === F.hashCodigo(bd.pob) ? rb : null;   // resumo de outra build (ou teste do Drop Builder) não aparece
     if (mudou('build', [raiz.L, st && st.hora, bd && bd.id, !!(bd && bd.pob)], forcar)) {
       const av = F.avisosBuild(st);
       el.querySelector('.fm-build').innerHTML = `<span class="fm-n">5</span><div class="rot">${esc(t('fmBuild'))}</div>

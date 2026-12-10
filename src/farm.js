@@ -19,7 +19,11 @@
   function registrarLoot(loot, ev, agora = Date.now()) {
     const dia = diaDe(agora), l = loot && loot.dia === dia ? { dia, itens: [...loot.itens] } : { dia, itens: [] };
     if (!ev) return l;
-    if (ev.tipo === 'item' && ev.nome) l.itens.unshift({ nome: String(ev.nome).slice(0, 80), raridade: ev.raridade || '', hora: agora, preco: ev.preco || null });
+    if (ev.tipo === 'item' && ev.nome) {
+      const nome = String(ev.nome).slice(0, 80), u = l.itens[0];
+      if (u && u.nome === nome && agora - u.hora < 15e3) l.itens[0] = { ...u, hora: agora, preco: ev.preco || u.preco };   // Ctrl+D de novo no mesmo item
+      else l.itens.unshift({ nome, raridade: ev.raridade || '', hora: agora, preco: ev.preco || null });
+    }
     if (ev.tipo === 'preco' && l.itens[0] && ev.preco && ev.preco.valor != null) l.itens[0] = { ...l.itens[0], preco: { valor: ev.preco.valor, moeda: ev.preco.moeda } };
     l.itens = l.itens.slice(0, 30);
     return l;
@@ -45,6 +49,8 @@
     else f.push({ id: 'escolher', pt: 'Hey, escolha uma mecânica no Top 5 para eu montar a sua estratégia passo a passo.', en: 'Hey, pick a mechanic in Top 5 and I set up your strategy step by step.' });
     return f;
   }
-  const api = { diaDe, resumoMapas, registrarLoot, lootDeHoje, avisosBuild, lembretes };
+  // marca curta do código do PoB: o resumo da build só vale para a build que foi calculada
+  const hashCodigo = s => { let h = 5381; const t = String(s || '').trim(); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return t ? (h >>> 0).toString(36) + ':' + t.length : ''; };
+  const api = { diaDe, resumoMapas, registrarLoot, lootDeHoje, avisosBuild, lembretes, hashCodigo };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.Farm = api;
 })(typeof window !== 'undefined' ? window : globalThis);
