@@ -63,7 +63,7 @@
   function abrir() {
     aberto = true; caixa.classList.add('on'); humor('acesa'); caixa.title = ''; esconderBalao();
     chat.hidden = false;
-    if (!msgs.length) msgs.push({ de: 'ela', txt: tx('modoPerg'), escolha: true });
+    if (!msgs.length && !modo) msgs.push({ de: 'ela', txt: tx('modoPerg'), escolha: true });   // veio de um botão do app com o assunto já escolhido: não pergunta
     desenhar(); carregar().then(desenhar);
     setTimeout(() => { const i = chat.querySelector('input'); i && i.focus(); }, 60);
   }
@@ -273,6 +273,12 @@
     msgs.push({ de: 'eu', txt: rotulo || ((window.L === 'en' ? it.se : it.s) || [])[0] || id }, { de: 'ela', txt: textoDe(it), ir: (it.tela || it.alvo) ? it.id : null });
     if (!aberto) abrir(); else desenhar();
     humor('falar', 2.4);
+  };
+  // "Tenho uma dúvida": um tópico do jogo vira pergunta ao Jarvimp (glossário do jogo, wiki ou a IA, se ligada)
+  window.guiaPerguntar = q => {
+    if (!modo) modo = 'fora';
+    if (!aberto) abrir();
+    return perguntar(q);
   };
   // tela trancada pelo nível do jogador: o Jarvimp avisa e oferece destrancar só ela
   window.guiaTrancada = (tela, nome, nivelNome) => {

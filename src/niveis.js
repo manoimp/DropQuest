@@ -14,8 +14,14 @@
     craft: ['intermediario', 'avancado'],
     mecanicas: ['intermediario', 'avancado'],
     economia: ['intermediario', 'avancado'],
-    builder: ['avancado']
+    builder: ['avancado'],
+    inicio: ['iniciante'],
+    duvidas: ['iniciante', 'intermediario']
   };
+  // telas feitas para um nível: nos níveis de cima elas nem aparecem no menu (não ficam com cadeado)
+  const OCULTAS = { inicio: ['intermediario', 'avancado'], duvidas: ['avancado'] };
+  // tela inicial de cada nível (quando o app abre)
+  const INICIAL = { iniciante: 'inicio' };
   // telas que qualquer nível vê sempre (o app inteiro depende delas)
   const SEMPRE = ['ajustes', 'apoio', 'glossario'];
   const normalizar = n => NIVEIS.includes(n) ? n : PADRAO;
@@ -28,6 +34,12 @@
   }
   // lista de telas destrancadas à mão: só nomes conhecidos, sem repetir
   const limparLiberadas = l => [...new Set((Array.isArray(l) ? l : []).filter(t => Object.prototype.hasOwnProperty.call(TELAS, t)))];
-  const api = { NIVEIS, PADRAO, TELAS, SEMPRE, normalizar, nivelDaTela, podeVer, limparLiberadas };
+  // como a tela aparece no menu: 'ver', 'trancada' (com cadeado, dá para liberar) ou 'oculta'
+  function mostrar(nivel, tela, liberadas) {
+    if (podeVer(nivel, tela, liberadas)) return 'ver';
+    return (OCULTAS[tela] || []).includes(normalizar(nivel)) ? 'oculta' : 'trancada';
+  }
+  const telaInicial = nivel => INICIAL[normalizar(nivel)] || 'campanha';
+  const api = { NIVEIS, PADRAO, TELAS, SEMPRE, OCULTAS, normalizar, nivelDaTela, podeVer, mostrar, telaInicial, limparLiberadas };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.Niveis = api;
 })(typeof window !== 'undefined' ? window : globalThis);

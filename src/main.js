@@ -22,6 +22,7 @@ const zlib = require('zlib');
 const { LogWatcher, acharLog, logDaPasta, ehLogPoe1 } = require('./logwatcher');
 const { TimerMapa } = require('./timer-mapa');
 const Niveis = require('./niveis');
+const { Contexto: ContextoIniciante } = require('./sugestoes');
 const { MapDevice } = require('./map-device');
 const { criarBuilder } = require('./builder/builder');
 const { Campanha, norm } = require('./campanha');
@@ -635,10 +636,13 @@ let mapDevice = null;
 // Drop Builder: o motor do Path of Building PoE2 (src/builder), instalado nos dados do app e rodando num processo à parte
 let builder = null;
 const ehCidade = nome => /hideout|esconderijo/i.test(nome) || (campanha && campanha.cidades.has(norm(nome)));
+// Iniciante: o que aconteceu desde a última cidade (níveis, áreas, quests importantes), para as sugestões do Jarvimp
+const ctxIni = new ContextoIniciante();
+function iniEntrou(nome, hora) { ctxIni.entrou(nome, ehCidade(nome), vivo.nivel ?? null, hora || Date.now()); vivo.ini = ctxIni.estado(); }
 function timerEntrou(nome) { if (!timerMapa) return; if (timerMapa.entrou(nome, ehCidade(nome), Date.now())) salvarCfg(); }
 log.on('status', s => { vivo.lendo = s.lendo; vivo.caminho = s.caminho; enviar(); });
 log.on('inicial', u => {
-  if (u.area) vivo.area = u.area.nome;
+  if (u.area) { vivo.area = u.area.nome; iniEntrou(u.area.nome, u.area.hora); }
   // app aberto com você já dentro de um mapa (entrou há pouco): o cronômetro começa agora
   if (u.area && timerMapa && !timerMapa.area && Date.now() - u.area.hora < 120e3) timerEntrou(u.area.nome);
   if (u.gerada) { vivo.nivelArea = u.gerada.nivelArea; vivo.areaId = u.gerada.id; }
@@ -647,7 +651,7 @@ log.on('inicial', u => {
 });
 log.on('evento', e => {
   if (e.tipo === 'gerada' && dados.porId[e.id] && campanha.entrou(dados.porId[e.id], e.hora)) salvarCfg();
-  if (e.tipo === 'area') { vivo.area = e.nome; const r = campanha.entrou(e.nome, e.hora); if (r === 'fim') fimDaCampanha(e.hora); else if (r) salvarCfg(); timerEntrou(e.nome); }
+  if (e.tipo === 'area') { vivo.area = e.nome; iniEntrou(e.nome, e.hora); const r = campanha.entrou(e.nome, e.hora); if (r === 'fim') fimDaCampanha(e.hora); else if (r) salvarCfg(); timerEntrou(e.nome); }
   else if (e.tipo === 'gerada') { vivo.nivelArea = e.nivelArea; vivo.areaId = e.id; }
   if (mapDevice) { if (e.tipo === 'gerada' && mapDevice.gerou(e.id, e.nivelArea, e.hora, e.seed)) salvarCfg(); else if (e.tipo === 'area') mapDevice.entrou(e.nome, e.hora); }
   // entrou num mapa do Atlas com "HUD do Drop Atlas automático" ligado: o HUD passa para o par Drop Atlas
@@ -700,7 +704,7 @@ function checarMarcos() {
       const [id, j] = k.split(':'); const a = dados.campanha.atos.find(x => x.id === id); const p = a && a.passos[+j];
       if (p && PREMIO_IMPORTANTE.test((p.premio || '') + ' ' + (p.premio_en || ''))) {
         vivo.marcos.unshift({ pt: p.pt, en: p.en, premio: p.premio, premio_en: p.premio_en, hora: Date.now() });
-        vivo.marcos = vivo.marcos.slice(0, 12); vivo.marcosNovos++;
+        vivo.marcos = vivo.marcos.slice(0, 12); vivo.marcosNovos++; ctxIni.marco(); vivo.ini = ctxIni.estado();
       }
     }
   }

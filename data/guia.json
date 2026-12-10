@@ -1109,6 +1109,46 @@
     "who are the Atlas masters?"
    ],
    "tela": "mapas"
+  },
+  {
+   "id": "meu-passo",
+   "k": [
+    "meu proximo passo",
+    "o que faco agora",
+    "o que eu faco agora",
+    "tela do iniciante",
+    "what do i do now",
+    "my next step"
+   ],
+   "p": "O Meu próximo passo é a tela do modo Iniciante: o passo da campanha em frase simples, a sua build, como saber se um item presta e eu do lado, com a lista do que fazer antes de sair da cidade.",
+   "e": "My next step is the Beginner mode screen: the campaign step in plain words, your build, how to tell if an item is good, and me by your side with the list of things to do before leaving town.",
+   "s": [
+    "o que eu faço agora?"
+   ],
+   "se": [
+    "what do I do now?"
+   ],
+   "tela": "inicio"
+  },
+  {
+   "id": "tenho-duvida",
+   "k": [
+    "tenho uma duvida",
+    "menu de duvidas",
+    "lista de duvidas",
+    "duvidas do jogo",
+    "i have a question",
+    "questions menu"
+   ],
+   "p": "No Tenho uma dúvida ficam, por assunto, as perguntas que todo iniciante faz: primeiros passos, personagem, gemas, itens, moedas, campanha, combate e o DropQuest. Cada uma tem uma explicação curta e eu completo se você pedir.",
+   "e": "Have a question groups, by topic, what every beginner asks: first steps, character, gems, items, currency, campaign, combat and DropQuest. Each one has a short explanation and I add more if you ask.",
+   "s": [
+    "tenho uma dúvida"
+   ],
+   "se": [
+    "I have a question"
+   ],
+   "tela": "duvidas"
   }
  ]
 }

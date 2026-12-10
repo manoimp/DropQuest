@@ -294,7 +294,11 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
 {
   const N = require('../src/niveis');
   assert.strictEqual(N.normalizar(undefined), 'avancado'); assert.strictEqual(N.normalizar('xyz'), 'avancado');
-  for (const tl of [...Object.keys(N.TELAS), ...N.SEMPRE]) assert.ok(N.podeVer(undefined, tl), 'avançado vê ' + tl);
+  // o Avançado vê tudo o que já existia; as telas feitas para o Iniciante nem aparecem para ele (não ficam com cadeado)
+  for (const tl of [...Object.keys(N.TELAS), ...N.SEMPRE]) assert.notStrictEqual(N.mostrar(undefined, tl), 'trancada', 'avançado não tem cadeado em ' + tl);
+  for (const tl of ['campanha', 'builds', 'mapas', 'builder', 'craft', 'mecanicas', 'economia', 'glossario', 'ajustes', 'apoio']) assert.ok(N.podeVer(undefined, tl), 'avançado vê ' + tl);
+  assert.strictEqual(N.mostrar('avancado', 'inicio'), 'oculta'); assert.strictEqual(N.mostrar('iniciante', 'inicio'), 'ver'); assert.strictEqual(N.mostrar('iniciante', 'builder'), 'trancada');
+  assert.strictEqual(N.telaInicial('iniciante'), 'inicio'); assert.strictEqual(N.telaInicial(undefined), 'campanha');
   assert.ok(!N.podeVer('iniciante', 'mapas') && !N.podeVer('iniciante', 'builder') && N.podeVer('iniciante', 'campanha'));
   assert.ok(N.podeVer('iniciante', 'mapas', ['mapas']) && !N.podeVer('intermediario', 'builder') && N.podeVer('intermediario', 'mapas'));
   for (const n of N.NIVEIS) for (const tl of N.SEMPRE) assert.ok(N.podeVer(n, tl), n + ' sempre vê ' + tl);
@@ -303,6 +307,31 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   // as telas da tabela existem no menu do painel
   const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'painel.html'), 'utf8');
   for (const tl of [...Object.keys(N.TELAS), 'glossario']) assert.ok(html.includes(`data-guia="${tl}"`), 'menu tem ' + tl);
+}
+// sugestões do Jarvimp (Iniciante): só o log; fala como lembrete; nenhuma sugestão abre tela
+{
+  const { Contexto, sugerir } = require('../src/sugestoes');
+  const cx = new Contexto(), H = 1e6;
+  cx.entrou('Clearfell Encampment', true, 2, H);
+  for (const [i, a] of ['Clearfell', 'The Grelwood', 'The Red Vale'].entries()) cx.entrou(a, false, 3 + i, H + i * 1000);
+  cx.entrou('The Red Vale', false, 5, H + 5000);   // a mesma área de novo (portal): não conta
+  cx.marco();
+  cx.entrou('Clearfell Encampment', true, 5, H + 9000);
+  const e = cx.estado();
+  assert.ok(e.cidade && e.visita.niveis === 3 && e.visita.areas === 3 && e.visita.marcos === 1, JSON.stringify(e));
+  const r = sugerir({ ini: e, nivel: 5, agora: H + 9000 });
+  assert.deepStrictEqual(r.checklist.map(x => x.id), ['passiva', 'gemas', 'quest', 'vendedor']);
+  assert.ok(r.falas.length && r.falas.every(f => f.pt && f.en));
+  // fora da cidade: o chefe vira lembrete ("se cair"), nunca "o chefe caiu"
+  cx.entrou('The Grim Tangle', false, 6, H + 20000);
+  const r2 = sugerir({ ini: cx.estado(), nivel: 6, nivelArea: 11, passo: { chefe: 'Rootdredge' }, agora: H + 20000 });
+  assert.ok(r2.checklist.length === 0 && r2.falas.some(f => f.id === 'chefe' && /se Rootdredge cair/.test(f.pt)) && r2.falas.some(f => f.id === 'perigo'));
+  assert.ok(!JSON.stringify(r2).match(/o chefe caiu|irGuia/i));
+  assert.ok(sugerir({}).falas.length === 1, 'sem nada do log: uma dica geral');
+  // tópicos do "Tenho uma dúvida": todo id existe no vocabulário do Jarvimp e todo texto tem PT e EN
+  const base = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guia.json'), 'utf8')), ids = new Set(base.intencoes.map(i => i.id));
+  const { DUVIDAS } = require('../src/renderer/duvidas-dados');
+  for (const c of DUVIDAS) { assert.ok(c.pt && c.en && c.topicos.length); for (const tp of c.topicos) { assert.ok(tp.pt && tp.en && tp.tpt && tp.ten && (tp.id || tp.q), c.id + ': ' + tp.pt); if (tp.id) assert.ok(ids.has(tp.id), 'dúvida aponta para ' + tp.id); } }
 }
 // rodapé "Pergunte ao Jarvimp" e Glossário: toda palavra aponta para um assunto que existe no vocabulário do Jarvimp
 {

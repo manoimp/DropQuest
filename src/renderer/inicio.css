@@ -1,0 +1,86 @@
+/* Identidade visual (nome DropQuest, marca e símbolo de membros do Mano Imp, ícone, paleta, telas e layouts)
+   © 2026 Mano Imp. Não está coberta pela licença MIT do código: ver IDENTIDADE-VISUAL.md. */
+/* Nível Iniciante: Meu próximo passo (com o Jarvimp grande e o balão do pop-up de comentário) e Tenho uma dúvida. */
+
+/* ---------- Meu próximo passo ---------- */
+.in-corpo{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;margin-top:14px}
+.in-esq{display:grid;gap:14px;min-width:0}
+#inicio .in-esq>.cartao,#inicio .in-g2>.cartao{margin:0}   /* alinhados: o espaço vem só do gap da grade */
+.in-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.in-agora .in-passo{font-size:17px;font-weight:600;color:var(--gelo);line-height:1.4;margin:4px 0 8px}
+.in-linha{margin:2px 0;font-size:13px;color:var(--texto2)}.in-linha span{color:var(--texto3);margin-right:6px}
+.in-dica{font-size:12.5px;color:var(--texto3);margin:8px 0 0}
+.in-agora .linha-btn{margin-top:12px}
+.in-nome{display:block;color:var(--gelo);font-size:15px;margin:2px 0 4px}
+.in-build p,.in-item p{font-size:13px;color:var(--texto2);margin:0 0 10px}
+.in-passos{margin:6px 0 0;padding-left:20px;font-size:13px;color:var(--texto2);display:grid;gap:4px}
+#inicio kbd,#duvidas kbd{font:600 11.5px Poppins,sans-serif;color:var(--gelo);border:1px solid var(--linha2);border-bottom-width:2px;border-radius:3px;padding:0 5px;background:var(--bg)}
+
+/* coluna do Jarvimp */
+.in-dir{position:sticky;top:0}
+.in-jv{display:flex;flex-direction:column;gap:10px;background:var(--sup);border:1px solid var(--linha);border-radius:var(--raio);padding:14px 16px;box-shadow:inset 3px 0 0 var(--acento)}
+.in-jv-top{display:flex;justify-content:space-between;align-items:baseline}.in-jv-top b{font-family:var(--titulo);font-weight:400;font-size:24px;color:var(--gelo);letter-spacing:.04em}
+.in-jv-st{font-size:11.5px;color:var(--texto3)}
+.in-palco{position:relative;height:340px}
+.in-lant{position:absolute;left:0;bottom:0;width:170px;height:200px}
+.in-lant canvas{width:100%;height:100%;display:block;cursor:pointer;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(255,122,26,.3))}
+@media (prefers-reduced-motion:no-preference){.in-lant{animation:lant-flutua 4.2s ease-in-out infinite}}
+/* balão (o pop-up de comentário dos vídeos): nasce do foguinho da lanterna, com três faíscas subindo */
+.in-cb{position:absolute;left:92px;bottom:214px;width:216px;transform-origin:0 100%;transition:opacity .28s ease-in,transform .3s cubic-bezier(.55,0,.75,.2)}
+.in-cb.sai{opacity:0;transform:scale(.25) translateY(50px)}
+.in-cb:not(.on){opacity:0}
+.in-cb-top{display:flex;gap:6px;align-items:baseline;margin:0 0 6px 4px;font-size:12px}.in-cb-top b{color:var(--gelo);font-weight:600}.in-cb-top span{color:#B8AFAB}
+.in-sw{transform-origin:0 100%}
+.in-bal{position:relative;display:inline-block;padding:9px 14px 8px;background:var(--gelo);color:var(--tinta);border-radius:18px;font-size:13.5px;font-weight:500;line-height:1.3;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 -3px 0 rgba(255,0,55,.85);transform-origin:0 100%}
+.in-cb.longo .in-bal{font-size:12px}
+.in-rabo{position:absolute;left:-6px;bottom:-2px;width:20px;height:18px;color:var(--gelo)}
+.in-txt span{display:inline-block;opacity:0}
+.in-ras i{position:absolute;border-radius:50%;background:#ffb347;box-shadow:0 0 10px 3px rgba(255,140,40,.6);opacity:0}
+.in-ras i:nth-child(1){left:2px;bottom:-66px;width:8px;height:8px}.in-ras i:nth-child(2){left:-1px;bottom:-44px;width:7px;height:7px}.in-ras i:nth-child(3){left:-3px;bottom:-22px;width:6px;height:6px}
+.in-cb.on .in-cb-top{animation:in-sobe .3s cubic-bezier(.22,1,.36,1) both}
+.in-cb.on .in-bal{animation:in-estoura .45s cubic-bezier(.34,1.56,.64,1) .12s both}
+.in-cb.on .in-txt span{animation:in-pal .12s linear forwards}
+.in-cb.on .in-sw{animation:in-balanca 3.2s ease-in-out .6s infinite}
+.in-cb.on .in-ras i{animation:in-ras .5s ease-out both}.in-cb.on .in-ras i:nth-child(2){animation-delay:.07s}.in-cb.on .in-ras i:nth-child(3){animation-delay:.14s}
+@keyframes in-sobe{from{opacity:0;transform:translateY(14px)}}
+@keyframes in-estoura{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes in-pal{to{opacity:1}}
+@keyframes in-balanca{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(1.2deg) translateY(-3px)}75%{transform:rotate(-1.2deg) translateY(3px)}}
+@keyframes in-ras{0%{opacity:0;transform:translateY(10px) scale(.3)}40%{opacity:1;transform:none}100%{opacity:.85}}
+@media (prefers-reduced-motion:reduce){.in-cb.on *{animation:none!important}.in-txt span{opacity:1}}
+/* lista "antes de sair da cidade" */
+.in-lista ul{list-style:none;margin:4px 0 0;padding:0}
+.in-lista li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--linha);cursor:pointer;color:var(--gelo);font-size:13.5px}
+.in-lista li:last-child{border:0}
+.in-lista li:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.in-lista small{display:block;color:var(--texto3);font-size:11.5px}
+.in-lista li.feito{color:var(--texto3);text-decoration:line-through}
+.in-ck{width:15px;height:15px;flex:none;margin-top:2px;border:2px solid var(--linha2);border-radius:3px}
+.in-lista li.feito .in-ck{background:var(--acento);border-color:var(--acento)}
+.in-vazio{font-size:12.5px;color:var(--texto3);margin:0}
+.in-duvida{width:100%}
+.in-dica-jv{font-size:11.5px;color:var(--texto3);text-align:center;margin:-4px 0 0}
+/* nesta tela o Jarvimp grande é o guia: a lanterninha do canto some (um Jarvimp só) */
+body.tela-inicio #lanterninha,body.tela-inicio #jarvimp-balao{display:none!important}
+@media (max-width:980px){.in-corpo{grid-template-columns:1fr}.in-dir{position:static}}
+@media (max-width:720px){.in-g2{grid-template-columns:1fr}}
+
+/* ---------- Tenho uma dúvida ---------- */
+.dv-corpo{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+.dv-cats{display:flex;flex-direction:column;padding:6px 0;position:sticky;top:0}
+.dv-cat{display:flex;align-items:center;gap:10px;padding:10px 14px;text-align:left;color:var(--texto2);font-size:13.5px;border-left:3px solid transparent}
+.dv-cat small{margin-left:auto;color:var(--texto3);font-size:11.5px}
+.dv-cat:hover{color:var(--texto)}
+.dv-cat.on{color:var(--gelo);font-weight:600;border-left-color:var(--acento);background:var(--acento-suave)}
+.dv-cat.on .dv-ico{color:var(--acento)}
+.dv-cat:focus-visible,.dv-tit:focus-visible{outline:2px solid var(--acento);outline-offset:-2px}
+.dv-ico{width:18px;height:18px;flex:none}
+.dv-cab{display:flex;align-items:center;gap:10px;margin-bottom:10px}.dv-cab .dv-ico{width:26px;height:26px;color:var(--acento)}
+.dv-cab b{font-family:var(--titulo);font-weight:400;font-size:28px;color:var(--gelo)}
+.dv-top{background:var(--sup);border:1px solid var(--linha);border-radius:var(--raio);margin-bottom:8px}
+.dv-top.on{border-color:var(--acento)}
+.dv-tit{display:flex;align-items:center;width:100%;padding:11px 14px;text-align:left;font-size:14px;font-weight:600;color:var(--gelo)}
+.dv-seta{margin-left:auto;width:9px;height:9px;border-right:2px solid var(--acento);border-bottom:2px solid var(--acento);transform:rotate(45deg);transition:transform .2s}
+.dv-top.on .dv-seta{transform:rotate(225deg)}
+.dv-txt{padding:0 14px 12px}.dv-txt p{margin:0 0 10px;font-size:13.5px;color:var(--texto2)}
+@media (max-width:860px){.dv-corpo{grid-template-columns:1fr}.dv-cats{position:static;flex-direction:row;overflow-x:auto}.dv-cat{white-space:nowrap;border-left:0;border-bottom:3px solid transparent}.dv-cat.on{border-bottom-color:var(--acento)}}

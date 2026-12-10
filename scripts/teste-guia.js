@@ -37,6 +37,7 @@ const casos = [
   ['como funcionam as tabuas', 'tabuas'], ['tabua nas torres', 'tabuas'],
   ['onde fica a genesis tree', 'genesis'], ['codigo dqg1', 'genesis'],
   ['quem sao os mestres do atlas', 'mestres'], ['doryani', 'mestres'],
+  ['o que eu faco agora', 'meu-passo'], ['tenho uma duvida', 'tenho-duvida'], ['menu de duvidas', 'tenho-duvida'],
   ['qual o melhor jogo do mundo', null], ['bom dia', null], ['quanto custa uma pizza', null]
 ];
 let ok = 0; const erros = [];

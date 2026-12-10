@@ -120,18 +120,25 @@ function desenhar(forcar) {
   window.L = E.cfg.idioma || 'pt'; { const lj = E.cfg.idiomaJogo || window.L; if (lj !== window.LJ) { window.LJ = lj; if (window.carregarItensPt) Promise.resolve(window.carregarItensPt()).then(() => { if (typeof desenhar === 'function') desenhar(true); }); } }
   document.documentElement.lang = window.L === 'en' ? 'en' : 'pt-BR';
   { const c = E.cfg.idiomaJogo || window.L, it = IDIOMAS.find(x => x[0] === c); $('#tradutor-cod').textContent = it ? it[2] : 'PT'; $('#tradutor-band').innerHTML = bandeira(it ? it[0] : 'pt'); $('#tradutor').title = (it ? it[1] : '') + ' · ' + (window.L === 'en' ? 'Language' : 'Idioma'); }
-  const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), mecanicas: t('navMecanicas'), economia: t('navEconomia'), ajustes: t('navAjustes'), glossario: t('navGlossario') };
+  const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), mecanicas: t('navMecanicas'), economia: t('navEconomia'), ajustes: t('navAjustes'), glossario: t('navGlossario'), inicio: t('navInicio'), duvidas: t('navDuvidas') };
   document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia && (!b.dataset.grupoNav || b.dataset.grupoNav === jogoAtual())); if (nomesNav[b.dataset.guia] && !b.dataset.fixo) { const tn = [...b.childNodes].reverse().find(n => n.nodeType === 3); if (tn) tn.textContent = nomesNav[b.dataset.guia]; } });   // o texto do botão (o cadeado, quando tem, fica depois dele)
   $('#apoio-nome').textContent = t('apoioNav'); $('#apoio-sub').textContent = t('apoioSub');
   // níveis: cadeado nas telas de outro nível (só as do PoE2; o Diablo IV ainda é "em breve")
   document.querySelectorAll('.nav[data-guia]').forEach(b => {
-    const tranc = (!b.dataset.grupoNav || b.dataset.grupoNav === 'poe2') && !telaLiberada(b.dataset.guia);
+    const doPoe2 = !b.dataset.grupoNav || b.dataset.grupoNav === 'poe2';
+    const como = doPoe2 && window.Niveis ? window.Niveis.mostrar(E.cfg.nivel, b.dataset.guia, [...(E.cfg.telasLiberadas || []), ...liberadasAgora]) : 'ver';
+    b.hidden = como === 'oculta';   // tela feita para outro nível (ex.: Meu próximo passo no Avançado): nem aparece
+    const tranc = como === 'trancada';
     b.classList.toggle('trancada', tranc);
     let cad = b.querySelector('.cadeado');
     if (tranc && !cad) { b.insertAdjacentHTML('beforeend', '<svg class="cadeado" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="1.5" fill="currentColor"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>'); b.title = t('nivelTrancadaDica'); }
     else if (!tranc && cad) { cad.remove(); b.title = ''; }
   });
-  if (!telaLiberada(guia)) { guia = 'campanha'; window.__tela = guia; }   // trocou para um nível que não vê esta tela
+  // primeira vez que o estado chega: o Iniciante começa no Meu próximo passo
+  if (!window.__telaInicialFeita) { window.__telaInicialFeita = true; const ini = window.Niveis && window.Niveis.telaInicial(E.cfg.nivel); if (ini && ini !== guia && guia === 'campanha') { guia = ini; window.__tela = guia; } }
+  if (!telaLiberada(guia)) { guia = window.Niveis ? window.Niveis.telaInicial(E.cfg.nivel) : 'campanha'; window.__tela = guia; }
+  window.__E = E; if (window.atualizarInicio) window.atualizarInicio(E);
+  document.body.classList.toggle('tela-inicio', guia === 'inicio' && E.cfg.jogo !== 'd4');   // trocou para um nível que não vê esta tela
   if (window.atualizarRodape) window.atualizarRodape(guia, E.cfg.jogo === 'd4' && guia !== 'ajustes' && guia !== 'apoio');
   { const sb = $('#selo-beta'); if (sb) { const v = String((E.appAtual && E.appAtual.atual) || '1.0.0').replace(/-.*$/, ''); sb.innerHTML = 'v' + v.replace(/^(\d+\.\d+)\.0$/, '$1') + ' <em>BETA</em>'; sb.title = t('seloVersaoDica'); } }   // Beta até o lançamento oficial (2.0)
   // Linux e Mac: versões de teste, com aviso fixo no alto do painel
@@ -177,6 +184,8 @@ function desenhar(forcar) {
     if (guia === 'mapas' && mapasAba === 'waystones' && !d4) { const ws = $('#waystones'); if (novaAba || !ws || ws.dataset.l !== window.L) { window.montarWaystones(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'mecanicas' && !d4) { const mc = $('#mecanicas'); if (novaAba || !mc || mc.dataset.l !== window.L) { window.montarMecanicas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'economia' && !d4) { const ec = $('#economia'); if (novaAba || !ec || ec.dataset.l !== window.L) { window.montarEconomia(m, novaAba); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
+    if (guia === 'inicio' && !d4) { const ii = $('#inicio'); if (novaAba || !ii || ii.dataset.l !== window.L) { window.montarInicio(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
+    if (guia === 'duvidas' && !d4) { const dv = $('#duvidas'); if (novaAba || !dv || dv.dataset.l !== window.L) { window.montarDuvidas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'glossario' && !d4) { const gl = $('#glossario'); if (novaAba || !gl || gl.dataset.l !== window.L) { window.montarGlossario(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'craft' && !d4) { const cr = $('#craft'); if (novaAba || !cr || cr.dataset.l !== window.L) { window.montarCraft(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     const rol = novaAba ? null : [m.scrollTop, ($('.foco') || {}).scrollTop];
