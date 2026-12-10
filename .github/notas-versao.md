@@ -1,8 +1,16 @@
-# DROP QUEST v1.1.5 · Impstudio
+# DROP QUEST v1.1.6 · Impstudio
 
-Custo da build mais rápido e Minhas builds com a arte da ascendência no DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
+Gemas e engastes de joia no Crafting e Mestres do Atlas renovados no DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
-## O que mudou na 1.1.5
+## O que mudou na 1.1.6
+
+- **Gemas no Crafting**: abaixo da Cor da Brasa, até 15 linhas de gema, cada uma com a habilidade e os 5 suportes; o **(criar)** libera uma linha nova.
+- **Janela de escolher gema**: filtros por tipo (Habilidades, Espírito, Meta-gemas, De itens e armas, Suportes), cor, tag e ordem (Tier ou Nome A–Z), com nome em PT-BR, tags, tier e a descrição ao passar o mouse (dados do poe2db).
+- **Engastes de joia** em linha reta no lugar dos antigos soquetes de gema: arraste a joia do inventário até o engaste.
+- Equipamento com mais espaço entre os slots e patuás menores.
+- **Drop Atlas**: os Mestres do Atlas subiram para logo depois da dificuldade, o painel das habilidades abre com animação a partir do Jado e cada habilidade mostra a descrição no ponteiro. O campo de Notas saiu.
+
+## Na 1.1.5
 
 - **Custo da build até 8x mais rápido**: numa build de 13 itens a primeira leitura caiu de cerca de 8 minutos para cerca de 1 minuto (o trade aceita 15 buscas por minuto; o app agora espera só o necessário). A tela mostra **Lendo N de M** enquanto calcula, e frascos e patuás mágicos não entram na conta.
 - O quadro do custo aparece em **todas as builds**, de código do DropQuest ou do PoB; sem itens para precificar, ele avisa.

@@ -39,7 +39,7 @@
       resists: 'Resistências · no máximo', defesas: 'Vida e defesas', atributos: 'Atributos', corBrasa: 'Cor da brasa = raridade', abismoCor: 'Abismo', corrCor: 'Corrompido',
       apagarItem: 'Apagar o item', apagado: 'Item apagado.', bauCheio: 'O inventário está cheio (40 itens): apague ou equipe um item antes de criar outro.', naoCabe: 'Este item não vai nesse slot.', atual: 'Na bancada',
       fac: { ulaman: 'Ulaman', amanamu: 'Amanamu', kurgal: 'Kurgal' }, abismoDica: 'O que cada facção pode trazer nesta base (o osso põe o profano escondido; o Poço das Almas revela 3 opções).', semAbismo: 'Esta base não tem modificadores profanos.',
-      slots: { arma: 'Arma', sec: 'Mão secundária', elmo: 'Elmo', corpo: 'Peitoral', luvas: 'Luvas', botas: 'Botas', cinto: 'Cinto', amuleto: 'Amuleto', anel: 'Anel', joia: 'Joia' }, joiasArvore: 'Joias da árvore', joiaMais: 'Liberar mais um encaixe de joia (a árvore tem 18)', joiaMenos: 'Tirar o último encaixe (a joia dele volta para o inventário)', joiaDica: 'Arraste uma joia do inventário até um encaixe, ou clique com o botão direito na joia.',
+      slots: { arma: 'Arma', sec: 'Mão secundária', elmo: 'Elmo', corpo: 'Peitoral', luvas: 'Luvas', botas: 'Botas', cinto: 'Cinto', amuleto: 'Amuleto', anel: 'Anel', joia: 'Joia' }, joiasArvore: 'Engastes de joia (Jewels)', gpk: { mostrar: 'Mostrar', cor: 'Cor', tag: 'Tag', ordenar: 'Ordenar', todas: 'Todas', cats: { hab: 'Habilidades', esp: 'Espírito', meta: 'Meta-gemas', item: 'De itens e armas', sup: 'Suportes' }, cores: { r: 'Vermelha', g: 'Verde', b: 'Azul', w: 'Sem cor' }, tier: 'Tier', nome: 'Nome A–Z', res: n => n + ' resultados', fonte: 'Dados: poe2db.tw (PT-BR)', tipoHab: 'Gema de Habilidade', tipoSup: 'Gema de Suporte', atr: { r: 'Vermelha · Força', g: 'Verde · Destreza', b: 'Azul · Inteligência', w: 'Sem cor' }, buscar: 'Buscar gema pelo nome ou tag' }, gemasTit: 'Gemas', gemasHabT: 'Habilidades', gemasSupT: 'Suportes', gemaCriar: 'criar', gemaCriarDica: 'Liberar uma linha nova de gema (até 15)', gemaTirarLinha: 'Tirar esta linha', gemaVazia: 'Escolher habilidade', supVazio: 'Escolher suporte', gemasDica: 'Clique num círculo para escolher a gema; cada habilidade tem 5 suportes.', joiaMais: 'Liberar mais um encaixe de joia (a árvore tem 18)', joiaMenos: 'Tirar o último encaixe (a joia dele volta para o inventário)', joiaDica: 'Arraste uma joia do inventário até um encaixe, ou clique com o botão direito na joia.',
       erros: { 'precisa-normal': 'Precisa de um item normal.', 'precisa-magico': 'Precisa de um item mágico.', 'precisa-raro': 'Precisa de um item raro.', 'precisa-normal-magico': 'Precisa de um item normal ou mágico.', 'precisa-magico-raro': 'Precisa de um item mágico ou raro.',
         cheio: 'Não há espaço para outro modificador.', 'sem-mod': 'Nenhum modificador pode sair neste item.', 'nada-remover': 'Nada para remover.', 'sem-mods': 'O item não tem modificadores.', 'precisa-4-mods': 'Precisa de um raro com pelo menos 4 modificadores.',
         'ja-fraturado': 'O item já tem um modificador fraturado.', 'base-errada': 'Não serve para esta base.', 'sem-espaco': 'Sem espaço para o modificador garantido.', 'qualidade-max': 'A qualidade já está no máximo.', 'soquetes-max': 'Já tem o máximo de soquetes.',
@@ -74,7 +74,7 @@
       resists: 'Resistances · at max', defesas: 'Life and defences', atributos: 'Attributes', corBrasa: 'Glow colour = rarity', abismoCor: 'Abyss', corrCor: 'Corrupted',
       apagarItem: 'Delete the item', apagado: 'Item deleted.', bauCheio: 'The inventory is full (40 items): delete or equip an item before making another.', naoCabe: 'This item does not go in that slot.', atual: 'On the bench',
       fac: { ulaman: 'Ulaman', amanamu: 'Amanamu', kurgal: 'Kurgal' }, abismoDica: 'What each faction can bring on this base (the bone adds the hidden desecrated modifier; the Well of Souls reveals 3 options).', semAbismo: 'This base has no desecrated modifiers.',
-      slots: { arma: 'Weapon', sec: 'Off hand', elmo: 'Helmet', corpo: 'Body armour', luvas: 'Gloves', botas: 'Boots', cinto: 'Belt', amuleto: 'Amulet', anel: 'Ring', joia: 'Jewel' }, joiasArvore: 'Tree jewels', joiaMais: 'Unlock one more jewel socket (the tree has 18)', joiaMenos: 'Remove the last socket (its jewel goes back to the inventory)', joiaDica: 'Drag a jewel from the inventory to a socket, or right-click the jewel.',
+      slots: { arma: 'Weapon', sec: 'Off hand', elmo: 'Helmet', corpo: 'Body armour', luvas: 'Gloves', botas: 'Boots', cinto: 'Belt', amuleto: 'Amulet', anel: 'Ring', joia: 'Jewel' }, joiasArvore: 'Jewel sockets', gpk: { mostrar: 'Show', cor: 'Colour', tag: 'Tag', ordenar: 'Sort', todas: 'All', cats: { hab: 'Skills', esp: 'Spirit', meta: 'Meta gems', item: 'From items and weapons', sup: 'Supports' }, cores: { r: 'Red', g: 'Green', b: 'Blue', w: 'No colour' }, tier: 'Tier', nome: 'Name A–Z', res: n => n + ' results', fonte: 'Data: poe2db.tw', tipoHab: 'Skill Gem', tipoSup: 'Support Gem', atr: { r: 'Red · Strength', g: 'Green · Dexterity', b: 'Blue · Intelligence', w: 'No colour' }, buscar: 'Search a gem by name or tag' }, gemasTit: 'Gems', gemasHabT: 'Skills', gemasSupT: 'Supports', gemaCriar: 'create', gemaCriarDica: 'Unlock a new gem row (up to 15)', gemaTirarLinha: 'Remove this row', gemaVazia: 'Pick a skill', supVazio: 'Pick a support', gemasDica: 'Click a circle to pick the gem; each skill has 5 supports.', joiaMais: 'Unlock one more jewel socket (the tree has 18)', joiaMenos: 'Remove the last socket (its jewel goes back to the inventory)', joiaDica: 'Drag a jewel from the inventory to a socket, or right-click the jewel.',
       erros: { 'precisa-normal': 'Needs a normal item.', 'precisa-magico': 'Needs a magic item.', 'precisa-raro': 'Needs a rare item.', 'precisa-normal-magico': 'Needs a normal or magic item.', 'precisa-magico-raro': 'Needs a magic or rare item.',
         cheio: 'No room for another modifier.', 'sem-mod': 'No modifier can roll on this item.', 'nada-remover': 'Nothing to remove.', 'sem-mods': 'The item has no modifiers.', 'precisa-4-mods': 'Needs a rare with at least 4 modifiers.',
         'ja-fraturado': 'The item already has a fractured modifier.', 'base-errada': 'Not for this base.', 'sem-espaco': 'No room for the guaranteed modifier.', 'qualidade-max': 'Quality is already at maximum.', 'soquetes-max': 'Already at maximum sockets.',
@@ -122,6 +122,7 @@
   const TIPO = cls => /^(one-hand|two-hand)-|^(spears|daggers|quarterstaves|flails|wands|staves|bows|crossbows|sceptres|talismans)$/.test(cls) ? 'arma'
     : /^(shields|bucklers|foci|quivers)$/.test(cls) ? 'sec' : { helmets: 'elmo', 'body-armours': 'corpo', gloves: 'luvas', boots: 'botas', belts: 'cinto', amulets: 'amuleto', rings: 'anel', jewels: 'joia' }[cls] || null;
   const JOIAS_MAX = 18;   // encaixes de joia da árvore de passivas
+  const GEMAS_MAX = 15;   // linhas de gema: 1 habilidade + 5 suportes cada
   const SLOTS = { arma1: 'arma', sec1: 'sec', arma2: 'arma', sec2: 'sec', elmo: 'elmo', corpo: 'corpo', luvas: 'luvas', botas: 'botas', cinto: 'cinto', amuleto: 'amuleto', anel1: 'anel', anel2: 'anel', ...Object.fromEntries(Array.from({ length: JOIAS_MAX }, (_, i) => ['joia' + (i + 1), 'joia'])) };
   const MAO_UMA = cls => /^one-hand-|^(daggers|flails|spears|wands|sceptres|talismans)$/.test(cls);
   const cabe = (slot, it) => { const cls = D.bases[it.base].cls, t = TIPO(cls); return t === SLOTS[slot] || (SLOTS[slot] === 'sec' && MAO_UMA(cls)); };
@@ -203,11 +204,12 @@
   function lerInv(salvo) {
     const idx = new Map(D.bases.map((b, i) => [b.id, i]));
     const des = it => { if (!it) return null; const i = idx.get(it.base); return i == null ? null : { ...it, base: i }; };
-    const inv = { itens: {}, equip: {}, bau: new Array(BAU).fill(null), swap: 1, atual: null, prox: 1, nJoias: 3, patuas: new Array(6).fill(null), gemas: { n: 3, l: new Array(20).fill(null) } };
+    const inv = { itens: {}, equip: {}, bau: new Array(BAU).fill(null), swap: 1, atual: null, prox: 1, nJoias: 3, patuas: new Array(6).fill(null), gemas: { linhas: [{ h: null, s: new Array(5).fill(null) }] } };
     if (!salvo || salvo.v !== 1) return inv;
     inv.nJoias = Math.max(3, Math.min(18, +salvo.nJoias || 3));
     (salvo.patuas || []).slice(0, 6).forEach((id, i) => { if (id && (D.patuas || []).some(p => p.id === id)) inv.patuas[i] = id; });
-    if (salvo.gemas) { inv.gemas.n = Math.max(3, Math.min(20, +salvo.gemas.n || 3)); (salvo.gemas.l || []).slice(0, 20).forEach((g, i) => { inv.gemas.l[i] = g || null; }); }
+    if (salvo.gemas && Array.isArray(salvo.gemas.linhas) && salvo.gemas.linhas.length) inv.gemas.linhas = salvo.gemas.linhas.slice(0, GEMAS_MAX).map(l => ({ h: (l && l.h) || null, s: Array.from({ length: 5 }, (_, i) => (l && l.s && l.s[i]) || null) }));
+    else if (salvo.gemas && Array.isArray(salvo.gemas.l) && salvo.gemas.l.some(Boolean)) inv.gemas.linhas = [{ h: salvo.gemas.l[0] || null, s: Array.from({ length: 5 }, (_, i) => salvo.gemas.l[i + 1] || null) }];
     for (const [uid, r] of Object.entries(salvo.itens || {})) {
       const item = des(r.item); if (!item) continue;
       inv.itens[uid] = { item, original: des(r.original) || item, hist: (r.hist || []).map(h => ({ ...h, item: des(h.item) })).filter(h => h.item) };
@@ -692,29 +694,56 @@
         : '<div class="cf-patua" data-patua="' + i + '" title="' + esc(tx('patuaEscolher')) + '"><span>+</span><small>' + tx('patua') + ' ' + (i + 1) + '</small></div>';
     }).join('') + '</div>';
   }
-  // ---------- soquetes de gema: começam com 3, o + libera mais (até 20), em zigue-zague: 10 em cima e 10 embaixo ----------
+  // ---------- gemas: até 15 linhas, cada uma com a habilidade e os 5 suportes ligados; o (criar) libera mais uma ----------
   let GEMAS = null, ptG = {};
   const gemaDe = n => (GEMAS || []).find(g => g.n === n);
   const icoGema = g => g && g.i ? 'https://cdn.poe2db.tw/image/' + g.i + '.webp' : '';
-  const nomeGema = n => window.L === 'en' ? n : (ptG[n] || n);
-  function htmlGemasSoq() {
-    const n = st.inv.gemas.n, C = 46, G = 12, pos = i => [Math.floor(i / 2) * (C + G) + C / 2, (i % 2) * (C + G) + C / 2];
-    const pts = Array.from({ length: n }, (_, i) => pos(i).join(',')).join(' ');
-    const soq = Array.from({ length: n }, (_, i) => {
-      const g = st.inv.gemas.l[i] && gemaDe(st.inv.gemas.l[i]), [x, y] = pos(i);
-      return '<div class="cf-gsoq ' + (g ? 'cheio' : '') + ' ' + (i === 0 ? 'prin' : '') + '" style="left:' + (x - C / 2) + 'px;top:' + (y - C / 2) + 'px" data-gema-soq="' + i + '" title="' + esc(g ? nomeGema(g.n) : (i === 0 ? tx('gemaPrincipal') : tx('gemaSuporte'))) + '">'
-        + (g ? '<img src="' + icoGema(g) + '" alt=""><button class="cf-x" data-tirar-gema="' + i + '">✕</button>' : '<span>' + (i + 1) + '</span>') + '</div>';
-    }).join('');
-    const [mx, my] = pos(n);
-    const mais = n < 20 ? '<button class="cf-gmais" style="left:' + (mx - 14) + 'px;top:' + (my - 14) + 'px" data-gema-mais="1" title="' + esc(tx('gemaMais')) + '">+</button>' : '';
-    const nomes = st.inv.gemas.l.slice(0, n).filter(Boolean);
-    return '<div class="rot cf-inv-tit">' + tx('gemasSoq') + ' <span class="cf-q">' + nomes.length + '/' + n + '</span>' + (n > 3 ? ' <button class="cf-mini" data-gema-menos="1" title="' + esc(tx('gemaMenos')) + '">−</button>' : '') + '</div>'
-      + '<div class="cf-gemas-wrap"><div class="cf-gemas" style="width:' + (10 * (C + G)) + 'px;height:' + (2 * C + G) + 'px"><svg class="cf-glig" width="' + (10 * (C + G)) + '" height="' + (2 * C + G) + '"><polyline points="' + pts + '"/></svg>' + soq + mais + '</div></div>'
-      + (nomes.length ? '<p class="desc cf-gnomes">' + nomes.map(x => esc(nomeGema(x))).join(' · ') + '</p>' : '');
+  const nomeGema = n => { if (window.L === 'en') return n; const g = gemaDe(n); return ptG[n] || (g && g.np) || n; };
+  const linhagem = n => /'s /.test(n || '');   // suportes de linhagem (Uruk's Smelting…) ficam dourados
+  function htmlGemas() {
+    const L = st.inv.gemas.linhas;
+    const bola = (n, i, s) => { const g = n && gemaDe(n);
+      return '<button class="cf-gb ' + (s < 0 ? 'hab' : 'sup') + (n ? ' cheio' : '') + (linhagem(n) ? ' lin' : '') + '" data-gema-pos="' + i + ':' + s + '" title="' + esc(n ? nomeGema(n) : tx(s < 0 ? 'gemaVazia' : 'supVazio')) + '">' + (g && g.i ? '<img src="' + icoGema(g) + '" alt="">' : n ? '' : '<span>+</span>') + '</button>'
+        + (n ? '<b class="cf-gn">' + esc(nomeGema(n)) + '</b>' : ''); };
+    const linhas = L.map((l, i) => '<div class="cf-gl ' + (l.h ? 'tem' : '') + '"><i class="cf-gl-n">' + (i + 1) + '</i><div class="cf-gl-hab">' + bola(l.h, i, -1) + '</div><div class="cf-gl-sups">'
+      + l.s.map((n, k) => '<span class="cf-gs">' + bola(n, i, k) + '</span>').join('') + '</div>' + (L.length > 1 ? '<button class="cf-x cf-gl-x" data-gema-linha-tirar="' + i + '" title="' + esc(tx('gemaTirarLinha')) + '">✕</button>' : '') + '</div>').join('');
+    const criar = L.length < GEMAS_MAX ? '<div class="cf-gcriar"><button data-gema-criar="1" title="' + esc(tx('gemaCriarDica')) + '">+</button><small>(' + tx('gemaCriar') + ')</small></div>' : '';
+    return '<div class="cf-gemas2"><div class="cf-g-cab"><span>' + tx('gemasHabT') + '</span><span>' + tx('gemasSupT') + '</span><em>' + L.filter(l => l.h).length + '/' + L.length + ' · ' + tx('gemasTit') + '</em></div>' + linhas + criar + '<p class="desc cf-g-dica">' + tx('gemasDica') + '</p></div>';
+  }
+  // ---------- janela de escolher gema: mostrar (habilidades, espírito, meta, de itens, suportes), cor, tag e ordem ----------
+  const ITEM_SEC = /^(UniqueItems|ItemInherentSkills)$/;
+  const catGema = g => g.s ? 'sup' : (g.tg || []).includes('Meta') ? 'meta' : (g.tg || []).includes('Persistent') ? 'esp' : (g.sec || []).length && g.sec.every(x => ITEM_SEC.test(x)) ? 'item' : 'hab';
+  const tagsGema = g => (window.L === 'en' ? g.tg : g.tp) || [];
+  const OCULTAS = /^(Support|Lineage|Gem)$/;
+  function htmlPickGema(p) {
+    const T = tx('gpk'), todas = (GEMAS || []).filter(g => g.tg);
+    const f = semAc(p.busca || ''), cat = p.cat || (p.sup ? 'sup' : 'hab');
+    const daCat = todas.filter(g => catGema(g) === cat), daCor = daCat.filter(g => !p.cor || g.c === p.cor);
+    const conta = {}; daCor.forEach(g => (g.tg || []).forEach((t, k) => { if (!OCULTAS.test(t)) { conta[t] = conta[t] || { n: 0, nome: tagsGema(g)[k] || t }; conta[t].n++; } }));
+    const tagsLista = Object.entries(conta).sort((a, b) => b[1].n - a[1].n).slice(0, 30);
+    let lista = daCor.filter(g => (!p.tag || (g.tg || []).includes(p.tag)) && (!f || semAc(g.n + ' ' + (g.np || '') + ' ' + tagsGema(g).join(' ')).includes(f)));
+    lista.sort(p.ord === 'nome' ? (a, b) => nomeGema(a.n).localeCompare(nomeGema(b.n)) : (a, b) => (a.t || 99) - (b.t || 99) || nomeGema(a.n).localeCompare(nomeGema(b.n)));
+    const chip = (attr, v, on, rot, n, cls) => '<button class="cf-gpk-chip ' + (on ? 'on ' : '') + (cls || '') + '" ' + attr + '="' + esc(v) + '">' + rot + (n != null ? ' <small>' + n + '</small>' : '') + '</button>';
+    const linha = (rot, x) => '<div class="cf-gpk-l"><span class="cf-gpk-rot">' + rot + '</span><div class="cf-gpk-chips">' + x + '</div></div>';
+    const cats = ['hab', 'esp', 'meta', 'item', 'sup'].map(c => chip('data-gpk-cat', c, c === cat, T.cats[c], todas.filter(g => catGema(g) === c).length)).join('');
+    const cores = chip('data-gpk-cor', '', !p.cor, T.todas) + ['r', 'g', 'b', 'w'].map(c => chip('data-gpk-cor', c, p.cor === c, '<i class="cf-gpk-bola c-' + c + '"></i>' + T.cores[c], null)).join('');
+    const tags = chip('data-gpk-tag', '', !p.tag, T.todas) + tagsLista.map(([t, x]) => chip('data-gpk-tag', t, p.tag === t, esc(x.nome), x.n)).join('');
+    const ords = chip('data-gpk-ord', 'tier', p.ord !== 'nome', T.tier) + chip('data-gpk-ord', 'nome', p.ord === 'nome', T.nome);
+    const cards = lista.slice(0, 240).map(g => '<button class="cf-gpk-card c-' + (g.c || 'w') + '" data-pick-gema="' + esc(g.n) + '"><i class="cf-gpk-ico">' + (g.i ? '<img src="' + icoGema(g) + '" alt="" loading="lazy">' : '') + '</i><span class="cf-gpk-tx"><b>' + esc(nomeGema(g.n)) + '</b><small>' + esc(tagsGema(g).filter((t, k) => !OCULTAS.test((g.tg || [])[k])).join(' · ')) + '</small></span>' + (g.t ? '<em>T' + g.t + '</em>' : '') + '</button>').join('');
+    return '<div class="cf-pick-fundo"><div class="cf-pick cf-gpk"><div class="cf-pk-topo"><b>' + (tx('gemaEscolherT')(p.i + 1) + (p.s >= 0 ? ' · ' + tx('gemaSup') + ' ' + (p.s + 1) : '')) + '</b><button class="cf-mini" data-pick-fechar="1">✕</button></div>'
+      + '<div class="cf-gpk-filtros">' + linha(T.mostrar, cats) + linha(T.cor, cores) + linha(T.tag, tags) + linha(T.ordenar, ords) + '</div>'
+      + '<input id="cf-pick-busca" type="search" spellcheck="false" placeholder="' + esc(T.buscar) + '" value="' + esc(p.busca || '') + '">'
+      + '<div class="cf-gpk-grade">' + (cards || '<p class="desc">—</p>') + '</div><div class="cf-gpk-pe"><span>' + T.res(lista.length) + '</span><span>' + T.fonte + '</span></div></div></div>';
+  }
+  function dicaGema(g) {
+    const T = tx('gpk'), d = window.L === 'en' ? g.de : (g.dp || g.de);
+    return '<div class="cf-gdica-topo c-' + (g.c || 'w') + '">◆ <b>' + esc(nomeGema(g.n)) + '</b></div><div class="cf-gdica-corpo">' + (g.i ? '<i class="cf-gpk-ico c-' + (g.c || 'w') + '"><img src="' + icoGema(g) + '" alt=""></i>' : '')
+      + '<small class="cf-gdica-tipo">' + (g.s ? T.tipoSup : T.tipoHab) + (g.t ? ' · Tier ' + g.t : '') + '</small><b class="cf-gdica-tags">' + esc(tagsGema(g).join(', ')) + '</b>' + (d ? '<p>' + esc(d) + '</p>' : '') + '<small class="cf-gdica-cor">' + T.atr[g.c || 'w'] + '</small></div>';
   }
   // a lista para escolher (patuá ou gema), por cima da tela
   function htmlPick() {
     const p = st.pick; if (!p) return '';
+    if (p.tipo === 'gema' && GEMAS && GEMAS.some(g => g.tg)) return htmlPickGema(p);
     const f = semAc(p.busca || '');
     let corpo;
     if (p.tipo === 'patua') {
@@ -724,7 +753,7 @@
       else corpo = GEMAS.filter(g => (!!g.s) === !!p.sup && (!f || semAc(g.n + ' ' + (ptG[g.n] || '')).includes(f))).slice(0, 120).map(g => '<li data-pick-gema="' + esc(g.n) + '"><img src="' + icoGema(g) + '" alt=""><div><b>' + esc(nomeGema(g.n)) + '</b>' + (window.L !== 'en' && ptG[g.n] && ptG[g.n] !== g.n ? '<small>' + esc(g.n) + '</small>' : '') + '</div></li>').join('') || '<li class="vazio">' + tx('nadaAchado') + '</li>';
     }
     const abas = p.tipo === 'gema' ? '<div class="cf-pk-abas"><button class="' + (p.sup ? '' : 'on') + '" data-pick-aba="hab">' + tx('gemaHab') + '</button><button class="' + (p.sup ? 'on' : '') + '" data-pick-aba="sup">' + tx('gemaSup') + '</button></div>' : '';
-    return '<div class="cf-pick-fundo"><div class="cf-pick"><div class="cf-pk-topo"><b>' + (p.tipo === 'patua' ? tx('patuaEscolherT')(p.i + 1) : tx('gemaEscolherT')(p.i + 1)) + '</b><button class="cf-mini" data-pick-fechar="1">✕</button></div>'
+    return '<div class="cf-pick-fundo"><div class="cf-pick"><div class="cf-pk-topo"><b>' + (p.tipo === 'patua' ? tx('patuaEscolherT')(p.i + 1) : tx('gemaEscolherT')(p.i + 1) + (p.s >= 0 ? ' · ' + tx('gemaSup') + ' ' + (p.s + 1) : '')) + '</b><button class="cf-mini" data-pick-fechar="1">✕</button></div>'
       + abas + '<input id="cf-pick-busca" type="search" spellcheck="false" placeholder="' + esc(tx('buscar')) + '" value="' + esc(p.busca || '') + '"><ul class="cf-pk-lista ' + p.tipo + '">' + corpo + '</ul></div></div>';
   }
   function htmlInventario() {
@@ -740,7 +769,7 @@
     const nJ = st.inv.nJoias || 3;
     const joias = `<div class="rot cf-inv-tit">${tx('joiasArvore')} <span class="cf-q">${Object.keys(st.inv.equip).filter(k => /^joia/.test(k) && +k.slice(4) <= nJ).length}/${nJ}</span>${nJ > 3 ? ` <button class="cf-mini" data-joia-menos="1" title="${esc(tx('joiaMenos'))}">−</button>` : ''}</div>
       <div class="cf-joias-arv">${Array.from({ length: nJ }, (_, i) => htmlSlot('joia' + (i + 1))).join('')}${nJ < JOIAS_MAX ? `<button class="cf-jmais" data-joia-mais="1" title="${esc(tx('joiaMais'))}">+</button>` : ''}</div><p class="desc cf-jdica">${tx('joiaDica')}</p>`;
-    return `${aviso}<div class="rot">${tx('boneco')}</div>${boneco}${htmlPatuas()}${htmlGemasSoq()}<div class="rot cf-inv-tit">${tx('guardados')}</div>${bau}${joias}${ligar}${comp}<p class="desc cf-inv-dica">${tx('invDica')} ${tx('shiftDica')}</p>`;
+    return `${aviso}<div class="rot">${tx('boneco')}</div>${boneco}${htmlPatuas()}${joias}<div class="rot cf-inv-tit">${tx('guardados')}</div>${bau}${ligar}${comp}<p class="desc cf-inv-dica">${tx('invDica')} ${tx('shiftDica')}</p>`;
   }
   // o conjunto equipado: vida e defesas, resistências (barra até o máximo) e a legenda das cores
   // ---------- testar o item da bancada na build do Drop Builder (PoB) ----------
@@ -866,7 +895,7 @@
         <button class="btn cf-guia-btn" id="cf-guia" title="${esc(tx('guiaTit'))}">${LIVRO}${tx('guia')}</button></div>
       <p class="sub">${tx('sub')}</p>${htmlEscolha()}
       <div class="cf-grade cf-uma"><div class="cf-esq"><div class="cf-col cf-col-moeda"><div class="rot">${tx('moeda')}</div>${htmlMoedas()}</div><div class="cf-col cf-col-lado cf-afixos"><div class="cf-afixos-cab"><div class="rot">${tx('afixosTit')}</div><small>${tx('afixosSub')}</small></div>${htmlLado()}</div></div>
-        <div class="cf-meio"><div class="cf-col cf-col-item">${htmlItem()}</div><div class="cf-col cf-col-info">${htmlConjunto()}</div></div>
+        <div class="cf-meio"><div class="cf-col cf-col-item">${htmlItem()}</div><div class="cf-col cf-col-info">${htmlConjunto()}${htmlGemas()}</div></div>
         <div class="cf-dir"><div class="cf-col cf-col-inv">${htmlInventario()}</div></div></div>
       <p class="cf-fonte">${tx('pesos')} · ${esc(D.versaoJogo)}</p>${htmlPick()}`;
     // o guia fica direto na página (fora da área com animação), para cobrir a janela toda
@@ -1036,9 +1065,10 @@
     if (q('#cf-novo')) { if (st.cls === '__unicas') return novaUnica(st.item.unico || ((D.unicos || [])[0] || {}).id); if (cheio()) { st.msg = tx('bauCheio'); st.msgErro = true; return desenhar(); } const n = novoRegistro(M.novo(st.base, st.ilvl)); carregar(n.uid); salvarInv(); return desenhar(); }
     // patuás e soquetes de gema: clicar abre a lista para escolher; o ✕ tira; o + libera mais um soquete (até 20)
     if ((e = q('[data-tirar-patua]'))) { st.inv.patuas[+e.dataset.tirarPatua] = null; salvarInv(); return desenhar(); }
-    if ((e = q('[data-tirar-gema]'))) { st.inv.gemas.l[+e.dataset.tirarGema] = null; salvarInv(); return desenhar(); }
     if ((e = q('[data-patua]'))) { st.pick = { tipo: 'patua', i: +e.dataset.patua, busca: '' }; return desenhar(); }
-    if ((e = q('[data-gema-soq]'))) { st.pick = { tipo: 'gema', i: +e.dataset.gemaSoq, busca: '', sup: +e.dataset.gemaSoq > 0 }; return desenhar(); }
+    if ((e = q('[data-gema-pos]'))) { const [i, k] = e.dataset.gemaPos.split(':').map(Number); if (ev.button === 2 || ev.altKey) { const l = st.inv.gemas.linhas[i]; if (k < 0) l.h = null; else l.s[k] = null; salvarInv(); return desenhar(); } st.pick = { tipo: 'gema', i, s: k, busca: '', sup: k >= 0 }; return desenhar(); }
+    if ((e = q('[data-gema-linha-tirar]'))) { st.inv.gemas.linhas.splice(+e.dataset.gemaLinhaTirar, 1); salvarInv(); return desenhar(); }
+    if (q('[data-gema-criar]')) { if (st.inv.gemas.linhas.length < GEMAS_MAX) st.inv.gemas.linhas.push({ h: null, s: new Array(5).fill(null) }); salvarInv(); return desenhar(); }
     if (q('[data-joia-mais]')) { st.inv.nJoias = Math.min(JOIAS_MAX, (st.inv.nJoias || 3) + 1); salvarInv(); return desenhar(); }
     if (q('[data-joia-menos]')) {
       const n = st.inv.nJoias || 3; if (n <= 3) return;
@@ -1046,10 +1076,12 @@
       if (uid) { const l = st.inv.bau.indexOf(null); if (l < 0) { st.msg = tx('bauCheio'); st.msgErro = true; return desenhar(); } delete st.inv.equip['joia' + n]; st.inv.bau[l] = uid; }
       st.inv.nJoias = n - 1; salvarInv(); return desenhar();
     }
-    if (q('[data-gema-mais]')) { st.inv.gemas.n = Math.min(20, st.inv.gemas.n + 1); salvarInv(); return desenhar(); }
-    if (q('[data-gema-menos]')) { const n = st.inv.gemas.n; if (n > 3) { st.inv.gemas.l[n - 1] = null; st.inv.gemas.n = n - 1; salvarInv(); } return desenhar(); }
     if ((e = q('[data-pick-patua]'))) { st.inv.patuas[st.pick.i] = e.dataset.pickPatua; st.pick = null; salvarInv(); return desenhar(); }
-    if ((e = q('[data-pick-gema]'))) { st.inv.gemas.l[st.pick.i] = e.dataset.pickGema; st.pick = null; salvarInv(); return desenhar(); }
+    if ((e = q('[data-pick-gema]'))) { const l = st.inv.gemas.linhas[st.pick.i]; if (l) { if (st.pick.s < 0) l.h = e.dataset.pickGema; else l.s[st.pick.s] = e.dataset.pickGema; } st.pick = null; salvarInv(); return desenhar(); }
+    if ((e = q('[data-gpk-cat]'))) { st.pick.cat = e.dataset.gpkCat; st.pick.tag = ''; return desenhar(); }
+    if ((e = q('[data-gpk-cor]'))) { st.pick.cor = e.dataset.gpkCor; st.pick.tag = ''; return desenhar(); }
+    if ((e = q('[data-gpk-tag]'))) { st.pick.tag = e.dataset.gpkTag; return desenhar(); }
+    if ((e = q('[data-gpk-ord]'))) { st.pick.ord = e.dataset.gpkOrd; return desenhar(); }
     if ((e = q('[data-pick-aba]'))) { st.pick.sup = e.dataset.pickAba === 'sup'; return desenhar(); }
     if (q('[data-pick-fechar]') || (ev.target.classList && ev.target.classList.contains('cf-pick-fundo'))) { st.pick = null; return desenhar(); }
   }
@@ -1143,6 +1175,12 @@
     raiz = document.createElement('section'); raiz.id = 'craft'; raiz.className = 'craft'; raiz.dataset.l = window.L;
     el.innerHTML = ''; el.appendChild(raiz);
     raiz.addEventListener('click', cliques); raiz.addEventListener('change', mudancas); raiz.addEventListener('input', digitou);
+    const dicaG = document.querySelector('.cf-gdica') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'cf-gdica', hidden: true }));
+    raiz.addEventListener('mousemove', ev => { const c = ev.target.closest && ev.target.closest('.cf-gpk-card'), g = c && gemaDe(c.dataset.pickGema);
+      if (!g) { dicaG.hidden = true; return; } if (dicaG.dataset.n !== g.n) { dicaG.innerHTML = dicaGema(g); dicaG.dataset.n = g.n; } dicaG.hidden = false;
+      const w = dicaG.offsetWidth, h = dicaG.offsetHeight, x = ev.clientX + 18 + w > innerWidth ? ev.clientX - w - 18 : ev.clientX + 18;
+      dicaG.style.left = Math.max(6, x) + 'px'; dicaG.style.top = Math.max(6, Math.min(innerHeight - h - 6, ev.clientY + 14)) + 'px'; });
+    raiz.addEventListener('mouseleave', () => { dicaG.hidden = true; }); raiz.addEventListener('click', () => { dicaG.hidden = true; }, true);
     raiz.addEventListener('pointerdown', inicioArrasto); raiz.addEventListener('contextmenu', direito);
     raiz.addEventListener('dragstart', ev => ev.preventDefault());
     // campo "Ctrl+V" da Bancada: clicou, fica vermelho; colou, o item abre na Bancada

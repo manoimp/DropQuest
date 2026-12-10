@@ -1883,6 +1883,10 @@ ipcMain.handle('gemasLista', () => {
   if (!gemasListaCache) {
     const m = new Map();
     try { for (const g of Object.values(JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8')))) if (g.n && g.n !== 'Coming Soon' && !/[{}[]|DNT|UNUSED|^Test|Unknown|Monster|Player Default/i.test(g.n) && !m.has(g.n)) m.set(g.n, { n: g.n, i: /^Art\//.test(g.i || '') ? g.i : '', s: g.s ? 1 : 0 }); } catch {}
+    // cor, tier e tags (inglês e PT-BR) do poe2db (data/gemas-tags.json) e a descrição de cada gema, para a janela de escolher gema
+    const ler = f => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', f), 'utf8')); } catch { return {}; } };
+    const tags = ler('gemas-tags.json'), dPt = ler('descricoes-pt.json'), dEn = ler('descricoes-en.json');
+    for (const [n, x] of Object.entries(tags)) { const g = m.get(n) || { n, i: x.i || '', s: x.s }; if (x.i) g.i = x.i; Object.assign(g, { c: x.c, t: x.t, tg: x.tg, tp: x.tp, np: x.np, sec: x.sec, dp: dPt[n] || '', de: dEn[n] || '' }); m.set(n, g); }
     gemasListaCache = [...m.values()].sort((a, b) => a.n.localeCompare(b.n));
   }
   return gemasListaCache;

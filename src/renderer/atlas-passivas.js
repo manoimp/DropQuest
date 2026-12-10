@@ -123,16 +123,14 @@
     const barra = `<div class="da-passo"><span class="rot">${tx('passo')}</span><button class="cf-mini" data-da="ant" title="◀">◀</button>
       <input type="range" id="da-passo" min="0" max="${total}" value="${agora}"><button class="cf-mini" data-da="prox" title="▶">▶</button><b id="da-passo-n">${agora}/${total}</b></div>`;
     const corpo = `<div class="da-arv ${mostrarCaminho ? '' : 'sem-cam'}">${mostrarCaminho ? `<div class="da-cam-col">${htmlCaminho(v)}</div>` : ''}<div class="db-arv db-atlas">${window.htmlAtlas({ nos: ordemAte(v), fora: v ? v.fora : 0 })}</div></div>`;
-    const notas = rasc ? `<div class="cartao da-notas"><div class="rot">${tx('notas')}</div><textarea id="da-notas" rows="4" placeholder="${esc(tx('notasPh'))}">${esc(rasc.notas || '')}</textarea></div>`
-      : `<div class="cartao da-notas"><div class="rot">${tx('notas')}</div><p class="desc">${a.notas ? esc(a.notas) : tx('semNotas')}</p></div>`;
     // Mestres do Atlas: os 3 mestres em cartões com a arte; ao lado, as 12 habilidades do escolhido (4 fileiras de 3),
     // as escolhidas acesas (até 4). No Editar, clicar escolhe o mestre e liga/desliga as habilidades.
     const ms = a.mestre || null; animM = !!ms && ultimoM !== null && ultimoM !== ms.nome; ultimoM = ms ? ms.nome : '';
     const nomesM = ['Doryani', 'Hilda', 'Jado'], dele = n => MESTRES.filter(h => h.mestre === n).sort((x, y) => +x.id.replace(/\D/g, '') - +y.id.replace(/\D/g, ''));
     const habsM = ms ? dele(ms.nome) : [], esc4 = new Set(ms ? ms.habilidades || [] : []);
     const cartaoM = n => '<button class="da-mc ' + (ms && ms.nome === n ? 'on' : '') + (rasc ? ' ed' : '') + '" style="--c:' + COR_M[n] + '" ' + (rasc ? 'data-da-mestre="' + n + '"' : 'tabindex="-1"') + '><span class="da-mc-fundo"></span><img class="da-mc-fig da-mc-cartao" src="../../assets/mestres/cartao/' + n + '.webp" alt="">' + '<i class="da-mc-em"><img src="../../assets/mestres/emblemas/' + n + (ms && ms.nome === n ? '-on' : '') + '.webp" alt=""></i>' + '<b>' + n + '</b></button>';
-    const grade = ms ? '<div class="da-mp"><div class="da-mp-tit">' + esc((habsM[0] && habsM[0].grupo[LG()]) || ms.nome) + '</div><div class="da-mp-grade">' + habsM.map((h, i) => '<button class="da-mh ' + (esc4.has(h.id) ? 'on' + (mhNovo === h.id ? ' novo' : '') : '') + (rasc ? ' ed' : '') + '" style="--i:' + i + '" ' + (rasc ? 'data-da-hab="' + esc(h.id) + '"' : 'tabindex="-1"') + ' title="' + esc(h.nome[LG()] + ' (T' + h.tier + ') — ' + (h.desc[LG()] || []).join(' · ')) + '"><i class="da-mh-luz"></i><img src="../../assets/mestres/icones/' + esc(h.id) + (esc4.has(h.id) ? '-on' : '') + '.webp" alt=""></button>').join('') + '</div><div class="da-mp-n"><b>' + esc4.size + ' / 4</b>' + (esc4.size >= 4 && rasc ? '<small>' + tx('mestreCheio') + '</small>' : '') + '</div></div>'
-      : '<div class="da-mp vazio"><p>' + tx(rasc ? 'mestreEscolha' : 'mestreNenhum') + '</p></div>';
+    const grade = ms ? '<div class="da-mp"><div class="da-mp-tit">' + esc((habsM[0] && habsM[0].grupo[LG()]) || ms.nome) + '</div><div class="da-mp-grade">' + habsM.map((h, i) => '<button class="da-mh ' + (esc4.has(h.id) ? 'on' + (mhNovo === h.id ? ' novo' : '') : '') + (rasc ? ' ed' : '') + '" style="--i:' + i + '" ' + (rasc ? 'data-da-hab="' + esc(h.id) + '"' : 'tabindex="-1"') + ' data-mh-nome="' + esc(h.nome[LG()]) + '" data-mh-tier="' + h.tier + '" data-mh-txt="' + esc((h.desc[LG()] || []).join('|')) + '" data-mh-on="' + (esc4.has(h.id) ? 1 : 0) + '"><i class="da-mh-luz"></i><img src="../../assets/mestres/icones/' + esc(h.id) + (esc4.has(h.id) ? '-on' : '') + '.webp" alt=""></button>').join('') + '</div><div class="da-mp-n"><b>' + esc4.size + ' / 4</b>' + (esc4.size >= 4 && rasc ? '<small>' + tx('mestreCheio') + '</small>' : '') + '</div></div>'
+      : '';
     const lista = ms ? habsM.filter(h => esc4.has(h.id)) : [];
     const mestre = (ms || rasc) ? '<div class="cartao da-mestre" style="--mc:' + (ms ? COR_M[ms.nome] || '#FF0037' : '#FF0037') + '"><div class="rot">' + tx('mestres') + '</div><div class="da-m-palco' + (animM ? ' anim' : '') + '"><div class="da-m-cartoes">' + nomesM.map(cartaoM).join('') + '</div>' + grade
       + '<div class="da-m-lcol">' + (lista.length ? '<ul class="da-m-lista">' + lista.map(h => '<li><img src="../../assets/mestres/icones/' + esc(h.id) + '-on.webp" alt=""><div><b>' + esc(h.nome[LG()]) + ' <small>T' + h.tier + '</small></b>' + (h.desc[LG()] || []).map(l => '<span>' + esc(l) + '</span>').join('') + '</div></li>').join('') + '</ul>' : '<div class="da-m-lista vazia">' + tx(rasc ? 'mestreEscolha' : 'mestreNenhum') + '</div>') + '</div></div></div>' : '';
@@ -147,8 +145,9 @@
       <p class="desc">${tx('buildRecDica')}</p><button class="btn" data-da-rec="${esc(a.recomendada.link)}">↗ ${tx('abrirMaxroll')}</button></div>` : '';
     // duas categorias na estratégia: ATLAS (árvore + mecânicas da liga, mestres, build, notas) e GENESIS TREE
     const gq = (gen || []).length, cats = `<div class="da-cats"><button class="da-cat ${secao === 'atlas' ? 'on' : ''}" data-da-sec="atlas">${tx('catAtlas')}<span>${(v ? v.nos.length : 0)}</span></button><button class="da-cat ${secao === 'genesis' ? 'on' : ''}" data-da-sec="genesis">${tx('catGenesis')}<span>${gq}</span></button></div>`;
-    if (secao === 'genesis') return `${cab}${cats}${genesis}${notas}`;
-    return `${cab}${cats}${nota}<div class="cartao da-arv-c">${varBar}${rasc ? `<p class="da-ed-dica">◆ ${tx('editando')}</p>` : barra}${corpo}<p class="av-fonte">${tx('fonteDados')}${a.mestre || Object.keys((v || {}).escolhas || {}).length ? ' · ' + tx('fonteMestres') : ''}</p></div>${mestre || rec ? `<div class="da-duo2">${mestre}${rec}</div>` : ''}${notas}`;
+    if (secao === 'genesis') return `${cab}${cats}${genesis}`;
+    // ordem: cabeçalho, categorias, dificuldade + raridade, MESTRES DO ATLAS, árvore e a build recomendada
+    return `${cab}${cats}${nota}${mestre}<div class="cartao da-arv-c">${varBar}${rasc ? `<p class="da-ed-dica">◆ ${tx('editando')}</p>` : barra}${corpo}<p class="av-fonte">${tx('fonteDados')}${a.mestre || Object.keys((v || {}).escolhas || {}).length ? ' · ' + tx('fonteMestres') : ''}</p></div>${rec ? `<div class="da-duo2">${rec}</div>` : ''}`;
   }
 
   function desenhar() {
@@ -275,6 +274,19 @@
   window.montarAtlasPassivas = async el => {
     raiz = document.createElement('section'); raiz.id = 'atlas-passivas'; raiz.dataset.l = window.L;
     raiz.addEventListener('click', cliques);
+    // dica das habilidades dos mestres: nome, tier e o que ela faz, colada no ponteiro do mouse
+    const tipM = document.querySelector('.da-mh-tip') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'da-mh-tip', hidden: true }));
+    raiz.addEventListener('mousemove', ev => {
+      const b = ev.target.closest && ev.target.closest('.da-mh[data-mh-nome]');
+      if (!b) { tipM.hidden = true; return; }
+      const linhas = (b.dataset.mhTxt || '').split('|').filter(Boolean);
+      tipM.innerHTML = `<b>${esc(b.dataset.mhNome)}<small>T${esc(b.dataset.mhTier)}</small></b>${linhas.map(l => `<span>${esc(l)}</span>`).join('')}${b.dataset.mhOn === '1' ? `<em>${LG() === 'en' ? 'Chosen' : 'Escolhida'}</em>` : ''}`;
+      tipM.hidden = false;
+      const w = tipM.offsetWidth, h = tipM.offsetHeight;
+      tipM.style.left = Math.min(innerWidth - w - 8, ev.clientX + 18) + 'px';
+      tipM.style.top = Math.min(innerHeight - h - 8, ev.clientY + 18) + 'px';
+    });
+    raiz.addEventListener('mouseleave', () => { tipM.hidden = true; });
     raiz.addEventListener('input', ev => {
       const t = ev.target;
       if (t.id === 'da-link') link = t.value;

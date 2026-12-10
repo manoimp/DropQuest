@@ -1628,3 +1628,88 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .db-mb-lista li .db-lixo{background:rgba(11,8,7,.72);backdrop-filter:blur(2px)}
 .db-mb-lista li .db-lixo:hover{background:rgba(255,0,55,.2)}
 .db-mb-lista li b,.db-mb-lista li small{text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.7)}
+/* Drop Atlas · Mestres: dica da habilidade colada no ponteiro do mouse */
+.da-mh-tip{position:fixed;z-index:80;max-width:320px;padding:10px 12px;pointer-events:none;background:rgba(11,8,7,.97);border:1px solid #4a2a2c;border-left:3px solid var(--mc,#FF0037);box-shadow:0 10px 28px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.4;color:var(--texto2)}
+.da-mh-tip[hidden]{display:none}
+.da-mh-tip b{color:var(--gelo);font-size:13.5px}.da-mh-tip b small{margin-left:6px;font-size:10.5px;color:var(--texto3);font-weight:600}
+.da-mh-tip span{color:#9aa0ff}
+.da-mh-tip em{font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#FF0037;margin-top:2px}
+/* Mestres: o painel das habilidades sai de trás do último cartão (Jado) e abre até o lugar dele */
+@keyframes dmPainel{0%{opacity:0;transform:translateX(-46px) scaleX(.2);clip-path:inset(0 100% 0 0)}60%{opacity:1}100%{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+.da-m-palco.anim .da-mp{transform-origin:left center;animation:dmPainel .55s cubic-bezier(.2,.8,.2,1) .08s both}
+.da-mestre{margin-bottom:14px}
+/* Crafting · engastes de joia em linha reta (o lugar dos antigos soquetes de gema) */
+#craft .cf-joias-arv{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#craft .cf-joias-arv .cf-slot{width:52px;height:52px;min-height:0;flex:0 0 52px;padding:0}
+/* Crafting · Gemas: linhas de habilidade + 5 suportes, como na lista de habilidades da build */
+.cf-gemas2{margin-top:14px;border-top:1px solid #2a2321;padding-top:12px}
+.cf-g-cab{display:grid;grid-template-columns:22px 168px 1fr auto;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--texto3);font-weight:700;padding:0 0 8px;border-bottom:1px solid #2a2321}
+.cf-g-cab span:first-child{grid-column:2}.cf-g-cab em{font-style:normal;letter-spacing:.08em}
+.cf-gl{position:relative;display:grid;grid-template-columns:22px 168px 1fr;align-items:center;min-height:50px;border-bottom:1px solid #241e1c;animation:cfGl .3s cubic-bezier(.2,.8,.2,1) both}
+.cf-gl:hover{background:rgba(255,0,55,.05)}
+.cf-gl.tem .cf-gl-n{color:#FF0037}
+.cf-gl-n{font-style:normal;font-size:10px;color:var(--texto3);text-align:center}
+.cf-gl-hab,.cf-gs{display:flex;align-items:center;gap:8px;min-width:0}
+.cf-gl-sups{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center;padding:6px 28px 6px 0}
+.cf-gb{flex:0 0 auto;border-radius:50%;padding:0;cursor:pointer;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#1d1715,#0b0908);border:1.5px solid #3a2e2a;color:var(--texto3);transition:box-shadow .15s,border-color .15s}
+.cf-gb.hab{width:36px;height:36px}.cf-gb.sup{width:24px;height:24px;font-size:11px}
+.cf-gb:not(.cheio){border-style:dashed}
+.cf-gb:hover{border-color:#FF0037;box-shadow:0 0 10px rgba(255,0,55,.5)}
+.cf-gb img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.cf-gb.lin{border:2px solid #e0c070;box-shadow:0 0 8px rgba(224,192,112,.45)}
+.cf-gn{font-size:12.5px;color:var(--gelo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-gl-hab .cf-gn{font-weight:700;max-width:118px;white-space:normal;line-height:1.2}.cf-gs .cf-gn{font-weight:600;font-size:12px}
+.cf-gs:has(.lin) .cf-gn{color:#f0d48a}
+.cf-gl-x{position:absolute;right:4px;top:50%;transform:translateY(-50%);opacity:0}.cf-gl:hover .cf-gl-x{opacity:1}
+.cf-gcriar{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0 4px}
+.cf-gcriar button{width:40px;height:40px;border-radius:50%;border:1.5px dashed #FF0037;background:rgba(255,0,55,.08);color:#FF0037;font-size:22px;line-height:1;cursor:pointer;transition:background .15s,transform .15s}
+.cf-gcriar button:hover{background:#FF0037;color:#0b0b0b;transform:scale(1.06)}
+.cf-gcriar small{font-size:11px;color:var(--texto3);letter-spacing:.06em}
+.cf-g-dica{margin:6px 0 0;font-size:11.5px}
+@keyframes cfGl{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* Crafting · equipamento: espaço entre as fileiras para o nome embaixo de cada slot não encostar no de baixo */
+#craft .cf-boneco-grade{row-gap:20px;column-gap:10px;padding:30px 10px 34px}
+@media (max-width:1500px){#craft .cf-boneco-grade{row-gap:18px;column-gap:8px}}
+/* Crafting · patuás menores, alinhados à esquerda */
+#craft .cf-patuas{grid-template-columns:repeat(6,minmax(0,84px));justify-content:start;gap:8px}
+#craft .cf-patua span{font-size:18px}
+/* Crafting · janela de escolher gema: filtros por tipo, cor e tag, cartões em grade e dica no ponteiro */
+.cf-pick.cf-gpk{width:min(1220px,calc(100vw - 40px));max-height:calc(100vh - 50px)}
+.cf-gpk-filtros{display:flex;flex-direction:column;gap:7px;padding:4px 0 10px;border-bottom:1px solid #2a2321;background:linear-gradient(180deg,rgba(255,0,55,.06),transparent)}
+.cf-gpk-l{display:grid;grid-template-columns:78px 1fr;align-items:start;gap:8px}
+.cf-gpk-rot{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--texto3);font-weight:700;padding-top:6px}
+.cf-gpk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cf-gpk-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;border:1px solid #3a2e2a;background:#1a1412;color:var(--texto2);font:600 12.5px Poppins,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
+.cf-gpk-chip small{font-size:10.5px;color:var(--texto3);font-weight:600}
+.cf-gpk-chip:hover{border-color:#FF0037}
+.cf-gpk-chip.on{border-color:#FF0037;background:rgba(255,0,55,.16);color:var(--gelo)}.cf-gpk-chip.on small{color:#ff8aa0}
+.cf-gpk-bola{width:9px;height:9px;border-radius:50%;display:inline-block}
+.c-r .cf-gpk-bola,.cf-gpk-bola.c-r{background:#e0443a}.cf-gpk-bola.c-g{background:#3fc65a}.cf-gpk-bola.c-b{background:#4a7cf0}.cf-gpk-bola.c-w{background:#e8e4df}
+.cf-gpk #cf-pick-busca{margin:10px 0 8px}
+.cf-gpk-grade{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;padding:2px 2px 6px}
+.cf-gpk-card{position:relative;display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;text-align:left;padding:9px 34px 9px 10px;min-height:72px;border:1px solid #2e2522;border-radius:8px;background:#15100e;cursor:pointer;color:inherit;animation:cfGl .25s ease-out both;transition:border-color .15s,background .15s}
+.cf-gpk-card:hover{border-color:#FF0037;background:#1d1513}
+.cf-gpk-ico{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#1d1715,#070505);border:2px solid #777;box-shadow:0 0 10px rgba(0,0,0,.6)}
+.cf-gpk-ico img{width:88%;height:88%;object-fit:contain;border-radius:50%}
+.c-r .cf-gpk-ico,.cf-gpk-ico.c-r{border-color:#d8433a;box-shadow:0 0 10px rgba(216,67,58,.45)}
+.c-g .cf-gpk-ico,.cf-gpk-ico.c-g{border-color:#3fc65a;box-shadow:0 0 10px rgba(63,198,90,.4)}
+.c-b .cf-gpk-ico,.cf-gpk-ico.c-b{border-color:#4a7cf0;box-shadow:0 0 10px rgba(74,124,240,.45)}
+.cf-gpk-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.cf-gpk-tx b{font-size:14px;line-height:1.2}
+.c-r .cf-gpk-tx b{color:#ff8a80}.c-g .cf-gpk-tx b{color:#8ee6a0}.c-b .cf-gpk-tx b{color:#9db8ff}.c-w .cf-gpk-tx b{color:var(--gelo)}
+.cf-gpk-tx small{font-size:11.5px;color:var(--texto3);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cf-gpk-card em{position:absolute;top:8px;right:8px;font-style:normal;font:700 10.5px Poppins,sans-serif;color:var(--texto2);padding:1px 6px;border:1px solid #3a2e2a;border-radius:5px;background:#0d0a09}
+.cf-gpk-pe{display:flex;justify-content:space-between;font-size:11.5px;color:var(--texto3);padding-top:8px;border-top:1px solid #2a2321}
+.cf-gdica{position:fixed;z-index:95;width:360px;pointer-events:none;background:#06070b;border:1px solid #4a6fd8;box-shadow:0 14px 40px rgba(0,0,0,.75);font-family:Poppins,sans-serif}
+.cf-gdica[hidden]{display:none}
+.cf-gdica-topo{padding:9px 12px;border-bottom:1px solid #4a6fd8;background:linear-gradient(180deg,#161c33,#0b0e1a);text-align:center;color:#e0c070;font-size:11px}
+.cf-gdica-topo b{font:600 17px 'Cinzel','Fontin',Georgia,serif;letter-spacing:.04em;color:#cfe0ff;margin-left:6px}
+.cf-gdica-topo.c-r{border-color:#d8433a}.cf-gdica-topo.c-g{border-color:#3fc65a}
+.cf-gdica-corpo{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 14px 12px;text-align:center}
+.cf-gdica-corpo .cf-gpk-ico{width:60px;height:60px}
+.cf-gdica-tipo{font:13px Georgia,serif;font-variant:small-caps;color:#8f8a84;letter-spacing:.04em}
+.cf-gdica-tags{font-size:12.5px;color:#e8e4df}
+.cf-gdica-corpo p{margin:2px 0;font-size:13px;line-height:1.5;color:#d6d2cc}
+.cf-gdica-cor{font:13px Georgia,serif;font-variant:small-caps;color:#8f8a84}
+.cf-pick.cf-gpk{height:calc(100vh - 130px);max-height:none;overflow:hidden;margin-top:44px}
+.cf-gpk .cf-pk-topo,.cf-gpk .cf-gpk-filtros,.cf-gpk #cf-pick-busca,.cf-gpk .cf-gpk-pe{flex:0 0 auto}
