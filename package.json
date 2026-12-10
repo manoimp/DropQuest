@@ -63,13 +63,6 @@
     "mac": {
       "target": [
         {
-          "target": "dmg",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        },
-        {
           "target": "zip",
           "arch": [
             "x64",
@@ -118,9 +111,6 @@
     "npmRebuild": false,
     "asarUnpack": [
       "node_modules/koffi/**"
-    ],
-    "dmg": {
-      "title": "DropQuest ${version}"
-    }
+    ]
   }
 }

@@ -47,7 +47,7 @@ jobs:
           name: instalador-${{ matrix.os }}
           path: |
             release/*.exe
-            release/*.dmg
+            release/*.zip
             release/*.AppImage
           if-no-files-found: warn
 

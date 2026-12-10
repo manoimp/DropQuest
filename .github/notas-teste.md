@@ -6,8 +6,8 @@
 |---|---|
 | Windows 10/11 (64 bits) | `DropQuest-Setup-…exe` |
 | Linux (64 bits, qualquer distribuição) | `DropQuest-…-linux-x86_64.AppImage` |
-| Mac com chip Apple (M1, M2, M3, M4) | `DropQuest-…-mac-arm64.dmg` |
-| Mac com processador Intel | `DropQuest-…-mac-x64.dmg` |
+| Mac com chip Apple (M1, M2, M3, M4) | `DropQuest-…-mac-arm64.zip` |
+| Mac com processador Intel | `DropQuest-…-mac-x64.zip` |
 
 ## O que funciona em cada sistema
 
@@ -21,7 +21,7 @@
 - **Windows:** o Windows pode avisar "O Windows protegeu o computador" porque o instalador não é assinado: clique em
   *Mais informações* → *Executar assim mesmo*.
 - **Linux:** dê permissão de execução (`chmod +x DropQuest-*.AppImage`) e abra com dois cliques ou pelo terminal.
-- **Mac:** o app não é assinado pela Apple. Arraste o DropQuest para Aplicativos e, na primeira vez, clique com o botão
+- **Mac:** o app não é assinado pela Apple. Descompacte o .zip, arraste o DropQuest para Aplicativos e, na primeira vez, clique com o botão
   direito → *Abrir*. Se aparecer "está danificado", rode no Terminal:
   `xattr -cr /Applications/DropQuest.app` (e, se ainda não abrir, `codesign --force --deep --sign - /Applications/DropQuest.app`).
 
