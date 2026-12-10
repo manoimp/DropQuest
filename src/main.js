@@ -19,7 +19,7 @@ const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, dialog, shell, 
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const { LogWatcher, acharLog, logDaPasta } = require('./logwatcher');
+const { LogWatcher, acharLog, logDaPasta, ehLogPoe1 } = require('./logwatcher');
 const { TimerMapa } = require('./timer-mapa');
 const { MapDevice } = require('./map-device');
 const { criarBuilder } = require('./builder/builder');
@@ -1543,7 +1543,7 @@ let painelSobreJogo = false, abertoEm = 0, altTab = null;
 function vigiarFoco() {
   let f = null; try { f = janelaNaFrente(); } catch {}
   if (!f) return;
-  const g = jogoDoExe(f.exe);
+  const g = jogoDoExe(f.exe, f.caminho);   // o PoE1 (mesmo nome de .exe, outra pasta) não conta
   const foco = g ? 'jogo' : f.pid === process.pid ? 'app' : 'outro';
   const mudou = foco !== vivo.foco || (g && g !== vivo.jogoFrente);
   if (g) {
@@ -1551,7 +1551,7 @@ function vigiarFoco() {
     // o log certo é o da pasta do jogo que está aberto (Steam, GGG ou outro lugar): se for outro, passa a ler esse
     if (g === 'poe2' && f.caminho) {
       const logJogo = logDaPasta(path.join(path.dirname(f.caminho), 'logs')).arquivo;
-      if (logJogo && logJogo.toLowerCase() !== String(cfg.logPath || '').toLowerCase()) { cfg.logPath = logJogo; salvarCfg(); log.iniciar(logJogo); }
+      if (logJogo && !ehLogPoe1(logJogo) && logJogo.toLowerCase() !== String(cfg.logPath || '').toLowerCase()) { cfg.logPath = logJogo; salvarCfg(); log.iniciar(logJogo); }
     }
     if (cfg.jogo !== g) { cfg.jogo = g; salvarCfg(); }   // casa o separador com o jogo aberto
     if (mapeamento().modo === 'auto' && usarPerfil(g)) { cfg.mapeamento = { ...mapeamento(), jogo: g }; salvarCfg(); enviar(); }
@@ -1994,6 +1994,8 @@ ipcMain.handle('acharLog', () => { const p = acharLog(); if (p) { cfg.logPath = 
 ipcMain.handle('escolherLog', async () => {
   const r = await dialog.showOpenDialog(painel, { title: 'Escolha o Client.txt do Path of Exile 2', filters: [{ name: 'Log', extensions: ['txt'] }], properties: ['openFile'] });
   if (r.canceled || !r.filePaths[0]) return '';
+  // log do Path of Exile 1 escolhido à mão: recusa e avisa (o app só entende o PoE2)
+  if (ehLogPoe1(r.filePaths[0])) { dialog.showMessageBox(painel, { type: 'warning', title: 'DropQuest', message: cfg.idioma === 'en' ? 'This is the Path of Exile 1 log.' : 'Esse é o log do Path of Exile 1.', detail: cfg.idioma === 'en' ? 'DropQuest only reads Path of Exile 2. Pick the Client.txt inside the "Path of Exile 2\\logs" folder.' : 'O DropQuest só lê o Path of Exile 2. Escolha o Client.txt da pasta "Path of Exile 2\\logs".' }); return cfg.logPath || ''; }
   cfg.logPath = r.filePaths[0]; salvarCfg(); log.iniciar(cfg.logPath); return cfg.logPath;
 });
 ipcMain.handle('abrirPastaBuilds', () => { fs.mkdirSync(PASTA_BUILDS(), { recursive: true }); shell.openPath(PASTA_BUILDS()); });
@@ -2068,6 +2070,7 @@ app.whenReady().then(async () => {
   campanha.ligarCronometro(cronometroLigado());   // a corrida e os cronômetros de treino sempre começam zerados ao abrir o app
   // log: o salvo nos Ajustes, a menos que haja outro log do jogo mexido mais recentemente (outra instalação)
   { const achado = acharLog(), mt = p => { try { return fs.statSync(p).mtimeMs; } catch { return 0; } };
+    if (cfg.logPath && ehLogPoe1(cfg.logPath)) cfg.logPath = achado || '';   // versões antigas podiam ter trocado para o log do PoE1
     if (achado && (!cfg.logPath || !fs.existsSync(cfg.logPath) || mt(achado) > mt(cfg.logPath) + 60e3)) cfg.logPath = achado; }
   criarPainel(); criarHud(); criarBarra();
   apagarTraducaoDoJogo();   // pacotes que versões antigas tiraram dos arquivos do jogo deixam de existir

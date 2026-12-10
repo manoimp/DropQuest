@@ -55,9 +55,21 @@ const NUVEM_EXE = [/^geforcenow.*\.exe$/i, /^boosteroid.*\.exe$/i, /^shadow.*\.e
 let nuvem = { ativo: false, jogo: 'poe2' };
 function definirNuvem(ativo, jogo) { nuvem = { ativo: !!ativo, jogo: jogo || 'poe2' }; }
 const ehNuvem = exe => NUVEM_EXE.some(re => re.test(exe || ''));
-function jogoDoExe(exe) {
-  const g = JOGOS_EXE.find(j => j.re.test(exe || '')); if (g) return g.jogo;
+// O Path of Exile 1 usa os mesmos nomes de executável do PoE2 (PathOfExile.exe, PathOfExileSteam.exe, PathOfExile_x64Steam.exe):
+// o que separa os dois é a pasta. Pasta "Path of Exile" (sem o 2) ou com.GGG.PathOfExile = PoE1, que o DropQuest ignora.
+const ehPoe2Caminho = c => /path ?of ?exile ?2|pathofexile ?2|[\\/]poe ?2([\\/ ]|$)/i.test(c || '');
+const ehPoe1Caminho = c => !!c && !ehPoe2Caminho(c) && /(^|[\\/.])(path ?of ?exile|pathofexile)([\\/]|$)/i.test(c);
+function jogoDoExe(exe, caminho) {
+  const g = JOGOS_EXE.find(j => j.re.test(exe || '')); if (g) return g.jogo === 'poe2' && ehPoe1Caminho(caminho) ? null : g.jogo;
   return nuvem.ativo && ehNuvem(exe) ? nuvem.jogo : null;
+}
+
+// caminho completo do executável de um processo (vazio se o Windows não deixar ler)
+function caminhoDoPid(pid) {
+  const a = carregar(); if (!a || !pid) return '';
+  const proc = a.OpenProcess(0x1000, false, pid); if (!proc) return '';
+  try { const buf = new Uint16Array(1024), tam = [1024]; return a.QueryFullProcessImageNameW(proc, 0, buf, tam) ? String.fromCharCode(...buf.subarray(0, tam[0])) : ''; }
+  finally { a.CloseHandle(proc); }
 }
 
 // tecla apertada agora? (vk = código virtual do Windows, ex.: 0x1B = ESC)
@@ -71,7 +83,8 @@ function jogosAbertos() {
   if (!snap) return null;
   try {
     const koffi = require('koffi'), pe = { dwSize: koffi.sizeof('PROCESSENTRY32W') };
-    if (a.Process32FirstW(snap, pe)) do { const j = jogoDoExe(pe.szExeFile); if (j) r.add(j); pe.dwSize = koffi.sizeof('PROCESSENTRY32W'); } while (a.Process32NextW(snap, pe));
+    // nome de PoE: confere a pasta do executável para não contar o PoE1 como PoE2
+    if (a.Process32FirstW(snap, pe)) do { const exe = pe.szExeFile, j = jogoDoExe(exe, /^pathofexile/i.test(exe) ? caminhoDoPid(pe.th32ProcessID) : ''); if (j) r.add(j); pe.dwSize = koffi.sizeof('PROCESSENTRY32W'); } while (a.Process32NextW(snap, pe));
   } finally { a.CloseHandle(snap); }
   return r;
 }
@@ -115,10 +128,10 @@ function frenteOutros() {
 async function consultarAbertos() {
   const r = new Set();
   if (process.platform === 'linux') {
-    for (const d of fsx.readdirSync('/proc')) if (/^\d+$/.test(d)) { const j = jogoDoExe(exeDoPid(d).exe); if (j) r.add(j); }
+    for (const d of fsx.readdirSync('/proc')) if (/^\d+$/.test(d)) { const x = exeDoPid(d), j = jogoDoExe(x.exe, x.caminho); if (j) r.add(j); }
   } else if (process.platform === 'darwin') {
     const out = await rodar('ps', ['-axo', 'comm=']);
-    for (const l of String(out || '').split('\n')) { const j = jogoDoExe(nomeBase(l.trim())); if (j) r.add(j); }
+    for (const l of String(out || '').split('\n')) { const j = jogoDoExe(nomeBase(l.trim()), l.trim()); if (j) r.add(j); }
   }
   abertos = { valor: r, quando: Date.now(), rodando: false };
 }
@@ -127,4 +140,4 @@ function abertosOutros() {
   return abertos.valor;
 }
 
-module.exports = { janelaNaFrente, jogoDoExe, JOGOS_EXE, teclaApertada, jogosAbertos, definirNuvem, ehNuvem };
+module.exports = { janelaNaFrente, jogoDoExe, ehPoe1Caminho, JOGOS_EXE, teclaApertada, jogosAbertos, definirNuvem, ehNuvem };

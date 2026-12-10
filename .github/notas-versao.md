@@ -1,8 +1,14 @@
-# DROP QUEST v1.1.8 · Impstudio
+# DROP QUEST v1.1.9 · Impstudio
 
-Comparar item, regex de Waystones e um overlay ainda mais dentro das regras da GGG no DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
+Gemas explicadas com os números e o Path of Exile 1 fora do caminho no DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
-## O que mudou na 1.1.8
+## O que mudou na 1.1.9
+
+- **Path of Exile 1 não confunde mais o app**: o PoE1 usa os mesmos nomes de executável do PoE2 e, com ele aberto, o DropQuest ligava o HUD e passava a ler o log do PoE1. Agora o app separa os dois pela pasta do jogo e pelo conteúdo do log; quem ficou com o log do PoE1 gravado volta sozinho para o do PoE2, e escolher à mão um log do PoE1 mostra um aviso.
+- **Janela de escolher gema**: a dica mostra o que cada gema faz com os números (custo, tempo, dano, % de cada efeito e a qualidade), em PT-BR e inglês, no estilo do DropQuest.
+- Cartões das gemas com tamanho fixo, alinhados mesmo com poucos resultados.
+
+## Na 1.1.8
 
 - **Comparar item** (`Ctrl+Shift+D` ou LT no controle): com o item no mouse, o motor do Path of Building do Drop Builder troca o item no slot só na conta e mostra o que melhora (▲ verde) e o que piora (▼ vermelho) na sua build, com o selo **Melhor**, **Pior** ou **Troca** para cada slot.
 - **Regex de Waystones e Tábuas**: no Drop Atlas, o app monta pedaço por pedaço o texto para colar na busca do baú ou do Map Device (rolls para ter e para evitar, tipos de Tábua), com contador do limite da busca.

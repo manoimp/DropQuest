@@ -46,9 +46,22 @@ function logDaPasta(pasta) {
   } catch {}
   return { arquivo: melhor, quando };
 }
+// log do Path of Exile 1? Pela pasta ("Path of Exile" sem o 2) ou, se a pasta não disser, pelo conteúdo: as áreas do
+// PoE1 têm códigos como "1_1_2" e as do PoE2 "G1_1" / "C_G1_1". Log do PoE1 o DropQuest não lê.
+function ehLogPoe1(arquivo) {
+  const c = String(arquivo || '');
+  if (/path ?of ?exile ?2|pathofexile ?2/i.test(c)) return false;
+  if (/(^|[\\/.])(path ?of ?exile|pathofexile)[\\/]/i.test(c)) return true;
+  try {
+    const st = fs.statSync(c), tam = Math.min(st.size, 4 * 1024 * 1024), buf = Buffer.alloc(tam), fd = fs.openSync(c, 'r');
+    try { fs.readSync(fd, buf, 0, tam, st.size - tam); } finally { fs.closeSync(fd); }
+    const t = buf.toString('utf8'), p1 = (t.match(/area "\d+_\d+_/g) || []).length, p2 = (t.match(/area "(C_)?G\d/g) || []).length;
+    return p1 > 0 && p2 === 0;
+  } catch { return false; }
+}
 function acharLog() {
   let melhor = '', quando = 0;
-  for (const pasta of new Set(CANDIDATOS.map(p => path.dirname(p)))) { const r = logDaPasta(pasta); if (r.arquivo && r.quando > quando) { quando = r.quando; melhor = r.arquivo; } }
+  for (const pasta of new Set(CANDIDATOS.map(p => path.dirname(p)))) { const r = logDaPasta(pasta); if (r.arquivo && r.quando > quando && !ehLogPoe1(r.arquivo)) { quando = r.quando; melhor = r.arquivo; } }
   return melhor;
 }
 
@@ -134,4 +147,4 @@ class LogWatcher extends EventEmitter {
   }
 }
 
-module.exports = { LogWatcher, acharLog, logDaPasta, lerLinha, CANDIDATOS };
+module.exports = { LogWatcher, acharLog, logDaPasta, lerLinha, CANDIDATOS, ehLogPoe1 };
