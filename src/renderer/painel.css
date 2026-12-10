@@ -1593,3 +1593,11 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .ctl .bt rect.leg,.ctl .bt:hover rect.leg{stroke:none!important}
 .ctl .bt:hover text{fill:#F2F2F2}
 .ctl .bt.sel text{fill:#FF0037}
+/* Árvore de passivas: botão ▶ (ver acender de novo) e a entrada em cascata do painel do lado */
+.av-rever{position:absolute;right:10px;bottom:8px;z-index:2;padding:4px 10px;font-size:11.5px;font-weight:600;letter-spacing:.04em;color:var(--texto2);background:rgba(11,8,7,.72);border:1px solid var(--linha2);border-radius:999px;cursor:pointer;transition:color .15s,border-color .15s,box-shadow .15s}
+.av-rever:hover{color:var(--gelo);border-color:#FF0037;box-shadow:0 0 10px rgba(255,0,55,.35)}
+@keyframes av-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Árvore no modo jogo: legenda em dourado (pego) e dourado com brilho (novo neste ato) */
+.av.av-modo-jogo .av-leg .l-pego{background:#EAD09A!important}
+.av.av-modo-jogo .av-leg .l-novo{background:transparent!important;box-shadow:0 0 0 2px #FFD38A,0 0 8px #FFD38A!important}
+.av.av-modo-jogo .av-n.novo .av-ic{border-color:#EAD09A;box-shadow:0 0 8px rgba(255,211,138,.55)}

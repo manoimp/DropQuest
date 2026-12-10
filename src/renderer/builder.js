@@ -272,7 +272,7 @@
     if (!chaves.length) return `<div class="cartao"><p class="desc">${tx('semPassivas')}</p></div>`;
     if (!chaves.includes(arvSel)) arvSel = chaves[chaves.length - 1];
     const rot = k => { const m = (arvB.mapa || []).find(x => x.para === k); return m && m.titulo ? m.titulo : tx('conjunto') + ' ' + (+k.slice(1) + 1); };
-    const b = { id: 'drop-builder', semNovos: true, atos: { [arvSel]: [] }, arvore: { [arvSel]: arvB.arvore[arvSel] } };
+    const b = { id: 'drop-builder', semNovos: true, ascendencia: arvB.ascendencia, atos: { [arvSel]: [] }, arvore: { [arvSel]: arvB.arvore[arvSel] } };
     return `${chaves.length > 1 ? `<div class="db-arv-sel"><span class="rot">${tx('conjunto')}</span>${chaves.map(k => `<button class="aba-b ${k === arvSel ? 'on' : ''}" data-arvsel="${esc(k)}">${esc(rot(k))}</button>`).join('')}</div>` : ''}
       <div class="db-arv">${window.htmlArvore({ cfg: { atalhos: {} }, cdn: true }, b, arvSel, { semJogo: true })}</div>`;
   }
@@ -285,7 +285,7 @@
       // o cartão completo da joia (modificadores) vai junto: aparece no mouse em cima do encaixe na árvore
       if (j.no) joias[j.no] = { rar, ic: srcIco(ic), nome: j.nome || j.base, base: j.base, html: cartaoPob(j) };
     }
-    window.ligarArvore(av, { semNovos: true, atos: { [arvSel]: [] }, arvore: { [arvSel]: arvB.arvore[arvSel] }, joias }, arvSel);
+    window.ligarArvore(av, { semNovos: true, ascendencia: arvB.ascendencia, atos: { [arvSel]: [] }, arvore: { [arvSel]: arvB.arvore[arvSel] }, joias }, arvSel);
   }
   // pedido ao motor: mostra "ocupado", guarda o resultado e redesenha
   // depois de deletar a build aberta: nenhuma build carregada (a tela não reabre a build vazia do motor sozinha)

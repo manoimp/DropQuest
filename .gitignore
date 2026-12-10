@@ -6,3 +6,5 @@ docs/prints/
 docs/mockups/
 docs/ggg-api/
 previas/
+.cache-arvore-jogo/
+scripts/__pycache__/

@@ -1,8 +1,14 @@
-# DROP QUEST v1.1.2 · Impstudio
+# DROP QUEST v1.1.3 · Impstudio
 
-Mais controle sobre o HUD no DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
+A árvore de passivas com a cara do jogo no DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
-## O que mudou na 1.1.2
+## O que mudou na 1.1.3
+
+- **Árvore de passivas no visual do jogo** (Builds Importadas e Drop Builder): as molduras, ícones e efeitos oficiais de cada passiva, o caminho da build em dourado e o que é novo no ato com brilho dourado.
+- **Ascendência no centro da árvore**, com a arte redonda oficial de cada ascendência (inclusive a Abyssal Lich) e as molduras próprias dela: o que a build pega aceso, o resto apagado.
+- **Animação na primeira leitura**: quando a árvore de uma build aparece pela primeira vez, o caminho acende a partir do início da classe e os atributos e pontos contam juntos. O botão **▶ Animar** repete.
+
+## Na 1.1.2
 
 - **HUD do meio do tamanho que você quiser:** com o PIN solto, puxe as alças das laterais para esticar ou encolher a caixa pelos dois lados (ela continua centralizada), ou use o botão **↔** da barrinha para passar pelos tamanhos prontos. O tamanho fica salvo.
 - A tela de carregamento agora diz **IMPSTUDIO · OVERLAY**.
@@ -15,10 +21,10 @@ Mais controle sobre o HUD no DropQuest, o companheiro gratuito do canal Mano Imp
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.1.2.exe` | **Versão oficial**, completa |
-| Linux (64 bits) | `DropQuest-1.1.2-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.1.2-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.1.2-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.1.3.exe` | **Versão oficial**, completa |
+| Linux (64 bits) | `DropQuest-1.1.3-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.1.3-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.1.3-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 

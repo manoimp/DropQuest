@@ -100,6 +100,7 @@ próprio código dele rodando sem janela. Nada vem do Solved Exile (ele usa a me
 | `arvore.json` + `LICENCA-PathOfBuilding.txt` | Path of Building (MIT) + RePoE | `python -I scripts/gerar-arvore.py` |
 | `traducoes-pt.json` | POE2WAY (índice do canal) | `node scripts/gerar-traducoes.js` |
 | `craft.json` | POE2WAY crafting (dados do jogo; pesos da comunidade) | `node scripts/gerar-craft.js` |
+| `assets/arvore-jogo/` (molduras, ícones e efeitos da árvore, "modo jogo" do Drop Builder) | arte do jogo guardada pelo Path of Building PoE2 (texturas DDS BC1/BC7 + zstd) | `python scripts/gerar-arvore-jogo.py` (precisa de `texture2ddecoder zstandard pillow`) |
 | `assets/mecanicas/*.webp` | ícones originais das mecânicas (poe2db: Abismo, Poço das Almas, Essência, Ritual, Breach, Delirium) | baixados uma vez |
 
 Depois de um patch do jogo: rodar os geradores, conferir `node scripts/check.js` e publicar.
