@@ -91,7 +91,7 @@ Os preços do câmbio do Path of Exile 2 (Currency Exchange da GGG), atualizados
 
 ### Price Check
 
-<img src="docs/prints/price-check-raro-pt.png" width="380" alt="Price Check">
+<img src="docs/telas/12-price-check.png" width="380" alt="Price Check">
 
 Com o item no mouse dentro do jogo, aperte **Ctrl+D**: a janelinha mostra o item traduzido, os prefixos e sufixos com o tier, e você marca o que importa para buscar o preço no trade.
 
@@ -112,8 +112,8 @@ O ícone de tradutor, no canto do painel, troca o idioma em que os itens aparece
 |---|---|---|
 | **Windows 10/11 (64 bits)** | `DropQuest-Setup-<versão>.exe` | **Versão oficial**, completa |
 | Linux (64 bits) | `DropQuest-<versão>-linux-x86_64.AppImage` | ⚠️ **Versão de teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-<versão>-mac-arm64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-<versão>-mac-x64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-<versão>-mac-arm64.zip` | ⚠️ **Versão de teste**: por enquanto só na [1.0.0](https://github.com/manoimp/DropQuest/releases/tag/v1.0.0) |
+| Mac com processador Intel | `DropQuest-<versão>-mac-x64.zip` | ⚠️ **Versão de teste**: por enquanto só na [1.0.0](https://github.com/manoimp/DropQuest/releases/tag/v1.0.0) |
 
 ### Windows
 
