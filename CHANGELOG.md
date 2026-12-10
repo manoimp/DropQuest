@@ -2,6 +2,12 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.3.0
+
+- **Fim de jogo**: o Meu próximo passo ganhou as abas Início do jogo e Fim de jogo. A nova tem 12 passos em 3 partes (Primeiros mapas, Entender o Atlas, O seu objetivo), com "O que é?" explicado pelo Jarvimp, "Já fiz", confirmação pelo log (chegou ao Atlas, 1º mapa, 10 mapas), progresso com mapas, maior tier e tempo médio, lembretes do endgame e o botão do guia em vídeo. Caixas do mesmo tamanho e Jarvimp acompanhando a rolagem.
+- **Escala por monitor**: painel, HUD, barra no jogo, introdução, Price Check e Comparar item na mesma proporção em 1080p, 2K, 4K e ultrawide (escala do Windows respeitada); ultrawide muito largo com o conteúdo centralizado.
+- O Jarvimp entende "terminei a campanha, e agora?" e o rodapé ganhou "fim de jogo".
+
 ## 1.2.2
 
 - Meu próximo passo: Jarvimp fora da caixa, maior, na coluna da direita; blocos alinhados (caixa do Jarvimp na altura do primeiro bloco, Jarvimp até o fim dos blocos da esquerda).

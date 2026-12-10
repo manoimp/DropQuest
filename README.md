@@ -43,6 +43,12 @@ O passo da campanha em frase simples, a sua build e como saber se um item presta
 | ![Meu próximo passo](docs/telas/14-proximo-passo.jpg) | ![Tenho uma dúvida](docs/telas/15-duvidas.jpg) |
 |---|---|
 
+### Iniciante: Fim de jogo
+
+Terminou a campanha? A aba **Fim de jogo** do Meu próximo passo ensina o primeiro contato com o endgame em 12 passos curtos: Atlas, Waystones, tiers, Torres, árvore do Atlas, mecânicas, defesa e chefes. Cada passo tem "O que é?", e o log confirma sozinho os primeiros mapas.
+
+![Fim de jogo](docs/telas/19-fim-de-jogo.jpg)
+
 ### Intermediário: Meu farm
 
 O ciclo do farm numa tela só: o **Top 5** do mercado com "Farmar esta", a **estratégia ativa** passo a passo, o tempo dos mapas, o **loot que você checou hoje** e o resumo da build com aviso de resistência baixa.
@@ -154,6 +160,10 @@ Aprenda o craft do **Básico ao Avançado**, passo a passo, com as mesmas regras
 
 - **Ajustes:** nível do jogador (Iniciante, Intermediário, Avançado), HUD, barra no jogo, atalhos, controle (PS5, Xbox, Switch Pro, 8BitDo e genéricos, com mapeamento automático igual ao da Steam), backup e atualização.
 - **Jarvimp**, a lanterninha no canto da tela, é o guia do app: faz o tour pelas telas e tira dúvidas.
+
+## Do tamanho certo em qualquer monitor
+
+O DropQuest ocupa a mesma proporção da tela em **1080p, 2K, 4K e ultrawide**: o painel, o HUD e as janelinhas crescem junto com o monitor, respeitando a escala do Windows. No ultrawide bem largo, o conteúdo fica centralizado.
 
 ## Como instalar
 

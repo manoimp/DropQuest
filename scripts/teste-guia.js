@@ -40,6 +40,7 @@ const casos = [
   ['o que eu faco agora', 'meu-passo'], ['tenho uma duvida', 'tenho-duvida'], ['menu de duvidas', 'tenho-duvida'],
   ['como comeco a farmar', 'meu-farm'], ['minha estrategia ativa', 'meu-farm'],
   ['tem receita de craft', 'receitas'], ['receitas de craft', 'receitas'],
+  ['terminei a campanha e agora', 'fim-de-jogo'], ['como começar no endgame', 'fim-de-jogo'], ['I finished the campaign, now what?', 'fim-de-jogo'],
   ['qual o melhor jogo do mundo', null], ['bom dia', null], ['quanto custa uma pizza', null]
 ];
 let ok = 0; const erros = [];

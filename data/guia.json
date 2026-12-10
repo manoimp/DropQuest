@@ -1193,6 +1193,36 @@
     "are there craft recipes?"
    ],
    "tela": "receitas"
+  },
+  {
+   "id": "fim-de-jogo",
+   "k": [
+    "fim de jogo",
+    "comecar o endgame",
+    "começar o endgame",
+    "primeiro contato com o endgame",
+    "terminei a campanha",
+    "acabei a campanha",
+    "e agora que terminei",
+    "o que fazer no endgame",
+    "como comecar no endgame",
+    "como começar no endgame",
+    "inicio do endgame",
+    "finished the campaign",
+    "how to start endgame",
+    "endgame first steps",
+    "what now after campaign"
+   ],
+   "p": "Na aba Fim de jogo do Meu próximo passo tem o primeiro contato com o endgame em 12 passos curtos: conhecer o Atlas, usar a Waystone no Map Device, começar pelos tiers baixos, guardar Waystones, risco e recompensa, Torres, árvore do Atlas, escolher uma mecânica, fortalecer a defesa, Fortaleza e Cidadelas, chefes Pinnacle e escolher o seu caminho. Tem também o guia do Mano Imp em vídeo.",
+   "e": "The Endgame tab in My next step has your first contact with the endgame in 12 short steps: meet the Atlas, use a Waystone in the Map Device, start with low tiers, keep Waystones, risk and reward, Towers, the Atlas tree, pick a mechanic, get tougher, the Fortress and Citadels, Pinnacle bosses and choosing your path. Mano Imp's video guide is there too.",
+   "s": [
+    "terminei a campanha, e agora?"
+   ],
+   "se": [
+    "I finished the campaign, now what?"
+   ],
+   "tela": "inicio",
+   "abrir": "[data-in-aba=\"fim\"]"
   }
  ]
 }

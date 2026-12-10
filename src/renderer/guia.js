@@ -296,6 +296,13 @@
     if (!aberto) abrir();
     return perguntar(q);
   };
+  // "O que é?" de uma tela (ex.: Fim de jogo): o Jarvimp responde com a explicação pronta daquela tela, sem internet
+  window.guiaExplicar = (pergunta, txt) => {
+    if (!modo) modo = 'fora';
+    msgs.push({ de: 'eu', txt: pergunta }, { de: 'ela', txt });
+    if (!aberto) abrir(); else desenhar();
+    humor('falar', 2.4);
+  };
   // tela trancada pelo nível do jogador: o Jarvimp avisa e oferece destrancar só ela
   window.guiaTrancada = (tela, nome, nivelNome) => {
     if (!modo) modo = 'app';

@@ -199,3 +199,55 @@ body.tela-inicio #lanterninha,body.tela-inicio #jarvimp-balao{display:none!impor
 @media (max-width:1500px){.rc-det{grid-template-columns:1fr}.rc-dir{grid-template-columns:1fr 1fr}}
 @media (max-width:1100px){.rc-dir{grid-template-columns:1fr}}
 @media (max-width:860px){.rc-corpo{grid-template-columns:1fr}}
+/* ---------- Meu próximo passo: abas Início do jogo | Fim de jogo ---------- */
+.in-abas{display:flex;gap:8px;margin-top:12px}
+.in-aba{display:flex;align-items:center;gap:8px;padding:8px 16px;border:1px solid var(--linha2);border-radius:var(--raio);background:var(--sup);color:var(--texto2);font:600 14px var(--fonte,inherit);cursor:pointer}
+.in-aba small{font-weight:500;color:var(--texto3);font-size:12px}
+.in-aba:hover{color:var(--gelo);border-color:var(--texto3)}
+.in-aba.on{color:var(--gelo);border-color:var(--acento);box-shadow:0 0 0 1px rgba(255,0,55,.25),0 0 10px rgba(255,0,55,.25);background:#1e1413}
+.in-aba:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.in-novo{background:var(--acento);color:#050403;font-size:10px;font-weight:700;letter-spacing:.08em;padding:1px 6px;border-radius:3px}
+/* Fim de jogo: a coluna do Jarvimp acompanha a rolagem, presa no alto e alinhada com a primeira linha de caixas */
+.in-corpo.fim{align-items:start}
+.in-corpo.fim .in-dir{position:sticky;top:0;align-self:start}
+.in-corpo.fim .in-palco{min-height:360px}
+.in-corpo.fim .in-lant{width:180px;height:215px;margin-left:-100px;bottom:8px}
+.in-corpo.fim .in-cb{bottom:218px}
+/* A GRADE: 2 colunas iguais; as linhas dos passos em 1fr, então as 12 caixas ficam do mesmo tamanho (o da maior).
+   A linha do topo (boas-vindas + progresso) é auto: as duas iguais entre si, sem esticar os passos. */
+.fj{min-width:0}
+.fj-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr 1fr auto 1fr 1fr auto 1fr 1fr;gap:12px}
+.fj-cx{display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--sup);border:1px solid var(--linha);border-radius:var(--raio);padding:14px 16px}
+.fj-cx p{margin:0;font-size:13.5px;line-height:1.5;color:var(--texto2)}
+.fj-tit{font-size:15.5px;line-height:1.3;color:var(--gelo)}.fj-tit span{font-weight:500;color:var(--texto3)}
+.fj-cab{display:flex;align-items:center;gap:10px}
+.fj-num{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--linha2);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--texto2);flex:none}
+.fj-st{margin-left:auto;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--texto3)}
+.fj-pe{margin-top:auto;padding-top:8px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;border-top:1px solid var(--linha)}
+.fj-pe .btn{padding:5px 12px;font-size:12.5px}
+.fj-oq{margin-left:auto;background:none;border:0;padding:2px 0;color:var(--acento);font:600 12.5px inherit;cursor:pointer}
+.fj-oq:hover{text-decoration:underline}.fj-oq:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.fj-chip{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--texto2)}
+.fj-chip i{width:7px;height:7px;border-radius:50%;background:var(--texto3);flex:none}
+.fj-chip.log i{background:#3DD68C}.fj-chip.av i{background:#FFC23D}
+.fj-cx.fj-feito{background:#140f0e}.fj-cx.fj-feito .fj-tit{color:var(--texto2);text-decoration:line-through;text-decoration-color:var(--texto3)}
+.fj-cx.fj-feito .fj-num{background:var(--acento);border-color:var(--acento);color:#050403}.fj-cx.fj-feito .fj-st{color:#3DD68C}
+.fj-cx.fj-agora{border-color:var(--acento);box-shadow:0 0 0 1px rgba(255,0,55,.25),0 0 14px rgba(255,0,55,.18)}
+.fj-cx.fj-agora .fj-num{border-color:var(--acento);color:var(--acento)}.fj-cx.fj-agora .fj-st{color:var(--acento)}
+.fj-barra{height:6px;border-radius:3px;background:var(--linha);overflow:hidden;margin:4px 0 2px}.fj-barra i{display:block;height:100%;background:var(--acento)}
+.fj-mecs{display:flex;flex-wrap:wrap;gap:5px}.fj-mecs span{font-size:11.5px;border:1px solid var(--linha2);border-radius:999px;padding:1px 9px;color:var(--texto2)}
+.fj-parte{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:6px}
+.fj-parte .rot{flex:none;margin:0}.fj-parte::after{content:"";flex:1;height:1px;background:var(--linha);order:1}
+.fj-parte em{order:2;font-style:normal;color:var(--texto3);font-size:12px;flex:none}
+.fj-grande{font-family:var(--titulo);font-weight:400;font-size:28px;line-height:1.05;color:var(--gelo)}
+.fj-big{font-family:var(--titulo);font-weight:400;font-size:40px;line-height:1;color:var(--gelo)}
+.fj-big small{font-family:Poppins,"Segoe UI",system-ui,sans-serif;font-size:13px;color:var(--texto3);margin-left:6px;font-weight:400}
+.fj-prog ul{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:13px;color:var(--texto2)}
+.fj-prog li{display:flex;justify-content:space-between}.fj-prog li b{color:var(--gelo);font-weight:600}
+.fj-bv .fj-pe{border:0}
+.fj-lemb{display:grid;gap:8px}
+.fj-lemb div{background:var(--sup2,#221A18);border:1px solid var(--linha);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--texto2);line-height:1.4}
+.fj-lemb b{color:var(--gelo)}
+@media (max-width:900px){.fj-grade{grid-template-columns:1fr;grid-template-rows:none}.fj-parte{grid-column:auto}}
+@media (prefers-reduced-motion:no-preference){.in-aba,.fj-cx{transition:border-color .2s,box-shadow .2s,background .2s}}
+.in-corpo>[hidden]{display:none!important}   /* a aba escondida não ocupa a coluna */

@@ -370,6 +370,23 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   for (const f of FAIXAS) assert.ok(RECEITAS.filter(r => r.nivel === f).length >= 3, 'faixa ' + f);
   assert.ok(RECEITAS.every(r => FAIXAS.includes(r.nivel)));
 }
+// Fim de jogo (aba do Meu próximo passo): 12 passos em 3 partes de 4, PT e EN em tudo, explicação do "O que é?"
+{
+  const FJ = require('../src/renderer/fim-de-jogo-dados');
+  assert.strictEqual(FJ.PASSOS.length, 12); assert.strictEqual(new Set(FJ.PASSOS.map(p => p.id)).size, 12);
+  for (const n of [1, 2, 3]) assert.strictEqual(FJ.PASSOS.filter(p => p.parte === n).length, 4, 'parte ' + n);
+  for (const p of FJ.PASSOS) for (const l of ['pt', 'en']) assert.ok(p[l] && p[l].t && p[l].d && p[l].x && p[l].x.length > p[l].d.length, p.id + ' ' + l);
+  assert.ok(FJ.PARTES.length === 3 && FJ.PARTES.every(p => p.pt && p.en));
+  assert.ok(FJ.FALAS.every(f => f.pt && f.en) && FJ.LEMBRETES.every(f => f.pt.length === 2 && f.en.length === 2));
+  assert.ok(/^https:\/\/www\.youtube\.com\/watch\?v=/.test(FJ.VIDEO));
+  assert.deepStrictEqual(FJ.PASSOS.filter(p => p.auto).map(p => p.auto), ['atlas', 'mapa', 'tiers']);   // só o que o log confirma
+  const i18n = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'i18n.js'), 'utf8');
+  for (const k of ['inAbaInicio', 'inAbaFim', 'fjTit', 'fjOque', 'fjJaFiz', 'fjLembretes', 'fjSt_feito', 'fjSt_agora', 'fjSt_afazer']) assert.strictEqual((i18n.match(new RegExp('\\b' + k + ':', 'g')) || []).length, 2, 'i18n ' + k);
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'inicio.css'), 'utf8');
+  assert.ok(/\.fj-grade\{[^}]*grid-template-rows:auto auto 1fr 1fr auto 1fr 1fr auto 1fr 1fr/.test(css), 'caixas do mesmo tamanho');
+  assert.ok(/\.in-corpo\.fim \.in-dir\{position:sticky/.test(css), 'Jarvimp acompanha a rolagem');
+  assert.ok(!/\bfj-cx \$\{st\}/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'inicio.js'), 'utf8')), 'classe global .agora');
+}
 // rodapé "Pergunte ao Jarvimp" e Glossário: toda palavra aponta para um assunto que existe no vocabulário do Jarvimp
 {
   const base = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guia.json'), 'utf8'));

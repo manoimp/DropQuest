@@ -5,7 +5,7 @@
 (function (raiz) {
   // tela → [palavra PT, palavra EN, id do assunto no guia.json]
   const PALAVRAS = {
-    inicio: [['próximo passo', 'next step', 'campanha'], ['aprender a craftar', 'learn to craft', 'receitas'], ['gemas', 'gems', 'gemas-build'], ['quanto vale', 'price check', 'price-check'], ['comparar item', 'compare item', 'comparar-item'], ['árvore de passivas', 'passive tree', 'arvore-hud'], ['HUD', 'HUD', 'hud']],
+    inicio: [['próximo passo', 'next step', 'campanha'], ['fim de jogo', 'endgame', 'fim-de-jogo'], ['aprender a craftar', 'learn to craft', 'receitas'], ['gemas', 'gems', 'gemas-build'], ['quanto vale', 'price check', 'price-check'], ['comparar item', 'compare item', 'comparar-item'], ['árvore de passivas', 'passive tree', 'arvore-hud'], ['HUD', 'HUD', 'hud']],
     farm: [['top 5', 'top 5', 'top5'], ['regex', 'regex', 'regex'], ['Tábuas', 'Tablets', 'tabuas'], ['Genesis Tree', 'Genesis Tree', 'genesis'], ['Mestres', 'Masters', 'mestres'], ['economia', 'economy', 'economia'], ['price check', 'price check', 'price-check'], ['tempo do mapa', 'map time', 'drop-atlas']],
     receitas: [['como funciona', 'how it works', 'crafting'], ['trazer item do jogo', 'bring an item', 'clonar'], ['inventário', 'inventory', 'inventario'], ['Abismo', 'Abyss', 'abismo'], ['preços', 'prices', 'economia']],
     duvidas: [['importar build', 'import build', 'importar-build'], ['atalhos', 'shortcuts', 'atalhos'], ['é seguro?', 'is it safe?', 'seguranca'], ['ChatGPT', 'ChatGPT', 'guia-ia']],
