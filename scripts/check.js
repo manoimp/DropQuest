@@ -308,4 +308,14 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   J.definirNuvem(true, 'poe2'); assert.strictEqual(J.jogoDoExe('GeForceNOW.exe'), 'poe2'); assert.strictEqual(J.jogoDoExe('Boosteroid.exe'), 'poe2');
   J.definirNuvem(false);
 }
-console.log('ok: leitor do log, cronômetro do mapa, Drop Atlas, crafting (regras, cálculo e clonar), Drop Builder → HUD, guia (vocabulário e glossário), campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos), builds, Top 5 mecânicas e Modo nuvem');
+// Waystones: dados de mods (EN e PT), tábuas, mapas com bioma e conteúdos de área
+{
+  const W = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'waystones.json'), 'utf8'));
+  assert.ok(W.mods.length > 20 && W.mods.every(m => m.en.length && (m.tipo === 'prefix' || m.tipo === 'suffix')), 'mods de waystone');
+  assert.ok([...W.mods, ...W.tabuas.mods].every(m => m.pt && m.pt.length === m.en.length && !m.pt.join(' ').includes(' |')), 'todo mod com PT-BR');
+  assert.ok(W.tabuas.tipos.length >= 4 && W.tabuas.mods.length > 20, 'tábuas');
+  assert.ok(W.mapas.length > 40 && W.mapas.every(m => m.biomas.length), 'mapas com bioma');
+  assert.ok(W.biomas.length >= 3 && W.area.length >= 5, 'biomas e conteúdos');
+  assert.strictEqual(new Set(W.mods.map(m => m.en.join(' | '))).size, W.mods.length, 'mods repetidos');
+}
+console.log('ok: leitor do log, cronômetro do mapa, Drop Atlas, crafting (regras, cálculo e clonar), Drop Builder → HUD, guia (vocabulário e glossário), campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos), builds, Top 5 mecânicas, Modo nuvem e Waystones');

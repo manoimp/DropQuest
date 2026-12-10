@@ -776,6 +776,15 @@ async function genesisDoTexto(txt) {
 // lista de passivas da Genesis Tree → só as que existem na árvore atual, na ordem
 const resolverGenesis = l => { const G = lerGenesis(), vis = new Set(); return (Array.isArray(l) ? l : []).map(Number).filter(h => G.nos[h] && G.nos[h][2] < 4 && !vis.has(h) && vis.add(h)).slice(0, 400); };
 let mestresCache = null;
+// Drop Atlas › Waystones: dados do jogo (mods de Waystone/Tábua, mapas, biomas) e os setups do jogador (variantes)
+let waystonesCache = null;
+const ARQ_WS = () => path.join(app.getPath('userData'), 'waystones-setups.json');
+ipcMain.handle('waystones', (_, acao, d) => {
+  if (acao === 'dados') return waystonesCache || (waystonesCache = (() => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'waystones.json'), 'utf8')); } catch { return null; } })());
+  if (acao === 'ler') { try { return JSON.parse(fs.readFileSync(ARQ_WS(), 'utf8')); } catch { return null; } }
+  if (acao === 'salvar') { try { const tmp = ARQ_WS() + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(d)); fs.renameSync(tmp, ARQ_WS()); return true; } catch (e) { return false; } }
+  return null;
+});
 ipcMain.handle('mestresAtlas', () => mestresCache || (mestresCache = (() => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'mestres-atlas.json'), 'utf8')).habilidades || []; } catch { return []; } })()));
 // notável com escolha (ex.: Overlord's Domain → Essences / Summoning Circle / Rogue Exiles): as opções vêm da página dele
 // no poe2db (inglês e português), uma vez, e ficam guardadas em atlas-opcoes.json
@@ -1505,7 +1514,7 @@ function ajustarAtalhos() {
   atalhosLigados = ligar;
   if (ligar) registrarAtalhos(); else globalShortcut.unregisterAll();
 }
-// abre o painel por cima do jogo (como segurar ESC no Guia do Exilado / Exile-UI)
+// abre o painel por cima do jogo ao segurar ESC
 // ---------- abrir/fechar a janela do app com uma animação curta (desce 14 px aparecendo; sobe sumindo) ----------
 let animJan = null, animBase = null;
 function animarPainel(abrir, fim) {
@@ -1791,7 +1800,7 @@ ipcMain.handle('mecanicas', async (_, forcar) => {
 // ---------- backup: o usuário guarda as informações dele numa pasta e carrega de volta se o app der problema ----------
 // Vai no backup só o que é do usuário (ajustes, controle, speedrun, progresso, builds, inventário do Crafting, Drop Atlas);
 // o que o app baixa de novo sozinho (dados do jogo, ícones, Path of Building, caches) fica de fora.
-const ITENS_BACKUP = ['config.json', 'builds', 'craft-inventario.json', 'dropbuilder-atlas.json', 'dropbuilder-atlas-lista.json'];
+const ITENS_BACKUP = ['config.json', 'builds', 'craft-inventario.json', 'dropbuilder-atlas.json', 'dropbuilder-atlas-lista.json', 'waystones-setups.json'];
 const carimbo = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}`; };
 function copiarItens(de, para) {
   const feitos = [];
@@ -2034,6 +2043,8 @@ async function tirarPrints() {
   if (process.env.MIP_MARCO) { vivo.marcos.unshift({ pt: 'Campos de Caça', en: 'Hunting Grounds', premio: '+2 Pontos de Passiva', premio_en: '+2 Passive Skill Points', hora: Date.now() }); vivo.marcosNovos = 1; enviar(); }
   if (process.env.MIP_PAR) { cfg.hud.par = process.env.MIP_PAR; cfg.hud.tela = process.env.MIP_TELA || telasDoPar()[0]; sincronizarCronometro(); enviar(); }
   await espera(1200);
+  // teste: roda passos na tela antes do print (ex.: abrir uma aba, clicar num botão); passos separados por ";;"
+  if (process.env.MIP_JS) for (const p of process.env.MIP_JS.split(';;')) { try { await painel.webContents.executeJavaScript(p); } catch (e) { process.stderr.write('[js] ' + e.message + String.fromCharCode(10)); } await espera(700); }
   if (process.env.MIP_ROLAR) { await painel.webContents.executeJavaScript(`document.querySelector(${JSON.stringify(process.env.MIP_ROLAR)})?.scrollIntoView({block:'start'})`); await espera(400); }
   fs.writeFileSync(path.join(PRINT, `painel-${guia}-${cfg.idioma}.png`), (await painel.webContents.capturePage()).toPNG());
   fs.writeFileSync(path.join(PRINT, `hud-${cfg.hud.posicao}-${cfg.hud.par}-${cfg.hud.tela}-${cfg.idioma}.png`), (await hud.webContents.capturePage()).toPNG());

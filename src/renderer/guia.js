@@ -43,6 +43,9 @@
   const humor = (e, dur, volta) => avatar && avatar.mudar(e, dur, volta);
   caixa.addEventListener('mouseenter', () => { if (!aberto) { humor('espiar'); mostrarBalao(); } });
   caixa.addEventListener('mouseleave', () => { if (!aberto) { humor('dormindo'); esconderBalao(); } });
+  // clicar em qualquer lugar fora da lanterna apaga o balão (ele não fica preso na tela se o mouse sair sem o app perceber)
+  document.addEventListener('pointerdown', e => { if (!balao.hidden && !caixa.contains(e.target)) { esconderBalao(); if (!aberto) humor('dormindo'); } }, true);
+  window.addEventListener('blur', () => { if (!aberto) esconderBalao(); });
   caixa.addEventListener('click', () => (aberto ? fechar() : abrir()));
 
   async function carregar() {

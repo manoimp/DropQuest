@@ -772,13 +772,13 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 .av-lado>.av-atr{grid-column:1/-1}.av-atr-c{flex:0 0 160px}
 
 /* ---------- Guia: o Jarvimp solto no canto (sem círculo), flutuando ---------- */
-#lanterninha{position:fixed;right:18px;bottom:96px;width:112px;height:140px;z-index:60;cursor:pointer;animation:lant-flutua 4.2s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));transition:filter .3s}
+#lanterninha{position:fixed;right:18px;bottom:96px;width:72px;height:90px;z-index:60;cursor:pointer;animation:lant-flutua 4.2s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));transition:filter .3s}
 #lanterninha canvas{width:100%;height:100%;display:block}
 #lanterninha:hover{filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(255,122,26,.35))}
 #lanterninha.on{filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(255,122,26,.45))}
 @keyframes lant-flutua{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
 @media (prefers-reduced-motion:reduce){#lanterninha{animation:none}}
-#guia-chat{position:fixed;right:138px;bottom:40px;width:min(370px,calc(100vw - 170px));max-height:min(560px,calc(100vh - 90px));z-index:61;display:flex;flex-direction:column;background:#0b0807;border:1px solid var(--linha2);border-left:3px solid var(--vermelho);box-shadow:0 18px 40px rgba(0,0,0,.65);animation:gm-abre .22s var(--ease,ease-out)}
+#guia-chat{position:fixed;right:100px;bottom:40px;width:min(370px,calc(100vw - 130px));max-height:min(560px,calc(100vh - 90px));z-index:61;display:flex;flex-direction:column;background:#0b0807;border:1px solid var(--linha2);border-left:3px solid var(--vermelho);box-shadow:0 18px 40px rgba(0,0,0,.65);animation:gm-abre .22s var(--ease,ease-out)}
 #guia-chat[hidden]{display:none!important}
 @keyframes gm-abre{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 #guia-chat header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--linha)}
@@ -813,7 +813,7 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 .gm-aj-msg{font-size:12.5px;color:var(--verde)}.gm-aj-msg.erro{color:var(--vermelho)}
 
 /* balãozinho do Jarvimp ("Me acende que te ajudo!"), à esquerda da lanterna */
-#jarvimp-balao{position:fixed;right:136px;bottom:168px;max-width:230px;z-index:61;padding:9px 12px;background:#0b0807;border:1px solid var(--linha2);border-left:3px solid #ff8a2a;color:var(--gelo);font-size:12.5px;line-height:1.4;box-shadow:0 10px 26px rgba(0,0,0,.6);pointer-events:none;animation:balao-entra .25s var(--ease,ease-out)}
+#jarvimp-balao{position:fixed;right:98px;bottom:132px;max-width:230px;z-index:61;padding:9px 12px;background:#0b0807;border:1px solid var(--linha2);border-left:3px solid #ff8a2a;color:var(--gelo);font-size:12.5px;line-height:1.4;box-shadow:0 10px 26px rgba(0,0,0,.6);pointer-events:none;animation:balao-entra .25s var(--ease,ease-out)}
 #jarvimp-balao::after{content:'';position:absolute;right:-7px;bottom:14px;border:7px solid transparent;border-right:0;border-left-color:var(--linha2)}
 #jarvimp-balao[hidden]{display:none!important}
 #jarvimp-balao.sai{opacity:0;transform:translateX(6px);transition:opacity .2s,transform .2s}
@@ -868,7 +868,7 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 .jbv-caixa{width:min(480px,calc(100vw - 40px));padding:22px 24px;background:#0b0807;border:1px solid var(--linha2);border-left:3px solid var(--vermelho);box-shadow:0 20px 50px rgba(0,0,0,.7);animation:gm-abre .25s var(--ease,ease-out)}
 .jbv-caixa h2{margin:6px 0 8px;font:400 34px/1 'League Gothic',sans-serif;letter-spacing:.02em;color:var(--gelo)}.jbv-caixa p{margin:0 0 16px;color:var(--texto);line-height:1.5}
 .jbv-bts{display:flex;flex-wrap:wrap;gap:8px}
-#jarvimp-tour{position:fixed;right:138px;bottom:40px;width:min(360px,calc(100vw - 170px));z-index:62;padding:14px 16px;background:#0b0807;border:1px solid var(--linha2);border-left:3px solid #ff8a2a;box-shadow:0 18px 40px rgba(0,0,0,.65);animation:gm-abre .22s var(--ease,ease-out)}
+#jarvimp-tour{position:fixed;right:100px;bottom:40px;width:min(360px,calc(100vw - 130px));z-index:62;padding:14px 16px;background:#0b0807;border:1px solid var(--linha2);border-left:3px solid #ff8a2a;box-shadow:0 18px 40px rgba(0,0,0,.65);animation:gm-abre .22s var(--ease,ease-out)}
 #jarvimp-tour[hidden]{display:none!important}
 .jt-cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.jt-cab b{font:400 24px/1 'League Gothic',sans-serif;letter-spacing:.03em;color:var(--gelo)}.jt-cab span{font-size:11px;color:var(--texto3)}
 #jarvimp-tour p{margin:8px 0 12px;color:var(--texto);font-size:13px;line-height:1.5}

@@ -7,7 +7,7 @@ const tempo = window.tempo;
 let E = null, guia = 'campanha', verAto = null, verBuild = null, chaveAnt = '', ctlAnt = '', abaAnt = '';
 // Drop Atlas tem duas subcategorias: Mapas (tempos dos mapas) e Passivas do Atlas (árvores do Maxroll, atlas-passivas.js)
 let mapasAba = 'mapas';
-window.irMapas = a => { mapasAba = a === 'passivas' ? 'passivas' : 'mapas'; desenhar(true); };
+window.irMapas = a => { mapasAba = a === 'passivas' || a === 'waystones' ? a : 'mapas'; desenhar(true); };
 
 // ir para uma aba e, se pedido, rolar até uma seção (a engrenagem das janelinhas usa isso)
 window.irGuia = (g, secao) => {
@@ -84,7 +84,7 @@ function desenhar(forcar) {
   const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), mecanicas: t('navMecanicas'), ajustes: t('navAjustes') };
   document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia && (!b.dataset.grupoNav || b.dataset.grupoNav === jogoAtual())); if (nomesNav[b.dataset.guia] && !b.dataset.fixo) b.lastChild.textContent = nomesNav[b.dataset.guia]; });
   $('#apoio-nome').textContent = t('apoioNav'); $('#apoio-sub').textContent = t('apoioSub');
-  { const sb = $('#selo-beta'); if (sb) { sb.textContent = 'DROP QUEST v' + ((E.appAtual && E.appAtual.atual) || ''); sb.title = t('seloVersaoDica'); } }
+  { const sb = $('#selo-beta'); if (sb) { const v = String((E.appAtual && E.appAtual.atual) || '1.0.0').replace(/-.*$/, ''); sb.textContent = 'v' + v.replace(/^(\d+\.\d+)\.0$/, '$1'); sb.title = t('seloVersaoDica'); } }
   // Linux e Mac: versões de teste, com aviso fixo no alto do painel
   { const so = $('#aviso-so'), teste = E.plataforma && E.plataforma !== 'win32'; if (so) { so.hidden = !teste; if (teste) so.innerHTML = `<b>${t('soTesteTag')}</b><span>${esc(t('soTeste', E.plataforma === 'darwin' ? 'Mac' : 'Linux'))}</span>`; } }
   desenharRedes();
@@ -125,6 +125,7 @@ function desenhar(forcar) {
     // Drop Builder: montado uma vez por visita (a tela conversa com o motor sozinha); o estado só atualiza o cartão do motor
     if (guia === 'builder' && !d4) { const bd = $('#builder'); if (novaAba || !bd || bd.dataset.l !== window.L) { window.montarBuilder(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } else window.atualizarBuilder(E.builder); relogios(); return; }
     if (guia === 'mapas' && mapasAba === 'passivas' && !d4) { const ap = $('#atlas-passivas'); if (novaAba || !ap || ap.dataset.l !== window.L) { window.montarAtlasPassivas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
+    if (guia === 'mapas' && mapasAba === 'waystones' && !d4) { const ws = $('#waystones'); if (novaAba || !ws || ws.dataset.l !== window.L) { window.montarWaystones(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'mecanicas' && !d4) { const mc = $('#mecanicas'); if (novaAba || !mc || mc.dataset.l !== window.L) { window.montarMecanicas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'craft' && !d4) { const cr = $('#craft'); if (novaAba || !cr || cr.dataset.l !== window.L) { window.montarCraft(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     const rol = novaAba ? null : [m.scrollTop, ($('.foco') || {}).scrollTop];

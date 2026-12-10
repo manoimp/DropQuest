@@ -9,7 +9,7 @@
   const esc = window.esc;
   const T = {
     pt: {
-      mapas: 'Mapas', passivas: 'Passivas do Atlas', sub: 'Estratégias de farm do Atlas: importe do Maxroll ou monte a sua clicando nas passivas.',
+      mapas: 'Mapas', passivas: 'Passivas do Atlas', waystones: 'Waystones', sub: 'Estratégias de farm do Atlas: importe do Maxroll ou monte a sua clicando nas passivas.',
       lista: 'Árvores do Atlas', dica: 'Cole o link do planner do Maxroll (planner ou farming strategy) ou um código do DropQuest, ou crie a sua estratégia do zero.', codigo: 'Copiar código', codigoDica: 'Copia um código desta estratégia: cole no DropQuest de outro PC (campo de link) para importar igualzinha.', codigoCopiado: 'Código copiado. No outro PC, cole no campo de link de Passivas do Atlas e clique em Importar.',
       importar: 'Importar link', nova: '＋ Nova estratégia', atualizar: 'Atualizar', atualizarDica: 'Troca a árvore escolhida pela do link colado acima',
       apagar: 'Deletar esta estratégia', vazia: 'Nenhuma estratégia guardada ainda. Cole um link do Maxroll ou clique em Nova estratégia.',
@@ -31,7 +31,7 @@
       mestres: 'Mestres do Atlas', mestreCheio: 'Tire uma habilidade para escolher outra', mestreEscolha: 'Escolha o mestre do Atlas desta estratégia.', mestreNenhum: 'Esta estratégia não escolheu mestre do Atlas.', mestreSemDados: 'Habilidades deste mestre ainda não estão nos dados.', buildRec: 'Build recomendada', buildRecDica: 'A build que o autor indica para esta estratégia (fica no planner do Maxroll).', abrirMaxroll: 'Abrir no Maxroll', nivelN: n => `nível ${n}`
     },
     en: {
-      mapas: 'Maps', passivas: 'Atlas passives', sub: 'Atlas farming strategies: import from Maxroll or build your own by clicking the passives.',
+      mapas: 'Maps', passivas: 'Atlas passives', waystones: 'Waystones', sub: 'Atlas farming strategies: import from Maxroll or build your own by clicking the passives.',
       lista: 'Atlas trees', dica: 'Paste the Maxroll planner link (planner or farming strategy) or a DropQuest code, or create your own strategy from scratch.', codigo: 'Copy code', codigoDica: 'Copies a code for this strategy: paste it into DropQuest on another PC (link field) to import it exactly.', codigoCopiado: 'Code copied. On the other PC, paste it into the Atlas passives link field and click Import.',
       importar: 'Import link', nova: '＋ New strategy', atualizar: 'Update', atualizarDica: 'Replaces the selected tree with the one from the link above',
       apagar: 'Delete this strategy', vazia: 'No strategy saved yet. Paste a Maxroll link or click New strategy.',
@@ -84,7 +84,7 @@
   };
 
   // barra das subcategorias do Drop Atlas (também usada pela tela Mapas, em painel.js)
-  window.abasDropAtlas = aba => `<div class="db-abas da-abas">${[['mapas', 'mapas'], ['passivas', 'passivas']].map(([k, r]) => `<button data-da-aba="${k}" class="${aba === k ? 'on' : ''}">${tx(r)}</button>`).join('')}</div>`;
+  window.abasDropAtlas = aba => `<div class="db-abas da-abas">${[['mapas', 'mapas'], ['passivas', 'passivas'], ['waystones', 'waystones']].map(([k, r]) => `<button data-da-aba="${k}" class="${aba === k ? 'on' : ''}">${tx(r)}</button>`).join('')}</div>`;
 
   const dados = () => rasc || atual;
   const variante = () => { const vs = (dados() && dados().variantes) || []; return vs[Math.min(sel, Math.max(0, vs.length - 1))] || null; };
@@ -237,7 +237,7 @@
   }
   async function cliques(ev) {
     const q = s => ev.target.closest && ev.target.closest(s); let e;
-    if ((e = q('[data-da-aba]'))) { if (e.dataset.daAba !== 'passivas') window.irMapas('mapas'); return; }
+    if ((e = q('[data-da-aba]'))) { if (e.dataset.daAba !== 'passivas') window.irMapas(e.dataset.daAba); return; }
     if ((e = q('[data-da-sec]'))) { secao = e.dataset.daSec; return desenhar(); }
     if ((e = q('[data-dg]'))) return acaoGenesis(e.dataset.dg);
     if ((e = q('[data-da-mestre]'))) { if (rasc) { const n = e.dataset.daMestre; rasc.mestre = rasc.mestre && rasc.mestre.nome === n ? rasc.mestre : { nome: n, habilidades: [] }; desenhar(); } return; }

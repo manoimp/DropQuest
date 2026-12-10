@@ -1,0 +1,70 @@
+/* Repaginada minimalista (aprovada pelo Imp em 10/12/2026, ligada em todas as janelas, sempre por último): cantos sutilmente arredondados em todas as janelas,
+   linhas mais suaves e o vermelho só no que importa (onde você está e o botão principal). Paleta e fontes iguais. */
+:root{
+  --raio:12px; --raio-m:8px; --raio-p:6px;
+  --linha:rgba(242,242,242,.07); --linha2:rgba(242,242,242,.12);
+  --sup:#161110; --sup2:#1E1716;
+}
+
+/* painéis e janelas: 12 px */
+.cartao,.agora,.cf-col,.db-col,.cf-item,.cf-guia,.cf-desc,.cf-calc,.cf-conj,.cf-comp,.db-motor,.db-dps,.db-lembrete,
+.md-media,.av-palco,.av-tip,.selo-id,.app-atual,.apoio-nav,.status,.orient,.aviso-app,.aviso-c,.sel-c,.pad,.tela,
+.mc-card,.ws-quadro,#guia-chat,#jarvimp-tour,#jarvimp-balao,.idiomas,.redes,.idiomas-menu,.ws-menu,.cf-bau,.cf-ps,
+.cf-poco,.cf-fac,.db-barra,.db-confere,.aviso-so,.cf-colar,.tab-tm,.cf-pool,.cf-hist,.cf-alvoch,.db-itens,.db-grupos{border-radius:var(--raio)!important}
+
+/* botões, campos, abas e itens de lista: 8 px */
+.btn,.nav,.nav-sub,.ato,.aba-b,.passo,.item-b,.sup,kbd,pre,.bandeira,.selo,.jogo-cab,.nav-seta,input,select,textarea,
+.ws-drop,.ws-select,.ws-sel li,.ws-vars button,.ws-seg,.cf-cats button,.cf-filtros button,.cf-abas button,.db-abas button,
+.cf-moeda,.cf-chip,.cf-opc,.cf-slot,.cf-casa,.cf-swap button,.gm,.gm-form input,.gm-ir,.gm-sug button,.gm-chips button,
+.fases-b button,.vistas-b,.pares-h button,.cf-busca input,.db-linha select,.db-linha input,.cf-pool li,.cf-hist li,
+.cf-alvoch li,.db-itens li,.db-grupos li,.idiomas-menu button,.cf-estrela,.ck-pego,.g-pronto,.fraca,.selo-beta{border-radius:var(--raio-m)!important}
+.ws-seg button,.ws-tag,.ws-sel em,.ws-menu em,.cf-colar b,.jogo-cab em,.barra b i,.selo-id b i{border-radius:var(--raio-p)!important}
+
+/* cartões: sem a barra vermelha lateral; painel limpo com borda fina */
+.cartao,.orient{padding-left:20px;border:1px solid var(--linha)}
+.cartao::before{display:none}
+.cartao+.cartao{margin-top:12px}
+
+/* "Área agora": blocos separados em vez da grade colada */
+.agora{gap:10px;border:0;background:none;overflow:visible}
+.agora>div{border:1px solid var(--linha);border-radius:var(--raio)}
+
+/* menu lateral: item ativo vira uma pílula suave com um traço vermelho arredondado */
+.lado{border-right-color:var(--linha)}
+.nav.ativo{background:var(--sup2)}
+.nav.ativo::before{left:0;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0}
+.jogo-cab.on{border-color:var(--linha2);background:var(--sup)}
+.selo-id{border-style:solid;border-color:var(--linha)}
+.apoio-nav{border-color:var(--linha)}
+
+/* passo atual da campanha: fundo suave arredondado, sem a faixa dura */
+.passo.atual{box-shadow:none;background:rgba(255,0,55,.07);outline:1px solid rgba(255,0,55,.22);outline-offset:-1px}
+
+/* botões: mais leves */
+.btn{border-color:var(--linha2);background:var(--sup2)}
+.btn.leve{background:none}
+.btn.prim{border-color:var(--acento)}
+
+/* janelas flutuantes e menus: sombra macia, sem a faixa vermelha no topo */
+#guia-chat,#jarvimp-tour{border-left-width:1px;border-left-color:var(--linha2);box-shadow:0 20px 50px rgba(0,0,0,.55)}
+#jarvimp-balao{border-left-width:1px;border-left-color:rgba(255,138,42,.5)}
+.idiomas-menu,.ws-menu{border-top-width:1px;border-top-color:var(--linha2)}
+
+/* Waystones: listas com a marca à esquerda mais fina */
+.ws-sel li{border-left-width:2px}
+
+/* caixinhas de escolha (posição do HUD e afins) e barras de progresso */
+.pos{border-radius:var(--raio)!important}
+.tela{border-radius:var(--raio-p)!important;overflow:hidden}
+.pb{border-radius:4px!important}
+
+/* cabeçalho: só o logo e, ao lado, a versão curta (v1.0) discreta */
+.barra .selo-beta{margin-left:-2px;padding:1px 7px;border:1px solid var(--linha2);color:var(--texto3);font-size:10px;font-weight:600;letter-spacing:.06em;box-shadow:none;border-radius:var(--raio-p)!important}
+
+/* HUD por cima do jogo e janelinhas (o estilo delas vem depois deste arquivo: por isso o "html body" na frente) */
+html body .hud{border-radius:var(--raio);padding-left:16px;border-color:rgba(242,242,242,.1)}
+html body .hud::before{display:none}
+html body .tm{border-radius:var(--raio-m);border-left-width:2px}
+html body #gema-aviso{border-radius:var(--raio-m)}
+html body .tm-b,html body .bj,html body .treinos-h .clicavel{border-radius:var(--raio-p)}
+html body .barra-j{border-radius:var(--raio-m);border-top:1px solid var(--linha2)}

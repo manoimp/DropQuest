@@ -67,6 +67,7 @@ contextBridge.exposeInMainWorld('imp', {
   itemCopiado: () => ipcRenderer.invoke('itemCopiado'),
   gemasLista: () => ipcRenderer.invoke('gemasLista'),
   traducaoInfo: () => ipcRenderer.invoke('traducaoInfo'),
+  waystones: (acao, dados) => ipcRenderer.invoke('waystones', acao, dados),
   mestresAtlas: () => ipcRenderer.invoke('mestresAtlas'),
   atlasOpcoes: nomes => ipcRenderer.invoke('atlasOpcoes', nomes),
   genesis: () => ipcRenderer.invoke('genesis'),
