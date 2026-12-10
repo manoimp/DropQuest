@@ -1,0 +1,74 @@
+# Instaladores de TESTE (Windows, Linux e Mac) num pré-lançamento do GitHub, separado da versão oficial.
+# Roda quando algo é enviado ao ramo "teste-multiplataforma" (ou à mão, em Actions). O pré-lançamento não tem o
+# latest.yml, então o botão Atualizar de quem usa a versão oficial nunca oferece estes instaladores.
+name: Instaladores de teste
+
+on:
+  push:
+    branches: [teste-multiplataforma]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  gerar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            alvo: --win
+          - os: ubuntu-latest
+            alvo: --linux
+          - os: macos-latest
+            alvo: --mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar e testar
+        run: |
+          npm ci
+          npm run check
+
+      - name: Gerar o instalador
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npx electron-builder ${{ matrix.alvo }} --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador-${{ matrix.os }}
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.AppImage
+          if-no-files-found: warn
+
+  publicar:
+    needs: gerar
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: arquivos
+          merge-multiple: true
+
+      - name: Criar o pré-lançamento de teste
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          ls -la arquivos
+          gh release delete "v$V" -y --cleanup-tag || true
+          gh release create "v$V" arquivos/* --prerelease --target "$GITHUB_SHA" \
+            --title "DropQuest $V · teste para Windows, Linux e Mac" --notes-file .github/notas-teste.md

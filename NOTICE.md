@@ -10,6 +10,7 @@
 - **Path of Building Community (PoE2)** (https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2): posições, nomes, bônus e ligações da árvore de passivas (`data/arvore.json`, gerado por `scripts/gerar-arvore.py`). Licença MIT, texto em `data/LICENCA-PathOfBuilding.txt`.
 - **POE2WAY** (https://www.poe2way.com/db/pt-BR): nomes e bônus em português das gemas, passivas e ascendências (`data/traducoes-pt.json`, gerado por `scripts/gerar-traducoes.js`); os bônus das passivas pequenas são traduzidos pelas mesmas frases.
 - **POE2WAY** (https://www.poe2way.com/db): nomes das bases e linhas dos modificadores dos itens em português e inglês (`data/itens-pt.json`, gerado por `scripts/gerar-itens-pt.js`; o botão *Atualizar tradução* de Ajustes baixa de novo as mesmas páginas públicas).
+- **Crafting** (`data/craft.json`, gerado por `scripts/gerar-craft.js`): modificadores, tiers, bases e regras do **simulador de crafting do POE2WAY** (https://www.poe2way.com), montado a partir dos arquivos do jogo. As chances de cada modificador são **estimativas da comunidade** (poe2db, Krakenbul, Prohibited Library): a GGG não publica os pesos reais, então as porcentagens do app são aproximadas (≈).
 - **Joias únicas** (`data/unicos.json`, gerado por `scripts/gerar-unicos.js`): modificadores do **Path of Building PoE2** (MIT), nome e textos em português do **POE2WAY**, arte do item pelo **RePoE** (servida pelo CDN do poe2db).
 - **Desenhos dos itens únicos** (`data/unicos-icones.json`, gerado por `scripts/gerar-icones-unicos.js`): a imagem de cada único vem do banco de dados do **POE2WAY** (https://www.poe2way.com/db); o app baixa só quando precisa mostrar o item e guarda nos dados do usuário. Sem ela, a arte do poe2db.
 - **RePoE** (https://github.com/repoe-fork/repoe-fork): dados extraídos do jogo para os nomes e ícones das gemas (`data/gemas.json`) e os nomes internos das passivas que vêm nos arquivos .build.
@@ -51,3 +52,10 @@
 - **Drop Builder:** os cálculos usam o Path of Building Community PoE2 (https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), © David Gowor e colaboradores, licença MIT. O app baixa o código dele do GitHub oficial na primeira vez que o Drop Builder é usado (e nas atualizações) e o roda sem alterações, junto com o LuaJIT (lua51.dll, MIT) e o lua-utf8 que vêm com ele.
 
 - Patuás (data/patuas.json): duração, cargas, efeito, gatilho e nível do poe2db.tw (dados do jogo); nomes e gatilhos em português do POE2WAY (poe2way.com). Joias Atemporais: Path of Building PoE2 (MIT) e POE2WAY.
+
+- Emblemas dos Mestres e ícones das habilidades (assets/mestres/emblemas, icones): arte do Path of Exile 2 (Grinding Gear Games).
+- Genesis Tree (data/genesis.json): dados do jogo pelo ExileData (data.exiledata.dev), árvore BrequelTree.
+- Cartões dos Mestres (assets/mestres/cartao): artes enviadas pelo Mano Imp com os mestres do Path of Exile 2 (Grinding Gear Games), do joelho para cima.
+- Tradução PT-BR/EN: textos oficiais do Path of Exile 2 (Grinding Gear Games), lidos (sem alterar nada) dos arquivos do jogo instalado no PC do jogador (src/jogo-arquivos.mjs, src/traducao-jogo.mjs).
+- Mapa das tabelas do jogo: dat-schema, da comunidade poe-tool-dev (github.com/poe-tool-dev/dat-schema), cópia em data/dat-schema.json.
+- Descompactação dos pacotes do jogo: ooz-wasm, de Alexander Drozdov (SnosMe), licença GPL-3.0-or-later (github.com/SnosMe/ooz-wasm).

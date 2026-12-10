@@ -1,17 +1,18 @@
 {
   "name": "guia-poe2-mano-imp",
   "productName": "DropQuest",
-  "version": "0.14.4",
+  "version": "0.14.5-teste.1",
   "description": "DropQuest, by Mano Imp: guia de campanha e builds para Path of Exile 2, com HUD por cima do jogo, mapas das áreas, chefes e monstros (dados do POE2WAY e do poe2db).",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
     "check": "node scripts/check.js",
     "dist": "electron-builder --win --publish never",
-    "release": "electron-builder --win --publish always"
+    "release": "electron-builder --win --publish always",
+    "dist:teste": "electron-builder --publish never"
   },
   "author": "Mano Imp",
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "devDependencies": {
     "electron": "^33.2.0",
     "electron-builder": "^25.1.8"
@@ -21,7 +22,8 @@
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
-    "koffi": "^2.16.4"
+    "koffi": "^2.16.4",
+    "ooz-wasm": "^2.0.0"
   },
   "repository": {
     "type": "git",
@@ -77,6 +79,39 @@
     "npmRebuild": false,
     "asarUnpack": [
       "node_modules/koffi/**"
-    ]
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "assets/icone.png",
+      "category": "public.app-category.games",
+      "identity": null,
+      "artifactName": "DropQuest-${version}-mac-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "DropQuest ${version}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icone.png",
+      "category": "Game",
+      "artifactName": "DropQuest-${version}-linux-${arch}.${ext}",
+      "maintainer": "Mano Imp",
+      "synopsis": "DropQuest: companheiro para Path of Exile 2"
+    }
   }
 }

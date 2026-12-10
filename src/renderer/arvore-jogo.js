@@ -139,7 +139,7 @@
   function medir() { const dpr = window.devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; desenhar(); }
   window.addEventListener('resize', medir);
   async function receber(e) {
-    window.L = e.cfg.idioma || 'pt';
+    window.L = e.cfg.idioma || 'pt'; { const lj = e.cfg.idiomaJogo || window.L; if (lj !== window.LJ) { window.LJ = lj; if (window.carregarItensPt) window.carregarItensPt(); } }
     if (!D || D.ver !== e.dadosVer) D = await window.imp.dados();
     E = { ...e, ...D };
     if (!A) A = await window.imp.arvore();

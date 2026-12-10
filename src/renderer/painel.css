@@ -1233,6 +1233,9 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .cf-leit .lt-ps .cf-ps{font-style:normal}
 .cf-leit .lt-ch small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto3);margin-bottom:2px}
 .cf-leit .lt-ch li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #221c1a}.cf-leit .lt-ch li b{color:#3DD68C;font-variant-numeric:tabular-nums;flex:none}
+.cf-leit .lt-ch li span{flex:1;min-width:0}.cf-leit .lt-ch li .cf-ps{font-style:normal;margin-right:2px}
+.cf-leit .lt-ch li .lt-sort{font-style:normal;font-size:10px;color:var(--texto3);font-variant-numeric:tabular-nums;flex:none;align-self:center}
+.cf-leit .lt-est{margin:6px 0 0;font-size:10px;line-height:1.35;color:var(--texto3)}
 /* Crafting · patuás (6 encaixes) e soquetes de gema (3 a 20 em zigue-zague) no Equipamento */
 .cf-patuas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:4px 0 6px}
 .cf-patua{position:relative;aspect-ratio:1/1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px dashed rgba(189,182,176,.3);background:rgba(242,242,242,.025);cursor:pointer;transition:border-color .15s,background .15s}
@@ -1274,3 +1277,255 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .cf-jmais:hover{background:#FF0037;color:#0b0b0b}
 .cf-jdica{margin:2px 0 8px;font-size:11.5px}
 #craft .cf-joias-arv .cf-slot>small{display:none!important}
+/* Builds Importadas: a build em uso (no HUD) tem o contorno vermelho, mesmo quando outra está aberta para ver */
+.item-b.em-uso{position:relative;border:1px solid #FF0037;box-shadow:0 0 0 1px rgba(255,0,55,.35),0 0 14px rgba(255,0,55,.28);background:linear-gradient(90deg,rgba(255,0,55,.1),rgba(0,0,0,0) 70%)}
+.item-b.em-uso::before{content:'';position:absolute;left:-1px;top:-1px;bottom:-1px;width:3px;background:#FF0037}
+.item-b.em-uso:not(.ver){opacity:1}
+/* Estratégia de Atlas: escolha do notável, marcadas pelo autor, notas, liga, Mestres do Atlas e build recomendada */
+.da-cam li .da-esc{display:block;font-style:normal;font-size:10.5px;color:#ff6b86;letter-spacing:.02em;margin:1px 0}
+.da-marc{font-style:normal;color:#ffd84a;font-size:11px}
+.da-nota-no{display:block;font-size:11px;color:var(--texto2);border-left:2px solid #FF0037;padding-left:6px;margin-top:3px}
+.da-vivo{font-size:9.5px;font-weight:700;letter-spacing:.1em;padding:1px 6px;background:#FF0037;color:#0b0b0b}
+.da-estrelas{color:#ffd84a;letter-spacing:1px}
+.da-duo2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+@media (max-width:1200px){.da-duo2{grid-template-columns:1fr}}
+.da-mestre{border-left:3px solid #FF0037}
+.da-m-cab{display:flex;align-items:baseline;gap:10px;margin:6px 0 10px}.da-m-cab b{font-family:var(--titulo,inherit);font-size:24px;letter-spacing:.04em;text-transform:uppercase;color:var(--gelo)}
+.da-m-cab span{font-size:12px;color:#ff6b86}.da-m-cab em{margin-left:auto;font-style:normal;font-size:12px;color:var(--texto3)}
+.da-m-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.da-m-lista li{display:flex;gap:10px;align-items:flex-start;padding:8px;background:#0d0a09;border:1px solid var(--linha)}
+.da-m-lista img{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #3a2a28;box-shadow:0 0 10px rgba(255,0,55,.25)}
+.da-m-lista b{display:block;font-size:12.5px;color:var(--gelo)}.da-m-lista b small{font-size:10px;color:var(--texto3);font-weight:400;margin-left:4px}
+.da-m-lista span{display:block;font-size:11.5px;color:#8888ff;line-height:1.4}
+.da-rec{display:flex;flex-direction:column;gap:6px;border-left:3px solid #e0c070}.da-rec>b{font-size:16px;color:var(--gelo)}.da-rec small{font-size:12px;color:var(--texto2)}.da-rec .btn{align-self:flex-start}
+/* Ajustes · tradução: data da última, versão do jogo, recomendação semanal e crédito */
+.trad-info{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 10px;padding:8px 10px;background:#0d0a09;border:1px solid var(--linha);border-left:3px solid #3DD68C;font-size:12px;color:var(--texto2)}
+.trad-info b{font-size:11px;letter-spacing:.04em;color:#3DD68C}
+.trad-info.velha{border-left-color:#FF0037}.trad-info.velha b{color:#ff6b86}
+.trad-credito{margin:8px 0 0;font-size:11.5px;color:var(--texto3)}.trad-credito a{color:var(--gelo)}
+.da-cam li b small.da-en{font-weight:400;font-size:10.5px;color:var(--texto3)}
+/* Mestres do Atlas: 3 cartões com a arte do mestre + painel com as 12 habilidades (4 fileiras de 3), até 4 acesas */
+.da-m-palco{display:flex;gap:18px;align-items:stretch;flex-wrap:wrap;margin:10px 0 12px;padding:14px;background:radial-gradient(ellipse at 30% 40%,rgba(255,0,55,.1),rgba(0,0,0,0) 60%),#0b0808;border:1px solid var(--linha)}
+.da-m-cartoes{display:flex;gap:10px}
+.da-mc{position:relative;width:118px;height:250px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 10px;border:1px solid #2a2321;background:linear-gradient(180deg,#141010,#080606);cursor:default;filter:grayscale(.85) brightness(.55);transition:filter .2s,border-color .2s,box-shadow .2s}
+.da-mc img{position:absolute;inset:8px 4px 34px;width:calc(100% - 8px);height:calc(100% - 42px);object-fit:contain;object-position:center bottom}
+.da-mc b{position:relative;font-family:var(--titulo,inherit);font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:var(--gelo)}
+.da-mc.ed{cursor:pointer}.da-mc.ed:hover{filter:grayscale(.3) brightness(.85)}
+.da-mc.on{filter:none;border-color:#FF0037;box-shadow:0 0 0 1px rgba(255,0,55,.4),0 0 22px rgba(255,0,55,.35);background:radial-gradient(ellipse at 50% 70%,rgba(255,0,55,.28),rgba(0,0,0,0) 70%),#120c0b}
+.da-mc.on b{color:#fff}
+.da-mp{flex:1;min-width:230px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;border:1px solid #3a2a28;background:linear-gradient(180deg,rgba(255,0,55,.08),rgba(0,0,0,.4))}
+.da-mp.vazio{justify-content:center;color:var(--texto2);font-size:13px}
+.da-mp-tit{font-family:var(--titulo,inherit);font-size:20px;letter-spacing:.04em;color:var(--gelo)}
+.da-mp-grade{display:grid;grid-template-columns:repeat(3,56px);gap:12px}
+.da-mh{width:56px;height:56px;padding:4px;border:1px solid #3a2a28;background:#0b0808;filter:grayscale(1) brightness(.45);cursor:default;transition:filter .15s,border-color .15s,box-shadow .15s}
+.da-mh img{width:100%;height:100%;object-fit:contain}
+.da-mh.ed{cursor:pointer}.da-mh.ed:hover{filter:grayscale(.2) brightness(.9)}
+.da-mh.on{filter:none;border-color:#FF0037;box-shadow:0 0 0 1px rgba(255,0,55,.5),0 0 14px rgba(255,0,55,.55)}
+.da-mp-n{display:flex;flex-direction:column;align-items:center;gap:2px}.da-mp-n b{font-size:18px;color:var(--gelo);letter-spacing:.06em}.da-mp-n small{font-size:11px;color:#ff6b86}
+/* Mestres em largura cheia: cartões e o painel das habilidades lado a lado; a build recomendada embaixo */
+.da-duo2{grid-template-columns:1fr}
+.da-m-palco{flex-wrap:nowrap}
+@media (max-width:1100px){.da-m-palco{flex-wrap:wrap}}
+/* Mestres do Atlas · cartões v2: figura grande sobre fumaça, fade embaixo, medalhão com o emblema e o nome numa placa */
+.da-mc{width:136px;height:292px;padding:0;overflow:hidden;border:1px solid #3a2a28;background:linear-gradient(180deg,#191210 0%,#0d0908 62%,#070505 100%);filter:none;opacity:.62;transform:translateY(0);transition:opacity .25s ease,transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.da-mc::after{content:'';position:absolute;inset:auto 0 0 0;height:46%;background:linear-gradient(180deg,rgba(7,5,5,0),rgba(7,5,5,.92) 62%,#070505);pointer-events:none;z-index:1}
+.da-mc-fundo{position:absolute;inset:0;background:radial-gradient(ellipse 62% 48% at 50% 44%,rgba(190,180,170,.16),rgba(0,0,0,0) 72%),repeating-linear-gradient(115deg,rgba(255,255,255,.018) 0 2px,rgba(0,0,0,0) 2px 9px);transition:background .25s}
+.da-mc .da-mc-fig{position:absolute;left:50%;bottom:58px;inset:auto auto 58px 50%;width:auto;height:218px;max-width:none;transform:translateX(-50%);object-fit:contain;filter:grayscale(.75) brightness(.85) drop-shadow(0 8px 10px rgba(0,0,0,.9));transition:filter .25s ease,transform .25s ease}
+.da-mc .da-mc-fig.da-mc-doryani{height:206px}
+.da-mc-em{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:2;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#2c2420,#0b0807 70%);box-shadow:0 0 0 2px #6f645b,0 0 0 3.5px #120d0b,0 4px 10px rgba(0,0,0,.8)}
+.da-mc-em img{width:30px;height:30px;object-fit:contain;filter:grayscale(1) brightness(.8)}
+.da-mc b{position:absolute;left:0;right:0;bottom:8px;z-index:2;text-align:center;font-size:15px;letter-spacing:.12em;color:#bdb6b0}
+.da-mc.ed:hover{opacity:.9;filter:none;transform:translateY(-2px)}
+.da-mc.on{opacity:1;border-color:#FF0037;box-shadow:0 0 0 1px rgba(255,0,55,.45),0 0 26px rgba(255,0,55,.35);background:linear-gradient(180deg,#1d0f10 0%,#100808 62%,#070505 100%)}
+.da-mc.on .da-mc-fundo{background:radial-gradient(ellipse 66% 52% at 50% 44%,rgba(255,0,55,.38),rgba(255,0,55,.08) 55%,rgba(0,0,0,0) 75%),repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,rgba(0,0,0,0) 2px 9px)}
+.da-mc.on .da-mc-fig{filter:drop-shadow(0 0 14px rgba(255,0,55,.45)) drop-shadow(0 8px 10px rgba(0,0,0,.9));transform:translateX(-50%) scale(1.04)}
+.da-mc.on .da-mc-em{box-shadow:0 0 0 2px #e0c070,0 0 0 3.5px #120d0b,0 0 14px rgba(224,192,112,.45)}
+.da-mc.on .da-mc-em img{filter:none}
+.da-mc.on b{color:#fff}
+.da-m-cartoes{gap:12px;align-items:center}
+.da-mp{border-color:#4a2a2c;box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
+/* Mestres · retratos tratados (assets/mestres): o retrato preenche o cartão; apagado em cinza, o escolhido em cor */
+.da-mc{width:150px;height:330px}
+.da-mc .da-mc-fig,.da-mc .da-mc-fig.da-mc-doryani{inset:0;left:0;bottom:0;width:100%;height:100%;transform:none;object-fit:cover;object-position:center top;filter:grayscale(1) brightness(.6) contrast(1.05)}
+.da-mc.ed:hover .da-mc-fig{filter:grayscale(.4) brightness(.85)}
+.da-mc.on .da-mc-fig{filter:drop-shadow(0 0 10px rgba(255,0,55,.35));transform:scale(1.03)}
+.da-mc-fundo{z-index:0}.da-mc .da-mc-fig{z-index:0}
+.da-mc-em,.da-mc-em img{width:70px;height:70px}.da-mc-em{bottom:30px}
+/* Mestres · emblema centrado na bolinha (a regra geral de img do cartão não vale aqui) e nome em League Gothic sem negrito falso */
+.da-mc .da-mc-em{left:50%;bottom:34px;transform:translateX(-50%);width:70px;height:70px;padding:0;display:block;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.8)}
+.da-mc .da-mc-em img{position:static;inset:auto;display:block;width:100%;height:100%;object-fit:contain;margin:0}
+.da-mc.on .da-mc-em{box-shadow:0 0 18px rgba(224,192,112,.5),0 4px 12px rgba(0,0,0,.8)}
+.da-mc b{font-family:"League Gothic",var(--titulo);font-weight:400;font-size:24px;line-height:1;letter-spacing:.08em;bottom:7px;-webkit-font-smoothing:antialiased;text-shadow:0 2px 6px rgba(0,0,0,.9)}
+.da-mc.on b{color:var(--gelo)}
+/* Genesis Tree na Estratégia de Atlas: mesma árvore do Atlas, palco um pouco mais baixo */
+.da-gen .av-palco{height:min(560px,calc(100vh - 300px));min-height:360px;background:radial-gradient(ellipse at 50% 45%,rgba(60,20,40,.55),rgba(12,9,8,.96))}
+.da-gen .da-ed-dica{margin:6px 0 10px}
+/* Genesis Tree: barra de importar/exportar/salvar */
+.da-gen-barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.da-gen-barra .db-at-campo{flex:1;min-width:220px;margin:0}
+.da-gen-barra select.db-at-campo{flex:0 1 240px;min-width:160px}
+.da-gen-saida{width:100%;margin:6px 0 4px;background:#0b0808;color:var(--gelo);border:1px solid var(--linha2);font:12px/1.4 Consolas,monospace;padding:8px;resize:none;word-break:break-all}
+/* Mestres · recorte do personagem (sem fundo): figura inteira sobre a fumaça do cartão */
+.da-mc .da-mc-fig.da-mc-rec{inset:6px 0 auto 0;width:100%;height:calc(100% - 50px);object-fit:contain;object-position:center top;filter:grayscale(1) brightness(.55)}
+.da-mc.ed:hover .da-mc-fig.da-mc-rec{filter:grayscale(.3) brightness(.85)}
+.da-mc.on .da-mc-fig.da-mc-rec{filter:drop-shadow(0 0 12px rgba(255,0,55,.45));transform:none}
+/* Mestres · fundo preto e luz em volta da cabeça (halo atrás da cabeça + brilho por cima, só no aceso) */
+.da-mc,.da-mc.on{background:#000}
+.da-mc .da-mc-fundo{z-index:0;background:radial-gradient(circle at 50% 21%,rgba(255,255,255,.05),rgba(0,0,0,0) 34%)}
+.da-mc.on .da-mc-fundo{background:radial-gradient(circle at 50% 21%,rgba(255,236,220,.55) 0%,rgba(255,60,80,.38) 16%,rgba(255,0,55,.14) 32%,rgba(0,0,0,0) 52%)}
+.da-mc::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .25s;mix-blend-mode:screen;background:radial-gradient(circle at 50% 21%,rgba(255,220,200,.32) 0%,rgba(255,40,70,.18) 18%,rgba(0,0,0,0) 40%)}
+.da-mc.on::before{opacity:1}
+.da-mc .da-mc-fig{z-index:0}
+.da-mc::after{z-index:1}
+.da-mc-em,.da-mc b{z-index:2}
+/* Atlas: barra das mecânicas da liga (Breach, Expedition, Delirium, Ritual, Abyss, Incursion) com pontos pegos/total */
+.av-mec{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 -6px}
+.av-mec-b{display:flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;background:#0d0a09;border:1px solid var(--linha2);color:var(--texto2,#bbb);font:500 13px Poppins,sans-serif;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.av-mec-b img{width:24px;height:24px;object-fit:contain;border-radius:50%;filter:grayscale(.6) brightness(.85)}
+.av-mec-b b{font-weight:600;color:var(--gelo)}.av-mec-b span{font-size:12px;color:var(--texto2,#999);font-variant-numeric:tabular-nums}
+.av-mec-b:hover{border-color:#6a4a48}
+.av-mec-b.tem img{filter:none}.av-mec-b.tem span{color:#ff6b86}
+.av-mec-b.on{background:rgba(255,0,55,.14);border-color:#FF0037;box-shadow:0 0 12px rgba(255,0,55,.3)}
+.av-mec-tudo{margin-left:auto;padding-left:10px}
+/* Estratégia de Atlas: categorias ATLAS e GENESIS TREE no alto */
+.da-cats{display:flex;gap:0;margin:14px 0 14px;border-bottom:1px solid var(--linha)}
+.da-cat{position:relative;display:flex;align-items:center;gap:10px;padding:12px 22px 11px;background:none;border:0;color:var(--texto2,#9a8f8a);font:400 22px/1 "League Gothic",var(--titulo);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:color .15s}
+.da-cat span{font:600 12px Poppins,sans-serif;letter-spacing:0;padding:2px 7px;border:1px solid var(--linha2);color:var(--texto2,#9a8f8a)}
+.da-cat:hover{color:var(--gelo)}
+.da-cat.on{color:var(--gelo)}
+.da-cat.on::after{content:'';position:absolute;left:12px;right:12px;bottom:-1px;height:3px;background:#FF0037;box-shadow:0 0 10px rgba(255,0,55,.6)}
+.da-cat.on span{border-color:#FF0037;color:#fff;background:rgba(255,0,55,.18)}
+/* Mestres · cartão novo: da cintura para cima, fundo desenhado na identidade (assets/mestres/cartao) */
+.da-mc{width:190px;height:264px;background:#000}
+.da-mc .da-mc-fig.da-mc-cartao{inset:0;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:center top;transform:none;filter:grayscale(1) brightness(.5)}
+.da-mc.ed:hover .da-mc-fig.da-mc-cartao{filter:grayscale(.35) brightness(.8)}
+.da-mc.on .da-mc-fig.da-mc-cartao{filter:none;transform:none}
+.da-mc .da-mc-fundo,.da-mc.on .da-mc-fundo{background:none}
+.da-mc::after{height:34%}
+.da-mc .da-mc-em,.da-mc .da-mc-em img{width:60px;height:60px}.da-mc .da-mc-em{bottom:34px}
+.da-m-cartoes{align-items:flex-start}
+/* Mestres: sem o brilho branco por cima do cartão aceso (a arte já tem a luz dela) */
+.da-mc::before,.da-mc.on::before{display:none}
+.da-mc.on .da-mc-fig.da-mc-cartao{filter:none}
+/* Mestres: arte do joelho para cima (cartão mais alto, 0,55) */
+.da-mc{width:180px;height:327px}
+/* Mestres: painel das habilidades do tamanho da grade; as habilidades escolhidas ficam numa coluna ao lado */
+.da-m-palco{flex-wrap:nowrap;align-items:stretch;gap:14px}
+.da-mp{flex:0 0 auto;min-width:0;padding:14px 18px 12px;gap:8px;justify-content:center}
+.da-mp-tit{font-size:18px}
+.da-mp-grade{grid-template-columns:repeat(3,52px);gap:10px}
+.da-mh{width:52px;height:52px}
+.da-m-palco .da-m-lista{flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px;margin:0;align-self:stretch;grid-template-columns:none}
+.da-m-palco .da-m-lista li{margin:0}
+.da-m-lista.vazia{flex:1;display:flex;align-items:center;justify-content:center;color:var(--texto2,#9a8f8a);font-size:13px;border:1px dashed var(--linha2)}
+@media (max-width:1250px){.da-m-palco{flex-wrap:wrap}}
+/* Mestres · cor de cada um (Doryani vermelho, Hilda verde-água, Jado dourado) */
+.da-mc.on{border-color:var(--c);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),0 0 26px color-mix(in srgb,var(--c) 45%,transparent)}
+.da-mc.on b{color:#fff;text-shadow:0 0 12px color-mix(in srgb,var(--c) 70%,transparent),0 2px 6px rgba(0,0,0,.9)}
+.da-mc.ed:hover{border-color:color-mix(in srgb,var(--c) 60%,#2a2321)}
+.da-mestre .da-mp{border-color:color-mix(in srgb,var(--mc) 40%,#2a2321);background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 16%,transparent),rgba(0,0,0,.45))}
+.da-mestre .da-mp-tit{color:color-mix(in srgb,var(--mc) 35%,#fff)}
+.da-mestre .da-mh.on{border-color:color-mix(in srgb,var(--mc) 40%,#fff);box-shadow:0 0 0 1px var(--mc),0 0 16px color-mix(in srgb,var(--mc) 60%,transparent),inset 0 0 0 2px #120c0a}
+.da-mestre .da-m-lista li{border-left:2px solid var(--mc)}
+.da-mestre .da-m-lista li img{box-shadow:0 0 0 1px color-mix(in srgb,var(--mc) 50%,transparent)}
+/* Mestres · animação ao trocar de mestre: o cartão escolhido sobe e acende, o painel entra e as 12 habilidades aparecem em cascata */
+@keyframes dmEscolhe{0%{transform:translateY(6px) scale(.97);box-shadow:0 0 0 0 transparent}55%{transform:translateY(-4px) scale(1.03);box-shadow:0 0 0 2px var(--c),0 0 44px color-mix(in srgb,var(--c) 70%,transparent)}100%{transform:none}}
+@keyframes dmFig{0%{filter:grayscale(1) brightness(.5)}100%{filter:none}}
+@keyframes dmPainel{0%{opacity:0;transform:translateX(-14px)}100%{opacity:1;transform:none}}
+@keyframes dmIcone{0%{opacity:0;transform:scale(.6) rotate(-8deg)}70%{opacity:1;transform:scale(1.08)}100%{transform:none}}
+@keyframes dmLista{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+.da-m-palco.anim .da-mc.on{animation:dmEscolhe .55s cubic-bezier(.2,.8,.2,1) both}
+.da-m-palco.anim .da-mc.on .da-mc-fig.da-mc-cartao{animation:dmFig .45s ease-out both}
+.da-m-palco.anim .da-mp{animation:dmPainel .4s cubic-bezier(.2,.8,.2,1) .12s both}
+.da-m-palco.anim .da-mh{animation:dmIcone .38s cubic-bezier(.2,.8,.2,1) calc(.2s + var(--i) * .035s) both}
+.da-m-palco.anim .da-m-lista{animation:dmLista .4s ease-out .45s both}
+.da-mh{transition:filter .18s,border-color .18s,box-shadow .18s,transform .18s}
+.da-mh.ed:active{transform:scale(.92)}
+@media (prefers-reduced-motion:reduce){.da-m-palco.anim *{animation:none!important}}
+/* Mestres · habilidade escolhida: a pedra fica natural e a luz da cor do mestre vem POR BAIXO dela
+   (brilho atrás da pedra, vazando pelas bordas, e a pedra levemente levantada) */
+.da-mestre .da-mh{position:relative;overflow:visible;isolation:isolate}
+.da-mh .da-mh-luz{position:absolute;inset:-6px;z-index:-1;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .25s;
+  background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--mc,#FF0037) 95%,#fff) 0%,var(--mc,#FF0037) 38%,color-mix(in srgb,var(--mc,#FF0037) 35%,transparent) 62%,transparent 78%);filter:blur(5px)}
+.da-mh img{position:relative;z-index:1;transition:transform .2s,filter .2s}
+.da-mestre .da-mh.on{filter:none;background:#050303;border-color:color-mix(in srgb,var(--mc) 55%,#3a2a28);box-shadow:0 0 18px color-mix(in srgb,var(--mc) 45%,transparent)}
+.da-mestre .da-mh.on .da-mh-luz{opacity:1;animation:dmLuz 2.4s ease-in-out infinite}
+.da-mestre .da-mh.on img{transform:translateY(-2px);filter:brightness(1.08) drop-shadow(0 0 3px var(--mc)) drop-shadow(0 4px 6px color-mix(in srgb,var(--mc) 80%,transparent))}
+@keyframes dmLuz{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.da-mestre .da-mh.on .da-mh-luz{animation:none}}
+/* Mestres · pedra acesa centrada no quadrado (sem subir) e grade alinhada */
+.da-mestre .da-mh.on img{transform:none}
+.da-mp-grade{justify-items:center;align-items:center}
+.da-mh{display:grid;place-items:center;box-sizing:border-box}
+.da-mh img{width:100%;height:100%;display:block;margin:0}
+.da-mh .da-mh-luz{inset:-5px}
+/* Mestres · enquadramento limpo: cartões, painel e lista com a mesma altura (a do cartão); a lista rola se passar */
+.da-m-palco{align-items:flex-start}
+.da-mestre .da-mp{height:327px;box-sizing:border-box;justify-content:center}
+.da-m-palco .da-m-lista,.da-m-lista.vazia{height:327px;max-height:327px;box-sizing:border-box;overflow-y:auto;align-self:flex-start;padding-right:4px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mc) 50%,#2a2321) transparent}
+.da-m-palco .da-m-lista li{flex:0 0 auto}
+.da-m-palco .da-m-lista::-webkit-scrollbar{width:6px}
+.da-m-palco .da-m-lista::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mc) 50%,#2a2321)}
+.da-m-palco .da-m-lista::-webkit-scrollbar-button{display:none;height:0}
+/* ---- varredura 0.14.5: enquadramento em janela estreita ---- */
+/* Crafting até 1250 px: duas colunas e o equipamento embaixo (a regra de 3 colunas vinha depois e cortava a direita) */
+@media (max-width:1250px){
+  .cf-grade.cf-uma{grid-template-columns:minmax(200px,250px) minmax(0,1fr)}
+  .cf-uma .cf-dir{grid-column:1/-1;position:static;height:auto;max-height:none;overflow:visible}
+  .cf-uma .cf-meio{position:static;height:auto;max-height:none;overflow:visible}
+}
+@media (max-width:1000px){.cf-grade.cf-uma{grid-template-columns:minmax(0,1fr)}.cf-uma .cf-dir,.cf-uma .cf-meio{grid-column:1/-1}}
+/* Mestres: os cartões encolhem com a janela (proporção do joelho para cima); painel e lista acompanham a altura deles */
+.da-m-palco{display:flex;align-items:stretch;flex-wrap:nowrap}
+.da-m-cartoes{flex:1 1 auto;min-width:0;max-width:600px}
+.da-m-cartoes .da-mc{flex:1 1 0;width:auto;min-width:96px;max-width:180px;height:auto;aspect-ratio:180/327}
+.da-mestre .da-mp{height:auto;align-self:stretch}
+.da-m-lcol{position:relative;flex:1 1 220px;min-width:200px}
+.da-m-lcol>.da-m-lista,.da-m-lcol>.da-m-lista.vazia{position:absolute;inset:0;height:auto;max-height:none}
+.da-mc .da-mc-em,.da-mc .da-mc-em img{width:min(60px,34%);height:auto;aspect-ratio:1}
+.da-mc b{font-size:clamp(16px,1.6vw,24px)}
+@media (max-width:1250px){
+  .da-m-palco{flex-wrap:wrap}
+  .da-m-cartoes{flex:1 1 100%;max-width:none}
+  .da-m-lcol{flex:1 1 220px}
+  .da-m-lcol>.da-m-lista{position:static;max-height:260px}
+  .da-m-lcol>.da-m-lista.vazia{position:static;min-height:120px}
+}
+/* Mestres (ajuste): cartões com 180 px enquanto cabe e só encolhem na janela estreita; medalhão com a imagem inteira */
+.da-m-cartoes{flex:0 1 auto}
+.da-m-cartoes .da-mc{flex:0 1 180px}
+.da-mestre .da-mp{padding:10px 16px;gap:6px}
+.da-mc .da-mc-em{width:min(60px,34%)}
+.da-mc .da-mc-em img{width:100%;height:100%}
+.da-m-cartoes{flex:0 1 572px;min-width:300px}
+.da-m-cartoes .da-mc{width:180px;flex:0 1 180px}
+@media (max-width:1250px){.da-m-cartoes{flex:1 1 100%}}
+.da-m-lcol>.da-m-lista,.da-m-lcol>.da-m-lista.vazia{top:0;left:0;right:0;bottom:auto;height:100%;max-height:100%;overflow-y:auto}
+@media (max-width:1250px){.da-m-lcol>.da-m-lista{height:auto;max-height:260px}.da-m-lcol>.da-m-lista.vazia{height:auto;max-height:none}}
+.da-duo2{grid-template-columns:minmax(0,1fr)}.da-duo2>*,.da-mestre,.da-m-palco{min-width:0}
+/* ícone de tradutor (no lugar das bandeiras) e o menu com todos os idiomas do jogo */
+.idiomas{padding:3px}
+.tradutor{display:flex;align-items:center;gap:6px;padding:5px 9px 5px 7px;background:transparent;border:1px solid transparent;color:var(--gelo);cursor:pointer;border-radius:3px;font:600 12px Poppins,sans-serif;letter-spacing:.06em;transition:background .15s,border-color .15s}
+.tradutor svg{color:#ff5a78}
+.tradutor:hover,.tradutor.on{background:var(--sup2);border-color:var(--linha2)}
+.tradutor.on{border-color:var(--vermelho)}
+.idiomas-menu{position:absolute;right:0;bottom:calc(100% + 8px);width:250px;max-height:min(460px,calc(100vh - 120px));overflow-y:auto;background:#120d0c;border:1px solid var(--linha2);border-top:2px solid var(--vermelho);box-shadow:0 14px 36px rgba(0,0,0,.6);padding:6px;animation:imEntra .16s cubic-bezier(.2,.8,.2,1)}
+@keyframes imEntra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.im-tit{font:600 10px Poppins,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--texto2,#9a8f8a);padding:6px 8px 8px}
+.idiomas-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;background:none;border:0;border-left:2px solid transparent;color:var(--gelo);font:500 13px Poppins,sans-serif;text-align:left;cursor:pointer}
+.idiomas-menu button:hover{background:var(--sup2)}
+.idiomas-menu button.on{background:rgba(255,0,55,.12);border-left-color:var(--vermelho)}
+.im-cod{display:inline-grid;place-items:center;min-width:30px;padding:2px 0;font:700 10px Poppins,sans-serif;letter-spacing:.06em;color:#ff5a78;border:1px solid rgba(255,0,55,.45)}
+.idiomas-menu button.on .im-cod{background:var(--vermelho);color:#fff;border-color:var(--vermelho)}
+.im-nome{flex:1}
+.idiomas-menu i{font-style:normal;color:#ff5a78;font-weight:700}
+.im-nota{margin:6px 8px 4px;padding-top:8px;border-top:1px solid var(--linha);font-size:11px;line-height:1.45;color:var(--texto2,#9a8f8a)}
+.idiomas:has(.idiomas-menu:not([hidden])){z-index:10000}
+/* bandeiras no menu de idiomas e no botão */
+.im-band{display:block;flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+#tradutor-band{display:flex}
+#tradutor-band .im-band{width:20px;height:14px}
+.idiomas-menu .im-cod{min-width:26px;font-size:9px;color:var(--texto2,#9a8f8a);border-color:var(--linha2)}
+.idiomas-menu button.on .im-cod{background:var(--vermelho);color:#fff;border-color:var(--vermelho)}
+.idiomas-menu button:not(.on) .im-band{filter:saturate(.85) brightness(.92)}
+.idiomas-menu{width:280px;max-height:min(520px,calc(100vh - 110px))}.im-nome{white-space:nowrap}

@@ -37,13 +37,12 @@
   </nav>
   <div class="principal"><div class="aviso-app" id="aviso-app" hidden></div><main id="conteudo"></main></div>
 </div>
-<div class="idiomas" role="group" aria-label="Idioma / Language">
-  <button class="bandeira" data-lang="pt" title="Português (Brasil)" aria-label="Português (Brasil)">
-    <svg viewBox="0 0 28 20" width="24" height="17"><rect width="28" height="20" fill="#2E8B57"/><path d="M14 3 25 10 14 17 3 10z" fill="#E8C547"/><circle cx="14" cy="10" r="4.3" fill="#1F3F7A"/><path d="M9.9 9.2c2.8-.6 5.7-.2 8.2 1.1" stroke="#EDEDED" stroke-width=".9" fill="none"/></svg>
+<div class="idiomas" id="idiomas">
+  <button class="tradutor" id="tradutor" aria-haspopup="menu" aria-expanded="false" title="Idioma / Language">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.8 3.2 3 5.8 6 7.2M11 5c-.9 3.6-3.4 6.6-7 8.2"/><path d="M13 21l4.5-10L22 21M14.6 17.5h5.8"/></svg>
+    <span id="tradutor-band"></span><b id="tradutor-cod">PT</b>
   </button>
-  <button class="bandeira" data-lang="en" title="English" aria-label="English">
-    <svg viewBox="0 0 28 20" width="24" height="17"><rect width="28" height="20" fill="#EDEDED"/><g fill="#B8434F"><rect y="0" width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.3" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#2B3E6B"/></svg>
-  </button>
+  <div class="idiomas-menu" id="idiomas-menu" role="menu" hidden></div>
 </div>
 <div class="redes" id="redes"></div>
 <script src="vigia.js"></script>

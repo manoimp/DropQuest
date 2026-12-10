@@ -11,25 +11,33 @@
       grandes: 'Notables and keystones', nenhum: '—', fonte: f => `Atlas tree: ${f}`, fora: n => `${n} passive${n === 1 ? '' : 's'} of this build ${n === 1 ? 'does' : 'do'} not exist in the current game tree (the link was made for another Atlas version).` }
   };
   const tx = k => (T[window.L] || T.pt)[k];
+  // barra das mecânicas da liga (as árvores do Atlas): ícone, pontos pegos / total; o clique leva a câmera até ela
+  const MEC_ICO = { Atlas: 'art/2ditems/maps/endgamemaps/endgamemap1', Breach: 'art/2dart/uiimages/ingame/atlasscreen/atlasiconcontent/atlasiconcontentbreach', Expedition: 'art/2dart/uiimages/ingame/atlasscreen/atlasiconcontent/atlasiconcontentexpedition',
+    Delirium: 'art/2dart/uiimages/ingame/atlasscreen/atlasiconcontent/atlasiconcontentdelirium', Ritual: 'art/2dart/uiimages/ingame/atlasscreen/atlasiconcontent/atlasiconcontentritual',
+    Abyss: 'art/textures/interface/2d/2dart/uiimages/ingame/worldmap/mapbuttonabysshub', Incursion: 'Art/2DArt/minimap/player/IncursionAtziriActive' };
+  const MEC_ORDEM = ['Atlas', 'Breach', 'Expedition', 'Delirium', 'Ritual', 'Abyss', 'Incursion'];
+  const contaMec = (D, pegos) => { const c = {}; for (const [h, n] of Object.entries(D.nos)) { if (n[2] >= 3) continue; const k = n[5], o = c[k] || (c[k] = [0, 0]); o[1]++; if (pegos.has(+h)) o[0]++; } return c; };
+  const htmlMec = (D, pegos) => { const c = contaMec(D, pegos); return `<div class="av-mec">${MEC_ORDEM.filter(k => c[k]).map(k => `<button class="av-mec-b ${c[k][0] ? 'tem' : ''}" data-av-mec="${k}" title="${esc(k)}">${MEC_ICO[k] ? `<img src="https://cdn.poe2db.tw/image/${MEC_ICO[k]}.webp" alt="">` : ''}<b>${esc(k)}</b><span>${c[k][0]}/${c[k][1]}</span></button>`).join('')}<button class="av-mec-b av-mec-tudo" data-av-mec="*">${window.L === 'en' ? 'Whole tree' : 'Árvore inteira'}</button></div>`; };
   let A = null, pedindo = null;
   window.carregarAtlas = () => A ? Promise.resolve(A) : (pedindo = pedindo || window.imp.atlas().then(d => (A = d)));
   window.atlasPronto = () => !!A;
   // ---------- regras do planner ----------
-  let viz = null;
-  const vizinhos = () => {
-    if (viz) return viz; viz = new Map();
-    for (const l of A.lig) { const a = +l[0], b = +l[1]; if (!viz.has(a)) viz.set(a, new Set()); if (!viz.has(b)) viz.set(b, new Set()); viz.get(a).add(b); viz.get(b).add(a); }
-    return viz;
+  // vizinhos de cada nó, por árvore (Atlas ou Genesis Tree): os dados entram como parâmetro, o padrão é o Atlas
+  const VIZ = new WeakMap();
+  const vizinhos = (D = A) => {
+    let viz = VIZ.get(D); if (viz) return viz; viz = new Map();
+    for (const l of D.lig) { const a = +l[0], b = +l[1]; if (!viz.has(a)) viz.set(a, new Set()); if (!viz.has(b)) viz.set(b, new Set()); viz.get(a).add(b); viz.get(b).add(a); }
+    VIZ.set(D, viz); return viz;
   };
-  const ehRaiz = h => A.nos[h] && A.nos[h][2] >= 4;
+  const ehRaiz = (h, D = A) => D.nos[h] && D.nos[h][2] >= 4;
   // pode pegar: ainda não pego, não é o início da árvore, e encosta num pego ou num início
-  window.atlasPodePegar = (h, pegos) => { h = +h; if (pegos.has(h) || ehRaiz(h) || !A.nos[h]) return false; for (const v of vizinhos().get(h) || []) if (pegos.has(v) || ehRaiz(v)) return true; return false; };
+  window.atlasPodePegar = (h, pegos, D = A) => { h = +h; if (pegos.has(h) || ehRaiz(h, D) || !D.nos[h]) return false; for (const v of vizinhos(D).get(h) || []) if (pegos.has(v) || ehRaiz(v, D)) return true; return false; };
   // soltar uma passiva: ela sai e tudo o que ficou sem ligação com um início sai junto (como no jogo)
-  window.atlasSoltar = (h, ordem) => {
+  window.atlasSoltar = (h, ordem, D = A) => {
     const resta = new Set(ordem.map(Number)); resta.delete(+h);
     const ok = new Set(), fila = [];
-    for (const x of resta) for (const v of vizinhos().get(x) || []) if (ehRaiz(v)) { if (!ok.has(x)) { ok.add(x); fila.push(x); } break; }
-    while (fila.length) { const x = fila.shift(); for (const v of vizinhos().get(x) || []) if (resta.has(v) && !ok.has(v)) { ok.add(v); fila.push(v); } }
+    for (const x of resta) for (const v of vizinhos(D).get(x) || []) if (ehRaiz(v, D)) { if (!ok.has(x)) { ok.add(x); fila.push(x); } break; }
+    while (fila.length) { const x = fila.shift(); for (const v of vizinhos(D).get(x) || []) if (resta.has(v) && !ok.has(v)) { ok.add(v); fila.push(v); } }
     return ordem.map(Number).filter(x => ok.has(x));
   };
   // caminho de evolução: cada notável/pedra angular na ordem em que foi pego, com os pontos gastos até ele
@@ -40,28 +48,28 @@
   };
 
   // painel ao lado: pontos por árvore e os notáveis/pedras angulares pegos
-  window.htmlAtlas = v => {
+  window.htmlAtlas = (v, D = A, nomeArv = k => k) => {
     const pegos = new Set(v.nos), por = {};
-    for (const h of pegos) { const n = A.nos[h]; if (!n || n[2] >= 4) continue; (por[n[5]] = por[n[5]] || []).push(h); }
-    const ordem = Object.keys(A.arvores).filter(k => por[k]);
+    for (const h of pegos) { const n = D.nos[h]; if (!n || n[2] >= 4) continue; (por[n[5]] = por[n[5]] || []).push(h); }
+    const ordem = Object.keys(D.arvores).filter(k => por[k]);
     return `<div class="av">
-      <div class="av-palco"><canvas class="av-canvas"></canvas><div class="av-dica">${tx('dica')}</div><div class="av-tip" hidden></div></div>
+      ${D === A ? htmlMec(D, pegos) : ''}<div class="av-palco"><canvas class="av-canvas"></canvas><div class="av-dica">${tx('dica')}</div><div class="av-tip" hidden></div></div>
       <div class="av-lado">
         <div class="av-tot"><b>${ordem.reduce((s, k) => s + por[k].length, 0)}</b> ${tx('pontos')}</div>
         ${v.fora ? `<p class="db-at-fora">◆ ${tx('fora')(v.fora)}</p>` : ''}
         ${ordem.map(k => {
-          const g = por[k].filter(h => A.nos[h][2] === 1 || A.nos[h][2] === 2);
-          return `<div class="rot" style="margin-top:12px">${esc(k)} <span class="av-q">${por[k].length} ${tx('pontos')}</span></div>
-            <div class="av-chips">${g.map(h => `<span class="${A.nos[h][2] === 2 ? 'pedra' : ''}" title="${esc(A.nos[h][4].join(' · '))}">${esc(A.nos[h][3])}</span>`).join('') || tx('nenhum')}</div>`;
+          const g = por[k].filter(h => D.nos[h][2] === 1 || D.nos[h][2] === 2);
+          return `<div class="rot" style="margin-top:12px">${esc(nomeArv(k))} <span class="av-q">${por[k].length} ${tx('pontos')}</span></div>
+            <div class="av-chips">${g.map(h => `<span class="${D.nos[h][2] === 2 ? 'pedra' : ''}" title="${esc(D.nos[h][4].join(' · '))}">${esc(D.nos[h][3])}</span>`).join('') || tx('nenhum')}</div>`;
         }).join('')}
-        <p class="av-fonte">${esc(tx('fonte')(A.fonte))}</p>
+        <p class="av-fonte">${esc(D === A ? tx('fonte')(A.fonte) : (D.titulo || '') + ': ' + D.fonte)}</p>
       </div></div>`;
   };
 
   window.ligarAtlas = (raiz, lista, op = {}) => {
-    const cv = raiz.querySelector('.av-canvas'); if (!cv || !A) return;
+    const D = op.dados || A, cv = raiz.querySelector('.av-canvas'); if (!cv || !D) return;
     const palco = cv.parentElement, tip = palco.querySelector('.av-tip'), ctx = cv.getContext('2d');
-    const nos = A.nos, todos = Object.keys(nos); let ordem = lista.map(Number), pegos = new Set(op.ate != null ? ordem.slice(0, op.ate) : ordem), foco = op.foco || null;
+    const nos = D.nos, todos = Object.keys(nos); let ordem = lista.map(Number), pegos = new Set(op.ate != null ? ordem.slice(0, op.ate) : ordem), foco = op.foco || null;
     const xs = todos.map(h => nos[h][0]), ys = todos.map(h => nos[h][1]);
     const caixa = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
     let W = 0, H = 0, esc0 = 1, cam = null;
@@ -84,11 +92,12 @@
         ctx.stroke();
       };
       const lg = Math.max(1, Math.min(3, cam.s * 9));
-      for (const l of A.lig) if (!(pegos.has(l[0]) && pegos.has(l[1]))) traco(l, 'rgba(120,104,98,.28)', 1);
-      for (const l of A.lig) if (pegos.has(l[0]) && pegos.has(l[1])) traco(l, '#F2F2F2', lg);
+      for (const l of D.lig) if (!(pegos.has(l[0]) && pegos.has(l[1]))) traco(l, 'rgba(120,104,98,.28)', 1);
+      for (const l of D.lig) if (pegos.has(l[0]) && pegos.has(l[1])) traco(l, '#F2F2F2', lg);
       for (const h of todos) {
         const n = nos[h], [x, y] = tela(n[0], n[1]); if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue;
-        if (op.editar && window.atlasPodePegar(h, pegos)) { ctx.beginPath(); ctx.arc(x, y, Math.max(5, (RAIO[n[2]] || 12) * cam.s * 1.35), 0, 2 * Math.PI); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,0,55,.55)'; ctx.stroke(); }
+        if (op.editar && window.atlasPodePegar(h, pegos, D)) { ctx.beginPath(); ctx.arc(x, y, Math.max(5, (RAIO[n[2]] || 12) * cam.s * 1.35), 0, 2 * Math.PI); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,0,55,.55)'; ctx.stroke(); }
+        if (op.marcados && op.marcados.includes(+h)) { ctx.save(); ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, Math.max(7, (RAIO[n[2]] || 12) * cam.s * 1.55), 0, 2 * Math.PI); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(242,242,242,.85)'; ctx.stroke(); ctx.restore(); }
         if (foco && +h === foco) { ctx.beginPath(); ctx.arc(x, y, Math.max(9, (RAIO[n[2]] || 12) * cam.s * 1.7), 0, 2 * Math.PI); ctx.lineWidth = 2.5; ctx.strokeStyle = '#FF0037'; ctx.shadowColor = '#FF0037'; ctx.shadowBlur = 12; ctx.stroke(); ctx.shadowBlur = 0; }
         const pego = pegos.has(+h), raizArv = n[2] >= 4, r = Math.max(pego ? 3 : 1.5, (RAIO[n[2]] || 12) * cam.s);
         ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
@@ -103,7 +112,7 @@
       W = Math.round(r.width); H = Math.round(r.height); if (!W || !H) return;
       cv.width = W * dpr; cv.height = H * dpr; if (!cam) enquadrar(); desenhar();
     }
-    new ResizeObserver(medir).observe(palco);
+    const ro = new ResizeObserver(() => { if (!palco.isConnected) return ro.disconnect(); medir(); }); ro.observe(palco);
     cv.addEventListener('wheel', ev => {
       ev.preventDefault();
       const r = cv.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top, [mx, my] = mundo(px, py);
@@ -117,12 +126,20 @@
       const clique = arr && Math.hypot(ev.clientX - arr.x, ev.clientY - arr.y) < 5; arr = null; cv.classList.remove('arrastando');
       if (!clique || !op.editar) return;
       const r0 = cv.getBoundingClientRect(), h = noPerto(ev.clientX - r0.left, ev.clientY - r0.top); if (h == null) return;
-      if (pegos.has(h)) ordem = window.atlasSoltar(h, ordem); else if (window.atlasPodePegar(h, pegos)) ordem = [...ordem, h]; else return;
-      pegos = new Set(ordem); desenhar(); if (op.aoMudar) op.aoMudar(ordem.slice());
+      if (pegos.has(h)) ordem = window.atlasSoltar(h, ordem, D); else if (window.atlasPodePegar(h, pegos, D)) ordem = [...ordem, h]; else return;
+      pegos = new Set(ordem); desenhar(); contarMec(); if (op.aoMudar) op.aoMudar(ordem.slice());
     });
     cv.classList.toggle('editando', !!op.editar);
+    const irMec = k => {
+      const hs = todos.filter(h => k === '*' || nos[h][5] === k); if (!hs.length || !W) return;
+      const xs2 = hs.map(h => nos[h][0]), ys2 = hs.map(h => nos[h][1]), c0 = [Math.min(...xs2), Math.min(...ys2), Math.max(...xs2), Math.max(...ys2)];
+      if (k === '*') enquadrar(); else cam = { s: Math.min(W / (c0[2] - c0[0] + 500), H / (c0[3] - c0[1] + 500)), x: (c0[0] + c0[2]) / 2, y: (c0[1] + c0[3]) / 2 };
+      raiz.querySelectorAll('[data-av-mec]').forEach(b => b.classList.toggle('on', b.dataset.avMec === k)); desenhar();
+    };
+    const contarMec = () => { if (D !== A) return; const c = contaMec(D, pegos); raiz.querySelectorAll('[data-av-mec]').forEach(b => { const x = c[b.dataset.avMec]; if (!x) return; b.querySelector('span').textContent = x[0] + '/' + x[1]; b.classList.toggle('tem', x[0] > 0); }); };
+    raiz.querySelectorAll('[data-av-mec]').forEach(b => b.addEventListener('click', () => irMec(b.dataset.avMec)));
     // controle de fora: mostrar só até o passo N, destacar um nó, trocar a lista
-    raiz.atlas = { pos: h => { const n = nos[h]; if (!n || !cam) return null; const [x, y] = tela(n[0], n[1]), r0 = cv.getBoundingClientRect(); return [r0.left + x, r0.top + y]; }, ate: n => { pegos = new Set(n == null ? ordem : ordem.slice(0, n)); desenhar(); }, focar: h => { foco = h; if (h != null && cam) { const n = nos[h]; if (n) { cam.x = n[0]; cam.y = n[1]; cam.s = Math.max(cam.s, esc0 * 3); } } desenhar(); } };
+    raiz.atlas = { pos: h => { const n = nos[h]; if (!n || !cam) return null; const [x, y] = tela(n[0], n[1]), r0 = cv.getBoundingClientRect(); return [r0.left + x, r0.top + y]; }, ate: n => { pegos = new Set(n == null ? ordem : ordem.slice(0, n)); desenhar(); contarMec(); }, focar: h => { foco = h; if (h != null && cam) { const n = nos[h]; if (n) { cam.x = n[0]; cam.y = n[1]; cam.s = Math.max(cam.s, esc0 * 3); } } desenhar(); } };
     cv.addEventListener('dblclick', () => { enquadrar(); desenhar(); });
     cv.addEventListener('pointerleave', () => { tip.hidden = true; });
     cv.addEventListener('pointermove', ev => {

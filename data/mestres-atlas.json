@@ -1,0 +1,829 @@
+{
+ "fonte": "poe2db.tw (dados do jogo, inglês e português)",
+ "habilidades": [
+  {
+   "id": "JadoKeystone1",
+   "mestre": "Jado",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/JadoKeystone1",
+   "tier": 1,
+   "nome": {
+    "en": "Trove Seekers",
+    "pt": "Buscadores do Tesouro"
+   },
+   "grupo": {
+    "en": "Jado's Spycraft",
+    "pt": "Espionagem de Jado"
+   },
+   "desc": {
+    "en": [
+     "100% increased amount of Rare Chests",
+     "Strongboxes have 100% increased chance to be Unique"
+    ],
+    "pt": [
+     "Quantidade de baús raros aumentada em 100%",
+     "Caixas-forte têm uma chance aumentada em 100% de serem únicas"
+    ]
+   }
+  },
+  {
+   "id": "JadoKeystone2",
+   "mestre": "Jado",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/JadoKeystone2",
+   "tier": 1,
+   "nome": {
+    "en": "In The Wrong Hands",
+    "pt": "Nas Mãos Erradas"
+   },
+   "grupo": {
+    "en": "Jado's Spycraft",
+    "pt": "Espionagem de Jado"
+   },
+   "desc": {
+    "en": [
+     "Powerful Map Bosses drop an additional unique item"
+    ],
+    "pt": [
+     "Chefes de mapa poderosos largam um item único adicional"
+    ]
+   }
+  },
+  {
+   "id": "JadoKeystone3",
+   "mestre": "Jado",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/JadoKeystone3",
+   "tier": 1,
+   "nome": {
+    "en": "Unexpected Missions",
+    "pt": "Missões Inesperadas"
+   },
+   "grupo": {
+    "en": "Jado's Spycraft",
+    "pt": "Espionagem de Jado"
+   },
+   "desc": {
+    "en": [
+     "Corrupted Waystones open Maps with 1 additional random Modifiers",
+     "Corrupted Waystones open a Random Map Area when used on Basic Maps"
+    ],
+    "pt": [
+     "Pedras-guia corrompidas abrem uma área de mapa aleatória quando usadas em mapas básicos",
+     "Pedras-guia corrompidas abrem mapas com 1 modificadores aleatórios adicionais"
+    ]
+   }
+  },
+  {
+   "id": "JadoKeystone4",
+   "mestre": "Jado",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/JadoKeystone4",
+   "tier": 2,
+   "nome": {
+    "en": "Unforeseen Threats",
+    "pt": "Ameaças Imprevistas"
+   },
+   "grupo": {
+    "en": "Jado's Spycraft",
+    "pt": "Espionagem de Jado"
+   },
+   "desc": {
+    "en": [
+     "5% chance on completing Maps for a nearby Anomaly Map to be revealed"
+    ],
+    "pt": [
+     "5% de chance de um Mapa de Anomalia próximo ser revelado ao concluir mapas"
+    ]
+   }
+  },
+  {
+   "id": "JadoKeystone5",
+   "mestre": "Jado",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/JadoKeystone5",
+   "tier": 2,
+   "nome": {
+    "en": "Mysterious Gifts",
+    "pt": "Dons Misteriosos"
+   },
+   "grupo": {
+    "en": "Jado's Spycraft",
+    "pt": "Espionagem de Jado"
+   },
+   "desc": {
+    "en": [
+     "Rare Strongbox Monsters have 5% chance to drop a Cryptic Key",
+     "Unique Monsters have 1% chance to drop a Cryptic Key"
+    ],
+    "pt": [
+     "Monstros únicos têm 1% de chance de largar uma Chave Críptica",
+     "Monstros de caixas-forte raras têm 5% de chance de largar uma Chave Críptica"
+    ]
+   }
+  },
+  {
+   "id": "JadoKeystone6",
+   "mestre": "Jado",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/JadoKeystone6",
+   "tier": 2,
+   "nome": {
+    "en": "Eastern Knowledge",
+    "pt": "Conhecimento Oriental"
+   },
+   "grupo": {
+    "en": "Jado's Spycraft",
+    "pt": "Espionagem de Jado"
+   },
+   "desc": {
+    "en": [
+     "Verisium Remnants have 10% chance to be rolled an additional time, keeping the rarest outcome"
+    ],
+    "pt": [
+     "Vestígios de Verísio têm 10% de chance de serem gerados mais uma vez, ficando com o resultado mais raro"
+    ]
+   }
+  },
+  {
+   "id": "JadoKeystone7",
+   "mestre": "Jado",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/JadoKeystone7",
+   "tier": 3,
+   "nome": {
+    "en": "Partial Translations",
+    "pt": "Traduções Parciais"
+   },
+   "grupo": {
+    "en": "Jado's Spycraft",
+    "pt": "Espionagem de Jado"
+   },
+   "desc": {
+    "en": [
+     "Randomly gain between 0 and 40% increased effect of Explicit Modifiers on Tablets"
+    ],
+    "pt": [
+     "Efeito dos modificadores explícitos das tábuas aumentado aleatoriamente entre 0 e 40%"
+    ]
+   }
+  },
+  {
+   "id": "JadoKeystone8",
+   "mestre": "Jado",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/JadoKeystone8",
+   "tier": 3,
+   "nome": {
+    "en": "Stolen Relics",
+    "pt": "Relíquias Roubadas"
+   },
+   "grupo": {
+    "en": "Jado's Spycraft",
+    "pt": "Espionagem de Jado"
+   },
+   "desc": {
+    "en": [
+     "Unique Strongboxes may be the Legacy of the Order, dropping a Twilight Reliquary Key"
+    ],
+    "pt": [
+     "Caixas-forte únicas podem ser Legado da Ordem e largar uma Chave do Relicário do Crepúsculo"
+    ]
+   }
+  },
+  {
+   "id": "JadoKeystone9",
+   "mestre": "Jado",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/JadoKeystone9",
+   "tier": 3,
+   "nome": {
+    "en": "Long Days",
+    "pt": "Dias Longos"
+   },
+   "grupo": {
+    "en": "Jado's Spycraft",
+    "pt": "Espionagem de Jado"
+   },
+   "desc": {
+    "en": [
+     "20% more chance of Random Extra Content"
+    ],
+    "pt": [
+     "ㅤ+20% de chance de conteúdo adicional aleatório"
+    ]
+   }
+  },
+  {
+   "id": "JadoKeystone10",
+   "mestre": "Jado",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/JadoKeystone10",
+   "tier": 4,
+   "nome": {
+    "en": "Keen Appraisal",
+    "pt": "Avaliação Perspicaz"
+   },
+   "grupo": {
+    "en": "Jado's Spycraft",
+    "pt": "Espionagem de Jado"
+   },
+   "desc": {
+    "en": [
+     "50% increased Exceptional Items found"
+    ],
+    "pt": [
+     "Itens excepcionais encontrados aumentados em 50%"
+    ]
+   }
+  },
+  {
+   "id": "JadoKeystone11",
+   "mestre": "Jado",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/JadoKeystone11",
+   "tier": 4,
+   "nome": {
+    "en": "Untold Histories",
+    "pt": "Histórias Omitidas"
+   },
+   "grupo": {
+    "en": "Jado's Spycraft",
+    "pt": "Espionagem de Jado"
+   },
+   "desc": {
+    "en": [
+     "35% increased chance to find Lineage Supports",
+     "Pinnacle Bosses take 35% less Damage",
+     "Pinnacle Bosses have an 50% increased chance to drop Lineage Supports"
+    ],
+    "pt": [
+     "Chance de encontrar reforços de origem aumentada em 35%",
+     "Chefes supremos sofrem -35% de dano",
+     "Chefes supremos têm 50% de chance de largar reforços de origem"
+    ]
+   }
+  },
+  {
+   "id": "JadoKeystone12",
+   "mestre": "Jado",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/JadoKeystone12",
+   "tier": 4,
+   "nome": {
+    "en": "Ancient Activations",
+    "pt": "Ativações Antigas"
+   },
+   "grupo": {
+    "en": "Jado's Spycraft",
+    "pt": "Espionagem de Jado"
+   },
+   "desc": {
+    "en": [
+     "Powerful Map Bosses have 5% chance to add a Ancient Modifiers to a nearby Map"
+    ],
+    "pt": [
+     "Chefes de mapa poderosos têm 5% de chance de adicionar modificadores antigos a um mapa próximo"
+    ]
+   }
+  },
+  {
+   "id": "DoryaniKeystone1",
+   "mestre": "Doryani",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/DoryaniKeystone1",
+   "tier": 1,
+   "nome": {
+    "en": "Stitch the Flesh",
+    "pt": "Costurar a Carne"
+   },
+   "grupo": {
+    "en": "Doryani's Science",
+    "pt": "Ciência de Doryani"
+   },
+   "desc": {
+    "en": [
+     "Your Maps have an additional Revival, up to 6"
+    ],
+    "pt": [
+     "Seus mapas têm 1 renascimento adicional, até 6"
+    ]
+   }
+  },
+  {
+   "id": "DoryaniKeystone2",
+   "mestre": "Doryani",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/DoryaniKeystone2",
+   "tier": 1,
+   "nome": {
+    "en": "Archaic Corruption",
+    "pt": "Corrupção Arcaica"
+   },
+   "grupo": {
+    "en": "Doryani's Science",
+    "pt": "Ciência de Doryani"
+   },
+   "desc": {
+    "en": [
+     "Monsters released from Essences become Corrupted"
+    ],
+    "pt": [
+     "Monstros libertados de essências se tornam corrompidos"
+    ]
+   }
+  },
+  {
+   "id": "DoryaniKeystone3",
+   "mestre": "Doryani",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/DoryaniKeystone3",
+   "tier": 1,
+   "nome": {
+    "en": "Evolutionary Pressure",
+    "pt": "Pressão Evolucionária"
+   },
+   "grupo": {
+    "en": "Doryani's Science",
+    "pt": "Ciência de Doryani"
+   },
+   "desc": {
+    "en": [
+     "1% increased Rarity of Items Dropped by Monsters per Explicit Modifier on the Map",
+     "2% increased Effectiveness of Monsters per Explicit Modifier on the Map",
+     "Rare Monsters have a 3% increased chance of Monster Modifiers per Explicit Modifier on the Map"
+    ],
+    "pt": [
+     "Raridade de itens largados por monstros aumentada em 1% por modificador explícito no mapa",
+     "Efetividade de monstros aumentada em 2% por modificador explícito no mapa",
+     "Monstros raros têm uma chance aumentada em 3% de ter modificadores de monstro por modificador explícito no mapa"
+    ]
+   }
+  },
+  {
+   "id": "DoryaniKeystone4",
+   "mestre": "Doryani",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/DoryaniKeystone4",
+   "tier": 2,
+   "nome": {
+    "en": "Improved Calibration",
+    "pt": "Calibração Melhorada"
+   },
+   "grupo": {
+    "en": "Doryani's Science",
+    "pt": "Ciência de Doryani"
+   },
+   "desc": {
+    "en": [
+     "Waystones have 25% more effect of Prefix Modifiers or 25% more effect of Suffix Modifiers when opening Maps"
+    ],
+    "pt": [
+     "Pedras-guia têm +25% de efeito dos modificadores de prefixos ou +25% de efeito dos modificadores de sufixos ao abrir mapas"
+    ]
+   }
+  },
+  {
+   "id": "DoryaniKeystone5",
+   "mestre": "Doryani",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/DoryaniKeystone5",
+   "tier": 2,
+   "nome": {
+    "en": "Disengaged Safeties",
+    "pt": "Seguranças Liberadas"
+   },
+   "grupo": {
+    "en": "Doryani's Science",
+    "pt": "Ciência de Doryani"
+   },
+   "desc": {
+    "en": [
+     "Map Areas are Irradiated"
+    ],
+    "pt": [
+     "Áreas de mapa são irradiadas"
+    ]
+   }
+  },
+  {
+   "id": "DoryaniKeystone6",
+   "mestre": "Doryani",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/DoryaniKeystone6",
+   "tier": 2,
+   "nome": {
+    "en": "Careful Procurement",
+    "pt": "Aquisição Cuidadosa"
+   },
+   "grupo": {
+    "en": "Doryani's Science",
+    "pt": "Ciência de Doryani"
+   },
+   "desc": {
+    "en": [
+     "Magic Monster Packs have 35% chance to have an additional Modifier"
+    ],
+    "pt": [
+     "Grupos de monstros mágicos têm 35% de chance de ter 1 modificador adicional"
+    ]
+   }
+  },
+  {
+   "id": "DoryaniKeystone7",
+   "mestre": "Doryani",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/DoryaniKeystone7",
+   "tier": 3,
+   "nome": {
+    "en": "Volatile Connection",
+    "pt": "Conexão Volátil"
+   },
+   "grupo": {
+    "en": "Doryani's Science",
+    "pt": "Ciência de Doryani"
+   },
+   "desc": {
+    "en": [
+     "15% chance areas are Cleansed or Corrupted"
+    ],
+    "pt": [
+     "15% de chance de as áreas serem purificadas ou corrompidas"
+    ]
+   }
+  },
+  {
+   "id": "DoryaniKeystone8",
+   "mestre": "Doryani",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/DoryaniKeystone8",
+   "tier": 3,
+   "nome": {
+    "en": "Mechanical Guardians",
+    "pt": "Guardiões Mecânicos"
+   },
+   "grupo": {
+    "en": "Doryani's Science",
+    "pt": "Ciência de Doryani"
+   },
+   "desc": {
+    "en": [
+     "Non-Unique Strongboxes are guarded by a dormant Construct",
+     "These Strongboxes only roll Modifiers which apply to the Construct",
+     "Opening the Strongbox activates the Construct",
+     "Strongboxes have 2% increased Item Quantity per Modifier"
+    ],
+    "pt": [
+     "Caixas-forte não únicas são guardadas por um construto adormecido raro",
+     "Essas caixas-forte geram apenas modificadores que se aplicam ao construto",
+     "Abrir a caixa-forte ativa o construto",
+     "Caixas-forte têm a quantidade de itens aumentada em 2% por modificador"
+    ]
+   }
+  },
+  {
+   "id": "DoryaniKeystone9",
+   "mestre": "Doryani",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/DoryaniKeystone9",
+   "tier": 3,
+   "nome": {
+    "en": "Hidden Patterns",
+    "pt": "Padrões Ocultos"
+   },
+   "grupo": {
+    "en": "Doryani's Science",
+    "pt": "Ciência de Doryani"
+   },
+   "desc": {
+    "en": [
+     "10% chance when completing a Map to make nearby Maps accessible"
+    ],
+    "pt": [
+     "10% de chance de tornar os mapas próximos acessíveis ao concluir um mapa"
+    ]
+   }
+  },
+  {
+   "id": "DoryaniKeystone10",
+   "mestre": "Doryani",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/DoryaniKeystone10",
+   "tier": 4,
+   "nome": {
+    "en": "Dam the River",
+    "pt": "Barragem do Rio"
+   },
+   "grupo": {
+    "en": "Doryani's Science",
+    "pt": "Ciência de Doryani"
+   },
+   "desc": {
+    "en": [
+     "Azmeri Spirits only Possess monsters after reaching maximum empowerment"
+    ],
+    "pt": [
+     "Espíritos Azmeri só possuem monstros após atingirem o nível máximo de fortalecimento"
+    ]
+   }
+  },
+  {
+   "id": "DoryaniKeystone11",
+   "mestre": "Doryani",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/DoryaniKeystone11",
+   "tier": 4,
+   "nome": {
+    "en": "Remnants of Greatness",
+    "pt": "Vestígios de Grandeza"
+   },
+   "grupo": {
+    "en": "Doryani's Science",
+    "pt": "Ciência de Doryani"
+   },
+   "desc": {
+    "en": [
+     "Map Bosses have 20% chance to be guarding a Precursor Terraformer which can be used to change the biome of a group of maps nearby"
+    ],
+    "pt": [
+     "Chefes de mapa têm 20% de chance de estarem guardando um Terraformador Precursor, que pode ser usado para alterar o bioma de um grupo de mapas próximos"
+    ]
+   }
+  },
+  {
+   "id": "DoryaniKeystone12",
+   "mestre": "Doryani",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/DoryaniKeystone12",
+   "tier": 4,
+   "nome": {
+    "en": "Head of the Snake",
+    "pt": "Cabeça da Cobra"
+   },
+   "grupo": {
+    "en": "Doryani's Science",
+    "pt": "Ciência de Doryani"
+   },
+   "desc": {
+    "en": [
+     "Pinnacle Bosses have 25% chance to drop an additional Unique item",
+     "Pinnacle Bosses have a single Revive",
+     "Powerful Map Bosses have 5% chance when defeated to reveal a nearby Citadel"
+    ],
+    "pt": [
+     "Chefes supremos têm 25% de chance de largar um item único adicional",
+     "Chefes de mapa poderosos derrotados têm 5% de chance de revelar uma cidadela próxima",
+     "Chefes supremos têm um único renascimento"
+    ]
+   }
+  },
+  {
+   "id": "HildaKeystone1",
+   "mestre": "Hilda",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/HildaKeystone1",
+   "tier": 1,
+   "nome": {
+    "en": "Breeding Season",
+    "pt": "Época de Reprodução"
+   },
+   "grupo": {
+    "en": "Hilda's Hunting",
+    "pt": "Caça de Hilda"
+   },
+   "desc": {
+    "en": [
+     "15% increased Rare Monsters",
+     "Rare Monsters have 25% increased chance of Monster Modifiers"
+    ],
+    "pt": [
+     "Quantidade de monstros raros aumentada em 15%",
+     "Monstros raros têm uma chance aumentada em 25% de ter modificadores de monstro"
+    ]
+   }
+  },
+  {
+   "id": "HildaKeystone2",
+   "mestre": "Hilda",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/HildaKeystone2",
+   "tier": 1,
+   "nome": {
+    "en": "Mighty Prey",
+    "pt": "Presa Poderosa"
+   },
+   "grupo": {
+    "en": "Hilda's Hunting",
+    "pt": "Caça de Hilda"
+   },
+   "desc": {
+    "en": [
+     "25% chance to upgrade Map Bosses to Powerful Map Bosses"
+    ],
+    "pt": [
+     "Chance de 25% de atualizar chefes de mapa para chefes de mapas poderosos"
+    ]
+   }
+  },
+  {
+   "id": "HildaKeystone3",
+   "mestre": "Hilda",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/HildaKeystone3",
+   "tier": 1,
+   "nome": {
+    "en": "Scarred Lands",
+    "pt": "Terras Devastadas"
+   },
+   "grupo": {
+    "en": "Hilda's Hunting",
+    "pt": "Caça de Hilda"
+   },
+   "desc": {
+    "en": [
+     "15% increased number of Runic Monster Markers",
+     "20% increased number of Rare Expedition Monsters"
+    ],
+    "pt": [
+     "Quantidade de monstros |raros da Expedição aumentada em 20%",
+     "Quantidade de marcadores de monstros rúnicos aumentada em 15%"
+    ]
+   }
+  },
+  {
+   "id": "HildaKeystone4",
+   "mestre": "Hilda",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/HildaKeystone4",
+   "tier": 2,
+   "nome": {
+    "en": "Dangerous Game",
+    "pt": "Jogo Perigoso"
+   },
+   "grupo": {
+    "en": "Hilda's Hunting",
+    "pt": "Caça de Hilda"
+   },
+   "desc": {
+    "en": [
+     "Rogue Exiles have 20% chance to Flee to an adjacent Map and upgrade their Equipment"
+    ],
+    "pt": [
+     "Exilados Renegados têm 20% de chance de fugir para um mapa adjacente e atualizar o próprio equipamento"
+    ]
+   }
+  },
+  {
+   "id": "HildaKeystone5",
+   "mestre": "Hilda",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/HildaKeystone5",
+   "tier": 2,
+   "nome": {
+    "en": "Soul Eaters",
+    "pt": "Devoradores de Almas"
+   },
+   "grupo": {
+    "en": "Hilda's Hunting",
+    "pt": "Caça de Hilda"
+   },
+   "desc": {
+    "en": [
+     "Map Bosses have 2% increased Effectiveness per 100 Power of Monsters slain in the Area"
+    ],
+    "pt": [
+     "Chefes de mapa têm a efetividade aumentada em 2% por 100 de Poder dos monstros mortos na área"
+    ]
+   }
+  },
+  {
+   "id": "HildaKeystone6",
+   "mestre": "Hilda",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/HildaKeystone6",
+   "tier": 2,
+   "nome": {
+    "en": "Will of the Draíocht",
+    "pt": "A Vontade dos Draíocht"
+   },
+   "grupo": {
+    "en": "Hilda's Hunting",
+    "pt": "Caça de Hilda"
+   },
+   "desc": {
+    "en": [
+     "Azmeri Spirits cannot Possess Rare Monsters"
+    ],
+    "pt": [
+     "Espíritos Azmeri não podem possuir monstros raros"
+    ]
+   }
+  },
+  {
+   "id": "HildaKeystone7",
+   "mestre": "Hilda",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/HildaKeystone7",
+   "tier": 3,
+   "nome": {
+    "en": "Call of the Spirits",
+    "pt": "Chamado dos Espíritos"
+   },
+   "grupo": {
+    "en": "Hilda's Hunting",
+    "pt": "Caça de Hilda"
+   },
+   "desc": {
+    "en": [
+     "Possessed Unique Monsters Release Spirits on death"
+    ],
+    "pt": [
+     "Monstros únicos possuídos liberam espíritos ao morrer"
+    ]
+   }
+  },
+  {
+   "id": "HildaKeystone8",
+   "mestre": "Hilda",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/HildaKeystone8",
+   "tier": 3,
+   "nome": {
+    "en": "Ancient Inscriptions",
+    "pt": "Inscrições Antigas"
+   },
+   "grupo": {
+    "en": "Hilda's Hunting",
+    "pt": "Caça de Hilda"
+   },
+   "desc": {
+    "en": [
+     "8% increased effect of Explicit Modifiers on Tablets for each type of Tablet affecting Map area"
+    ],
+    "pt": [
+     "Efeito dos modificadores explícitos das tábuas aumentado em 8% para cada tipo de tábua afetando a área do mapa"
+    ]
+   }
+  },
+  {
+   "id": "HildaKeystone9",
+   "mestre": "Hilda",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/HildaKeystone9",
+   "tier": 3,
+   "nome": {
+    "en": "Lethal Adaptation",
+    "pt": "Adaptação Letal"
+   },
+   "grupo": {
+    "en": "Hilda's Hunting",
+    "pt": "Caça de Hilda"
+   },
+   "desc": {
+    "en": [
+     "40% increased Effectiveness of Unique Monsters with Modifiers"
+    ],
+    "pt": [
+     "Efetividade de monstros únicos com modificadores aumentada em 40%"
+    ]
+   }
+  },
+  {
+   "id": "HildaKeystone10",
+   "mestre": "Hilda",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/HildaKeystone10",
+   "tier": 4,
+   "nome": {
+    "en": "Patient Battue",
+    "pt": "Caçada Paciente"
+   },
+   "grupo": {
+    "en": "Hilda's Hunting",
+    "pt": "Caça de Hilda"
+   },
+   "desc": {
+    "en": [
+     "25% chance 1 Rare Monster is replaced by a random Map Boss",
+     "5% chance 3 additional Rare Monsters are replaced by a random Map Boss"
+    ],
+    "pt": [
+     "25% de chance de 1 monstro raro ser substituído por um chefe de mapa aleatório",
+     "5% de chance de 3 monstros raros adicionais serem substituídos por um chefe de mapa aleatório"
+    ]
+   }
+  },
+  {
+   "id": "HildaKeystone11",
+   "mestre": "Hilda",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/HildaKeystone11",
+   "tier": 4,
+   "nome": {
+    "en": "Gutting and Skinning",
+    "pt": "Eviscerar e Esfolar"
+   },
+   "grupo": {
+    "en": "Hilda's Hunting",
+    "pt": "Caça de Hilda"
+   },
+   "desc": {
+    "en": [
+     "Pinnacle Bosses may be scavenged for 5% chance to drop an additional Unique item",
+     "1% chance Unique Monsters may be scavenged for a Unique item"
+    ],
+    "pt": [
+     "Chefes supremos podem ser vasculhados com 5% de chance de largar um item único adicional",
+     "1% de chance de os monstros únicos serem vasculhados por um item único"
+    ]
+   }
+  },
+  {
+   "id": "HildaKeystone12",
+   "mestre": "Hilda",
+   "icone": "Art/2DArt/SkillIcons/passives/AtlasMasters/HildaKeystone12",
+   "tier": 4,
+   "nome": {
+    "en": "Claimed Territories",
+    "pt": "Territórios Reivindicados"
+   },
+   "grupo": {
+    "en": "Hilda's Hunting",
+    "pt": "Caça de Hilda"
+   },
+   "desc": {
+    "en": [
+     "Overlord's Influence and Overlord's Domain Atlas Passive Skills have 45% chance to add twice as much content"
+    ],
+    "pt": [
+     "As habilidades passivas do Atlas ''Influência do Soberano'' e ''Domínio do Soberano'' têm 45% de chance de adicionar o dobro de conteúdo"
+    ]
+   }
+  }
+ ]
+}

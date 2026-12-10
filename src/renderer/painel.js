@@ -14,6 +14,7 @@ window.irGuia = (g, secao) => {
   if (g !== 'craft' && window.fecharGuiaCraft) window.fecharGuiaCraft();
   if (g !== 'builder' && window.fecharDialogoBuilder) window.fecharDialogoBuilder();
   guia = g; window.__tela = g; desenhar(true);
+  if (window.imp.telaAtual) window.imp.telaAtual(g);
   if (secao) setTimeout(() => { const el = document.getElementById(secao); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); el.classList.remove('realce'); void el.offsetWidth; el.classList.add('realce'); } }, 60);
 };
 // menu lateral por jogo: cada jogo tem um grupo (ícone + nome + setinha) com os menus dele; Ajustes e o Café são do
@@ -40,7 +41,34 @@ document.querySelectorAll('.jogo-cab').forEach(c => c.onclick = () => {
   if (j !== jogoAtual()) window.imp.jogo(j);
   if (j === 'd4' || guia === 'ajustes' || guia === 'apoio') irGuia('campanha');
 });
-document.querySelectorAll('.bandeira').forEach(b => b.onclick = () => window.imp.idioma(b.dataset.lang));
+// ícone de tradutor: abre a lista de todos os idiomas do jogo. PT e EN mudam também a interface; nos outros a
+// interface fica em inglês e os textos do jogo (itens, modificadores, gemas, passivas) saem no idioma escolhido.
+const IDIOMAS = [['pt', 'Português (Brasil)', 'PT'], ['en', 'English', 'EN'], ['es', 'Español', 'ES'], ['fr', 'Français', 'FR'], ['de', 'Deutsch', 'DE'],
+  ['ru', 'Русский', 'RU'], ['ja', '日本語', 'JA'], ['ko', '한국어', 'KO'], ['th', 'ไทย', 'TH'], ['zh-TW', '繁體中文', 'ZH']];
+// bandeira de cada idioma (desenho simples, 28x20)
+const BANDEIRA = {
+  pt: '<rect width="28" height="20" fill="#2E8B57"/><path d="M14 3 25 10 14 17 3 10z" fill="#E8C547"/><circle cx="14" cy="10" r="4.3" fill="#1F3F7A"/><path d="M9.9 9.2c2.8-.6 5.7-.2 8.2 1.1" stroke="#EDEDED" stroke-width=".9" fill="none"/>',
+  en: '<rect width="28" height="20" fill="#EDEDED"/><g fill="#B8434F"><rect width="28" height="1.54"/><rect y="3.08" width="28" height="1.54"/><rect y="6.15" width="28" height="1.54"/><rect y="9.23" width="28" height="1.54"/><rect y="12.3" width="28" height="1.54"/><rect y="15.38" width="28" height="1.54"/><rect y="18.46" width="28" height="1.54"/></g><rect width="12" height="10.77" fill="#2B3E6B"/>',
+  es: '<rect width="28" height="20" fill="#C1272D"/><rect y="5" width="28" height="10" fill="#F1BF00"/>',
+  fr: '<rect width="28" height="20" fill="#EDEDED"/><rect width="9.33" height="20" fill="#1F4E9C"/><rect x="18.67" width="9.33" height="20" fill="#D33A44"/>',
+  de: '<rect width="28" height="20" fill="#1A1A1A"/><rect y="6.67" width="28" height="6.67" fill="#D0262E"/><rect y="13.33" width="28" height="6.67" fill="#F2C531"/>',
+  ru: '<rect width="28" height="20" fill="#EDEDED"/><rect y="6.67" width="28" height="6.67" fill="#2450A0"/><rect y="13.33" width="28" height="6.67" fill="#D2333B"/>',
+  ja: '<rect width="28" height="20" fill="#EDEDED"/><circle cx="14" cy="10" r="5.5" fill="#C8102E"/>',
+  ko: '<rect width="28" height="20" fill="#EDEDED"/><path d="M9.5 10a4.5 4.5 0 0 1 9 0z" fill="#CD2E3A"/><path d="M9.5 10a4.5 4.5 0 0 0 9 0z" fill="#0047A0"/><circle cx="11.75" cy="10" r="2.25" fill="#CD2E3A"/><circle cx="16.25" cy="10" r="2.25" fill="#0047A0"/><g stroke="#1A1A1A" stroke-width="1.1"><path d="M3.5 4.5l2.5 -1.7M4.3 5.7l2.5-1.7M5.1 6.9l2.5-1.7M20.4 13.1l2.5 1.7M21.2 11.9l2.5 1.7M22 10.7l2.5 1.7M3.5 15.5l2.5 1.7M4.3 14.3l2.5 1.7M5.1 13.1l2.5 1.7M20.4 6.9l2.5-1.7M21.2 8.1l2.5-1.7M22 9.3l2.5-1.7"/></g>',
+  th: '<rect width="28" height="20" fill="#A51931"/><rect y="3.33" width="28" height="13.33" fill="#F4F5F8"/><rect y="6.67" width="28" height="6.67" fill="#2D2A4A"/>',
+  'zh-TW': '<rect width="28" height="20" fill="#D52B1E"/><rect width="14" height="10" fill="#1F3A8F"/><circle cx="7" cy="5" r="2.4" fill="#EDEDED"/>'
+};
+const bandeira = c => `<svg class="im-band" viewBox="0 0 28 20" width="24" height="17" aria-hidden="true">${BANDEIRA[c] || ''}</svg>`;
+const menuIdiomas = () => {
+  const atual = (E && E.cfg && (E.cfg.idiomaJogo || E.cfg.idioma)) || 'pt', m = $('#idiomas-menu');
+  m.innerHTML = `<div class="im-tit">${window.L === 'en' ? 'Language' : 'Idioma'}</div>` + IDIOMAS.map(([c, n, s]) => `<button role="menuitemradio" aria-checked="${c === atual}" class="${c === atual ? 'on' : ''}" data-idioma="${c}">${bandeira(c)}<span class="im-nome">${n}</span><span class="im-cod">${s}</span>${c === atual ? '<i>✓</i>' : ''}</button>`).join('')
+    + `<p class="im-nota">${window.L === 'en' ? 'Interface in Portuguese or English. Other languages: game texts (items, modifiers, gems, passives) read from your installed game.' : 'Interface em português ou inglês. Nos outros idiomas, os textos do jogo (itens, modificadores, gemas, passivas) vêm do jogo instalado.'}</p>`;
+};
+const abrirIdiomas = abrir => { const m = $('#idiomas-menu'), b = $('#tradutor'); if (abrir) menuIdiomas(); m.hidden = !abrir; b.setAttribute('aria-expanded', String(!!abrir)); b.classList.toggle('on', !!abrir); };
+$('#tradutor').onclick = ev => { ev.stopPropagation(); abrirIdiomas($('#idiomas-menu').hidden); };
+$('#idiomas-menu').onclick = ev => { const b = ev.target.closest('[data-idioma]'); if (!b) return; abrirIdiomas(false); window.imp.idioma(b.dataset.idioma); };
+document.addEventListener('click', ev => { if (!ev.target.closest('#idiomas')) abrirIdiomas(false); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') abrirIdiomas(false); });
 
 // estado muda a cada segundo; os dados grandes só são pedidos de novo quando a versão deles muda
 let D = null;
@@ -50,9 +78,9 @@ window.imp.estado().then(e => receber(e, true));
 
 function desenhar(forcar) {
   if (!E) return;
-  window.L = E.cfg.idioma || 'pt';
+  window.L = E.cfg.idioma || 'pt'; { const lj = E.cfg.idiomaJogo || window.L; if (lj !== window.LJ) { window.LJ = lj; if (window.carregarItensPt) Promise.resolve(window.carregarItensPt()).then(() => { if (typeof desenhar === 'function') desenhar(true); }); } }
   document.documentElement.lang = window.L === 'en' ? 'en' : 'pt-BR';
-  document.querySelectorAll('.bandeira').forEach(b => { const on = b.dataset.lang === window.L; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  { const c = E.cfg.idiomaJogo || window.L, it = IDIOMAS.find(x => x[0] === c); $('#tradutor-cod').textContent = it ? it[2] : 'PT'; $('#tradutor-band').innerHTML = bandeira(it ? it[0] : 'pt'); $('#tradutor').title = (it ? it[1] : '') + ' · ' + (window.L === 'en' ? 'Language' : 'Idioma'); }
   const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), ajustes: t('navAjustes') };
   document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia && (!b.dataset.grupoNav || b.dataset.grupoNav === jogoAtual())); if (nomesNav[b.dataset.guia] && !b.dataset.fixo) b.lastChild.textContent = nomesNav[b.dataset.guia]; });
   $('#apoio-nome').textContent = t('apoioNav'); $('#apoio-sub').textContent = t('apoioSub');
@@ -341,7 +369,7 @@ const ascTxt = b => !b.ascendencia || /\d$/.test(b.ascendencia) || b.ascendencia
 function telaBuilds() {
   const bs = E.builds, en = window.L === 'en';
   const b = bs.find(x => x.id === verBuild) || bs.find(x => x.id === E.cfg.buildAtiva) || bs[0];
-  const lista = bs.map(x => `<button class="item-b ${b && x.id === b.id ? 'ver' : ''}" data-build="${esc(x.id)}">
+  const lista = bs.map(x => `<button class="item-b ${b && x.id === b.id ? 'ver' : ''} ${x.id === E.cfg.buildAtiva ? 'em-uso' : ''}" data-build="${esc(x.id)}">
       <div>${esc((en && x.nome_en) || x.nome)}</div><div class="cl">${esc([x.classe && classeTxt(x.classe), ascTxt(x)].filter(Boolean).join(' · '))}</div>
       ${x.id === E.cfg.buildAtiva ? `<div class="hud">${t('noHud')}</div>` : ''}</button>`).join('');
   let det = `<p class="sub">${t('semBuild')}</p>`;
@@ -617,13 +645,24 @@ function desenharSelo() {
 // mapeamento por jogo: escolher o jogo que vai configurar e se o app troca sozinho pelo jogo aberto
 // tradução dos itens (nomes das bases e linhas de modificador): baixa de novo os textos em PT-BR e EN-US
 let tradEst = null;
-if (window.imp.aoTraducao) window.imp.aoTraducao(d => { tradEst = d; if (!d.rodando && d.fim && window.carregarItensPt) window.carregarItensPt(); const s = document.querySelector('#sec-traducao'); if (s) s.outerHTML = secaoTraducao(); });
+if (window.imp.aoTraducao) window.imp.aoTraducao(d => { tradEst = d; if (!d.rodando && window.imp.traducaoInfo) window.imp.traducaoInfo().then(i => { tradInfo = i; }).catch(() => {}); if (!d.rodando && d.fim && window.carregarItensPt) window.carregarItensPt(); const s = document.querySelector('#sec-traducao'); if (s) s.outerHTML = secaoTraducao(); });
+let tradInfo = null;
+if (window.imp.traducaoInfo) window.imp.traducaoInfo().then(i => { tradInfo = i; const s = document.querySelector('#sec-traducao'); if (s) s.outerHTML = secaoTraducao(); }).catch(() => {});
 function secaoTraducao() {
-  const d = tradEst, msg = !d ? t('tradDica') : d.rodando ? t('tradBaixando', d.feito, d.total) : d.erro ? t('tradErro', d.erro) : d.fim ? t('tradPronta', d.fim.bases, d.fim.linhas) : t('tradDica');
-  const bt = (id, rot) => `<button class="btn ${d && d.rodando ? '' : 'prim'}" data-trad="${id}" ${d && d.rodando ? 'disabled' : ''}>${d && d.rodando && d.idioma === id ? '◌ ' : '⟳ '}${rot}</button>`;
+  // regra: a tradução vem dos arquivos do jogo instalado (só leitura) e só é lida de novo quando o jogo muda (patch);
+  // o botão "Verificar traduções" confere e, se o jogo mudou, lê tudo de novo. Sem o jogo no PC, usa o POE2WAY.
+  const d = tradEst, I = tradInfo || {};
+  const msg = !d ? (I.jogo === false ? t('tradSemJogo') : t('tradDica')) : d.rodando ? t('tradBaixando', d.feito, d.total) : d.erro ? t('tradErro', d.erro)
+    : d.emDia ? (d.fim && d.fim.origem === 'jogo' ? t('tradEmDiaJogo') : t('tradEmDia', d.fim.versao)) : d.fim ? t('tradPronta', d.fim.bases, d.fim.linhas) : t('tradDica');
+  const ultima = (d && d.fim && d.fim.data) || I.data || '', versao = (d && d.fim && d.fim.versao) || I.versao || '';
+  const origem = (d && d.fim && d.fim.origem) || I.origem || '', dias = ultima ? Math.floor((Date.now() - Date.parse(ultima)) / 86400e3) : null;
+  const mudou = !!I.mudou && !(d && d.fim && !d.rodando);
+  const info = `<div class="trad-info ${mudou ? 'velha' : ''}"><span>${ultima ? t('tradUltima', new Date(ultima).toLocaleDateString(window.L === 'en' ? 'en-US' : 'pt-BR'), dias) : t('tradNunca')}${origem ? ' · ' + t(origem === 'jogo' ? 'tradOrigemJogo' : 'tradOrigemSite') : ''}${versao && origem === 'jogo' ? ' · ' + esc(versao) : versao ? ' · ' + t('tradVersao', versao) : ''}</span><b>${mudou ? t('tradMudou') : t('tradRegra')}</b></div>`;
+  const rodando = d && d.rodando;
   return `<div class="secao cartao" id="sec-traducao"><h2>${t('tradTit')}</h2><p class="desc">${t('tradSub')}</p>
-    <div class="linha-btn">${bt('pt', t('tradPt'))}${bt('en', t('tradEn'))}</div>
-    <p class="desc ${d && d.erro ? 'erro' : ''}" style="margin-top:8px">${esc(msg)}</p></div>`;
+    ${info}<div class="linha-btn"><button class="btn ${rodando ? '' : 'prim'}" data-trad="pt" ${rodando ? 'disabled' : ''}>${rodando ? '◌ ' : '⟳ '}${t('tradPt')}</button></div>
+    <p class="desc ${d && d.erro ? 'erro' : ''}" style="margin-top:8px">${esc(msg)}</p>
+    <p class="trad-credito">${t('tradCredito')} <a href="https://www.poe2way.com/db/pt-BR" target="_blank">POE2WAY</a></p></div>`;
 }
 function secaoMapeamento() {
   const m = E.cfg.mapeamento || { modo: 'auto', jogo: 'poe2' }, ativo = E.cfg.perfilAtivo || 'poe2', frente = E.vivo.jogoFrente;

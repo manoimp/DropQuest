@@ -7,7 +7,22 @@ const { molde } = require('./renderer/itens-pt-molde');
 const SITE = 'https://www.poe2way.com/db/';
 const TIPOS = ['amulets', 'belts', 'body-armours', 'boots', 'bows', 'bucklers', 'charms', 'crossbows', 'daggers', 'flails', 'foci', 'gloves', 'helmets',
   'jewels', 'life-flasks', 'mana-flasks', 'one-hand-axes', 'one-hand-maces', 'one-hand-swords', 'quarterstaves', 'quivers', 'rings', 'sceptres', 'shields',
-  'spears', 'staves', 'talismans', 'two-hand-axes', 'two-hand-maces', 'two-hand-swords', 'wands', 'relics', 'waystones', 'tablets'];
+  'spears', 'staves', 'talismans', 'two-hand-axes', 'two-hand-maces', 'two-hand-swords', 'wands', 'relics', 'waystones', 'tablets',
+  'currency', 'omens', 'augments', 'fragments', 'skill-gems', 'support-gems', 'meta-gems'];
+// a árvore do Atlas: outro formato (cada passiva já traz o nome em PT e em EN), em várias páginas. A árvore do
+// personagem não entra: o app já tem os nomes dela em PT-BR e o site a divide em muitas páginas
+const ARVORES = [['atlas-passives', 'atlas-passive']];
+// todas as páginas de uma lista (?page=2, 3…): até a última que o site mostra
+async function todasPaginas(url, tipo, pausa) {
+  const tudo = new Map(); let pag = 1, ultima = 1;
+  do {
+    const h = await pegar(url + (pag > 1 ? '?page=' + pag : ''));
+    for (const [k, v] of passivas(h, tipo)) tudo.set(k, v);
+    for (const m of h.matchAll(/\?page=(\d+)/g)) ultima = Math.max(ultima, +m[1]);
+    pag++; if (pag <= ultima) await espera(pausa);
+  } while (pag <= ultima && pag <= 40);
+  return tudo;
+}
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const pegar = async url => {
   const r = await fetch(url, { headers: { 'User-Agent': 'DropQuest-gerador (uso unico, desenvolvimento)' } });
@@ -28,6 +43,17 @@ function linhas(html) {
   return out;
 }
 
+// lista de passivas do site: id (do link) → nome em português, nome em inglês e o texto (bônus)
+function passivas(html, tipo) {
+  const out = new Map(), re = new RegExp('<a [^>]*href="/db/' + tipo + '/([^/"]+)/[^"]*"[^>]*>([\\s\\S]*?)</a>', 'g'); let m;
+  while ((m = re.exec(html))) {
+    const h2 = /<h2[^>]*>([\s\S]*?)<\/h2>/.exec(m[2]), en = /<div[^>]*lang="en"[^>]*>([\s\S]*?)<\/div>/.exec(m[2]), p = /<p[^>]*>([\s\S]*?)<\/p>/.exec(m[2]);
+    out.set(m[1], { nome: h2 ? ent(h2[1]) : '', nomeEn: en ? ent(en[1]) : '', texto: p ? ent(p[1]).split(/\n+/).map(s => s.trim()).filter(Boolean) : [] });
+  }
+  return out;
+}
+// versão dos dados do jogo que o site está mostrando ("build 0.5.5.10"): se não mudou, não há o que atualizar
+async function versaoDoSite() { const h = await pegar(SITE + 'pt-BR'); const v = /build\s*([0-9.]+)/.exec(h.replace(/<[^>]+>/g, ' ')); return v ? v[1] : ''; }
 async function gerarTraducaoItens({ craft, aviso = () => {}, pausa = 2500 } = {}) {
   const bases = {}, moldes = {};
   let pares = 0, sem = 0;
@@ -41,7 +67,19 @@ async function gerarTraducaoItens({ craft, aviso = () => {}, pausa = 2500 } = {}
       if (a.tipo === 'item') { if (b.pequeno && b.grande && b.pequeno !== b.grande) bases[b.pequeno] = b.grande; a.imp.forEach((l, i) => b.imp[i] && par(l, b.imp[i])); }
       else { if (a.pequeno && b.pequeno && a.pequeno !== b.pequeno) bases[a.pequeno] = b.pequeno; if (a.mods.length === b.mods.length) a.mods.forEach((l, i) => par(l, b.mods[i])); }
     }
-    aviso({ feito: TIPOS.indexOf(tipo) + 1, total: TIPOS.length });
+    aviso({ feito: TIPOS.indexOf(tipo) + 1, total: TIPOS.length + ARVORES.length });
+  }
+  // as árvores de passivas: nome EN → PT e as linhas de bônus
+  const arvores = {};
+  for (const [sec, tipo] of ARVORES) {
+    try {
+      const pt = await todasPaginas(SITE + sec + '/pt-BR', tipo, pausa); await espera(pausa);
+      const en = await todasPaginas(SITE + sec + '/en', tipo, pausa); await espera(pausa);
+      const nomes = {}, linhasA = {};
+      for (const [id, a] of en) { const b = pt.get(id); if (!b) continue; const n = a.nome || b.nomeEn; if (n && b.nome && n !== b.nome) nomes[n] = b.nome; if (a.texto.length === b.texto.length) a.texto.forEach((l, i) => { if (l !== b.texto[i]) linhasA[l] = b.texto[i]; }); }
+      arvores[sec] = { nomes, linhas: linhasA };
+    } catch (e) { aviso({ pulou: sec, erro: e.message }); }
+    aviso({ feito: TIPOS.length + ARVORES.findIndex(x => x[0] === sec) + 1, total: TIPOS.length + ARVORES.length });
   }
   // os modificadores do Crafting (com os moldes {0} de cada idioma)
   const c = craft || {};
@@ -51,6 +89,6 @@ async function gerarTraducaoItens({ craft, aviso = () => {}, pausa = 2500 } = {}
   for (const r of Object.values(c.runas || {})) for (const ef of r.efeitos || []) deMostra(ef);
   for (const b of c.bases || []) { if (b.nome && b.nome.en !== b.nome.pt) bases[b.nome.en] = bases[b.nome.en] || b.nome.pt; const im = b.implicitos || {}; (im.en || []).forEach((l, i) => im.pt && im.pt[i] && par(l, im.pt[i])); }
   if (!pares) throw new Error('não consegui ler os itens agora (sem internet ou o site mudou)');
-  return { fonte: 'banco de dados de itens (pt-BR e en)', gerado: new Date().toISOString().slice(0, 10), bases, moldes, sem };
+  return { fonte: 'POE2WAY (poe2way.com) · pt-BR e en', gerado: new Date().toISOString().slice(0, 10), bases, moldes, arvores, sem };
 }
-module.exports = { gerarTraducaoItens };
+module.exports = { gerarTraducaoItens, versaoDoSite, TOTAL: TIPOS.length + ARVORES.length };

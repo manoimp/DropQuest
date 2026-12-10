@@ -63,6 +63,11 @@ contextBridge.exposeInMainWorld('imp', {
   craftInv: (acao, dados) => ipcRenderer.invoke('craftInv', acao, dados),
   itemCopiado: () => ipcRenderer.invoke('itemCopiado'),
   gemasLista: () => ipcRenderer.invoke('gemasLista'),
+  traducaoInfo: () => ipcRenderer.invoke('traducaoInfo'),
+  mestresAtlas: () => ipcRenderer.invoke('mestresAtlas'),
+  atlasOpcoes: nomes => ipcRenderer.invoke('atlasOpcoes', nomes),
+  genesis: () => ipcRenderer.invoke('genesis'),
+  telaAtual: g => ipcRenderer.send('telaAtual', g),
   apagarBuild: id => ipcRenderer.invoke('apagarBuild', id),
   arvoreJogo: (acao, valor) => ipcRenderer.invoke('arvoreJogo', acao, valor),
   aoArrasto: fn => ipcRenderer.on('arrasto', (_, dx, dy) => fn(dx, dy))

@@ -107,10 +107,10 @@ Uma versão nova é publicada sozinha: ao subir para a `main` um `package.json` 
 
 ## Identidade visual: patrimônio do Mano Imp
 
-O código é aberto, mas **o visual não é**. O nome **DropQuest**, a marca e o símbolo de membros do **Mano Imp**, o ícone, a paleta, as telas e todo o visual do app são **patrimônio do Mano Imp** e não estão liberados pela licença MIT. Se você fizer um fork, troque nome, marca e visual antes de publicar. Detalhes em **[IDENTIDADE-VISUAL.md](IDENTIDADE-VISUAL.md)**.
+O código é aberto, mas **o visual não é**. O nome **DropQuest**, a marca e o símbolo de membros do **Mano Imp**, o ícone, a paleta, as telas e todo o visual do app são **patrimônio do Mano Imp** e não estão liberados pela licença do código (GPL-3.0). Se você fizer um fork, troque nome, marca e visual antes de publicar. Detalhes em **[IDENTIDADE-VISUAL.md](IDENTIDADE-VISUAL.md)**.
 
 A única versão oficial é a deste repositório. O app mostra em *Ajustes → Sobre* se a cópia instalada é a oficial.
 
 ## Licença
 
-**Código** sob licença **MIT** ([LICENSE](LICENSE)). **Identidade visual** © Mano Imp, todos os direitos reservados ([IDENTIDADE-VISUAL.md](IDENTIDADE-VISUAL.md)). Fontes, ícones do jogo e dados das fontes têm as licenças e os donos listados em [NOTICE.md](NOTICE.md).
+**Código** sob licença **GPL-3.0-or-later** ([LICENSE](LICENSE)), desde a versão 0.14.5 (antes era MIT), porque o app usa o ooz-wasm (GPL) para ler os arquivos do jogo instalado. **Identidade visual** © Mano Imp, todos os direitos reservados ([IDENTIDADE-VISUAL.md](IDENTIDADE-VISUAL.md)). Fontes, ícones do jogo e dados das fontes têm as licenças e os donos listados em [NOTICE.md](NOTICE.md).

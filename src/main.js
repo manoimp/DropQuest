@@ -28,8 +28,22 @@ const { atualizar, lerDados } = require('./atualizador');
 const { pathToFileURL } = require('url');
 const { janelaNaFrente, jogoDoExe, teclaApertada, jogosAbertos } = require('./janela-jogo');
 const RAIZ = path.join(__dirname, '..');
+// todo download do app tem tempo limite: um site que não responde não deixa botão nem tela presos em "carregando".
+// Os arquivos grandes do Path of Building (GitHub) têm 10 min; o resto, 90 s. Quem já passa o próprio signal fica com ele.
+{
+  const fetchOrig = globalThis.fetch;
+  globalThis.fetch = (url, op = {}) => op.signal ? fetchOrig(url, op)
+    : fetchOrig(url, { ...op, signal: AbortSignal.timeout(/github(usercontent)?\.com/.test(String(url)) ? 600000 : 90000) });
+}
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
-const PRINT = process.env.MIP_PRINT || '';   // pasta para prints de conferência (teste)
+const PRINT = process.env.MIP_PRINT || '';
+function registrarErro(tipo, e) {
+  const linha = new Date().toISOString() + ' [' + tipo + '] ' + String(e && (e.stack || e.message) || e).slice(0, 2000) + String.fromCharCode(10);
+  try { const arq = path.join(app.getPath('userData'), 'erros.log'); if (fs.existsSync(arq) && fs.statSync(arq).size > 512 * 1024) fs.renameSync(arq, arq + '.1'); fs.appendFileSync(arq, linha); } catch {}
+  if (PRINT || process.env.MIP_DEPURAR) process.stderr.write(linha);
+}
+process.on('uncaughtException', e => registrarErro('erro', e));
+process.on('unhandledRejection', e => registrarErro('promessa', e));   // pasta para prints de conferência (teste)
 // no modo de prints usa dados à parte e não esbarra no app que já está aberto
 if (PRINT) { app.setPath('userData', path.join(PRINT, 'dados-teste')); app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion'); app.commandLine.appendSwitch('disable-renderer-backgrounding'); }
 else {
@@ -402,37 +416,112 @@ ipcMain.handle('retrato', async (_, nome) => {
 // tradução dos itens (EN ↔ PT-BR): a baixada em Ajustes (dados do usuário) vale mais que a que vem com o app
 let itensPtCache = null;
 const ARQ_ITENS_PT = () => path.join(PASTA_DADOS(), 'itens-pt.json');
-function lerItensPt() {
+// idiomas do jogo além do PT (textos lidos do jogo instalado): um arquivo por idioma
+const IDIOMAS_JOGO = ['pt', 'en', 'es', 'fr', 'de', 'ru', 'ja', 'ko', 'th', 'zh-TW'];
+const ARQ_ITENS = cod => cod === 'pt' ? ARQ_ITENS_PT() : path.join(PASTA_DADOS(), 'itens-' + cod + '.json');
+const idiomaJogo = () => IDIOMAS_JOGO.includes(cfg.idiomaJogo) ? cfg.idiomaJogo : (cfg.idioma === 'en' ? 'en' : 'pt');
+// pacote de tradução em uso: o do idioma do jogo escolhido (sem ele, o PT); só o PT é usado por dentro (POE2WAY etc.)
+function lerItensPt(soPt) {
+  const cod = soPt ? 'pt' : idiomaJogo();
+  if (!soPt && cod !== 'pt' && cod !== 'en') { try { return JSON.parse(fs.readFileSync(ARQ_ITENS(cod), 'utf8')); } catch {} }
   if (!itensPtCache) { for (const f of [ARQ_ITENS_PT(), path.join(RAIZ, 'data', 'itens-pt.json')]) { try { itensPtCache = JSON.parse(fs.readFileSync(f, 'utf8')); break; } catch {} } }
   return itensPtCache || { bases: {}, moldes: {} };
 }
 ipcMain.handle('itensPt', () => lerItensPt());
+ipcMain.handle('traducaoInfo', () => { const t = lerItensPt(true), pj = pastaDoJogo(); return { data: t.gerado || '', versao: t.versao || '', vista: cfg.traducaoVista || 0, doSite: !!t.arvores, origem: t.origem || (t.arvores ? 'site' : ''), jogo: !!pj, mudou: !!pj && t.origem === 'jogo' && t.marca !== marcaDoJogo(pj), nomes: Object.keys(t.bases || {}).length, linhas: Object.keys(t.moldes || {}).length }; });
 // Ajustes → "Atualizar tradução PT-BR / EN-US": baixa de novo os textos dos itens nos dois idiomas (um só pacote:
 // o inglês reconhece a linha do item, o português é o que aparece) e guarda nos dados do usuário
 const tradAtual = { rodando: false, feito: 0, total: 0, erro: '', fim: null };
-ipcMain.handle('atualizarTraducao', async (_, idioma) => {
+// ---------- tradução a partir do jogo instalado (só leitura) ----------
+// A fonte principal é o próprio Path of Exile 2 instalado: o app lê (sem alterar nada) os textos oficiais do jogo em
+// inglês e português nos pacotes da pasta Bundles2. Só lê de novo quando o jogo mudou (patch): a marca é o tamanho e a
+// data do índice dos pacotes. Sem o jogo no PC, usa o POE2WAY como antes. O mapa das colunas das tabelas do jogo é o
+// dat-schema da comunidade (baixado do GitHub; sem internet, a cópia guardada ou a que vem com o app).
+const DAT_SCHEMA_URL = 'https://github.com/poe-tool-dev/dat-schema/releases/download/latest/schema.min.json';
+function pastaDoJogo() {
+  const tem = p => { try { return p && fs.existsSync(path.join(p, 'Bundles2', '_.index.bin')); } catch { return false; } };
+  const cand = [];
+  if (cfg.logPath) cand.push(path.dirname(path.dirname(cfg.logPath)));
+  try { const a = acharLog(); if (a) cand.push(path.dirname(path.dirname(a))); } catch {}
+  cand.push('C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2', 'C:/Program Files (x86)/Grinding Gear Games/Path of Exile 2');
+  return cand.find(tem) || null;
+}
+function marcaDoJogo(pasta) { try { const st = fs.statSync(path.join(pasta, 'Bundles2', '_.index.bin')); return st.size + ':' + Math.round(st.mtimeMs); } catch { return ''; } }
+async function lerSchema() {
+  const arq = path.join(PASTA_DADOS(), 'dat-schema.json');
+  try { const r = await fetch(DAT_SCHEMA_URL, { headers: { 'User-Agent': 'DropQuest (github.com/manoimp/DropQuest)' } }); if (r.ok) { const t = await r.text(); JSON.parse(t); fs.mkdirSync(PASTA_DADOS(), { recursive: true }); fs.writeFileSync(arq, t); return JSON.parse(t); } } catch {}
+  for (const f of [arq, path.join(RAIZ, 'data', 'dat-schema.json')]) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch {} }
+  throw new Error('sem o mapa das tabelas do jogo (dat-schema)');
+}
+function traducaoDoJogo(pastaJogo, schema, aviso) {
+  return new Promise((ok, falha) => {
+    const { utilityProcess } = require('electron');
+    const p = utilityProcess.fork(path.join(__dirname, 'traducao-jogo-proc.js'), [], { serviceName: 'DropQuest · tradução do jogo', stdio: 'ignore' });
+    const limite = setTimeout(() => { p.kill(); falha(new Error('a leitura do jogo passou de 3 minutos')); }, 180000);
+    p.on('message', m => {
+      if (m.aviso) return aviso(m.aviso);
+      clearTimeout(limite); p.kill(); m.ok ? ok(m.resultado) : falha(new Error(m.erro));
+    });
+    p.on('exit', c => { clearTimeout(limite); falha(new Error('a leitura do jogo parou (código ' + c + ')')); });
+    p.postMessage({ pastaJogo, schema });
+  });
+}
+async function atualizarTraducaoFn(idioma) {
   if (tradAtual.rodando) return { ...tradAtual };
-  Object.assign(tradAtual, { rodando: true, idioma, feito: 0, total: 34, erro: '', fim: null });
+  const { gerarTraducaoItens, versaoDoSite, TOTAL } = require('./traducao-itens');
+  Object.assign(tradAtual, { rodando: true, idioma, feito: 0, total: TOTAL, erro: '', fim: null, emDia: false });
   const avisar = () => { for (const w of [painel]) if (w && !w.isDestroyed()) w.webContents.send('traducao', { ...tradAtual }); };
   avisar();
   try {
-    const { gerarTraducaoItens } = require('./traducao-itens');
+    const pastaJogo = pastaDoJogo();
+    if (pastaJogo) {
+      const atual = lerItensPt(true), marca = marcaDoJogo(pastaJogo), data = (() => { try { return fs.statSync(path.join(pastaJogo, 'Bundles2', '_.index.bin')).mtime.toISOString(); } catch { return ''; } })();
+      const faltaIdioma = !['pt', 'en'].includes(idiomaJogo()) && !fs.existsSync(ARQ_ITENS(idiomaJogo()));
+      if (atual.origem === 'jogo' && atual.marca === marca && !faltaIdioma) {
+        tradAtual.emDia = true; tradAtual.fim = { bases: Object.keys(atual.bases || {}).length, linhas: Object.keys(atual.moldes || {}).length, data: atual.gerado, versao: atual.versao, origem: 'jogo' };
+        cfg.traducaoVista = Date.now(); salvarCfg(); tradAtual.rodando = false; avisar(); return { ...tradAtual };
+      }
+      Object.assign(tradAtual, { total: 3, feito: 0 }); avisar();
+      const fases = { indice: 1, nomes: 2, moldes: 3 };
+      const todos = await traducaoDoJogo(pastaJogo, await lerSchema(), a => { tradAtual.feito = fases[a.fase] || tradAtual.feito; avisar(); });
+      fs.mkdirSync(PASTA_DADOS(), { recursive: true });
+      for (const [cod, pac] of Object.entries(todos)) if (cod !== 'pt') { pac.marca = marca; pac.versao = ''; fs.writeFileSync(ARQ_ITENS(cod), JSON.stringify(pac)); }
+      const r = todos.pt;
+      // o que o jogo não trouxe (nomes montados pelo site, linhas com faixa de valores) continua vindo da tradução anterior
+      for (const k of ['bases', 'moldes']) for (const [en, pt] of Object.entries(atual[k] || {})) if (!(en in r[k])) r[k][en] = pt;
+      r.marca = marca; r.versao = ''; r.pastaJogo = pastaJogo;
+      fs.mkdirSync(PASTA_DADOS(), { recursive: true });
+      fs.writeFileSync(ARQ_ITENS_PT(), JSON.stringify(r));
+      itensPtCache = null; craftCache = null;
+      tradAtual.fim = { bases: Object.keys(r.bases).length, linhas: Object.keys(r.moldes).length, data: r.gerado, versao: r.versao, origem: 'jogo' };
+      cfg.traducaoVista = Date.now(); salvarCfg(); dadosVer++; enviar();
+      tradAtual.rodando = false; avisar(); return { ...tradAtual };
+    }
+    const atual = lerItensPt(true), versao = await versaoDoSite().catch(() => '');
+    if (versao && atual.versao === versao && atual.arvores && (Date.now() - Date.parse(atual.gerado || 0)) < 30 * 86400e3) {
+      tradAtual.emDia = true; tradAtual.fim = { bases: Object.keys(atual.bases || {}).length, linhas: Object.keys(atual.moldes || {}).length, data: atual.gerado, versao };
+      cfg.traducaoVista = Date.now(); salvarCfg(); tradAtual.rodando = false; avisar(); return { ...tradAtual };
+    }
     const craft = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'craft.json'), 'utf8'));
     const r = await gerarTraducaoItens({ craft, pausa: 1500, aviso: a => { if (a.feito) { tradAtual.feito = a.feito; tradAtual.total = a.total; avisar(); } } });
+    r.versao = versao;
     fs.mkdirSync(PASTA_DADOS(), { recursive: true });
     fs.writeFileSync(ARQ_ITENS_PT(), JSON.stringify(r));
     itensPtCache = null; craftCache = null;
-    tradAtual.fim = { bases: Object.keys(r.bases).length, linhas: Object.keys(r.moldes).length, data: r.gerado };
+    tradAtual.fim = { bases: Object.keys(r.bases).length, linhas: Object.keys(r.moldes).length, data: r.gerado, versao };
+    cfg.traducaoVista = Date.now(); salvarCfg(); dadosVer++; enviar();
   } catch (e) { tradAtual.erro = String(e && e.message || e).slice(0, 300); }
   tradAtual.rodando = false; avisar();
   return { ...tradAtual };
-});
+}
+ipcMain.handle('atualizarTraducao', (_, idioma) => atualizarTraducaoFn(idioma));
 ipcMain.handle('craft', () => {
   if (!craftCache) {
     try {
       craftCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'craft.json'), 'utf8'));
       // a descrição em PT-BR de cada currency e presságio vem do texto oficial do jogo em português
-      const pt = lerDescricoes().pt;
+      const pt = lerDescricoes().pt, trSite = lerItensPt(true).bases || {};
+      for (const o of [...(craftCache.acoes || []), ...(craftCache.omens || []), ...(craftCache.runas || [])]) if (o.nome && trSite[o.nome.en]) o.nome = { ...o.nome, pt: trSite[o.nome.en] };
       for (const o of [...(craftCache.acoes || []), ...(craftCache.omens || [])]) if (o.nome && pt[o.nome.en]) o.desc = { ...(o.desc || {}), pt: pt[o.nome.en] };
       // joias únicas (data/unicos.json): nome, base, modificadores e listas de sorteio
       try { const u = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'unicos.json'), 'utf8')); craftCache.unicos = u.unicos || []; craftCache.poolsUnicos = u.pools || {}; } catch { craftCache.unicos = []; craftCache.poolsUnicos = {}; }
@@ -566,7 +655,7 @@ function origemApp() {
 const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
-    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, jogo: cfg.jogo, idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
+    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, jogo: cfg.jogo, idioma: cfg.idioma, idiomaJogo: idiomaJogo(), logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
     parciais: campanha.parciais(), ultimaCorrida, treinos, timerMapa: timerMapa ? timerMapa.estado() : null, mapDevice: mapDevice ? mapDevice.estado() : null, builder: builder ? builder.estado() : null, temposMapa: cfg.temposMapa || {},
     campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
   };
@@ -574,7 +663,7 @@ function estadoCompleto() {
 // a parte grande (atos, áreas, chefes, builds) só vai para as telas quando muda
 function pacoteDados() {
   const c = dados.campanha;
-  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, meta: dados.meta, builds: buildsCache.filter(b => !(cfg.buildsOcultas || []).includes(b.id)), ptGemas: lerTraducoes().gemas, ascPt: lerTraducoes().asc, pastaBuilds: PASTA_BUILDS(), pastaBuildsUrl: pathToFileURL(PASTA_BUILDS()).href };
+  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, meta: dados.meta, builds: buildsCache.filter(b => !(cfg.buildsOcultas || []).includes(b.id)), ptGemas: { ...lerTraducoes().gemas, ...(lerItensPt(true).bases || {}) }, ascPt: lerTraducoes().asc, pastaBuilds: PASTA_BUILDS(), pastaBuildsUrl: pathToFileURL(PASTA_BUILDS()).href };
 }
 // quest importante concluída (passiva, espírito, resistência, vida, mana): vira um sinal no HUD e no menu
 const PREMIO_IMPORTANTE = /passiva|passive skill point|esp[ií]rito|spirit|resist|vida m[aá]xima|maximum life|mana m[aá]xima|maximum mana/i;
@@ -667,6 +756,45 @@ const ARQ_ATLAS_DB = () => path.join(app.getPath('userData'), 'dropbuilder-atlas
 let atlasDados = null;
 const lerAtlas = () => atlasDados || (atlasDados = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'atlas.json'), 'utf8')));
 ipcMain.handle('atlas', () => lerAtlas());
+// Genesis Tree (árvore da liga Breach): data/genesis.json, gerado do ExileData por scripts/gerar-genesis.js
+let genesisDados = null;
+const lerGenesis = () => genesisDados || (genesisDados = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'genesis.json'), 'utf8')));
+ipcMain.handle('genesis', () => lerGenesis());
+const DQG = 'DQG1-';
+const ARQ_GEN_SALVAS = () => path.join(app.getPath('userData'), 'genesis-salvas.json');
+const lerGenesisSalvas = () => { try { const l = JSON.parse(fs.readFileSync(ARQ_GEN_SALVAS(), 'utf8')); return Array.isArray(l) ? l : []; } catch { return []; } };
+// aceita código DQG1 (só a Genesis), DQA1 (estratégia inteira: usa a Genesis dela) ou link do planner do Maxroll
+async function genesisDoTexto(txt) {
+  const c = txt.replace(/\s+/g, '');
+  if (c.startsWith(DQG)) { let j; try { j = JSON.parse(zlib.inflateRawSync(Buffer.from(c.slice(DQG.length).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString('utf8')); } catch { return { erro: 'codigo-invalido' }; } return { nome: String(j.n || ''), nos: resolverGenesis(j.g) }; }
+  if (c.startsWith(DQA)) { try { const a = atlasDoCodigo(c); return { nome: a.nome, nos: a.genesis || [] }; } catch { return { erro: 'codigo-invalido' }; } }
+  if (/maxroll\.gg\/poe2\//i.test(c)) { try { const a = await atlasDoMaxroll(txt.trim()); return { nome: a.nome, nos: a.genesis || [] }; } catch (e) { return { erro: String(e && e.message || e) }; } }
+  return { erro: 'codigo-invalido' };
+}
+// lista de passivas da Genesis Tree → só as que existem na árvore atual, na ordem
+const resolverGenesis = l => { const G = lerGenesis(), vis = new Set(); return (Array.isArray(l) ? l : []).map(Number).filter(h => G.nos[h] && G.nos[h][2] < 4 && !vis.has(h) && vis.add(h)).slice(0, 400); };
+let mestresCache = null;
+ipcMain.handle('mestresAtlas', () => mestresCache || (mestresCache = (() => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'mestres-atlas.json'), 'utf8')).habilidades || []; } catch { return []; } })()));
+// notável com escolha (ex.: Overlord's Domain → Essences / Summoning Circle / Rogue Exiles): as opções vêm da página dele
+// no poe2db (inglês e português), uma vez, e ficam guardadas em atlas-opcoes.json
+const ARQ_OPCOES = () => path.join(app.getPath('userData'), 'atlas-opcoes.json');
+let opcoesCache = null;
+async function opcoesDoNo(nome) {
+  if (!opcoesCache) { try { opcoesCache = JSON.parse(fs.readFileSync(ARQ_OPCOES(), 'utf8')); } catch { opcoesCache = {}; } }
+  if (nome in opcoesCache) return opcoesCache[nome];
+  const slug = nome.replace(/'/g, '').replace(/\s+/g, '_'), lista = {};
+  for (const [l, pasta] of [['en', 'us'], ['pt', 'pt']]) {
+    try {
+      const r = await fetch('https://poe2db.tw/' + pasta + '/' + encodeURIComponent(slug), { headers: { 'User-Agent': 'DropQuest (github.com/manoimp/DropQuest)' } }); if (!r.ok) continue;
+      const h = await r.text(), st = /<div class="Stats">([\s\S]*?)<\/div>\s*<\/div>/.exec(h), ul = st && /<ul>([\s\S]*?)<\/ul>/.exec(st[1]);
+      if (ul) lista[l] = [...ul[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map(x => x[1].replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+(map|hidden)\b.*$/i, '').replace(/\s+/g, ' ').trim());
+    } catch {}
+  }
+  opcoesCache[nome] = lista.en ? lista : null;
+  try { fs.writeFileSync(ARQ_OPCOES(), JSON.stringify(opcoesCache)); } catch {}
+  return opcoesCache[nome];
+}
+ipcMain.handle('atlasOpcoes', async (_, nomes) => { const o = {}; for (const n of (Array.isArray(nomes) ? nomes : []).slice(0, 40)) o[n] = await opcoesDoNo(String(n)); return o; });
 const ARQ_ATLAS_LISTA = () => path.join(app.getPath('userData'), 'dropbuilder-atlas-lista.json');
 function lerAtlasLista() {
   let L; try { L = JSON.parse(fs.readFileSync(ARQ_ATLAS_LISTA(), 'utf8')); } catch { L = null; }
@@ -692,15 +820,17 @@ function resolverAtlas(lista) {
 // base64 de URL. Ler aceita o código inteiro ou com espaços/quebras de linha no meio.
 const DQA = 'DQA1-';
 function atlasParaCodigo(a) {
-  const j = { n: a.nome || '', a: a.autor || '', d: a.dificuldade || 0, t: a.tag || '', x: a.notas || '', l: a.link || '', v: (a.variantes || []).map(v => ({ n: v.nome || '', o: (v.nos || []).map(Number) })) };
+  const j = { n: a.nome || '', a: a.autor || '', d: a.dificuldade || 0, t: a.tag || '', x: a.notas || '', l: a.link || '', m: a.mestre || null, r: a.recomendada || null, s: a.temporada || '', g: a.genesis || [],
+    v: (a.variantes || []).map(v => ({ n: v.nome || '', o: (v.nos || []).map(Number), e: v.escolhas || {}, i: v.incluir || [], x: v.excluir || [], t: v.notasNos || [] })) };
   return DQA + zlib.deflateRawSync(Buffer.from(JSON.stringify(j))).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 function atlasDoCodigo(txt) {
   const c = String(txt).replace(/\s+/g, ''); if (!c.startsWith(DQA)) throw new Error('atlas-link');
   let j; try { j = JSON.parse(zlib.inflateRawSync(Buffer.from(c.slice(DQA.length).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString('utf8')); } catch { throw new Error('codigo-invalido'); }
-  const variantes = (Array.isArray(j.v) ? j.v : []).slice(0, 12).map((v, i) => ({ nome: String(v.n || 'Variante ' + (i + 1)).slice(0, 60), ...resolverAtlas((Array.isArray(v.o) ? v.o : []).slice(0, 600)) }));
+  const variantes = (Array.isArray(j.v) ? j.v : []).slice(0, 12).map((v, i) => ({ nome: String(v.n || 'Variante ' + (i + 1)).slice(0, 60), ...resolverAtlas((Array.isArray(v.o) ? v.o : []).slice(0, 600)),
+    escolhas: v.e && typeof v.e === 'object' ? v.e : {}, incluir: Array.isArray(v.i) ? v.i.map(Number) : [], excluir: Array.isArray(v.x) ? v.x.map(Number) : [], notasNos: Array.isArray(v.t) ? v.t.slice(0, 200) : [] }));
   return { nome: String(j.n || 'Estratégia').slice(0, 80), autor: String(j.a || '').slice(0, 40), dificuldade: Math.max(0, Math.min(5, +j.d || 0)), tag: String(j.t || '').slice(0, 30), notas: String(j.x || '').slice(0, 2000),
-    fonte: 'Código DropQuest', link: '', origem: String(j.l || ''), propria: true, variantes };
+    fonte: 'Código DropQuest', link: '', origem: String(j.l || ''), propria: true, variantes, mestre: j.m || null, recomendada: j.r || null, temporada: String(j.s || ''), genesis: resolverGenesis(j.g) };
 }
 async function atlasDoMaxroll(link) {
   const m = /maxroll\.gg\/poe2\/[a-z0-9-]*planner\/([a-z0-9]+)/i.exec(String(link)); if (!m) throw new Error('atlas-link');
@@ -712,13 +842,28 @@ async function atlasDoMaxroll(link) {
     for (const h of v.history || []) { if (typeof h === 'number') s.add(h); else if (h && typeof h === 'object') { for (const a of h.add || []) s.add(a); for (const x of h.remove || []) s.delete(x); } }
     if (!s.size) continue;
     const res = resolverAtlas([...s]);
-    variantes.push({ nome: [p.name, v.name].filter(Boolean).join(' · '), ...res });
+    const escolhas = {}; for (const [h, i] of Object.entries(v.attributes || {})) if (Number.isFinite(+i)) escolhas[h] = +i;
+    const notasNos = (Array.isArray(v.notes) ? v.notes : []).map(n => n && typeof n === 'object' ? { no: +(n.node ?? n.id ?? n.hash), texto: String(n.text ?? n.note ?? n.content ?? '').slice(0, 1000) } : null).filter(n => n && n.texto);
+    variantes.push({ nome: [p.name, v.name].filter(Boolean).join(' · '), ...res, escolhas,
+      incluir: ((v.pathing || {}).include || []).map(Number).filter(Number.isFinite), excluir: ((v.pathing || {}).exclude || []).map(Number).filter(Number.isFinite), notasNos });
   }
+  const ac = ((d.profiles || [])[0] || {}).atlas || {}, cls = ac.atlasClass || {};
+  const gn = ((d.profiles || [])[0] || {}).genesis || {}, gvs = (gn.variants || []).map(v => { const s = new Set(); for (const h of v.history || []) { if (typeof h === 'number') s.add(h); else if (h && typeof h === 'object') { for (const a of h.add || []) s.add(a); for (const x of h.remove || []) s.delete(x); } } return [...s]; });
+  const genesis = resolverGenesis((gvs[gn.active || 0] && gvs[gn.active || 0].length ? gvs[gn.active || 0] : gvs.find(x => x.length)) || []);
+  const mestre = cls.class ? { nome: String(cls.class), habilidades: (cls.skills || []).map(String).slice(0, 12) } : null;
+  // build recomendada: outro perfil do Maxroll (nome e classe dele, para mostrar o cartão)
+  let recomendada = null;
+  if (d.relatedBuild && /^[a-z0-9]+$/i.test(d.relatedBuild)) {
+    recomendada = { id: d.relatedBuild, link: 'https://maxroll.gg/poe2/planner/' + d.relatedBuild, nome: '', classe: '' };
+    try { const rb = await fetch('https://planners.maxroll.gg/profiles/poe2/' + d.relatedBuild, { headers: { 'User-Agent': 'DropQuest (github.com/manoimp/DropQuest)' } }); if (rb.ok) { const jb = await rb.json(), db2 = JSON.parse(jb.data || '{}'), p0 = (db2.profiles || [])[0] || {}; recomendada.nome = jb.name || ''; recomendada.classe = p0.class || jb.class || ''; recomendada.nivel = p0.level || null; } } catch {}
+  }
+  const notasGerais = Object.values(d.globalNotes || {}).map(x => typeof x === 'string' ? x : (x && (x.text || x.content)) || '').filter(Boolean).join('\n').slice(0, 4000);
   // da estratégia: autor, dificuldade (1 a 5), categoria (endgame...) e a descrição curta
   const dif = d.buildRating && d.buildRating.ratings && +d.buildRating.ratings.difficulty;
   const meta = (() => { try { return JSON.parse(j.metadata || '{}'); } catch { return {}; } })();
   return { nome: j.name || m[1], fonte: 'Maxroll · ' + (j.name || m[1]), link: String(link).trim(), variantes,
-    autor: (j.user && j.user.username) || '', dificuldade: dif >= 1 && dif <= 5 ? dif : 0, tag: String(j.category || ''), notas: String(meta.description || '').slice(0, 2000), quandoSite: j.date || '' };
+    autor: (j.user && j.user.username) || '', dificuldade: dif >= 1 && dif <= 5 ? dif : 0, tag: String(j.category || ''), notas: [String(meta.description || ''), notasGerais].filter(Boolean).join('\n\n').slice(0, 4000), quandoSite: j.date || '',
+    mestre, recomendada, genesis, temporada: String(j.season || ''), avaliacao: j.total_ratings ? { media: +j.average_rating || 0, votos: +j.total_ratings || 0 } : null };
 }
 // Mobalytics / planejador do jogo: arquivo .build (JSON) ou .zip com vários; a árvore do Atlas, quando vem, fica num
 // campo "atlas..." (lista de passivas por número ou nome interno)
@@ -746,12 +891,20 @@ async function acaoAtlas(acao, dados) {
   if (acao === 'atlasSalvar') {
     const L = lerAtlasLista(), e = dados || {}, limpa = t => String(t || '').slice(0, 2000);
     const variantes = (Array.isArray(e.variantes) ? e.variantes : []).slice(0, 12).map((v, i) => ({ nome: limpa(v.nome).slice(0, 60) || 'Variante ' + (i + 1), nos: (Array.isArray(v.nos) ? v.nos : []).map(Number).filter(Number.isFinite).slice(0, 600), fora: 0 }));
-    const campos = { nome: limpa(e.nome).slice(0, 80) || 'Minha estratégia', dificuldade: Math.max(0, Math.min(5, +e.dificuldade || 0)), tag: limpa(e.tag).slice(0, 30), notas: limpa(e.notas), variantes, quando: Date.now() };
+    (Array.isArray(e.variantes) ? e.variantes : []).slice(0, 12).forEach((v, i) => { if (variantes[i]) Object.assign(variantes[i], { escolhas: v.escolhas || {}, incluir: v.incluir || [], excluir: v.excluir || [], notasNos: v.notasNos || [] }); });
+    const mestre = e.mestre && /^(Doryani|Hilda|Jado|Zelina)$/.test(e.mestre.nome) ? { nome: e.mestre.nome, habilidades: (e.mestre.habilidades || []).map(String).filter(x => /^[A-Za-z]+Keystone\d+$/.test(x)).slice(0, 4) } : null;
+    const campos = { mestre, genesis: resolverGenesis(e.genesis), nome: limpa(e.nome).slice(0, 80) || 'Minha estratégia', dificuldade: Math.max(0, Math.min(5, +e.dificuldade || 0)), tag: limpa(e.tag).slice(0, 30), notas: limpa(e.notas), variantes, quando: Date.now() };
     let item = e.id && L.lista.find(a => a.id === e.id);
     if (item) Object.assign(item, campos);
     else { item = { id: 'at' + Date.now().toString(36), fonte: 'DropQuest', propria: true, autor: e.autor ? limpa(e.autor).slice(0, 40) : '', link: '', ...campos }; L.lista.unshift(item); }
     L.ativa = item.id; guardarAtlasLista(L); return lerAtlasDb();
   }
+  // Genesis Tree sozinha: código DQG1 (para mandar a outro jogador), ler código/link, e a lista de Genesis salvas
+  if (acao === 'genesisCodigo') { const nos = resolverGenesis((dados || {}).nos); if (!nos.length) return { erro: 'genesis-vazia' }; return { codigo: DQG + zlib.deflateRawSync(Buffer.from(JSON.stringify({ n: String((dados || {}).nome || '').slice(0, 80), g: nos, v: lerGenesis().v }))).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') }; }
+  if (acao === 'genesisLer') return await genesisDoTexto(String((dados || {}).texto || ''));
+  if (acao === 'genesisLista') return lerGenesisSalvas();
+  if (acao === 'genesisGuardar') { const L = lerGenesisSalvas(), nos = resolverGenesis((dados || {}).nos); if (!nos.length) return { erro: 'genesis-vazia' }; L.unshift({ id: 'gn' + Date.now().toString(36), nome: String((dados || {}).nome || '').trim().slice(0, 60) || 'Genesis ' + (L.length + 1), nos, quando: Date.now() }); fs.writeFileSync(ARQ_GEN_SALVAS(), JSON.stringify(L.slice(0, 100))); return L; }
+  if (acao === 'genesisApagar') { const L = lerGenesisSalvas().filter(x => x.id !== (dados || {}).id); fs.writeFileSync(ARQ_GEN_SALVAS(), JSON.stringify(L)); return L; }
   if (acao === 'atlasAbrir') { const L = lerAtlasLista(); if (L.lista.some(a => a.id === dados.id)) { L.ativa = dados.id; guardarAtlasLista(L); } return lerAtlasDb(); }
   if (acao === 'atlasApagar') { const L = lerAtlasLista(); L.lista = L.lista.filter(a => a.id !== dados.id); if (L.ativa === dados.id) L.ativa = null; guardarAtlasLista(L); return lerAtlasDb(); }
   let r;
@@ -823,6 +976,19 @@ async function buildParaPob(id) {
   await builder.acao('daBuild', { entrada: JSON.stringify({ classe: b.classe, ascendencia: b.ascendencia || 'None', nivel: gemas.length > arvores.length ? 90 : 60, arvores, gemas }) });
   return { codigo: await builder.exportar(), nome: b.nome };
 }
+// Código DropQuest da build ("DQB1-…"): leva a build inteira (o código do Path of Building com itens, árvore e gemas)
+// e o nome dado no DropQuest. Funciona em qualquer PC, sem internet e sem conta: o código É a build.
+const DQB = 'DQB1-';
+async function codigoDaBuild(nome) {
+  const pob = await builder.exportar(); if (typeof pob !== 'string' || !pob) throw new Error('sem-build');
+  return DQB + zlib.deflateRawSync(Buffer.from(JSON.stringify({ n: String(nome || '').slice(0, 80), c: pob }))).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function lerCodigoBuild(txt) {
+  const c = String(txt || '').replace(/\s+/g, ''); if (!c.startsWith(DQB)) throw new Error('nao-dqb');
+  let j; try { j = JSON.parse(zlib.inflateRawSync(Buffer.from(c.slice(DQB.length).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString('utf8')); } catch { throw new Error('codigo-invalido'); }
+  if (!j || typeof j.c !== 'string' || !j.c) throw new Error('codigo-invalido');
+  return { nome: String(j.n || '').slice(0, 80), codigo: j.c };
+}
 const ACOES_BUILDER = new Set(['novaClasse', 'atual', 'equipar', 'nivel', 'classe', 'principal', 'tirar', 'classes', 'vazia', 'testar', 'daBuild']);
 ipcMain.handle('builder', async (_, acao, dadosB = {}) => {
   if (!builder) return { erro: 'indisponível' };
@@ -834,9 +1000,11 @@ ipcMain.handle('builder', async (_, acao, dadosB = {}) => {
     if (acao === 'exportar') return await builder.exportar();
     // Drop Builder → HUD: prévia (para onde vai cada conjunto) e salvar como build do HUD, já ativa
     if (acao === 'previaHud' || acao === 'paraHud') return await levarParaHud(acao === 'paraHud', dadosB.nome);
-    if (/^atlas/.test(acao)) return await acaoAtlas(acao, dadosB);
+    if (/^(atlas|genesis)/.test(acao)) return await acaoAtlas(acao, dadosB);
     if (acao === 'arvoreBuild') return await arvoreDaBuild();
     if (acao === 'daBuildImportada') return await buildParaPob(dadosB.id);
+    if (acao === 'codigoDQ') return { codigo: await codigoDaBuild(dadosB.nome) };
+    if (acao === 'lerCodigoDQ') return lerCodigoBuild(dadosB.codigo);
     if (ACOES_BUILDER.has(acao)) return await builder.acao(acao, dadosB);
     return { erro: 'pedido desconhecido' };
   } catch (e) { return { erro: String(e && e.message || e).slice(0, 600) }; }
@@ -908,6 +1076,16 @@ ipcMain.handle('timerMapa', (_, acao) => {
 let painel = null, hud = null, tray = null;
 const COR = { fundo: '#0B0807', simbolo: '#BDB6B0' };
 
+// janela sobre o jogo (HUD, barra, árvore) cuja tela caiu: registra e recarrega sozinha, em vez de ficar em branco
+function recuperarSeCair(w, nome) {
+  let quedas = 0;
+  w.webContents.on('render-process-gone', (_, d) => {
+    if (app.saindo || d.reason === 'killed' || w.isDestroyed()) return;
+    registrarErro('janela', nome + ' caiu: ' + d.reason);
+    if (++quedas <= 3) setTimeout(() => { if (!w.isDestroyed()) w.webContents.reload(); }, 800);
+  });
+  w.webContents.on('unresponsive', () => registrarErro('janela', nome + ' sem responder'));
+}
 function criarPainel() {
   if (painel && !painel.isDestroyed()) { painel.show(); painel.focus(); return; }
   painel = new BrowserWindow({
@@ -936,6 +1114,8 @@ function criarPainel() {
   painel.webContents.on('did-finish-load', zoomPainel);
   painel.webContents.on('did-fail-load', (_, c, desc) => modoResgate('painel não carregou: ' + desc));
   painel.on('close', e => { if (!app.saindo) { e.preventDefault(); esconderSobreJogo(); } });
+  painel.on('hide', () => marcarTela(''));
+  painel.on('show', () => { if (!vivo.telaApp) painel.webContents.executeJavaScript('window.__tela || ""').then(g => marcarTela(g || 'app')).catch(() => {}); });
 }
 // ---------- tela de introdução: barra de leitura do log que termina com o check ----------
 const intro = { pct: 0, etapa: 'inicio', ok: false, erro: false, personagem: '', nivel: null };
@@ -999,7 +1179,7 @@ function criarHud() {
   });
   hud.setAlwaysOnTop(true, 'screen-saver');
   hud.setVisibleOnAllWorkspaces(true);
-  hud.loadFile(path.join(__dirname, 'renderer', 'hud.html'));
+  hud.loadFile(path.join(__dirname, 'renderer', 'hud.html')); recuperarSeCair(hud, 'hud.html');
   vigiarTravamento(hud, 'hud');
   hud.once('ready-to-show', () => { aplicarVisibilidade(); aplicarTrava(); });
   // arrastar o HUD com a mão guarda o lugar; escolher uma posição nos Ajustes volta para ela
@@ -1031,7 +1211,7 @@ function criarBarra() {
   barraJan.setAlwaysOnTop(true, 'screen-saver');
   barraJan.setVisibleOnAllWorkspaces(true);
   barraJan.setIgnoreMouseEvents(true, { forward: true });
-  barraJan.loadFile(path.join(__dirname, 'renderer', 'barra-jogo.html'));
+  barraJan.loadFile(path.join(__dirname, 'renderer', 'barra-jogo.html')); recuperarSeCair(barraJan, 'barra-jogo.html');
   barraJan.once('ready-to-show', () => aplicarBarra());
   barraJan.on('closed', () => { barraJan = null; });
 }
@@ -1045,15 +1225,21 @@ function aplicarBarra() {
 }
 // o que cada botão da barra faz: abre a tela certa do app por cima do jogo (ou só o app, fora do jogo)
 function abrirTelaDoApp(guia, depois) {
-  if (vivo.foco === 'jogo' || dentroDoJogo()) abrirSobreJogo(); else { criarPainel(); painel.show(); painel.focus(); }
+  if (vivo.foco === 'jogo' || dentroDoJogo()) abrirSobreJogo();
+  else { const vis = painel && !painel.isDestroyed() && painel.isVisible(); if (painel && !painel.isDestroyed() && !vis) { try { painel.setOpacity(0); } catch {} } criarPainel(); painel.show(); painel.focus(); if (!vis) animarPainel(true); }
   const ir = () => painel.webContents.executeJavaScript(`${guia ? `window.irGuia && window.irGuia(${JSON.stringify(guia)});` : ''}${depois || ''}`).catch(() => {});
   if (painel.webContents.isLoading()) painel.webContents.once('did-finish-load', () => setTimeout(ir, 300)); else ir();
 }
 const TELAS_BARRA = new Set(['campanha', 'builds', 'mapas', 'builder', 'craft', 'ajustes']);
 ipcMain.handle('barra', (_, acao, valor) => {
   cfg.barra = cfg.barra || { ligada: true, opacidade: 1 };
-  if (acao === 'abrir') return abrirTelaDoApp(TELAS_BARRA.has(valor) ? valor : '');
-  if (acao === 'jarvimp') return abrirTelaDoApp('', 'window.abrirGuia && window.abrirGuia();');
+  const aberta = painel && !painel.isDestroyed() && painel.isVisible();
+  if ((acao === 'abrir' || acao === 'jarvimp') && aberta && vivo.telaApp === (acao === 'jarvimp' ? 'jarvimp' : valor)) {
+    if (painelSobreJogo) esconderSobreJogo(); else animarPainel(false, () => marcarTela(''));
+    return;
+  }
+  if (acao === 'abrir') { const g = TELAS_BARRA.has(valor) ? valor : ''; abrirTelaDoApp(g); return marcarTela(g || 'app'); }
+  if (acao === 'jarvimp') { abrirTelaDoApp('', 'window.abrirGuia && window.abrirGuia();'); return marcarTela('jarvimp'); }
   if (acao === 'hud') return alternarHud();
   // arrastar pelo ícone DQ: segue o mouse até soltar; quase sem mexer = foi um clique (abre o app)
   if (acao === 'mover-inicio' && barraJan && !barraJan.isDestroyed()) {
@@ -1123,7 +1309,7 @@ function criarArvoreJogo() {
   arvoreJogo.setAlwaysOnTop(true, 'screen-saver');
   arvoreJogo.setIgnoreMouseEvents(true, { forward: true });
   if (PRINT && !process.env.MIP_OPACO) arvoreJogo.setOpacity(0.01);   // teste: quase invisível na tela
-  arvoreJogo.loadFile(path.join(__dirname, 'renderer', 'arvore-jogo.html'));
+  arvoreJogo.loadFile(path.join(__dirname, 'renderer', 'arvore-jogo.html')); recuperarSeCair(arvoreJogo, 'arvore-jogo.html');
   arvoreJogo.on('closed', () => { arvoreJogo = null; });
 }
 function alternarArvoreJogo(mostrar, por) {
@@ -1318,16 +1504,39 @@ function ajustarAtalhos() {
   if (ligar) registrarAtalhos(); else globalShortcut.unregisterAll();
 }
 // abre o painel por cima do jogo (como segurar ESC no Guia do Exilado / Exile-UI)
+// ---------- abrir/fechar a janela do app com uma animação curta (desce 14 px aparecendo; sobe sumindo) ----------
+let animJan = null, animBase = null;
+function animarPainel(abrir, fim) {
+  if (!painel || painel.isDestroyed() || PRINT && !process.env.MIP_ANIMAR) { if (!abrir && painel && !painel.isDestroyed()) painel.hide(); return fim && fim(); }
+  clearInterval(animJan);
+  const b = painel.getBounds(); if (animBase == null) animBase = b.y;
+  const base = animBase, D = 14, PASSOS = 11; let i = 0;
+  if (abrir) { try { painel.setOpacity(0); painel.setPosition(b.x, base - D); } catch {} }
+  animJan = setInterval(() => {
+    i++; const t = i / PASSOS, e = 1 - Math.pow(1 - t, 3), p = abrir ? e : 1 - e;
+    try { painel.setOpacity(Math.max(0, Math.min(1, p))); painel.setPosition(b.x, Math.round(base - D * (1 - p))); } catch {}
+    if (i >= PASSOS) {
+      clearInterval(animJan); animJan = null; animBase = null;
+      try { if (!abrir) painel.hide(); painel.setPosition(b.x, base); painel.setOpacity(1); } catch {}
+      if (fim) fim();
+    }
+  }, 16);
+}
+// qual tela do app está aberta (para a barra do jogo acender o ícone dela); vazio = janela fechada
+function marcarTela(g) { if (vivo.telaApp !== g) { vivo.telaApp = g; enviar(); } }
 function abrirSobreJogo() {
   if (PRINT) process.stderr.write('[sobre] abriu ' + Date.now() + String.fromCharCode(10));
   criarPainel();
   painel.setAlwaysOnTop(true, 'screen-saver');
+  const jaVisivel = painel.isVisible();
+  if (!jaVisivel) { try { painel.setOpacity(0); } catch {} }
   painel.show(); painel.moveTop(); painel.focus();
+  if (!jaVisivel) animarPainel(true);
   painelSobreJogo = true; abertoEm = Date.now();
 }
 function esconderSobreJogo() {
   painelSobreJogo = false;
-  if (painel && !painel.isDestroyed()) { painel.setAlwaysOnTop(false); painel.hide(); }
+  if (painel && !painel.isDestroyed() && painel.isVisible()) animarPainel(false, () => { try { painel.setAlwaysOnTop(false); } catch {} marcarTela(''); });
 }
 // segurar ESC (meio segundo) com o jogo na frente abre o DropQuest; um toque rápido continua indo para o jogo
 let escDesde = 0;
@@ -1542,6 +1751,7 @@ let painelOk = false;
 ipcMain.handle('telaOk', () => { painelOk = true; });
 ipcMain.handle('telaErro', (_, msg) => { if (!painelOk) modoResgate('erro na tela: ' + msg); });
 ipcMain.handle('dados', () => pacoteDados());
+ipcMain.on('telaAtual', (_, g) => { if (painel && !painel.isDestroyed() && painel.isVisible() && vivo.telaApp !== 'jarvimp') marcarTela(String(g || '')); });
 // gemas para os soquetes de gema do Crafting: nome, ícone e se é suporte (uma por nome)
 let gemasListaCache = null;
 ipcMain.handle('gemasLista', () => {
@@ -1561,7 +1771,13 @@ ipcMain.handle('voltar', () => { campanha.voltar(); salvarCfg(); enviar(); });
 ipcMain.handle('zerar', () => { campanha.zerar(); salvarCfg(); enviar(); });
 ipcMain.handle('marcosVistos', () => { vivo.marcosNovos = 0; enviar(); });
 ipcMain.handle('jogo', (_, j) => { cfg.jogo = j === 'd4' ? 'd4' : 'poe2'; salvarCfg(); enviar(); });
-ipcMain.handle('idioma', (_, l) => { cfg.idioma = l === 'en' ? 'en' : 'pt'; salvarCfg(); enviar(); montarMenu(); });
+ipcMain.handle('idioma', (_, l) => {
+  const cod = IDIOMAS_JOGO.includes(l) ? l : 'pt';
+  cfg.idioma = cod === 'pt' ? 'pt' : 'en'; cfg.idiomaJogo = cod; salvarCfg();
+  itensPtCache = null; craftCache = null; dadosVer++; enviar(); montarMenu();
+  // idioma novo ainda sem os textos: lê do jogo instalado (se houver)
+  if (!['pt', 'en'].includes(cod) && !fs.existsSync(ARQ_ITENS(cod)) && pastaDoJogo()) atualizarTraducaoFn(cod).then(() => { dadosVer++; enviar(); }).catch(() => {});
+});
 ipcMain.handle('build', (_, id) => { ativarBuild(id); salvarCfg(); enviar(); });
 // fase da build no HUD e na árvore: 'auto' (o ato em que você está) ou uma variante fixa (a3, eg0 = Early...)
 ipcMain.handle('buildFase', (_, id, fase) => { cfg.buildFase = cfg.buildFase || {}; if (!fase || fase === 'auto') delete cfg.buildFase[id]; else cfg.buildFase[id] = String(fase); salvarCfg(); enviar(); });
@@ -1642,7 +1858,8 @@ ipcMain.handle('abrirLink', (_, url) => { if (/^https:\/\//.test(url)) shell.ope
 // Faxina depois de atualizar, para a pasta do app não crescer:
 //  - o atualizador guarda os instaladores baixados (~85 MB cada) em %LOCALAPPDATA%\<nome>-updater e nunca apaga;
 //    ao abrir o app nenhum download está rodando, então tudo ali pode sair (o próximo download recria o que precisar);
-//  - quando a versão muda, o cache das telas (páginas, código e sombreadores do Chromium) da versão anterior é apagado.
+//  - quando a versão muda, só o cache de código e de sombreadores da versão anterior é apagado; o cache de rede
+//    (ícones e imagens já baixados do poe2db etc.) fica, para o app não baixar tudo de novo depois de atualizar.
 // A versão antiga do programa em si o próprio instalador já remove ao instalar a nova. Ajustes, builds e mapas ficam.
 async function faxinaAtualizacao() {
   const pastaUpd = PRINT ? path.join(PRINT, 'updater-teste') : path.join(process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local'), require('../package.json').name + '-updater');
@@ -1659,7 +1876,7 @@ async function faxinaAtualizacao() {
   const ver = app.getVersion();
   if (cfg.versaoApp !== ver) {
     const { session } = require('electron'), s = session.defaultSession;
-    await Promise.all([s.clearCache(), s.clearCodeCaches({}), s.clearStorageData({ storages: ['shadercache', 'cachestorage', 'serviceworkers'] })].map(p => p.catch(() => {})));
+    await Promise.all([s.clearCodeCaches({}), s.clearStorageData({ storages: ['shadercache', 'serviceworkers'] })].map(p => p.catch(() => {})));
     cfg.versaoApp = ver; salvarCfg();
   }
   if (PRINT || process.env.MIP_DEPURAR) process.stderr.write(`[faxina] ${(livre / 1048576).toFixed(1)} MB de sobras apagados; versão ${ver}` + String.fromCharCode(10));

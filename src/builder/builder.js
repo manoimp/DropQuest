@@ -38,7 +38,10 @@ function criarBuilder({ pastaDados, aoMudar, jogoAberto }) {
     });
   }
   function fecharMotor() { const p = proc; proc = null; if (p) { try { p.kill(); } catch {} } vivo.aberto = false; for (const [, e] of espera) { clearTimeout(e.t); e.falha(new Error('motor fechado')); } espera.clear(); }
+  // o motor do Path of Building vem compilado para Windows (lua51.dll): no Linux e no Mac o Drop Builder fica indisponível
+  const SO_WIN = process.platform === 'win32', SEM_WIN = 'O Drop Builder ainda só funciona no Windows (nesta versão de teste para Linux/Mac ele fica desligado).';
   async function abrirMotor(tag) {
+    if (!SO_WIN) { vivo.erro = SEM_WIN; avisar(); throw new Error(SEM_WIN); }
     fecharMotor();
     const pasta = path.join(pastaPob, tag);
     vivo.abrindo = true; vivo.erro = ''; avisar();
@@ -68,6 +71,7 @@ function criarBuilder({ pastaDados, aoMudar, jogoAberto }) {
     avisar(); return estado();
   }
   async function instalar() {
+    if (!SO_WIN) { vivo.erro = SEM_WIN; avisar(); return estado(); }
     if (vivo.baixando != null || vivo.testando) return estado();
     vivo.erro = '';
     try {

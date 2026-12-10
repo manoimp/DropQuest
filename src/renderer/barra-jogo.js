@@ -22,7 +22,8 @@
   const tx = k => (T[window.L] || T.pt)[k];
   const tempo = ms => window.tempo(ms);
   function jogoDe(E) { const f = E.vivo && E.vivo.jogoFrente; return f && FUNCS[f] ? f : (E.cfg.perfilAtivo || 'poe2'); }
-  function botao(id, extra = '') { return `<button class="bt ${aberto === id ? 'on' : ''} ${extra}" data-f="${id}" aria-label="${esc(tx(id)[0])}">${ICONES[id]}${id === 'mapas' ? chip() : ''}</button>`; }
+  const telaAberta = id => (E.vivo && E.vivo.telaApp) === id;
+  function botao(id, extra = '') { const aceso = aberto === id || telaAberta(id); return `<button class="bt ${aceso ? 'on' : ''} ${extra || (id !== 'hud' && !aceso ? 'apagado' : '')}" data-f="${id}" aria-label="${esc(tx(id)[0])}">${ICONES[id]}${id === 'mapas' ? chip() : ''}</button>`; }
   function chip() { const a = E.mapDevice && E.mapDevice.atual; return a && a.rodando ? `<span class="chip ${a.cor === 'vermelho' ? 'verm' : ''}" id="chip">${tempo(a.tempo)}</span>` : ''; }
   function painelAtlas() {
     const md = E.mapDevice || {}, a = md.atual, s = md.sessao || [], ult = s[0], melhor = s.slice().sort((x, y) => x.tempo - y.tempo)[0];
@@ -36,11 +37,11 @@
   }
   function desenhar() {
     if (!E) return;
-    window.L = E.cfg.idioma || 'pt';
+    window.L = E.cfg.idioma || 'pt'; { const lj = E.cfg.idiomaJogo || window.L; if (lj !== window.LJ) { window.LJ = lj; if (window.carregarItensPt) window.carregarItensPt(); } }
     const jogo = jogoDe(E), fs = FUNCS[jogo] || [], b = E.cfg.barra || {};
     document.body.style.setProperty('--op', b.opacidade ?? 1);
     const md = E.mapDevice || {}, a = md.atual;
-    const chave = JSON.stringify([window.L, jogo, aberto, hover, E.cfg.hud.visivel, a && [a.nome, a.rodando, a.cor], md.feitos, aberto === 'mapas' && (md.sessao || []).length]);
+    const chave = JSON.stringify([window.L, jogo, aberto, hover, E.cfg.hud.visivel, (E.vivo || {}).telaApp, a && [a.nome, a.rodando, a.cor], md.feitos, aberto === 'mapas' && (md.sessao || []).length]);
     if (chave !== chaveAnt) {
       chaveAnt = chave;
       raiz.innerHTML = `<div class="barra" id="barra"><div class="app" data-f="app" aria-label="DropQuest"><img src="../../assets/icone.png" alt=""></div><img class="jogo" src="${JOGO_IMG[jogo]}" alt="">

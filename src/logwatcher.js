@@ -20,6 +20,13 @@ for (const d of 'CDEFGH') {
   CANDIDATOS.push(`${d}:\\Path of Exile 2\\logs\\Client.txt`);
 }
 
+// Linux (Steam com Proton) e Mac (versão de teste): pastas da Steam no usuário
+if (process.platform !== 'win32') {
+  const casa = require('os').homedir(), jogo = ['steamapps', 'common', 'Path of Exile 2', 'logs', 'Client.txt'];
+  for (const base of [['.steam', 'steam'], ['.local', 'share', 'Steam'], ['.var', 'app', 'com.valvesoftware.Steam', '.local', 'share', 'Steam'], ['Library', 'Application Support', 'Steam']])
+    CANDIDATOS.push(path.join(casa, ...base, ...jogo));
+}
+
 // Na pasta logs do jogo, o arquivo de log mexido por último (Client.txt ou outro nome que o jogo use, ex.:
 // LatestClient.txt). Com mais de uma instalação (Steam e a da GGG, por exemplo), fica o mexido por último.
 function logDaPasta(pasta) {

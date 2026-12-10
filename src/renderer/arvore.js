@@ -279,7 +279,7 @@
       W = Math.round(r.width); H = Math.round(r.height); cv.width = W * dpr; cv.height = H * dpr;
       if (!cam) enquadrar(); desenhar();
     }
-    new ResizeObserver(medir).observe(palco);
+    const ro = new ResizeObserver(() => { if (!palco.isConnected) return ro.disconnect(); medir(); }); ro.observe(palco);
     cv.addEventListener('wheel', ev => {
       ev.preventDefault();
       const r = cv.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top, [mx, my] = mundo(px, py);

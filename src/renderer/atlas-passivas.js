@@ -23,7 +23,12 @@
       pts: 'pts', mostrarCaminho: 'Caminho de evolução', notas: 'Notas', semNotas: 'Sem notas.',
       editando: 'Editando: clique numa passiva com anel vermelho para pegar; clique numa pega para soltar (o que ficar solto sai junto).', nome: 'Nome da estratégia', categoria: 'Categoria',
       cats: { endgame: 'Endgame', campanha: 'Campanha', pinaculo: 'Pináculo', boss: 'Chefes', farm: 'Farm geral' }, novaVar: '＋ Variante', notasPh: 'Explique a estratégia: mapas, tábuas, mecânicas, o que vender…',
-      fonteDados: 'Árvore do jogo (ExileData) · desenho e cálculo do DropQuest'
+      fonteDados: 'Árvore do jogo (ExileData) · desenho e cálculo do DropQuest', fonteMestres: 'mestres e opções: poe2db',
+      opcaoN: n => `opção ${n}`, marcadoAutor: 'Marcada pelo autor no caminho', liga: 'Liga', aoVivo: 'AO VIVO', avaliacao: (m, v) => `Nota ${m.toFixed(1)} de 5 (${v} votos)`,
+      genCodPh: 'Cole um código DQG1-…, DQA1-… ou link do Maxroll', genImportar: 'Importar', genExportar: 'Exportar código', genSalvar: 'Salvar Genesis', genNomePh: 'Nome da Genesis', genSalvas: 'Genesis salvas…', genUsar: 'Usar', genApagar: 'Apagar a Genesis salva', genCopiado: 'Código copiado! Mande para outro jogador colar em Importar.', genImportada: (n, q) => `Genesis importada${n ? ' de ' + n : ''}: ${q} passivas.`, genVaziaErro: 'Esta Genesis está vazia: pegue passivas antes.', genGuardada: n => `Genesis "${n}" salva na lista.`, genAplicada: q => `Genesis aplicada nesta estratégia: ${q} passivas.`, genSemNada: 'Esse código ou link não traz Genesis Tree preenchida.', genCodErro: 'Código inválido: use um DQG1-…, DQA1-… ou link do Maxroll.',
+      catAtlas: 'Atlas', catGenesis: 'Genesis Tree',
+      genTit: 'Genesis Tree (Árvore da Gênese)', genDica: 'Clique nas passivas para pegar ou soltar. Cada útero começa no seu início, e os pontos extras vêm das notáveis do Breach no Atlas.', genVazia: 'Esta estratégia não usa a Genesis Tree.',
+      mestres: 'Mestres do Atlas', mestreCheio: 'Tire uma habilidade para escolher outra', mestreEscolha: 'Escolha o mestre do Atlas desta estratégia.', mestreNenhum: 'Esta estratégia não escolheu mestre do Atlas.', mestreSemDados: 'Habilidades deste mestre ainda não estão nos dados.', buildRec: 'Build recomendada', buildRecDica: 'A build que o autor indica para esta estratégia (fica no planner do Maxroll).', abrirMaxroll: 'Abrir no Maxroll', nivelN: n => `nível ${n}`
     },
     en: {
       mapas: 'Maps', passivas: 'Atlas passives', sub: 'Atlas farming strategies: import from Maxroll or build your own by clicking the passives.',
@@ -40,7 +45,12 @@
       pts: 'pts', mostrarCaminho: 'Progression path', notas: 'Notes', semNotas: 'No notes.',
       editando: 'Editing: click a passive with a red ring to take it; click a taken one to drop it (anything left disconnected goes too).', nome: 'Strategy name', categoria: 'Category',
       cats: { endgame: 'Endgame', campanha: 'Campaign', pinaculo: 'Pinnacle', boss: 'Bosses', farm: 'General farming' }, novaVar: '＋ Variant', notasPh: 'Explain the strategy: maps, tablets, mechanics, what to sell…',
-      fonteDados: 'Game tree (ExileData) · drawing and math by DropQuest'
+      fonteDados: 'Game tree (ExileData) · drawing and math by DropQuest', fonteMestres: 'masters and options: poe2db',
+      opcaoN: n => `option ${n}`, marcadoAutor: 'Marked by the author on the path', liga: 'League', aoVivo: 'LIVE', avaliacao: (m, v) => `Rated ${m.toFixed(1)} of 5 (${v} votes)`,
+      genCodPh: 'Paste a DQG1-…, DQA1-… code or Maxroll link', genImportar: 'Import', genExportar: 'Export code', genSalvar: 'Save Genesis', genNomePh: 'Genesis name', genSalvas: 'Saved Genesis…', genUsar: 'Use', genApagar: 'Delete saved Genesis', genCopiado: 'Code copied! Send it to another player to paste into Import.', genImportada: (n, q) => `Genesis imported${n ? ' from ' + n : ''}: ${q} passives.`, genVaziaErro: 'This Genesis is empty: take passives first.', genGuardada: n => `Genesis "${n}" saved to the list.`, genAplicada: q => `Genesis applied to this strategy: ${q} passives.`, genSemNada: 'That code or link has no Genesis Tree filled in.', genCodErro: 'Invalid code: use a DQG1-…, DQA1-… code or a Maxroll link.',
+      catAtlas: 'Atlas', catGenesis: 'Genesis Tree',
+      genTit: 'Genesis Tree', genDica: 'Click passives to take or drop them. Each womb starts at its own start, and the extra points come from the Breach notables on the Atlas.', genVazia: 'This strategy does not use the Genesis Tree.',
+      mestres: 'Atlas masters', mestreCheio: 'Take one off to pick another', mestreEscolha: 'Pick this strategy\u2019s Atlas master.', mestreNenhum: 'This strategy has no Atlas master picked.', mestreSemDados: 'This master\u2019s skills are not in the data yet.', buildRec: 'Recommended build', buildRecDica: 'The build the author recommends for this strategy (on the Maxroll planner).', abrirMaxroll: 'Open on Maxroll', nivelN: n => `level ${n}`
     }
   };
   const tx = (k, ...a) => { const v = (T[window.L] || T.pt)[k]; return typeof v === 'function' ? v(...a) : v; };
@@ -48,6 +58,30 @@
   let raiz = null, L = { ativa: null, lista: [] }, atual = null, sel = 0, link = '', msg = '', erro = false, ocupado = false;
   let passo = null, mostrarCaminho = true, rasc = null;   // rasc = rascunho no modo Editar
   const DIF = n => Math.max(0, Math.min(5, +n || 0));
+  let secao = 'atlas';
+  // cor de cada mestre (cartão, painel e habilidades acesas) e a animação quando o mestre escolhido muda
+  const COR_M = { Doryani: '#FF0037', Hilda: '#2EE6D6', Jado: '#F2B53A' };
+  let ultimoM = null, animM = false;
+  let MESTRES = [], OPCOES = {}, GEN = null, GSALVAS = [], gMsg = '', gErro = false, gSaida = '';
+  const UTERO = { pt: { Currency: 'Útero de Moedas', Amulet: 'Útero de Amuletos', Belt: 'Útero de Cintos', Ring: 'Útero de Anéis', Breachstone: 'Útero de Breachstones' } };
+  const nomeUtero = k => LG() === 'pt' && UTERO.pt[k] ? UTERO.pt[k] + ' (' + k + ' Womb)' : k + ' Womb';
+  const LIGAS = { 404: '0.5.5 The Forbidden Rites' };   // temporada do Maxroll → nome da liga
+  const LG = () => window.L === 'en' ? 'en' : 'pt';
+  // opções dos notáveis com escolha desta estratégia (busca uma vez; redesenha quando chegam)
+  function pedirOpcoes(v) {
+    const A = window.atlasPronto() && v ? Object.keys(v.escolhas || {}) : [];
+    const nomes = A.map(h => window.__atlasNos && window.__atlasNos[h] && window.__atlasNos[h][3]).filter(n => n && !(n in OPCOES));
+    if (!nomes.length) return;
+    nomes.forEach(n => { OPCOES[n] = null; });
+    window.imp.atlasOpcoes(nomes).then(o => { Object.assign(OPCOES, o || {}); desenhar(); }).catch(() => {});
+  }
+  let TR_ATLAS = {};
+  const nomeAtlas = n => window.L === 'en' ? n : (TR_ATLAS[n] || n);
+  const escolhaDe = (v, h) => {
+    if (!v || !v.escolhas || !(h in v.escolhas)) return '';
+    const n = window.__atlasNos && window.__atlasNos[h], op = n && OPCOES[n[3]], i = v.escolhas[h];
+    return (op && (op[LG()] || op.en || [])[i]) || tx('opcaoN', i + 1);
+  };
 
   // barra das subcategorias do Drop Atlas (também usada pela tela Mapas, em painel.js)
   window.abasDropAtlas = aba => `<div class="db-abas da-abas">${[['mapas', 'mapas'], ['passivas', 'passivas']].map(([k, r]) => `<button data-da-aba="${k}" class="${aba === k ? 'on' : ''}">${tx(r)}</button>`).join('')}</div>`;
@@ -55,13 +89,14 @@
   const dados = () => rasc || atual;
   const variante = () => { const vs = (dados() && dados().variantes) || []; return vs[Math.min(sel, Math.max(0, vs.length - 1))] || null; };
   const ordemAte = v => !v ? [] : passo == null ? v.nos : v.nos.slice(0, passo);
-  const icoNo = ic => { const i = ic && window.iconeArvore && window.iconeArvore(ic); return i ? `<img src="${esc(i.src)}" alt="">` : '<i class="da-sem-ic">◆</i>'; };
+  // ícone da passiva (arte do jogo pelo poe2db): o endereço direto, a tela carrega sozinha; sem internet fica o losango
+  const icoNo = ic => ic ? `<img src="https://cdn.poe2db.tw/image/${esc(String(ic).replace(/.dds$/i, ''))}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'), { className: 'da-sem-ic', textContent: '◆' }))">` : '<i class="da-sem-ic">◆</i>';
 
   function htmlCaminho(v) {
     const lista = window.atlasCaminho(v ? v.nos : []), feito = passo == null ? Infinity : passo;
     return `<div class="da-cam-cab"><b>${tx('caminho')}</b><span>${(v ? v.nos.length : 0)} ${tx('pts')}</span></div>
       <ul class="da-cam"><li class="da-cam-zero ${passo === 0 ? 'on' : ''}" data-da-passo="0"><small>${tx('arvVazia')}</small></li>
-      ${lista.map((c, k) => `<li class="${c.i <= feito ? 'feito' : ''} ${passo === c.i ? 'on' : ''} ${c.pedra ? 'pedra' : ''}" data-da-passo="${c.i}" title="${esc(c.bonus.join(' · '))}"><span class="da-cam-n">${k + 1}</span>${icoNo(c.icone)}<div><b>${esc(c.nome)}</b><small>${esc(c.arvore !== 'Atlas' ? c.arvore + ' · ' : '')}${esc(tx('pontosTot', c.pontos, c.total))}</small></div></li>`).join('')}</ul>`;
+      ${lista.map((c, k) => `<li class="${c.i <= feito ? 'feito' : ''} ${passo === c.i ? 'on' : ''} ${c.pedra ? 'pedra' : ''}" data-da-passo="${c.i}" title="${esc(c.bonus.join(' · '))}"><span class="da-cam-n">${k + 1}</span>${icoNo(c.icone)}<div><b>${esc(nomeAtlas(c.nome))}${window.L !== 'en' && TR_ATLAS[c.nome] ? ` <small class="da-en">${esc(c.nome)}</small>` : ''}${(v.incluir || []).includes(c.h) ? ` <i class="da-marc" title="${esc(tx('marcadoAutor'))}">★</i>` : ''}</b>${escolhaDe(v, c.h) ? `<em class="da-esc">◆ ${esc(escolhaDe(v, c.h))}</em>` : ''}<small>${esc(c.arvore !== 'Atlas' ? c.arvore + ' · ' : '')}${esc(tx('pontosTot', c.pontos, c.total))}</small>${(v.notasNos || []).filter(n => n.no === c.h).map(n => `<span class="da-nota-no">✎ ${esc(n.texto)}</span>`).join('')}</div></li>`).join('')}</ul>`;
   }
   function htmlEstrategia() {
     const a = dados(), v = variante(), vs = a.variantes || [], dif = DIF(a.dificuldade), total = v ? v.nos.length : 0, agora = passo == null ? total : passo;
@@ -77,7 +112,7 @@
       <div class="cartao da-cab"><div class="da-cab-ic">${icoNo((window.atlasCaminho(v ? v.nos : []).find(c => c.pedra) || window.atlasCaminho(v ? v.nos : [])[0] || {}).icone)}</div>
         <div class="da-cab-txt"><div class="rot"><span class="los"></span>${tx('rotulo')}</div><h2>${esc(a.nome || '')}</h2>
           <div class="da-cab-por">${a.autor ? `${tx('por')} <b>${esc(a.autor)}</b> · ` : ''}${esc(a.propria ? tx('propria') : tx('doMaxroll'))}</div>
-          <div class="da-cab-meta"><span class="da-ponto"></span>${tx('atualizadaEm')} <b>${esc(data)}</b> · ${esc(tx('atlasV', (window.__atlasV || '0.5')))}${cat ? ` <span class="da-tag">${esc(cat)}</span>` : ''}</div></div>
+          <div class="da-cab-meta"><span class="da-ponto"></span>${tx('atualizadaEm')} <b>${esc(data)}</b> · ${esc(tx('atlasV', (window.__atlasV || '0.5')))}${cat ? ` <span class="da-tag">${esc(cat)}</span>` : ''}${a.temporada && LIGAS[a.temporada] ? ` · ${tx('liga')} <b>${esc(LIGAS[a.temporada])}</b> <span class="da-vivo">${tx('aoVivo')}</span>` : ''}${a.avaliacao ? ` · <span class="da-estrelas" title="${esc(tx('avaliacao', a.avaliacao.media, a.avaliacao.votos))}">${'★'.repeat(Math.round(a.avaliacao.media))}${'☆'.repeat(5 - Math.round(a.avaliacao.media))}</span>` : ''}</div></div>
         <div class="da-cab-bts">${a.link ? `<button class="btn" data-da="abrirLink" title="${esc(a.link)}">↗ Maxroll</button>` : ''}<button class="btn" data-da="codigo" title="${esc(tx('codigoDica'))}">⧉ ${tx('codigo')}</button><button class="btn" data-da="editar">${tx('editar')}</button></div></div>`;
     const nota = `<div class="da-duo"><div class="cartao da-dif"><div class="rot">${tx('dif')}</div><div class="da-dif-c"><b>${dif || '—'}</b></div><small>${esc(tx('difs')[dif])}</small></div>
       <div class="cartao da-rar"><div class="rot">⚠ ${tx('raridadeTit')}</div><p>${tx('raridade')}</p></div></div>`;
@@ -90,7 +125,30 @@
     const corpo = `<div class="da-arv ${mostrarCaminho ? '' : 'sem-cam'}">${mostrarCaminho ? `<div class="da-cam-col">${htmlCaminho(v)}</div>` : ''}<div class="db-arv db-atlas">${window.htmlAtlas({ nos: ordemAte(v), fora: v ? v.fora : 0 })}</div></div>`;
     const notas = rasc ? `<div class="cartao da-notas"><div class="rot">${tx('notas')}</div><textarea id="da-notas" rows="4" placeholder="${esc(tx('notasPh'))}">${esc(rasc.notas || '')}</textarea></div>`
       : `<div class="cartao da-notas"><div class="rot">${tx('notas')}</div><p class="desc">${a.notas ? esc(a.notas) : tx('semNotas')}</p></div>`;
-    return `${cab}${nota}<div class="cartao da-arv-c">${varBar}${rasc ? `<p class="da-ed-dica">◆ ${tx('editando')}</p>` : barra}${corpo}<p class="av-fonte">${tx('fonteDados')}</p></div>${notas}`;
+    // Mestres do Atlas: os 3 mestres em cartões com a arte; ao lado, as 12 habilidades do escolhido (4 fileiras de 3),
+    // as escolhidas acesas (até 4). No Editar, clicar escolhe o mestre e liga/desliga as habilidades.
+    const ms = a.mestre || null; animM = !!ms && ultimoM !== null && ultimoM !== ms.nome; ultimoM = ms ? ms.nome : '';
+    const nomesM = ['Doryani', 'Hilda', 'Jado'], dele = n => MESTRES.filter(h => h.mestre === n).sort((x, y) => +x.id.replace(/\D/g, '') - +y.id.replace(/\D/g, ''));
+    const habsM = ms ? dele(ms.nome) : [], esc4 = new Set(ms ? ms.habilidades || [] : []);
+    const cartaoM = n => '<button class="da-mc ' + (ms && ms.nome === n ? 'on' : '') + (rasc ? ' ed' : '') + '" style="--c:' + COR_M[n] + '" ' + (rasc ? 'data-da-mestre="' + n + '"' : 'tabindex="-1"') + '><span class="da-mc-fundo"></span><img class="da-mc-fig da-mc-cartao" src="../../assets/mestres/cartao/' + n + '.webp" alt="">' + '<i class="da-mc-em"><img src="../../assets/mestres/emblemas/' + n + (ms && ms.nome === n ? '-on' : '') + '.webp" alt=""></i>' + '<b>' + n + '</b></button>';
+    const grade = ms ? '<div class="da-mp"><div class="da-mp-tit">' + esc((habsM[0] && habsM[0].grupo[LG()]) || ms.nome) + '</div><div class="da-mp-grade">' + habsM.map((h, i) => '<button class="da-mh ' + (esc4.has(h.id) ? 'on' : '') + (rasc ? ' ed' : '') + '" style="--i:' + i + '" ' + (rasc ? 'data-da-hab="' + esc(h.id) + '"' : 'tabindex="-1"') + ' title="' + esc(h.nome[LG()] + ' (T' + h.tier + ') — ' + (h.desc[LG()] || []).join(' · ')) + '"><i class="da-mh-luz"></i><img src="../../assets/mestres/icones/' + esc(h.id) + '.webp" alt=""></button>').join('') + '</div><div class="da-mp-n"><b>' + esc4.size + ' / 4</b>' + (esc4.size >= 4 && rasc ? '<small>' + tx('mestreCheio') + '</small>' : '') + '</div></div>'
+      : '<div class="da-mp vazio"><p>' + tx(rasc ? 'mestreEscolha' : 'mestreNenhum') + '</p></div>';
+    const lista = ms ? habsM.filter(h => esc4.has(h.id)) : [];
+    const mestre = (ms || rasc) ? '<div class="cartao da-mestre" style="--mc:' + (ms ? COR_M[ms.nome] || '#FF0037' : '#FF0037') + '"><div class="rot">' + tx('mestres') + '</div><div class="da-m-palco' + (animM ? ' anim' : '') + '"><div class="da-m-cartoes">' + nomesM.map(cartaoM).join('') + '</div>' + grade
+      + '<div class="da-m-lcol">' + (lista.length ? '<ul class="da-m-lista">' + lista.map(h => '<li><img src="https://cdn.poe2db.tw/image/' + esc(h.icone) + '.webp" alt=""><div><b>' + esc(h.nome[LG()]) + ' <small>T' + h.tier + '</small></b>' + (h.desc[LG()] || []).map(l => '<span>' + esc(l) + '</span>').join('') + '</div></li>').join('') + '</ul>' : '<div class="da-m-lista vazia">' + tx(rasc ? 'mestreEscolha' : 'mestreNenhum') + '</div>') + '</div></div></div>' : '';
+    // Genesis Tree: a árvore dos úteros (liga Breach), com o mesmo desenho e os mesmos controles da árvore do Atlas
+    const gen = (rasc || a).genesis || [];
+    const genBarra = `<div class="da-gen-barra"><input id="da-gen-cod" class="db-at-campo" type="text" spellcheck="false" placeholder="${esc(tx('genCodPh'))}"><button class="btn prim" data-dg="importar">${tx('genImportar')}</button><button class="btn" data-dg="exportar">${tx('genExportar')}</button></div>
+      <div class="da-gen-barra"><input id="da-gen-nome" class="db-at-campo" type="text" maxlength="60" placeholder="${esc(tx('genNomePh'))}"><button class="btn" data-dg="salvar">${tx('genSalvar')}</button>
+      <select id="da-gen-salvas" class="db-at-campo"><option value="">${esc(tx('genSalvas'))}</option>${GSALVAS.map(g => `<option value="${esc(g.id)}">${esc(g.nome)} · ${g.nos.length}</option>`).join('')}</select><button class="btn" data-dg="usar">${tx('genUsar')}</button><button class="db-lixo" data-dg="apagar" title="${esc(tx('genApagar'))}" aria-label="${esc(tx('genApagar'))}">${LIXO}</button></div>
+      ${gMsg ? `<div class="cf-msg ${gErro ? 'erro' : ''}">${esc(gMsg)}</div>` : ''}${gSaida ? `<textarea class="da-gen-saida" readonly rows="2">${esc(gSaida)}</textarea>` : ''}`;
+    const genesis = GEN ? `<div class="cartao da-gen"><div class="rot">${tx('genTit')}</div>${genBarra}${rasc ? `<p class="da-ed-dica">◆ ${tx('genDica')}</p>` : ''}${!rasc && !gen.length ? `<p class="desc">${tx('genVazia')}</p>` : ''}<div class="db-arv da-gen-arv">${window.htmlAtlas({ nos: gen, fora: 0 }, GEN, nomeUtero)}</div></div>` : '';
+    const rec = a.recomendada ? `<div class="cartao da-rec"><div class="rot">${tx('buildRec')}</div><b>${esc(a.recomendada.nome || a.recomendada.id)}</b>${a.recomendada.classe ? `<small>${esc(a.recomendada.classe)}${a.recomendada.nivel ? ' · ' + tx('nivelN', a.recomendada.nivel) : ''}</small>` : ''}
+      <p class="desc">${tx('buildRecDica')}</p><button class="btn" data-da-rec="${esc(a.recomendada.link)}">↗ ${tx('abrirMaxroll')}</button></div>` : '';
+    // duas categorias na estratégia: ATLAS (árvore + mecânicas da liga, mestres, build, notas) e GENESIS TREE
+    const gq = (gen || []).length, cats = `<div class="da-cats"><button class="da-cat ${secao === 'atlas' ? 'on' : ''}" data-da-sec="atlas">${tx('catAtlas')}<span>${(v ? v.nos.length : 0)}</span></button><button class="da-cat ${secao === 'genesis' ? 'on' : ''}" data-da-sec="genesis">${tx('catGenesis')}<span>${gq}</span></button></div>`;
+    if (secao === 'genesis') return `${cab}${cats}${genesis}${notas}`;
+    return `${cab}${cats}${nota}<div class="cartao da-arv-c">${varBar}${rasc ? `<p class="da-ed-dica">◆ ${tx('editando')}</p>` : barra}${corpo}<p class="av-fonte">${tx('fonteDados')}${a.mestre || Object.keys((v || {}).escolhas || {}).length ? ' · ' + tx('fonteMestres') : ''}</p></div>${mestre || rec ? `<div class="da-duo2">${mestre}${rec}</div>` : ''}${notas}`;
   }
 
   function desenhar() {
@@ -114,8 +172,14 @@
   }
   // a árvore: no modo Editar, clicar pega/solta e o caminho ao lado acompanha sem redesenhar a tela toda
   function ligarArvore() {
+    const gv = raiz.querySelector('.da-gen-arv .av'), ga = rasc || dados();
+    if (gv && GEN && ga) window.ligarAtlas(gv, ga.genesis || [], { dados: GEN, editar: !!rasc, aoMudar: ordem => {
+      if (!rasc) return; rasc.genesis = ordem; const lado = gv.querySelector('.av-lado'), novo = document.createElement('div');
+      novo.innerHTML = window.htmlAtlas({ nos: ordem, fora: 0 }, GEN, nomeUtero); const l2 = novo.querySelector('.av-lado'); if (lado && l2) lado.replaceWith(l2);
+    } });
     const av = raiz.querySelector('.db-atlas .av'), v = variante(); if (!av || !v) return;
-    window.ligarAtlas(av, v.nos, { ate: rasc ? null : passo, editar: !!rasc, aoMudar: ordem => {
+    pedirOpcoes(v);
+    window.ligarAtlas(av, v.nos, { ate: rasc ? null : passo, editar: !!rasc, marcados: v.incluir || [], aoMudar: ordem => {
       v.nos = ordem;
       const col = raiz.querySelector('.da-cam-col'); if (col) col.innerHTML = htmlCaminho(v);
       const tot = raiz.querySelector('.av-tot b'); if (tot) tot.textContent = ordem.length;
@@ -142,9 +206,47 @@
     await recarregar(); desenhar();
   }
   const copia = a => JSON.parse(JSON.stringify(a));
+  // Genesis Tree: importar (código DQG1/DQA1 ou link do Maxroll), exportar o código, salvar na lista e usar uma salva.
+  // Fora do Editar, importar/usar grava direto na estratégia; no Editar, entra no rascunho (o Salvar da estratégia grava).
+  async function aplicarGenesis(nos) {
+    if (rasc) { rasc.genesis = nos.slice(); return; }
+    const r = await window.imp.builder('atlasSalvar', { ...copia(atual), genesis: nos }).catch(e => ({ erro: String(e && e.message || e) }));
+    if (r && !r.erro) { atual = r; await recarregar(); }
+  }
+  async function acaoGenesis(a) {
+    const g = (rasc || atual || {}).genesis || [], val = id => (raiz.querySelector('#' + id) || {}).value || '';
+    gMsg = ''; gErro = false; if (a !== 'exportar') gSaida = '';
+    if (a === 'exportar') {
+      if (!g.length) { gMsg = tx('genVaziaErro'); gErro = true; return desenhar(); }
+      const r = await window.imp.builder('genesisCodigo', { nos: g, nome: (rasc || atual || {}).nome || '' }).catch(() => null);
+      if (r && r.codigo) { gSaida = r.codigo; await window.imp.copiarTexto(r.codigo); gMsg = tx('genCopiado'); } else { gMsg = tx('genVaziaErro'); gErro = true; }
+    } else if (a === 'importar') {
+      const r = await window.imp.builder('genesisLer', { texto: val('da-gen-cod') }).catch(() => null);
+      if (!r || r.erro) { gMsg = tx('genCodErro'); gErro = true; } else if (!r.nos.length) { gMsg = tx('genSemNada'); gErro = true; } else { await aplicarGenesis(r.nos); gMsg = tx('genImportada', r.nome, r.nos.length); }
+    } else if (a === 'salvar') {
+      if (!g.length) { gMsg = tx('genVaziaErro'); gErro = true; return desenhar(); }
+      const nome = val('da-gen-nome').trim() || ((rasc || atual || {}).nome || 'Genesis');
+      const r = await window.imp.builder('genesisGuardar', { nome, nos: g }).catch(() => null);
+      if (Array.isArray(r)) { GSALVAS = r; gMsg = tx('genGuardada', nome); }
+    } else if (a === 'usar' || a === 'apagar') {
+      const id = val('da-gen-salvas'), it = GSALVAS.find(x => x.id === id); if (!it) return desenhar();
+      if (a === 'usar') { await aplicarGenesis(it.nos); gMsg = tx('genAplicada', it.nos.length); }
+      else { const r = await window.imp.builder('genesisApagar', { id }).catch(() => null); if (Array.isArray(r)) GSALVAS = r; }
+    }
+    desenhar();
+  }
   async function cliques(ev) {
     const q = s => ev.target.closest && ev.target.closest(s); let e;
     if ((e = q('[data-da-aba]'))) { if (e.dataset.daAba !== 'passivas') window.irMapas('mapas'); return; }
+    if ((e = q('[data-da-sec]'))) { secao = e.dataset.daSec; return desenhar(); }
+    if ((e = q('[data-dg]'))) return acaoGenesis(e.dataset.dg);
+    if ((e = q('[data-da-mestre]'))) { if (rasc) { const n = e.dataset.daMestre; rasc.mestre = rasc.mestre && rasc.mestre.nome === n ? rasc.mestre : { nome: n, habilidades: [] }; desenhar(); } return; }
+    if ((e = q('[data-da-hab]'))) {
+      if (!rasc || !rasc.mestre) return; const h = e.dataset.daHab, l = rasc.mestre.habilidades || (rasc.mestre.habilidades = []), i = l.indexOf(h);
+      if (i >= 0) l.splice(i, 1); else if (l.length < 4) l.push(h); else { msg = tx('mestreCheio'); erro = true; }
+      return desenhar();
+    }
+    if ((e = q('[data-da-rec]'))) { window.open(e.dataset.daRec, '_blank'); return; }
     if ((e = q('[data-da-var]'))) { sel = +e.dataset.daVar; passo = null; return desenhar(); }
     if ((e = q('[data-da-passo]'))) { if (!rasc) irPasso(+e.dataset.daPasso, true); return; }
     if ((e = q('[data-da-dif]'))) { if (rasc) { rasc.dificuldade = +e.dataset.daDif; raiz.querySelectorAll('[data-da-dif]').forEach(b => b.classList.toggle('on', b === e)); } return; }
@@ -154,7 +256,7 @@
       const a = e.dataset.da;
       if (a === 'ant' || a === 'prox') { const v = variante(); const agora = passo == null ? (v ? v.nos.length : 0) : passo; return irPasso(agora + (a === 'ant' ? -1 : 1), true); }
       if (a === 'nova') { rasc = { nome: '', dificuldade: 0, tag: 'endgame', notas: '', variantes: [{ nome: tx('variante') + ' 1', nos: [] }] }; sel = 0; passo = null; msg = ''; return desenhar(); }
-      if (a === 'editar') { rasc = copia(atual); rasc.variantes = (rasc.variantes || []).map(v => ({ nome: v.nome, nos: v.nos.slice() })); if (!rasc.variantes.length) rasc.variantes.push({ nome: tx('variante') + ' 1', nos: [] }); passo = null; return desenhar(); }
+      if (a === 'editar') { rasc = copia(atual); rasc.variantes = (rasc.variantes || []).map(v => ({ ...v, nos: v.nos.slice() })); if (!rasc.variantes.length) rasc.variantes.push({ nome: tx('variante') + ' 1', nos: [] }); passo = null; return desenhar(); }
       if (a === 'cancelar') { rasc = null; return desenhar(); }
       if (a === 'novaVar') { rasc.variantes.push({ nome: tx('variante') + ' ' + (rasc.variantes.length + 1), nos: (variante() || { nos: [] }).nos.slice() }); sel = rasc.variantes.length - 1; return desenhar(); }
       if (a === 'salvar') { const nome = rasc.nome || tx('nova').replace(/^＋\s*/, ''); return pedir('atlasSalvar', { ...rasc, nome }, r => tx('salva', r.nome || nome)); }
@@ -189,6 +291,10 @@
     el.replaceChildren(raiz); desenhar();
     const [a, A] = await Promise.all([window.imp.builder('atlasLer'), window.carregarAtlas(), recarregar()]);
     window.__atlasV = A && A.v ? String(A.v).split('.').slice(0, 3).join('.') : '0.5';
+    window.imp.itensPt().then(t => { TR_ATLAS = ((t && t.arvores && t.arvores['atlas-passives']) || {}).nomes || {}; if (Object.keys(TR_ATLAS).length) desenhar(); }).catch(() => {});
+    window.__atlasNos = A && A.nos; MESTRES = await window.imp.mestresAtlas().catch(() => []) || [];
+    GEN = await window.imp.genesis().catch(() => null);
+    GSALVAS = await window.imp.builder('genesisLista').catch(() => []) || [];
     atual = a && !a.erro ? a : null; desenhar();
   };
 })();
