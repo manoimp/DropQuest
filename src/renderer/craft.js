@@ -15,7 +15,7 @@
       montarDica: 'Montar à mão: clique num modificador da lista para pôr no item; no item, ✕ tira e 🔒 fratura.', moeda: 'Seu baú · currency', soUteis: 'Só as que dá para usar agora',
       omensAtivos: 'Presságios ativos', nenhum: 'nenhum', prefixos: 'Prefixos', sufixos: 'Sufixos', possiveis: 'Modificadores', alvos: 'Alvos', historico: 'Histórico', abismo: 'Abismo',
       guia: 'Guia', guiaTit: 'Guia do Crafting', buscaMoeda: 'Buscar currency (texto ou regex)', buscaMod: 'Buscar modificador (texto ou regex)', buscaGuia: 'Buscar no guia (texto ou regex)', regexRuim: 'regex com erro: buscando como texto', copiarRegex: 'Copiar regex para o jogo', copiado: 'Copiado! Cole na caixa de busca do jogo (Ctrl+F no baú ou no vendedor).', regexLonga: 'Passou de 250 caracteres: o jogo corta o resto. Marque menos alvos.', nadaAchado: 'Nada encontrado.', fechar: 'Fechar',
-      todos: 'Todos', agrupar: 'Agrupar por tipo (tiers dentro)', prefixo: 'Prefixo', sufixo: 'Sufixo', soPodem: 'Só os que podem sair', chance: 'Chance', nivelMod: 'nv', semAlvos: 'Marque ☆ nos modificadores que você quer: aqui aparece a chance de cada orb acertar um deles na próxima tentativa.',
+      todos: 'Todos', agrupar: 'Agrupar por tipo (tiers dentro)', prefixo: 'Prefixo', sufixo: 'Sufixo', soPodem: 'Só os que podem sair', chance: 'Chance ≈ por sorteio', nivelMod: 'nv', semAlvos: 'Marque ☆ nos modificadores que você quer: aqui aparece a chance de cada orb acertar um deles na próxima tentativa (na Alquimia, nos 4 sorteios).',
       proxima: 'Chance na próxima tentativa', semHist: 'Nenhum passo ainda.', voltarAqui: 'Voltar para aqui', gastos: 'Gasto', gastoNada: 'nada ainda',
       poco: 'Poço das Almas: escolha o modificador profano', sortear: 'Sortear de novo (Ecos Abissais)', oculto: 'Modificador profano oculto · revele no Poço das Almas',
       corrompido: 'Corrompido', espelhado: 'Espelhado', fraturado: 'fraturado', profano: 'profano', qualidade: 'Qualidade', soquetes: 'Soquetes', req: 'Requer nível', implicito: 'Implícito',
@@ -50,7 +50,7 @@
       montarDica: 'Build by hand: click a modifier in the list to add it; on the item, ✕ removes and 🔒 fractures.', moeda: 'Your stash · currency', soUteis: 'Only usable right now',
       omensAtivos: 'Active omens', nenhum: 'none', prefixos: 'Prefixes', sufixos: 'Suffixes', possiveis: 'Modifiers', alvos: 'Targets', historico: 'History', abismo: 'Abyss',
       guia: 'Guide', guiaTit: 'Crafting guide', buscaMoeda: 'Search currency (text or regex)', buscaMod: 'Search modifier (text or regex)', buscaGuia: 'Search the guide (text or regex)', regexRuim: 'regex error: searching as text', copiarRegex: 'Copy regex for the game', copiado: 'Copied! Paste it in the game search box (Ctrl+F at the stash or vendor).', regexLonga: 'Over 250 characters: the game cuts the rest. Mark fewer targets.', nadaAchado: 'Nothing found.', fechar: 'Close',
-      todos: 'All', agrupar: 'Group by type (tiers inside)', prefixo: 'Prefix', sufixo: 'Suffix', soPodem: 'Only those that can roll', chance: 'Chance', nivelMod: 'lv', semAlvos: 'Mark ☆ on the modifiers you want: this shows the chance of each orb hitting one of them on the next try.',
+      todos: 'All', agrupar: 'Group by type (tiers inside)', prefixo: 'Prefix', sufixo: 'Suffix', soPodem: 'Only those that can roll', chance: 'Chance ≈ per roll', nivelMod: 'lv', semAlvos: 'Mark ☆ on the modifiers you want: this shows the chance of each orb hitting one of them on the next try (Alchemy: across its 4 rolls).',
       proxima: 'Chance on the next try', semHist: 'No steps yet.', voltarAqui: 'Go back here', gastos: 'Spent', gastoNada: 'nothing yet',
       poco: 'Well of Souls: pick the desecrated modifier', sortear: 'Reroll (Abyssal Echoes)', oculto: 'Hidden desecrated modifier · reveal it at the Well of Souls',
       corrompido: 'Corrupted', espelhado: 'Mirrored', fraturado: 'fractured', profano: 'desecrated', qualidade: 'Quality', soquetes: 'Sockets', req: 'Requires level', implicito: 'Implicit',
@@ -356,7 +356,7 @@
   // e as porcentagens no item que está na bancada agora (as mesmas contas da lista de afixos) ----------
   const LEIT = {
     pt: {
-      oq: 'O que faz', serve: 'Para que serve', regras: 'Regras', agora: 'No seu item agora', pref: 'Prefixo', suf: 'Sufixo', prov: 'Mais prováveis',
+      oq: 'O que faz', serve: 'Para que serve', regras: 'Regras', agora: 'No seu item agora', pref: 'Prefixo', suf: 'Sufixo', prov: 'Mais prováveis · ≈ chance por sorteio', provItem: n => 'Mais prováveis · ≈ chance de vir no item (' + n + ' sorteios)', porSorteio: 'por sorteio', tirar: 'Chance de cada um sair', fraturar: 'Chance de cada um ser fraturado', estim: '≈ estimativa: pesos da comunidade (poe2db, Prohibited Library), não os números oficiais do jogo.', estimIgual: '≈ sorteio igual entre os modificadores que podem ser escolhidos.',
       garantido: 'Modificador garantido neste item', garantidoOutro: 'Nesta base não tem modificador garantido: serve em outros tipos de item.', runaAqui: 'Efeito neste item', runaNao: 'Não serve neste tipo de item.',
       minNv: n => 'Só sorteia modificadores de nível ' + n + ' ou mais (tiers altos).', maxNv: n => 'Funciona em itens até o nível ' + n + '.',
       ops: {
@@ -402,7 +402,7 @@
       omenServe: 'Fica ativo no inventário e muda só o próximo uso da currency indicada; depois é consumido.'
     },
     en: {
-      oq: 'What it does', serve: 'What it is for', regras: 'Rules', agora: 'On your item now', pref: 'Prefix', suf: 'Suffix', prov: 'Most likely',
+      oq: 'What it does', serve: 'What it is for', regras: 'Rules', agora: 'On your item now', pref: 'Prefix', suf: 'Suffix', prov: 'Most likely · ≈ chance per roll', provItem: n => 'Most likely · ≈ chance to end up on the item (' + n + ' rolls)', porSorteio: 'per roll', tirar: 'Chance of each being removed', fraturar: 'Chance of each being fractured', estim: '≈ estimate: community weights (poe2db, Prohibited Library), not official game numbers.', estimIgual: '≈ equal roll among the modifiers that can be picked.',
       garantido: 'Guaranteed modifier on this item', garantidoOutro: 'No guaranteed modifier on this base: it works on other item types.', runaAqui: 'Effect on this item', runaNao: 'Does not work on this item type.',
       minNv: n => 'Only rolls modifiers of level ' + n + ' or higher (high tiers).', maxNv: n => 'Works on items up to level ' + n + '.',
       ops: null, lado: { prefix: 'prefixes', suffix: 'suffixes' }, gat: null, omen: null, omenServe: 'Stays active in your inventory and changes only the next use of that currency; then it is consumed.'
@@ -417,6 +417,11 @@
     const el = M.elegiveis(base, { min: a.min || 0, lado, catalisar: os.some(o => o.efeito === 'catalyse') });
     if (!el.length) return null;
     const ch = Object.fromEntries(el.map(x => [x.id, x.chance])), pre = el.filter(x => M.MODS[x.id].lado === 'prefix').reduce((s, x) => s + x.chance, 0), suf = el.filter(x => M.MODS[x.id].lado === 'suffix').reduce((s, x) => s + x.chance, 0);
+    const noItem = a.op === 'alchemy' ? M.chanceNoItem(st.item, a.id, st.omens) : null;
+    if (noItem) {     // Alquimia: a lista vai pela chance de vir no item, com a de cada sorteio ao lado
+      const gs = grupos(el.map(x => x.id), ch).map(g => ({ ...g, porSorteio: g.chance, chance: Math.min(1, g.ids.reduce((s, id) => s + (noItem.porMod[id] || 0), 0)) })).sort((x, y) => y.chance - x.chance);
+      return { pre, suf, sorteios: noItem.sorteios, top: gs.slice(0, 5) };
+    }
     return { pre, suf, top: grupos(el.map(x => x.id), ch).slice(0, 5) };
   }
   const pct = v => (v * 100 >= 10 ? Math.round(v * 100) : (Math.round(v * 1000) / 10)) + '%';
@@ -452,7 +457,13 @@
     // porcentagens no item de agora
     const c = chancesDe(a);
     if (c) partes.push('<div class="lt-b lt-ch"><b>' + T.agora + '</b><div class="lt-ps"><span><i class="cf-ps p">P</i>' + T.pref + ' <b>' + pct(c.pre) + '</b></span><span><i class="cf-ps s">S</i>' + T.suf + ' <b>' + pct(c.suf) + '</b></span></div>'
-      + '<small>' + T.prov + '</small><ul>' + c.top.map(g => '<li><span>' + esc(g.texto) + '</span><b>' + pct(g.chance) + '</b></li>').join('') + '</ul></div>');
+      + '<small>' + (c.sorteios ? T.provItem(c.sorteios) : T.prov) + '</small><ul>' + c.top.map(g => '<li><span>' + esc(g.texto) + '</span>' + (g.porSorteio != null ? '<em class="lt-sort">' + pct(g.porSorteio) + ' ' + T.porSorteio + '</em>' : '') + '<b>' + pct(g.chance) + '</b></li>').join('') + '</ul><p class="lt-est">' + esc(T.estim) + '</p></div>');
+    // Anulação e Fratura: a chance de cada modificador do item ser o escolhido
+    const ct = M.chanceDeTirar(st.item, a.id, st.omens);
+    if (ct && Object.keys(ct).length) {
+      const L = LG();
+      partes.push('<div class="lt-b lt-ch"><b>' + T.agora + '</b><small>' + (a.op === 'fracture' ? T.fraturar : T.tirar) + '</small><ul>' + Object.entries(ct).sort((x, y) => y[1] - x[1]).map(([i, p]) => { const m = st.item.mods[i], d = M.MODS[m.id]; return '<li><span>' + PS(d.lado) + ' ' + esc(M.linhas(d, m.v, L).join(' / ')) + '</span><b>' + pct(p) + '</b></li>'; }).join('') + '</ul><p class="lt-est">' + esc(T.estimIgual) + '</p></div>');
+    }
     return '<div class="cf-leit">' + partes.join('') + '</div>';
   }
 
@@ -639,7 +650,7 @@
     else if (st.aba === 'alvos') {
       if (!st.alvos.length) corpo = `<p class="desc">${tx('semAlvos')}</p>`;
       else {
-        const L = LG(), orbs = D.acoes.filter(a => ['transmute', 'augment', 'regal', 'exalt', 'chaos'].includes(a.op));
+        const L = LG(), orbs = D.acoes.filter(a => ['transmute', 'augment', 'regal', 'alchemy', 'exalt', 'chaos'].includes(a.op));
         const linhasCh = orbs.filter(a => M.podeUsar(st.item, a.id)).map(a => [a, M.chanceAlvo(st.item, a.id, st.alvos, st.omens)]).filter(([, c]) => c != null);
         corpo = `<ul class="cf-pool">${st.alvos.map(id => `<li><button class="cf-estrela on" data-alvo="${esc(id)}">★</button><span>${M.faixa(M.MODS[id], L).map(esc).join('<br>')}</span></li>`).join('')}</ul>
           <div class="rot" style="margin-top:12px">${tx('proxima')}</div>

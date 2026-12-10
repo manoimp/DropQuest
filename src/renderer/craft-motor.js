@@ -354,8 +354,65 @@
     }
 
     // ---------- chance de acertar um alvo com uma ação (a próxima tentativa) ----------
+    // sorteio de número fixo: a mesma conta dá o mesmo resultado toda vez que a janelinha abre
+    function rngFixo(seed) {
+      let s = seed >>> 0;
+      return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    }
+    // Alquimia (sorteia 4 modificadores, sem repetir família e respeitando 3 prefixos / 3 sufixos):
+    // chance de cada modificador VIR NO ITEM, contada simulando a orbe muitas vezes com as mesmas regras do motor
+    const cacheNoItem = new Map();
+    function chanceNoItem(it, acaoId, omens, alvos, n = 3000) {
+      const a = ACOES[acaoId]; if (!a || a.op !== 'alchemy') return null;
+      const chave = JSON.stringify([acaoId, it.base, it.ilvl, it.raridade, it.mods.map(m => [m.id, !!m.fraturado]), omens || [], alvos || []]);
+      if (cacheNoItem.has(chave)) return cacheNoItem.get(chave);
+      const fixos = new Set(it.mods.filter(m => m.fraturado).map(m => m.id)), vezes = {}, rng = rngFixo(20261209);
+      const quer = new Set(alvos || []);
+      let ok = 0, acertos = 0;
+      if (!podeUsar(it, acaoId)) return null;
+      // a mesma regra do caso 'alchemy' de aplicar() (sem repetir família, até 3 prefixos / 3 sufixos), mas com a lista de
+      // candidatos calculada uma vez só e sem copiar o item: fica rápido para a janelinha
+      const max = ladoDe(omensDaAcao(a, omens)), base0 = it.mods.filter(m => m.fraturado).map(m => ({ id: m.id, lado: m.lado }));
+      const x0 = { base: it.base, ilvl: it.ilvl, raridade: 'rare', mods: base0 }, lim = limites(x0);
+      const cand = elegiveis(x0).map(c => ({ id: c.id, peso: c.peso, lado: MODS[c.id].lado, fam: MODS[c.id].familia }));
+      const lado0 = { prefix: conta(x0, 'prefix'), suffix: conta(x0, 'suffix') };
+      for (let i = 0; i < n; i++) {
+        const usadas = new Set(), lados = { ...lado0 }, saiu = [];
+        const sorteiaUm = soLado => {
+          let tot = 0; const ok2 = [];
+          for (const c of cand) if ((!soLado || c.lado === soLado) && lados[c.lado] < lim[c.lado] && !c.fam.some(f => usadas.has(f))) { ok2.push(c); tot += c.peso; }
+          if (!ok2.length) return false;
+          let r = rng() * tot, e = ok2[ok2.length - 1]; for (const c of ok2) { r -= c.peso; if (r <= 0) { e = c; break; } }
+          saiu.push(e.id); lados[e.lado]++; e.fam.forEach(f => usadas.add(f)); return true;
+        };
+        if (max) for (let k = 0; k < lim[max] && base0.length + saiu.length < 4; k++) sorteiaUm(max);
+        while (base0.length + saiu.length < 4 && sorteiaUm(null)) {}
+        ok++;
+        let acertou = false;
+        for (const id of saiu) { vezes[id] = (vezes[id] || 0) + 1; if (quer.has(id)) acertou = true; }
+        if (acertou) acertos++;
+      }
+      const out = ok ? { sorteios: Math.max(0, 4 - fixos.size), porMod: Object.fromEntries(Object.entries(vezes).map(([id, c]) => [id, c / ok])), alvo: acertos / ok } : null;
+      if (cacheNoItem.size > 40) cacheNoItem.clear();
+      cacheNoItem.set(chave, out); return out;
+    }
+    // Anulação e Fratura: chance de cada modificador do item ser o escolhido (sorteio igual entre os que podem)
+    function chanceDeTirar(it, acaoId, omens) {
+      const a = ACOES[acaoId]; if (!a || !['annul', 'fracture'].includes(a.op) || !podeUsar(it, acaoId)) return null;
+      const os = omensDaAcao(a, omens), out = {};
+      if (a.op === 'fracture') { const c = it.mods.map((m, i) => [m, i]).filter(([m]) => !m.oculto); c.forEach(([, i]) => { out[i] = 1 / c.length; }); return out; }
+      const n = (ef(os, 'remove-count') || {}).qtd || 1, lado = ladoDe(os), profano = !!ef(os, 'remove-desecrated');
+      let c = it.mods.map((m, i) => [m, i]).filter(([m]) => !m.fraturado && !m.oculto);
+      if (lado) c = c.filter(([m]) => (m.lado || MODS[m.id].lado) === lado);
+      if (profano) c = c.filter(([m]) => m.profano);
+      c.forEach(([, i]) => { out[i] = Math.min(n, c.length) / c.length; });
+      return out;
+    }
     function chanceAlvo(it, acaoId, alvos, omens) {
       const a = ACOES[acaoId]; if (!a || !alvos.length) return null;
+      if (a.op === 'alchemy') {     // chance de pelo menos um alvo vir no item (modificadores da mesma família não saem juntos)
+        const r = chanceNoItem(it, acaoId, omens, alvos); return r ? r.alvo : null;
+      }
       let base = it;
       if (a.op === 'transmute' && it.raridade === 'normal') base = { ...it, raridade: 'magic' };
       else if (a.op === 'regal' && it.raridade === 'magic') base = { ...it, raridade: 'rare' };
@@ -368,7 +425,7 @@
     // a ação pode ser usada neste item agora? (para o filtro "só currency utilizável")
     function podeUsar(it, acaoId) { const r = aplicar(it, acaoId, { rng: () => 0.5 }); return r.ok; }
 
-    return { garantidoPara, novoUnico, UNICOS, novo, aplicar, escolherReveal, porMod, tirarMod, fraturarMod, elegiveis, limites, maxSoquetes, linhas, faixa, implicitosTexto, runaTexto, chanceAlvo, podeUsar, omensDaAcao,
+    return { garantidoPara, novoUnico, UNICOS, novo, aplicar, escolherReveal, porMod, tirarMod, fraturarMod, elegiveis, chanceNoItem, chanceDeTirar, limites, maxSoquetes, linhas, faixa, implicitosTexto, runaTexto, chanceAlvo, podeUsar, omensDaAcao,
       MODS, BASES, ACOES, OMENS, RUNAS, poolDe };
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = { CraftMotor }; else raiz.CraftMotor = CraftMotor;
