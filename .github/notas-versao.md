@@ -1,8 +1,12 @@
-# DROP QUEST v1.1.3 · Impstudio
+# DROP QUEST v1.1.4 · Impstudio
 
-A árvore de passivas com a cara do jogo no DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
+O custo total da build no Drop Builder chegou ao DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
-## O que mudou na 1.1.3
+## O que mudou na 1.1.4
+
+- **Custo total estimado da build** no Drop Builder: o botão **Calcular custo** faz o price check de todos os itens da build (únicos pelo poe.ninja ou pelo trade; raros e mágicos pelo trade, pela base e pelos principais afixos) e mostra o total em Divines. Passe o mouse para ver o valor de cada item; item com só 1 anúncio vem marcado.
+
+## Na 1.1.3
 
 - **Árvore de passivas no visual do jogo** (Builds Importadas e Drop Builder): as molduras, ícones e efeitos oficiais de cada passiva, o caminho da build em dourado e o que é novo no ato com brilho dourado.
 - **Ascendência no centro da árvore**, com a arte redonda oficial de cada ascendência (inclusive a Abyssal Lich) e as molduras próprias dela: o que a build pega aceso, o resto apagado.
@@ -21,10 +25,10 @@ A árvore de passivas com a cara do jogo no DropQuest, o companheiro gratuito do
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.1.3.exe` | **Versão oficial**, completa |
-| Linux (64 bits) | `DropQuest-1.1.3-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.1.3-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.1.3-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.1.4.exe` | **Versão oficial**, completa |
+| Linux (64 bits) | `DropQuest-1.1.4-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.1.4-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.1.4-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 

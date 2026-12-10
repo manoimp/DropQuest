@@ -24,7 +24,7 @@
       erros: { 'codigo-invalido': 'Isso não parece um código do Path of Building. Copie o código inteiro (no PoB: Importar/Exportar → Gerar) ou cole o link da build.', 'link-desconhecido': 'Esse link não é de um site de builds conhecido. Use pobb.in, poe.ninja, Maxroll ou Pastebin, ou cole o código.', 'link-falhou': 'Não deu para baixar a build desse link (sem internet ou o link saiu do ar).', 'motor fechado': 'O motor ainda está abrindo: tente de novo em alguns segundos.' }, calcular: 'Calcular', exportar: 'Copiar código do PoB', copiado: 'Código copiado.',
       itens: 'Equipamento', doCrafting: 'Usar meu equipamento do Crafting', doCraftingDica: 'Os itens equipados no Inventário do Crafting vão para a build.', semItens: 'Nada equipado.', tirar: 'Tirar',
       habilidades: 'Habilidades', principal: 'Principal', semGemas: 'Sem gemas: importe um código do PoB para ver as habilidades.',
-      calculos: 'Cálculos', lembrete: 'Lembrete: estes números são um rumo, não a verdade absoluta. Uma troca que mostra MENOS DPS aqui pode AUMENTAR o dano da build no conjunto (penetração, mais dano contra inimigo com debuff, efeitos que dependem de chance ou de outra habilidade). Entenda o que cada mudança faz antes de decidir.', dps: 'DPS', habilidade: 'Habilidade', media: 'Dano médio por acerto', vel: 'Ataques/​conjurações por segundo', crit: 'Chance de crítico', mult: 'Multiplicador de crítico', acerto: 'Chance de acertar',
+      calculos: 'Cálculos', custoItens: 'Por item', custoPouco: 'só 1 anúncio, pode estar fora do preço', custoNada: 'sem anúncio parecido', custoTit: 'Custo total estimado da build', custoBtn: 'Calcular custo', custoLendo: 'Lendo os preços…', custoDe: (q, l) => `Média do trade de ${q} itens · liga ${l}`, custoSem: q => `${q} sem anúncio parecido`, custoErro: 'Não deu para ler os preços agora. Tente de novo em 1 minuto.', custoDica: 'Estimativa: a média do que itens parecidos com os da build custam no trade agora. Não é o preço exato.', lembrete: 'Lembrete: estes números são um rumo, não a verdade absoluta. Uma troca que mostra MENOS DPS aqui pode AUMENTAR o dano da build no conjunto (penetração, mais dano contra inimigo com debuff, efeitos que dependem de chance ou de outra habilidade). Entenda o que cada mudança faz antes de decidir.', dps: 'DPS', habilidade: 'Habilidade', media: 'Dano médio por acerto', vel: 'Ataques/​conjurações por segundo', crit: 'Chance de crítico', mult: 'Multiplicador de crítico', acerto: 'Chance de acertar',
       vida: 'Vida', es: 'Escudo de energia', mana: 'Mana', espirito: 'Espírito', ward: 'Runic Ward', ehp: 'Vida efetiva', armadura: 'Armadura', evasao: 'Evasão', bloqueio: 'Bloqueio', deflexao: 'Deflexão',
       maxHit: 'Maior golpe que você aguenta', fisico: 'Físico', fogo: 'Fogo', frio: 'Frio', raio: 'Raio', caos: 'Caos', resist: 'Resistências', atributos: 'Atributos', forca: 'Força', destreza: 'Destreza', inteligencia: 'Inteligência',
       hud: 'Usar no HUD', hudTit: 'Levar para o HUD', hudNome: 'Nome da build', hudVeio: 'O que veio do Path of Building', hudPara: 'Para onde vai cada conjunto', hudConj: 'Conjunto no PoB', hudArv: 'Árvore', hudGem: 'Gemas', hudNoHud: 'No HUD',
@@ -53,7 +53,7 @@
       erros: { 'codigo-invalido': 'That does not look like a Path of Building code. Copy the whole code (in PoB: Import/Export → Generate) or paste the build link.', 'link-desconhecido': 'That link is not from a known build site. Use pobb.in, poe.ninja, Maxroll or Pastebin, or paste the code.', 'link-falhou': 'Could not download the build from that link (no internet or the link is gone).', 'motor fechado': 'The engine is still opening: try again in a few seconds.' }, calcular: 'Calculate', exportar: 'Copy PoB code', copiado: 'Code copied.',
       itens: 'Equipment', doCrafting: 'Use my Crafting equipment', doCraftingDica: 'The items equipped in the Crafting Inventory go into the build.', semItens: 'Nothing equipped.', tirar: 'Remove',
       habilidades: 'Skills', principal: 'Main', semGemas: 'No gems: import a PoB code to see the skills.',
-      calculos: 'Calculations', lembrete: 'Reminder: these numbers are a guide, not the absolute truth. A change that shows LESS DPS here can INCREASE the build’s overall damage (penetration, more damage against debuffed enemies, effects that depend on chance or another skill). Understand what each change does before deciding.', dps: 'DPS', habilidade: 'Skill', media: 'Average hit', vel: 'Attacks/​casts per second', crit: 'Crit chance', mult: 'Crit multiplier', acerto: 'Hit chance',
+      calculos: 'Calculations', custoItens: 'Per item', custoPouco: 'only 1 listing, may be off', custoNada: 'no similar listing', custoTit: 'Estimated total build cost', custoBtn: 'Estimate cost', custoLendo: 'Reading prices…', custoDe: (q, l) => `Trade average of ${q} items · ${l} league`, custoSem: q => `${q} with no similar listing`, custoErro: 'Could not read prices right now. Try again in a minute.', custoDica: 'Estimate: the average price of items like the build’s on the trade right now. Not an exact price.', lembrete: 'Reminder: these numbers are a guide, not the absolute truth. A change that shows LESS DPS here can INCREASE the build’s overall damage (penetration, more damage against debuffed enemies, effects that depend on chance or another skill). Understand what each change does before deciding.', dps: 'DPS', habilidade: 'Skill', media: 'Average hit', vel: 'Attacks/​casts per second', crit: 'Crit chance', mult: 'Crit multiplier', acerto: 'Hit chance',
       vida: 'Life', es: 'Energy shield', mana: 'Mana', espirito: 'Spirit', ward: 'Runic Ward', ehp: 'Effective HP', armadura: 'Armour', evasao: 'Evasion', bloqueio: 'Block', deflexao: 'Deflection',
       maxHit: 'Maximum hit taken', fisico: 'Physical', fogo: 'Fire', frio: 'Cold', raio: 'Lightning', caos: 'Chaos', resist: 'Resistances', atributos: 'Attributes', forca: 'Strength', destreza: 'Dexterity', inteligencia: 'Intelligence',
       hud: 'Use on HUD', hudTit: 'Send to the HUD', hudNome: 'Build name', hudVeio: 'What came from Path of Building', hudPara: 'Where each set goes', hudConj: 'Set in PoB', hudArv: 'Tree', hudGem: 'Gems', hudNoHud: 'On the HUD',
@@ -161,6 +161,7 @@
   dlgEl.addEventListener('input', ev => { if (ev.target.id === 'db-hud-nome' && dlg) { dlg.nome = ev.target.value; const a = dlgEl.querySelector('#db-hud-existe'); if (a) a.hidden = !existe(dlg.nome); } });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && dlg) { dlg = null; desenharDialogo(); } });
   window.fecharDialogoBuilder = () => { dlg = null; desenharDialogo(); };
+  let custo = null, custoLendo = '';
   let raiz = null, est = null, res = null, classes = null, ocupado = '', msg = '', msgErro = false, codigo = '';
   const n = (v, c = 0) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString(window.L === 'en' ? 'en-US' : 'pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
 
@@ -225,6 +226,32 @@
     const pos = l => /\b(more|increased|additional|gains?|grants?)\b/i.test(l) || /(^|\s)\+\d/.test(l);
     return `<div class="db-gc-ef"><small>${tx('gEfeitos')}</small><ul>${ls.map(l => `<li class="${neg(l) ? 'neg' : pos(l) ? 'pos' : ''}">${esc(window.trLinha ? window.trLinha(l) : l)}</li>`).join('')}</ul></div>`;
   }
+  function itensCusto() {
+    if (!res) return [];
+    const l = Object.entries(res.itens || {}).map(([slot, it]) => ({ slot, it })).concat((res.joias || []).map((it, i) => ({ slot: 'j:' + i, it })));
+    return l.filter(({ it }) => it && /^(RARE|MAGIC|UNIQUE|RELIC)$/i.test(it.raridade || '')).map(({ slot, it }) => ({ slot, nome: it.nome, base: it.base, raridade: it.raridade, linhas: (it.linhas || []).map(x => ({ k: x.k, t: x.t, sem: x.sem })) }));
+  }
+  const chaveCusto = l => JSON.stringify(l.map(x => [x.slot, x.nome, x.base, x.linhas.map(y => y.t)]));
+  function htmlCusto() {
+    const l = itensCusto(); if (!l.length) return '';
+    const ch = chaveCusto(l);
+    if (custoLendo === ch) return `<div class="db-custo lendo" title="${esc(tx('custoDica'))}"><span>${tx('custoTit')}</span><div class="db-custo-l"><i class="db-girando" title="${esc(tx('custoLendo'))}"></i></div></div>`;
+    if (custo && custo.chave === ch && !custo.erro) {
+      const ic = custo.icone ? `<img src="https://web.poecdn.com${esc(custo.icone)}" alt="">` : '';
+      // a dica mostra o valor de cada item e quantos anúncios havia (1 só = pode estar fora do preço)
+      const porItem = (custo.itens || []).map(x => `${x.nome || x.slot}: ${x.valor == null ? tx('custoNada') : n(x.valor, x.valor < 10 ? 1 : 0) + ' div'}${x.valor != null && x.anuncios === 1 ? ' (' + tx('custoPouco') + ')' : ''}`).join('\n');
+      return `<div class="db-custo" title="${esc(tx('custoDica') + '\n\n' + tx('custoItens') + ':\n' + porItem)}"><span>${tx('custoTit')}</span><div class="db-custo-v">${ic}<b>${n(custo.total, custo.total < 10 ? 1 : 0)}</b><em>Divines</em><button class="db-custo-r" data-db="custo" title="${esc(tx('custoBtn'))}">↻</button></div><small>${esc(tx('custoDe')(custo.itens.length - custo.semPreco, custo.liga))}${custo.semPreco ? ' · ' + esc(tx('custoSem')(custo.semPreco)) : ''}</small></div>`;
+    }
+    return `<div class="db-custo" title="${esc(tx('custoDica'))}"><span>${tx('custoTit')}</span><button class="btn db-custo-b" data-db="custo">◆ ${tx('custoBtn')}</button>${custo && custo.chave === ch && custo.erro ? `<small class="erro">${esc(tx('custoErro'))}</small>` : ''}</div>`;
+  }
+  async function calcularCusto() {
+    const l = itensCusto(); if (!l.length || custoLendo) return;
+    const ch = chaveCusto(l); custoLendo = ch; desenhar();
+    let r = null; try { r = await window.imp.custoBuild(l); } catch (e) { r = { erro: String(e.message || e) }; }
+    custoLendo = ''; custo = { ...(r || { erro: 'sem resposta' }), chave: ch };
+    if (!r || r.erro || !r.itens || !r.itens.length || r.semPreco === r.itens.length) custo.erro = custo.erro || 'sem preço';
+    desenhar();
+  }
   function htmlCalculos() {
     if (!res) return `<p class="desc">${ocupado === 'abrindo' ? '◆ ' + tx('abrindo') : semBuild ? '<b>' + tx('nenhumaCarregada') + '</b> ' + tx('vazio') : tx('vazio')}</p>`;
     const s = res.saida || {};
@@ -239,7 +266,7 @@
     const cf = res.confere, NOME_CF = { CombinedDPS: 'DPS', TotalDPS: 'DPS', Life: tx('vida'), EnergyShield: tx('es'), Mana: tx('mana'), Spirit: tx('espirito'), Armour: tx('armadura'), Evasion: tx('evasao'), TotalEHP: tx('ehp'), FireResist: tx('fogo'), ColdResist: tx('frio'), LightningResist: tx('raio'), ChaosResist: tx('caos'), Str: tx('forca'), Dex: tx('destreza'), Int: tx('inteligencia') };
     const htmlCf = !cf ? '' : !cf.dif.length ? `<div class="db-confere ok">✓ ${tx('confere')(cf.iguais, cf.total)}</div>`
       : `<div class="db-confere">◆ ${tx('confereDif')(cf.iguais, cf.total)} ${cf.dif.map(d => `<span>${esc(NOME_CF[d.k] || d.k)}: PoB ${n(d.pob, d.pob % 1 ? 1 : 0)} · ${n(d.nosso, d.nosso % 1 ? 1 : 0)}</span>`).join('')}<small>${tx('confereDica')}</small></div>`;
-    return `<div class="db-dps"><div class="db-dps-h">${icoHtml(res.habilidade, 'db-ico-g')}<div><span>${tx('habilidade')}</span><b>${esc(res.habilidade ? nomeG(res.habilidade) : '—')}</b></div></div><div class="db-dps-v"><span>${tx('dps')}</span><b>${n(dps, 1)}</b></div></div>${htmlCf}
+    return `<div class="db-dps"><div class="db-dps-h">${icoHtml(res.habilidade, 'db-ico-g')}<div><span>${tx('habilidade')}</span><b>${esc(res.habilidade ? nomeG(res.habilidade) : '—')}</b></div></div>${htmlCusto()}<div class="db-dps-v"><span>${tx('dps')}</span><b>${n(dps, 1)}</b></div></div>${htmlCf}
       <p class="db-lembrete"><b>!</b>${esc(tx('lembrete'))}</p>
       <div class="db-grade">${card('media', n(s.AverageDamage || s.AverageHit, 1))}${card('vel', n(s.Speed, 2))}${card('crit', n(s.CritChance, 2) + '%')}${card('mult', n((s.CritMultiplier || 0) * 100) + '%')}${card('acerto', n(s.HitChance) + '%')}</div>
       <div class="rot" style="margin-top:14px">${tx('defesas')}</div>
@@ -550,6 +577,7 @@
     if ((e = q('[data-arvsel]'))) { arvSel = e.dataset.arvsel; return desenhar(); }
     if ((e = q('[data-db]'))) {
       const a = e.dataset.db;
+      if (a === 'custo') return calcularCusto();
       if (a === 'instalar') { await window.imp.builder('instalar'); classes = null; res = null; return preparar(); }
       if (a === 'verificar') { est = await window.imp.builder('verificar'); return desenhar(); }
       if (a === 'calcular') {

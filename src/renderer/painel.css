@@ -1593,6 +1593,22 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .ctl .bt rect.leg,.ctl .bt:hover rect.leg{stroke:none!important}
 .ctl .bt:hover text{fill:#F2F2F2}
 .ctl .bt.sel text{fill:#FF0037}
+/* Drop Builder · Custo total estimado da build (ao lado da habilidade, antes do DPS) */
+.db-dps .db-custo{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px;padding:0 18px;border-right:1px solid var(--linha2);min-height:56px;justify-content:center}
+.db-dps .db-custo>span{font-size:10px}
+.db-custo-v{display:flex;align-items:center;gap:6px}
+.db-custo-v img{width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(255,200,120,.25))}
+.db-dps .db-custo-v b{font-size:32px;line-height:1;color:#F2D58A}
+.db-custo-v em{font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto2)}
+.db-custo-r{margin-left:4px;width:22px;height:22px;display:grid;place-items:center;font-size:12px;color:var(--texto3);background:transparent;border:1px solid var(--linha2);border-radius:var(--raio-p,6px);cursor:pointer}
+.db-custo-r:hover{color:var(--gelo);border-color:var(--linha)}
+.db-custo small{font-size:10.5px;color:var(--texto3);text-align:right}
+.db-custo small.erro{color:#ff7a7a;max-width:240px}
+.db-custo-b{font-size:12px;padding:6px 12px}
+.db-custo-l{display:flex;align-items:center;gap:8px;height:32px}
+.db-custo-l em{font-style:normal;font-size:11px;color:var(--texto3)}
+.db-girando{width:20px;height:20px;border-radius:50%;border:2px solid rgba(242,213,138,.18);border-top-color:#F2D58A;animation:dbGira .8s linear infinite}
+@keyframes dbGira{to{transform:rotate(360deg)}}
 /* Árvore de passivas: botão ▶ (ver acender de novo) e a entrada em cascata do painel do lado */
 .av-rever{position:absolute;right:10px;bottom:8px;z-index:2;padding:4px 10px;font-size:11.5px;font-weight:600;letter-spacing:.04em;color:var(--texto2);background:rgba(11,8,7,.72);border:1px solid var(--linha2);border-radius:999px;cursor:pointer;transition:color .15s,border-color .15s,box-shadow .15s}
 .av-rever:hover{color:var(--gelo);border-color:#FF0037;box-shadow:0 0 10px rgba(255,0,55,.35)}

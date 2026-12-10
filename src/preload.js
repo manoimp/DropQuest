@@ -68,6 +68,7 @@ contextBridge.exposeInMainWorld('imp', {
   mapeamento: m => ipcRenderer.invoke('mapeamento', m),
   iconeUnico: (nome, base) => ipcRenderer.invoke('iconeUnico', nome, base),
   builder: (acao, dados) => ipcRenderer.invoke('builder', acao, dados),
+  custoBuild: itens => ipcRenderer.invoke('custoBuild', itens),
   dropBuilds: (acao, dados) => ipcRenderer.invoke('dropBuilds', acao, dados),
   craftInv: (acao, dados) => ipcRenderer.invoke('craftInv', acao, dados),
   itemCopiado: () => ipcRenderer.invoke('itemCopiado'),

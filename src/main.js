@@ -438,6 +438,17 @@ ipcMain.handle('precos', async (_, acao, a, b) => {
   if (acao === 'pcAcao') return priceCheck().acao(a, b);
   return null;
 });
+// Drop Builder · Custo Total Estimado da Build (src/custo-build.js): price check de todos os itens, sem janela
+let custoApi = null;
+const custoBuild = () => custoApi || (custoApi = require('./custo-build').criarCustoBuild({
+  precos: precos(), trade: trade(),
+  ligaDePreco: () => { const inf = ligaInfo(cfg.liga); return inf ? inf.precoDe : (cfg.liga || 'Standard'); },
+  ligaDoTrade: () => { const inf = ligaInfo(cfg.liga); return inf && !inf.trade ? inf.precoDe : (cfg.liga || 'Standard'); }
+}));
+ipcMain.handle('custoBuild', async (_, itens) => {
+  try { if (!ligasCache) await listaLigas().catch(() => {}); return await custoBuild().estimar(Array.isArray(itens) ? itens.slice(0, 40) : []); }
+  catch (e) { return { erro: String(e.message || e) }; }
+});
 // retrato da ascendência (ou da classe) para o centro da árvore de passivas: o arquivo "<Nome> portrait.png" da wiki
 // do PoE2 (poe2wiki.net), baixado uma vez e guardado em <dados>/retratos; sem internet, a árvore fica sem ele
 const PASTA_RETRATOS = () => path.join(app.getPath('userData'), 'retratos');

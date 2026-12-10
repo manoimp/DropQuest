@@ -34,6 +34,7 @@ telas (cliques) ── preload.js (window.imp) ─┘ <── pedidos (IPC)
 | `janela-jogo.js` | Windows (koffi): janela da frente, exe do jogo, tecla apertada, jogos abertos |
 | `mecanicas.js` | Top 5 mecânicas lucrativas: ordena as mecânicas do endgame pelo mercado dos drops (preços de `precos.js`) |
 | `waystones-codigo.js` | Waystones: código de compartilhar (DQW1-…) e importação do SET-UP do planner do Maxroll (puro, testado). Os códigos do jogo que o Maxroll grava viram os itens do `data/waystones.json` pela tabela `maxroll`, gerada por `node scripts/gerar-ids-maxroll.js` |
+| `custo-build.js` | Drop Builder · Custo total estimado da build: o price check de todos os itens da build sem abrir janela (únicos pelo poe.ninja ou trade; raros e mágicos pelo trade com a base e os principais afixos), mediana dos anúncios mais baratos em Divine; a dica mostra cada item |
 | `price-check.js` · `item-texto.js` · `trade.js` | Price check (Ctrl+D com o jogo na frente): copia o item (Ctrl+Alt+C), lê o texto (EN/PT, prefixos e sufixos com tier), mostra o preço do poe.ninja ou, nos raros, a janela no estilo do slot do Crafting para escolher afixos e buscar no trade oficial (busca anônima, respeitando o limite de pedidos). Liga única no app (`cfg.liga`): trade, SSF e privadas |
 | `precos.js` | Preços da economia: lê os arquivos do servidor de preços do DropQuest (nunca o poe.ninja direto), com cópia no PC e amostra |
 | `traducao-itens.js` · `traducao-jogo-proc.js` | Tradução dos itens EN ↔ PT-BR (sites de dados ou os arquivos do jogo instalado, num processo à parte) |
