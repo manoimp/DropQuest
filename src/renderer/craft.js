@@ -358,7 +358,7 @@
   // e as porcentagens no item que está na bancada agora (as mesmas contas da lista de afixos) ----------
   const LEIT = {
     pt: {
-      oq: 'O que faz', serve: 'Para que serve', regras: 'Regras', agora: 'No seu item agora', pref: 'Prefixo', suf: 'Sufixo', prov: 'Mais prováveis · ≈ chance por sorteio', provItem: n => 'Mais prováveis · ≈ chance de vir no item (' + n + ' sorteios)', porSorteio: 'por sorteio', tirar: 'Chance de cada um sair', fraturar: 'Chance de cada um ser fraturado', estim: '≈ estimativa: pesos da comunidade (poe2db, Prohibited Library), não os números oficiais do jogo.', estimIgual: '≈ sorteio igual entre os modificadores que podem ser escolhidos.',
+      oq: 'O que faz', serve: 'Para que serve', regras: 'Regras', agora: 'No seu item agora', pref: 'Prefixo', suf: 'Sufixo', prov: 'Mais prováveis · ≈ chance por sorteio', provItem: n => 'Mais prováveis · ≈ chance de vir no item (' + n + ' sorteios)', porSorteio: 'por sorteio', tirar: 'Chance de cada um sair', fraturar: 'Chance de cada um ser fraturado', estim: '≈ estimativa: pesos da comunidade, não os números oficiais do jogo.', estimIgual: '≈ sorteio igual entre os modificadores que podem ser escolhidos.',
       garantido: 'Modificador garantido neste item', garantidoOutro: 'Nesta base não tem modificador garantido: serve em outros tipos de item.', runaAqui: 'Efeito neste item', runaNao: 'Não serve neste tipo de item.',
       minNv: n => 'Só sorteia modificadores de nível ' + n + ' ou mais (tiers altos).', maxNv: n => 'Funciona em itens até o nível ' + n + '.',
       ops: {
@@ -404,7 +404,7 @@
       omenServe: 'Fica ativo no inventário e muda só o próximo uso da currency indicada; depois é consumido.'
     },
     en: {
-      oq: 'What it does', serve: 'What it is for', regras: 'Rules', agora: 'On your item now', pref: 'Prefix', suf: 'Suffix', prov: 'Most likely · ≈ chance per roll', provItem: n => 'Most likely · ≈ chance to end up on the item (' + n + ' rolls)', porSorteio: 'per roll', tirar: 'Chance of each being removed', fraturar: 'Chance of each being fractured', estim: '≈ estimate: community weights (poe2db, Prohibited Library), not official game numbers.', estimIgual: '≈ equal roll among the modifiers that can be picked.',
+      oq: 'What it does', serve: 'What it is for', regras: 'Rules', agora: 'On your item now', pref: 'Prefix', suf: 'Suffix', prov: 'Most likely · ≈ chance per roll', provItem: n => 'Most likely · ≈ chance to end up on the item (' + n + ' rolls)', porSorteio: 'per roll', tirar: 'Chance of each being removed', fraturar: 'Chance of each being fractured', estim: '≈ estimate: community weights, not official game numbers.', estimIgual: '≈ equal roll among the modifiers that can be picked.',
       garantido: 'Guaranteed modifier on this item', garantidoOutro: 'No guaranteed modifier on this base: it works on other item types.', runaAqui: 'Effect on this item', runaNao: 'Does not work on this item type.',
       minNv: n => 'Only rolls modifiers of level ' + n + ' or higher (high tiers).', maxNv: n => 'Works on items up to level ' + n + '.',
       ops: null, lado: { prefix: 'prefixes', suffix: 'suffixes' }, gat: null, omen: null, omenServe: 'Stays active in your inventory and changes only the next use of that currency; then it is consumed.'
@@ -733,7 +733,7 @@
     return '<div class="cf-pick-fundo"><div class="cf-pick cf-gpk"><div class="cf-pk-topo"><b>' + (tx('gemaEscolherT')(p.i + 1) + (p.s >= 0 ? ' · ' + tx('gemaSup') + ' ' + (p.s + 1) : '')) + '</b><button class="cf-mini" data-pick-fechar="1">✕</button></div>'
       + '<div class="cf-gpk-filtros">' + linha(T.mostrar, cats) + linha(T.cor, cores) + linha(T.tag, tags) + linha(T.ordenar, ords) + '</div>'
       + '<input id="cf-pick-busca" type="search" spellcheck="false" placeholder="' + esc(T.buscar) + '" value="' + esc(p.busca || '') + '">'
-      + '<div class="cf-gpk-grade">' + (cards || '<p class="desc">—</p>') + '</div><div class="cf-gpk-pe"><span>' + T.res(lista.length) + '</span><span>' + T.fonte + '</span></div></div></div>';
+      + '<div class="cf-gpk-grade">' + (cards || '<p class="desc">—</p>') + '</div><div class="cf-gpk-pe"><span>' + T.res(lista.length) + '</span></div></div></div>';
   }
   // os números (%, faixas 7–238, segundos) em destaque, como no jogo
   const numeros = t => esc(t).replace(/([+-]?\d[\d.,]*(?:–\d[\d.,]*)?%?)/g, '<i>$1</i>');
@@ -905,7 +905,7 @@
       <div class="cf-grade cf-uma"><div class="cf-esq"><div class="cf-col cf-col-moeda"><div class="rot">${tx('moeda')}</div>${htmlMoedas()}</div><div class="cf-col cf-col-lado cf-afixos"><div class="cf-afixos-cab"><div class="rot">${tx('afixosTit')}</div><small>${tx('afixosSub')}</small></div>${htmlLado()}</div></div>
         <div class="cf-meio"><div class="cf-col cf-col-item">${htmlItem()}</div><div class="cf-col cf-col-info">${htmlConjunto()}${htmlGemas()}</div></div>
         <div class="cf-dir"><div class="cf-col cf-col-inv">${htmlInventario()}</div></div></div>
-      <p class="cf-fonte">${tx('pesos')} · ${esc(D.versaoJogo)}</p>${htmlPick()}`;
+      ${htmlPick()}`;
     // o guia fica direto na página (fora da área com animação), para cobrir a janela toda
     guiaEl.innerHTML = st.guia ? htmlGuia() : '';
     if (foco) { const el = document.getElementById(foco[0]); if (el) { el.focus(); try { el.setSelectionRange(foco[1], foco[1]); } catch {} } }

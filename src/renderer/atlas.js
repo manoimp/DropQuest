@@ -62,7 +62,7 @@
           return `<div class="rot" style="margin-top:12px">${esc(nomeArv(k))} <span class="av-q">${por[k].length} ${tx('pontos')}</span></div>
             <div class="av-chips">${g.map(h => `<span class="${D.nos[h][2] === 2 ? 'pedra' : ''}" title="${esc(D.nos[h][4].join(' · '))}">${esc(D.nos[h][3])}</span>`).join('') || tx('nenhum')}</div>`;
         }).join('')}
-        <p class="av-fonte">${esc(D === A ? tx('fonte')(A.fonte) : (D.titulo || '') + ': ' + D.fonte)}</p>
+        
       </div></div>`;
   };
 

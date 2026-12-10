@@ -148,7 +148,7 @@
         ${ascG.length ? `<div class="rot" style="margin-top:14px">${tx('asc')} · ${window.duplo(nomeAsc, (A.ascPt || {})[nomeAsc], esc)} <span class="av-q">${asc.filter(h => A.nos[h][2] !== 7).length} ${tx('pontos')}</span></div>${ascG.map(h => cartaoNo(E, h, novos.has(h))).join('')}` : ''}
         <div class="rot" style="margin-top:14px">${tx('notaveis')}</div>
         <div class="av-chips">${grandes(normais).filter(h => !novos.has(h)).map(h => `<span title="${esc(bonus(h).join(' · '))}">${nomeNo(h)}</span>`).join('') || '—'}</div>
-        <p class="av-fonte">${tx('fonte')}</p>
+        
       </div></div>`;
   };
 

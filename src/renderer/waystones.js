@@ -231,7 +231,7 @@
       <button class="btn prim" data-ws-importar ${importando ? 'disabled' : ''}>${tx(importando ? 'importando' : 'importar')}</button></div>
       ${erroImp ? `<p class="ws-erro">${esc(erroImp)}</p>` : `<p class="desc">${tx('importarDica')}</p>`}</div>`;
     raiz.innerHTML = topo + importar + `<div class="ws-quadro">${barra}<div class="ws-grade">${painel('w', tx('waystones'), colunaWaystones(v))}${painel('t', tx('tabuas'), colunaTabuas(v))}</div></div>${secaoRegex(v)}
-      <div class="ws-rodape"><span class="desc">${tx('fonte')}</span><div class="linha-btn"><button class="btn leve" data-ws-limpar>${tx('limpar')}</button><button class="btn" data-ws-copiar title="${esc(tx('resumo'))}">${tx('copiar')}</button><button class="btn" data-ws-codigo title="${esc(tx('codigoDica'))}">⧉ ${tx('codigo')}</button></div></div>
+      <div class="ws-rodape"><span></span><div class="linha-btn"><button class="btn leve" data-ws-limpar>${tx('limpar')}</button><button class="btn" data-ws-copiar title="${esc(tx('resumo'))}">${tx('copiar')}</button><button class="btn" data-ws-codigo title="${esc(tx('codigoDica'))}">⧉ ${tx('codigo')}</button></div></div>
       <p class="ws-aviso" ${aviso && Date.now() < avisoAte ? '' : 'hidden'}>${esc(aviso)}</p>`;
     if (raiz.parentElement) raiz.parentElement.scrollTop = y;
     const b = raiz.querySelector('.ws-busca'); if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length); }

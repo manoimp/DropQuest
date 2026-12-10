@@ -147,7 +147,7 @@
     const gq = (gen || []).length, cats = `<div class="da-cats"><button class="da-cat ${secao === 'atlas' ? 'on' : ''}" data-da-sec="atlas">${tx('catAtlas')}<span>${(v ? v.nos.length : 0)}</span></button><button class="da-cat ${secao === 'genesis' ? 'on' : ''}" data-da-sec="genesis">${tx('catGenesis')}<span>${gq}</span></button></div>`;
     if (secao === 'genesis') return `${cab}${cats}${genesis}`;
     // ordem: cabeçalho, categorias, dificuldade + raridade, MESTRES DO ATLAS, árvore e a build recomendada
-    return `${cab}${cats}${nota}${mestre}<div class="cartao da-arv-c">${varBar}${rasc ? `<p class="da-ed-dica">◆ ${tx('editando')}</p>` : barra}${corpo}<p class="av-fonte">${tx('fonteDados')}${a.mestre || Object.keys((v || {}).escolhas || {}).length ? ' · ' + tx('fonteMestres') : ''}</p></div>${rec ? `<div class="da-duo2">${rec}</div>` : ''}`;
+    return `${cab}${cats}${nota}${mestre}<div class="cartao da-arv-c">${varBar}${rasc ? `<p class="da-ed-dica">◆ ${tx('editando')}</p>` : barra}${corpo}</div>${rec ? `<div class="da-duo2">${rec}</div>` : ''}`;
   }
 
   function desenhar() {

@@ -64,7 +64,7 @@
         <p class="mc-lembrete"><b>!</b>${esc(tx('lembrete'))}</p>
         <ol class="mc-lista">${r.top.map(cartao).join('')}</ol>
         ${r.resto.length ? `<p class="desc mc-resto">${tx('outras')}: ${r.resto.map(m => esc((guiaDe(m.id) || { nome: m.id }).nome)).join(', ')}</p>` : ''}
-        <p class="cf-fonte">${tx('fonte')}</p>`;
+        `;
     }
     raiz.innerHTML = `<div class="rot"><span class="los"></span>${tx('rot')}</div><h1>${tx('tit')}</h1><p class="sub">${tx('sub')}</p>${corpo}`;
     raiz.querySelectorAll('[data-mec]').forEach(b => b.onclick = () => { aberto = aberto === b.dataset.mec ? null : b.dataset.mec; desenhar(); });

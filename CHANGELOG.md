@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.2.1
+
+- Telas mais limpas: saíram as linhas de fonte/referência do rodapé das telas (Waystones, Árvore de passivas, Passivas do Atlas, Drop Builder, Crafting, gemas, Economia, Top 5, Price Check, Builds e Ajustes); os créditos ficam no GitHub.
+
 ## 1.2.0
 
 - **Níveis do jogador (Iniciante, Intermediário, Avançado)**: pergunta "Como você joga?" na primeira abertura, troca em Ajustes → Nível do jogador sem perder nada; quem já usava o app continua no Avançado. Telas de outro nível ficam com cadeado e podem ser liberadas uma a uma.

@@ -488,7 +488,7 @@ function telaBuilds() {
           ${g.nota ? `<p class="dica">${esc((en && g.nota_en) || g.nota)}</p>` : ''}</div>`).join('')}
         ${f.passivas ? `<p class="sub"><b>${t('passivas')}:</b> ${esc((en && f.passivas_en) || f.passivas)}</p>` : ''}
         ${((en && f.dicas_en) || f.dicas || []).map(d => `<p class="sub">· ${esc(d)}</p>`).join('')}</div>`).join('')}
-      ${b.fonte ? `<p class="dica">${esc(b.fonte)}</p>` : ''}`;
+      `;
   }
   return `<section><h1>${t('navBuilds')}</h1>
     <p class="sub">${t('buildsSub', esc(E.cfg.atalhos.modo))}</p>
@@ -543,7 +543,6 @@ function telaAjustes() {
   const h = E.cfg.hud, at = E.cfg.atalhos;
   const chave = (id, on) => `<button class="chave ${on ? 'on' : ''}" id="${id}" aria-pressed="${on}"></button>`;
   const nomes = nomesAtalhos(), _nomesAntigos = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), arvore: t('aArvore'), corridaIniciar: t('cCorIniciar'), corridaPausar: t('cCorPausar'), corridaParar: t('cCorParar'), corridaResetar: t('cCorResetar'), mapaIniciar: t('cMapIniciar'), mapaPausar: t('cMapPausar'), mapaParar: t('cMapParar'), mapaZerar: t('cMapZerar'), gemaProxima: t('cGemaProx'), gemaDesfazer: t('cGemaDesf'), posicao: t('aPosicao'), modo: t('aModo'), precoItem: t('aPrecoItem') };
-  const fonte = window.L === 'en' ? (E.fonteEn || E.fonte) : E.fonte;
   return `<section><h1>${t('navAjustes')}</h1>
     ${secaoNivel()}
     <div class="secao cartao" id="sec-log"><h2>${t('logJogo')}</h2>
@@ -588,7 +587,7 @@ function telaAjustes() {
       <div class="campo"><div>${t('zerarRot')}<div class="desc">${t('zerarDica')}</div></div><button class="btn" id="zerar">${t('zerar')}</button></div></div>
     ${window.htmlGuiaAjustes ? window.htmlGuiaAjustes() : ''}
     ${secaoSobre()}
-    <p class="dica">${t('fonte')}: ${esc(fonte)}. ${t('ggg')}</p>
+    <p class="dica">${t('ggg')}</p>
   </section>`;
 }
 
@@ -601,7 +600,7 @@ function secaoDados() {
   else if (u.etapa === 'erro') st = `<div class="desc aviso">${t('erroAtual')} <span class="en">(${esc(u.erro)})</span></div>`;
   else if (u.etapa === 'pronto') st = `<div class="desc ok">${t('pronto')}${m && m.erros && m.erros.length ? ' ' + t('falhas', m.erros.length) : ''}</div>`;
   return `<div class="secao cartao" id="sec-dados"><h2>${t('dadosTit')}</h2>
-    <div class="campo"><div><div>${m ? `${t('ultima')}: ${quando}` : t('nunca')}</div><div class="desc">${t('fontesDados')}</div>${st}</div>
+    <div class="campo"><div><div>${m ? `${t('ultima')}: ${quando}` : t('nunca')}</div>${st}</div>
       <button class="btn prim" id="atualizar" ${u.rodando ? 'disabled' : ''}>${u.rodando ? t('atualizando') : t('atualizarBtn')}</button></div>
     <div class="campo"><div>${t('autoAtual')}<div class="desc">${t('autoAtualDica')}</div></div><button class="chave ${E.cfg.atualizarSozinho ? 'on' : ''}" id="auto-atual"></button></div></div>`;
 }

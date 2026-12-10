@@ -294,7 +294,7 @@
     if (!R) { raiz.innerHTML = `<h1>${tx('tit')}</h1><p class="sub">${st.msg ? esc(st.msg) : tx('carregando')}</p>`; return; }
     const foco = document.activeElement && raiz.contains(document.activeElement) && document.activeElement.id ? [document.activeElement.id, document.activeElement.selectionStart] : null;
     const rol = raiz.querySelector('.ec-corpo'), y = rol ? rol.scrollTop : 0;
-    raiz.innerHTML = `${htmlTopo()}<div class="ec-grade">${htmlLado()}<section class="ec-corpo">${st.item ? htmlItem() : htmlLista()}</section></div><p class="ec-fonte">${esc(tx('fonte'))}</p>`;
+    raiz.innerHTML = `${htmlTopo()}<div class="ec-grade">${htmlLado()}<section class="ec-corpo">${st.item ? htmlItem() : htmlLista()}</section></div>`;
     if (foco) { const el = document.getElementById(foco[0]); if (el) { el.focus(); try { el.setSelectionRange(foco[1], foco[1]); } catch {} } }
     const r2 = raiz.querySelector('.ec-corpo'); if (r2 && st.manterRolagem) r2.scrollTop = y; st.manterRolagem = false;
   }

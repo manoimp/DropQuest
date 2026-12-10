@@ -304,7 +304,7 @@
       <p class="sub">${tx('sub')}</p><div id="db-motor-c">${htmlMotor()}</div>
       ${pronto ? `<div class="db-abas">${[['build', 'abaBuild'], ['passivas', 'abaPassivas']].map(([k, r]) => `<button data-aba="${k}" class="${aba === k ? 'on' : ''}">${tx(r)}</button>`).join('')}</div>
       ${aba === 'build' ? `<div class="db-corpo ${ocupado ? 'ocupado' : ''}"><div class="db-col">${htmlLado()}</div><div class="db-col db-calc"><div class="rot">${tx('calculos')}</div>${htmlCalculos()}</div></div>` : htmlJoias(true) + htmlPassivas()}
-      <div class="cf-msg ${msgErro ? 'erro' : ''}">${esc(msg)}</div><p class="cf-fonte">${tx('fonte')}${res && res.pob ? ' · ' + esc(res.pob) : ''}</p>` : ''}`;
+      <div class="cf-msg ${msgErro ? 'erro' : ''}">${esc(msg)}</div>` : ''}`;
     linksPob(raiz);
     if (pronto && aba === 'passivas') ligarPassivas();
   }

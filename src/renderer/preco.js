@@ -4,7 +4,7 @@
   const CDN = 'https://web.poecdn.com';
   const T = {
     pt: { preco: 'Preço', cada: 'cada', pilha: (n, v) => `Pilha com ${n}: ${v}`, troca: 'Troca no câmbio', d7: '7 dias', vol: 'Volume/h', anuncios: n => `${n} anúncios`,
-      trade: 'Abrir no trade', economia: 'Ver na Economia', fechar: 'Fechar (Esc)', fonte: (h, l) => `poe.ninja · ${l} · preço de ${h}`,
+      trade: 'Abrir no trade', economia: 'Ver na Economia', fechar: 'Fechar (Esc)', fonte: (h, l) => `${l} · preço de ${h}`,
       semPreco: 'Sem preço fixo', semPrecoRaro: 'Itens raros e mágicos não têm preço único: o valor depende dos modificadores. Veja os tiers abaixo e compare no trade.',
       semPrecoOutro: 'Este item não está na economia do poe.ninja nesta liga.', buscarTrade: 'Buscar parecidos no trade', mods: 'Modificadores',
       naoItem: 'Nenhum item embaixo do mouse. Aponte para um item no jogo e aperte o atalho de novo.', semTeclado: 'Não deu para copiar o item agora.',
@@ -17,7 +17,7 @@
       abrirBusca: 'Abrir esta busca no trade', espera: s => `O trade pediu uma pausa: tente de novo em ${s} s.`, erroTrade: m => `Não deu para buscar agora (${m}).`, fonteTrade: 'pathofexile.com/trade2 · anúncios online',
       props: { Quality: 'Qualidade', 'Physical Damage': 'Dano físico', 'Elemental Damage': 'Dano elemental', 'Critical Hit Chance': 'Chance de golpe crítico', 'Attacks per Second': 'Ataques por segundo', 'Reload Time': 'Tempo de recarga', Armour: 'Armadura', 'Evasion Rating': 'Evasão', 'Energy Shield': 'Escudo de energia', Spirit: 'Espírito', 'Block chance': 'Chance de bloqueio', 'Chaos Damage': 'Dano de caos', 'Fire Damage': 'Dano de fogo', 'Cold Damage': 'Dano de frio', 'Lightning Damage': 'Dano de raio' } },
     en: { preco: 'Price', cada: 'each', pilha: (n, v) => `Stack of ${n}: ${v}`, troca: 'Exchange', d7: '7 days', vol: 'Volume/h', anuncios: n => `${n} listings`,
-      trade: 'Open on trade', economia: 'See in Economy', fechar: 'Close (Esc)', fonte: (h, l) => `poe.ninja · ${l} · price from ${h}`,
+      trade: 'Open on trade', economia: 'See in Economy', fechar: 'Close (Esc)', fonte: (h, l) => `${l} · price from ${h}`,
       semPreco: 'No fixed price', semPrecoRaro: 'Rare and magic items have no single price: the value depends on the modifiers. Check the tiers below and compare on trade.',
       semPrecoOutro: 'This item is not in the poe.ninja economy for this league.', buscarTrade: 'Search similar on trade', mods: 'Modifiers',
       naoItem: 'No item under the mouse. Point at an item in the game and press the hotkey again.', semTeclado: 'Could not copy the item right now.',
@@ -134,8 +134,7 @@
     const p0 = RES.precos[0];
     return `<section class="pc-res"><div class="rot">${tx('achados', RES.total)}</div>
       <div class="pc-res-top"><div><small>${tx('maisBarato')}</small><b>${n(p0.valor)}</b>${img(moeda(p0.moeda).icone, 'pc-mi g')}</div>${med != null ? `<div><small>${tx('media', vals.length)}</small><b>${n(med >= 1 ? med : med * taxa('exalted'))}</b>${img(moeda(med >= 1 ? 'divine' : 'exalted').icone, 'pc-mi g')}</div>` : ''}</div>
-      <ol class="pc-lista">${RES.precos.slice(0, 6).map(p => `<li><b>${n(p.valor)}</b>${img(moeda(p.moeda).icone, 'pc-mi')}<span>${esc(p.vendedor)}</span></li>`).join('')}</ol>
-      <small class="pc-fonte">${tx('fonteTrade')}</small></section>`;
+      <ol class="pc-lista">${RES.precos.slice(0, 6).map(p => `<li><b>${n(p.valor)}</b>${img(moeda(p.moeda).icone, 'pc-mi')}<span>${esc(p.vendedor)}</span></li>`).join('')}</ol></section>`;
   }
 
   // faixa da liga, logo abaixo do topo: escolher aqui muda a liga do app todo e refaz o preço
