@@ -34,7 +34,18 @@ document.addEventListener('scroll', e => { if (e.target && e.target.id === 'cont
 window.addEventListener('resize', ajustarFoco);
 setInterval(ajustarFoco, 400);   // barato (uma medida); pega também mudanças de layout sem evento (tela entrando, abas, avisos)
 document.addEventListener('animationend', e => { if (e.target && e.target.closest && e.target.closest('#conteudo')) ajustarFoco(); }, true);   // a tela terminou de entrar: posição final
+// Níveis do jogador (src/niveis.js): o menu mostra as telas de outro nível com cadeado. Clicar numa delas não
+// abre a tela: o Jarvimp avisa e oferece destrancar só ela (a pessoa decide). Quem já usava o app está no Avançado.
+const liberadasAgora = new Set();   // destrancada agora há pouco (antes do estado novo chegar do processo principal)
+const telaLiberada = g => !E || !window.Niveis || window.Niveis.podeVer(E.cfg.nivel, g, [...(E.cfg.telasLiberadas || []), ...liberadasAgora]);
+const NOMES_NIVEL = n => t('nivelNome_' + window.Niveis.normalizar(n));
+function avisarTrancada(g) {
+  const nome = (document.querySelector(`.nav[data-guia="${g}"]`) || {}).textContent || g;
+  if (window.guiaTrancada) window.guiaTrancada(g, nome.trim(), NOMES_NIVEL(window.Niveis.nivelDaTela(g)));
+}
+window.liberarTela = async g => { liberadasAgora.add(g); try { await window.imp.nivel({ liberar: g }); } catch {} window.irGuia(g); };
 window.irGuia = (g, secao) => {
+  if (!telaLiberada(g)) return avisarTrancada(g);
   if (g !== 'craft' && window.fecharGuiaCraft) window.fecharGuiaCraft();
   if (g !== 'builder' && window.fecharDialogoBuilder) window.fecharDialogoBuilder();
   guia = g; window.__tela = g; desenhar(true);
@@ -109,10 +120,20 @@ function desenhar(forcar) {
   window.L = E.cfg.idioma || 'pt'; { const lj = E.cfg.idiomaJogo || window.L; if (lj !== window.LJ) { window.LJ = lj; if (window.carregarItensPt) Promise.resolve(window.carregarItensPt()).then(() => { if (typeof desenhar === 'function') desenhar(true); }); } }
   document.documentElement.lang = window.L === 'en' ? 'en' : 'pt-BR';
   { const c = E.cfg.idiomaJogo || window.L, it = IDIOMAS.find(x => x[0] === c); $('#tradutor-cod').textContent = it ? it[2] : 'PT'; $('#tradutor-band').innerHTML = bandeira(it ? it[0] : 'pt'); $('#tradutor').title = (it ? it[1] : '') + ' · ' + (window.L === 'en' ? 'Language' : 'Idioma'); }
-  const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), mecanicas: t('navMecanicas'), economia: t('navEconomia'), ajustes: t('navAjustes') };
-  document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia && (!b.dataset.grupoNav || b.dataset.grupoNav === jogoAtual())); if (nomesNav[b.dataset.guia] && !b.dataset.fixo) b.lastChild.textContent = nomesNav[b.dataset.guia]; });
+  const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), mecanicas: t('navMecanicas'), economia: t('navEconomia'), ajustes: t('navAjustes'), glossario: t('navGlossario') };
+  document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia && (!b.dataset.grupoNav || b.dataset.grupoNav === jogoAtual())); if (nomesNav[b.dataset.guia] && !b.dataset.fixo) { const tn = [...b.childNodes].reverse().find(n => n.nodeType === 3); if (tn) tn.textContent = nomesNav[b.dataset.guia]; } });   // o texto do botão (o cadeado, quando tem, fica depois dele)
   $('#apoio-nome').textContent = t('apoioNav'); $('#apoio-sub').textContent = t('apoioSub');
-  { const sb = $('#selo-beta'); if (sb) { const v = String((E.appAtual && E.appAtual.atual) || '1.0.0').replace(/-.*$/, ''); sb.textContent = 'v' + v.replace(/^(\d+\.\d+)\.0$/, '$1'); sb.title = t('seloVersaoDica'); } }
+  // níveis: cadeado nas telas de outro nível (só as do PoE2; o Diablo IV ainda é "em breve")
+  document.querySelectorAll('.nav[data-guia]').forEach(b => {
+    const tranc = (!b.dataset.grupoNav || b.dataset.grupoNav === 'poe2') && !telaLiberada(b.dataset.guia);
+    b.classList.toggle('trancada', tranc);
+    let cad = b.querySelector('.cadeado');
+    if (tranc && !cad) { b.insertAdjacentHTML('beforeend', '<svg class="cadeado" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="1.5" fill="currentColor"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>'); b.title = t('nivelTrancadaDica'); }
+    else if (!tranc && cad) { cad.remove(); b.title = ''; }
+  });
+  if (!telaLiberada(guia)) { guia = 'campanha'; window.__tela = guia; }   // trocou para um nível que não vê esta tela
+  if (window.atualizarRodape) window.atualizarRodape(guia, E.cfg.jogo === 'd4' && guia !== 'ajustes' && guia !== 'apoio');
+  { const sb = $('#selo-beta'); if (sb) { const v = String((E.appAtual && E.appAtual.atual) || '1.0.0').replace(/-.*$/, ''); sb.innerHTML = 'v' + v.replace(/^(\d+\.\d+)\.0$/, '$1') + ' <em>BETA</em>'; sb.title = t('seloVersaoDica'); } }   // Beta até o lançamento oficial (2.0)
   // Linux e Mac: versões de teste, com aviso fixo no alto do painel
   { const so = $('#aviso-so'), teste = E.plataforma && E.plataforma !== 'win32'; if (so) { so.hidden = !teste; if (teste) so.innerHTML = `<b>${t('soTesteTag')}</b><span>${esc(t('soTeste', E.plataforma === 'darwin' ? 'Mac' : 'Linux'))}</span>`; } }
   desenharRedes();
@@ -142,7 +163,7 @@ function desenhar(forcar) {
   const c = E.campanha;
   // Sem piscar: a tela inteira só é refeita quando o conteúdo muda, e a animação de entrada só roda ao trocar de aba.
   // Botões do controle (Ajustes) refazem só o cartão do controle. A rolagem fica onde estava.
-  const chave = JSON.stringify([E.cfg.buildFase, E.campanha.ato, E.cfg.buildAtiva, atoBuild, vistaBuild, gemaAberta, window.__importMsg, (E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, E.campanha.parado, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.zerado, E.timerMapa.ref], Object.keys(E.temposMapa || {}).length, E.timerMapa && E.timerMapa.ultimo && E.timerMapa.ultimo.hora, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id), E.mapDevice && [E.mapDevice.total, E.mapDevice.feitos, E.mapDevice.atual && [E.mapDevice.atual.nome, E.mapDevice.atual.rodando]], guia === 'builder' && E.builder]);
+  const chave = JSON.stringify([E.cfg.nivel, (E.cfg.telasLiberadas || []).join(), E.cfg.buildFase, E.campanha.ato, E.cfg.buildAtiva, atoBuild, vistaBuild, gemaAberta, window.__importMsg, (E.treinos || []).map(x => [x.id, !!x.desde]), E.campanha.pausa, E.campanha.parado, E.timerMapa && [E.timerMapa.area, E.timerMapa.pausado, E.timerMapa.parado, E.timerMapa.zerado, E.timerMapa.ref], Object.keys(E.temposMapa || {}).length, E.timerMapa && E.timerMapa.ultimo && E.timerMapa.ultimo.hora, !!E.vivo.controle, E.cfg.jogo, E.parciais, E.ultimaCorrida, D && D.ver, E.atualizacao, guia, verAto, verBuild, c.ato, c.passo, c.feitos.length, E.vivo.area, E.vivo.nivel, E.vivo.nivelArea, E.vivo.lendo, E.cfg, E.builds.map(b => b.id), E.mapDevice && [E.mapDevice.total, E.mapDevice.feitos, E.mapDevice.atual && [E.mapDevice.atual.nome, E.mapDevice.atual.rodando]], guia === 'builder' && E.builder]);
   const chaveCtl = JSON.stringify([window.__ident && window.__ident.passo, window.__autoFim, window.__slotSel, window.__tecla, guia === 'ajustes' ? E.vivo.controle : 0]);
   const m = $('#conteudo');
   if (forcar || chave !== chaveAnt) {
@@ -156,6 +177,7 @@ function desenhar(forcar) {
     if (guia === 'mapas' && mapasAba === 'waystones' && !d4) { const ws = $('#waystones'); if (novaAba || !ws || ws.dataset.l !== window.L) { window.montarWaystones(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'mecanicas' && !d4) { const mc = $('#mecanicas'); if (novaAba || !mc || mc.dataset.l !== window.L) { window.montarMecanicas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'economia' && !d4) { const ec = $('#economia'); if (novaAba || !ec || ec.dataset.l !== window.L) { window.montarEconomia(m, novaAba); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
+    if (guia === 'glossario' && !d4) { const gl = $('#glossario'); if (novaAba || !gl || gl.dataset.l !== window.L) { window.montarGlossario(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'craft' && !d4) { const cr = $('#craft'); if (novaAba || !cr || cr.dataset.l !== window.L) { window.montarCraft(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     const rol = novaAba ? null : [m.scrollTop, ($('.foco') || {}).scrollTop];
     m.innerHTML = d4 ? telaEmBreve() : guia === 'campanha' ? telaCampanha() : guia === 'builds' ? telaBuilds() : guia === 'mapas' ? telaMapas() : guia === 'apoio' ? telaApoio() : telaAjustes();
@@ -461,6 +483,21 @@ function linhaTecla(k, n, at) {
     <button class="btn" data-tecla="${k}">${window.__tecla === k ? t('cCancelar') : t('teclaAlterar')}</button></div></div>`;
 }
 const avisoMap = () => window.__mapAviso ? `<p class="map-aviso">${esc(window.__mapAviso)}</p>` : '';
+// Ajustes → Nível do jogador. Por enquanto só no modo de desenvolvimento: as telas próprias do Iniciante e do
+// Intermediário ainda estão sendo feitas, e quem baixa o app continua no Avançado (o app completo de sempre).
+function secaoNivel() {
+  if (!window.Niveis || !E.appAtual || E.appAtual.estado !== 'dev') return '';
+  const atual = window.Niveis.normalizar(E.cfg.nivel), lib = E.cfg.telasLiberadas || [];
+  const nomes = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), builder: 'Drop Builder', craft: t('navCraft'), mecanicas: t('navMecanicas'), economia: t('navEconomia') };
+  return `<div class="secao cartao" id="sec-nivel"><h2>${t('nivelTit')}</h2><p class="desc">${t('nivelDica')}</p>
+    <div class="nv-opcoes">${window.Niveis.NIVEIS.map(n => `<button class="nv-op ${n === atual ? 'on' : ''}" data-nivel-set="${n}" aria-pressed="${n === atual}"><b>${t('nivelNome_' + n)}</b><small>${t('nivelDesc_' + n)}</small></button>`).join('')}</div>
+    ${lib.length ? `<div class="nv-lib">${t('nivelLiberadas')} <b>${lib.map(x => esc(nomes[x] || x)).join(', ')}</b><button class="btn" data-nivel-trancar>${t('nivelTrancar')}</button></div>` : ''}</div>`;
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-nivel-set], [data-nivel-trancar]'); if (!b) return;
+  if (b.dataset.nivelSet) window.imp.nivel({ nivel: b.dataset.nivelSet });
+  else { liberadasAgora.clear(); window.imp.nivel({ trancarTudo: true }); }
+});
 function telaAjustes() {
   const h = E.cfg.hud, at = E.cfg.atalhos;
   const chave = (id, on) => `<button class="chave ${on ? 'on' : ''}" id="${id}" aria-pressed="${on}"></button>`;
@@ -507,6 +544,7 @@ function telaAjustes() {
     ${secaoBackup()}
     <div class="secao cartao" id="sec-zerar"><h2>${t('zerarTit')}</h2>
       <div class="campo"><div>${t('zerarRot')}<div class="desc">${t('zerarDica')}</div></div><button class="btn" id="zerar">${t('zerar')}</button></div></div>
+    ${secaoNivel()}
     ${window.htmlGuiaAjustes ? window.htmlGuiaAjustes() : ''}
     ${secaoSobre()}
     <p class="dica">${t('fonte')}: ${esc(fonte)}. ${t('ggg')}</p>

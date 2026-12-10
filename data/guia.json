@@ -1,6 +1,6 @@
 {
  "v": 1,
- "sobre": "DropQuest by Mano Imp é um app gratuito de PC para Path of Exile 2 (acesso antecipado/beta). Lê o log do jogo (Client.txt) sem mexer no jogo, mostra um HUD por cima do jogo e tem as telas: Campanha, Builds Importadas, Drop Atlas, Drop Builder (Path of Exile 2), Crafting e Ajustes. Não lê a memória do jogo, não envia teclas para o jogo e não automatiza nada.",
+ "sobre": "DropQuest by Mano Imp é um app gratuito de PC para Path of Exile 2 (acesso antecipado/beta). Lê o log do jogo (Client.txt) sem mexer no jogo, mostra um HUD por cima do jogo e tem as telas: Campanha, Builds Importadas, Drop Atlas, Drop Builder (Path of Exile 2), Crafting, Top 5 mecânicas, Economia e Ajustes, além do Price Check (Ctrl+D) e do Comparar item (Ctrl+Shift+D). Não lê a memória do jogo e não automatiza nada: a única tecla que manda ao jogo é a cópia do item (Ctrl+Alt+C), uma vez a cada Ctrl+D ou Ctrl+Shift+D que você aperta.",
  "intencoes": [
   {
    "id": "dropquest",
@@ -888,6 +888,227 @@
    "se": [
     "PoB passive tree in Drop Builder"
    ]
+  },
+  {
+   "id": "economia",
+   "k": [
+    "economia",
+    "economy",
+    "preco das moedas",
+    "precos das moedas",
+    "cotacao",
+    "cambio",
+    "currency exchange",
+    "quanto vale o divino",
+    "quanto vale a divina",
+    "divine price",
+    "preco do exalted",
+    "preco do caos",
+    "historico de preco",
+    "grafico de preco",
+    "poe.ninja",
+    "mercado",
+    "escolher liga",
+    "ssf",
+    "hardcore",
+    "liga privada"
+   ],
+   "p": "Na Economia ficam os preços do câmbio do Path of Exile 2, atualizados de hora em hora: moedas, fragmentos, essências, runas, presságios e únicos, com a cotação em Divino, Exaltado e Caos, a variação de 7 dias, o histórico e o botão que abre o trade. Dá para trocar a liga (Standard, Hardcore, SSF e privadas).",
+   "e": "Economy has Path of Exile 2 exchange prices, updated hourly: currency, fragments, essences, runes, omens and uniques, priced in Divine, Exalted and Chaos, with the 7-day change, price history and a button that opens the trade site. You can switch league (Standard, Hardcore, SSF and private).",
+   "s": [
+    "quanto vale o Divino hoje?",
+    "onde vejo os preços?"
+   ],
+   "se": [
+    "how much is a Divine worth?",
+    "where are the prices?"
+   ],
+   "tela": "economia"
+  },
+  {
+   "id": "top5",
+   "k": [
+    "top 5",
+    "top5",
+    "top 5 mecanicas",
+    "mecanicas",
+    "mecanica",
+    "o que farmar",
+    "o que vale farmar",
+    "melhor farm",
+    "farm mais lucrativo",
+    "lucro",
+    "mais lucrativo",
+    "tendencia",
+    "volume",
+    "breach",
+    "ritual",
+    "delirium",
+    "expedition",
+    "what to farm",
+    "best farm"
+   ],
+   "p": "O Top 5 mecânicas mostra as mecânicas do endgame onde o mercado está pagando mais agora: quanto se negocia dos drops, a tendência de 7 dias, os drops mais negociados e o guia de farm de cada uma.",
+   "e": "Top 5 mechanics shows the endgame mechanics the market is paying most for right now: how much of their drops is traded, the 7-day trend, the most traded drops and a farming guide for each.",
+   "s": [
+    "o que vale farmar agora?",
+    "qual mecânica dá mais lucro?"
+   ],
+   "se": [
+    "what should I farm now?"
+   ],
+   "tela": "mecanicas"
+  },
+  {
+   "id": "price-check",
+   "k": [
+    "price check",
+    "pricecheck",
+    "quanto vale esse item",
+    "quanto vale o item",
+    "preco do item",
+    "precificar",
+    "ctrl+d",
+    "ctrl d",
+    "vale quanto",
+    "vender item",
+    "tier do modificador",
+    "tiers",
+    "item price"
+   ],
+   "p": "Price Check: com o jogo na frente e o mouse em cima do item, aperte Ctrl+D. A janelinha mostra o item traduzido, os prefixos e sufixos com o tier, e você marca o que importa para buscar o preço no trade. O atalho pode ser trocado em Ajustes.",
+   "e": "Price Check: with the game in front and the mouse over the item, press Ctrl+D. The small window shows the translated item, prefixes and suffixes with their tier, and you tick what matters to look up the price on trade. You can change the shortcut in Settings.",
+   "s": [
+    "quanto vale esse item?",
+    "como uso o Ctrl+D?"
+   ],
+   "se": [
+    "how much is this item worth?"
+   ],
+   "tela": "ajustes",
+   "secao": "sec-atalhos",
+   "alvo": "#sec-atalhos"
+  },
+  {
+   "id": "comparar-item",
+   "k": [
+    "comparar item do chao",
+    "item do chao",
+    "comparar com o equipado",
+    "comparar com o meu item",
+    "ctrl+shift+d",
+    "ctrl shift d",
+    "item melhor",
+    "compare with equipped",
+    "is this item better"
+   ],
+   "p": "Comparar item: com o mouse em cima do item (no chão, no baú ou no inventário), aperte Ctrl+Shift+D. O motor do Drop Builder troca o item só na conta e mostra o que melhora (verde) e o que piora (vermelho) na sua build, com o selo Melhor, Pior ou Troca. Precisa de uma build no Drop Builder.",
+   "e": "Compare item: with the mouse over the item (on the ground, in the stash or inventory), press Ctrl+Shift+D. The Drop Builder engine swaps the item in the calculation only and shows what improves (green) and what gets worse (red) for your build, with a Better, Worse or Swap tag. It needs a build in Drop Builder.",
+   "s": [
+    "esse item é melhor que o meu?",
+    "como comparo um item do chão?"
+   ],
+   "se": [
+    "is this item better than mine?"
+   ],
+   "tela": "builder",
+   "abrir": "[data-aba=\"build\"]",
+   "alvo": ".db-itens"
+  },
+  {
+   "id": "regex",
+   "k": [
+    "regex",
+    "o que e regex",
+    "regex de waystone",
+    "regex do bau",
+    "busca do bau",
+    "filtro do bau",
+    "filtrar waystone",
+    "colar regex",
+    "copiar regex",
+    "ctrl+v",
+    "waystone regex",
+    "stash search"
+   ],
+   "p": "Regex é um texto de busca. No Drop Atlas o app monta o regex das Waystones (rolls para ter e para evitar, tipos de Tábua): copie, abra o baú ou o Map Device no jogo, clique na caixa de busca e aperte Ctrl+V. Só os itens que batem ficam acesos.",
+   "e": "Regex is a search text. In Drop Atlas the app builds the Waystone regex (rolls to want and to avoid, Tablet types): copy it, open the stash or the Map Device in the game, click the search box and press Ctrl+V. Only matching items stay lit.",
+   "s": [
+    "o que é regex?",
+    "onde colo o regex?"
+   ],
+   "se": [
+    "what is regex?"
+   ],
+   "tela": "mapas"
+  },
+  {
+   "id": "tabuas",
+   "k": [
+    "tabua",
+    "tabuas",
+    "tablet",
+    "tablets",
+    "precursor tablet",
+    "torre",
+    "torres",
+    "tower",
+    "towers",
+    "tabua de breach",
+    "tabua de ritual"
+   ],
+   "p": "As Tábuas vão nas torres do Atlas e mudam os mapas em volta (por exemplo, colocam mais Breach ou Ritual). No Drop Atlas fica o set-up do que procurar ao rolar as Tábuas e as Waystones, com o regex e o botão do trade.",
+   "e": "Tablets go in the Atlas towers and change the maps around them (for example, adding more Breach or Ritual). Drop Atlas has the set-up of what to look for when rolling Tablets and Waystones, with the regex and the trade button.",
+   "s": [
+    "como funcionam as Tábuas?"
+   ],
+   "se": [
+    "how do tablets work?"
+   ],
+   "tela": "mapas"
+  },
+  {
+   "id": "genesis",
+   "k": [
+    "genesis",
+    "genesis tree",
+    "arvore genesis",
+    "dqg1",
+    "codigo genesis",
+    "exportar genesis",
+    "importar genesis"
+   ],
+   "p": "A Genesis Tree fica no Drop Atlas: monte a sua, salve, e importe ou exporte por código (DQG1) para compartilhar.",
+   "e": "The Genesis Tree is in Drop Atlas: build yours, save it, and import or export it by code (DQG1) to share.",
+   "s": [
+    "onde fica a Genesis Tree?"
+   ],
+   "se": [
+    "where is the Genesis Tree?"
+   ],
+   "tela": "mapas"
+  },
+  {
+   "id": "mestres",
+   "k": [
+    "mestres",
+    "mestres do atlas",
+    "mestre do atlas",
+    "doryani",
+    "hilda",
+    "jado",
+    "atlas masters",
+    "master"
+   ],
+   "p": "Os Mestres do Atlas (Doryani, Hilda e Jado) ficam no Drop Atlas, com as habilidades de cada um.",
+   "e": "The Atlas masters (Doryani, Hilda and Jado) are in Drop Atlas, with each one's abilities.",
+   "s": [
+    "quem são os Mestres do Atlas?"
+   ],
+   "se": [
+    "who are the Atlas masters?"
+   ],
+   "tela": "mapas"
   }
  ]
 }

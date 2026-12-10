@@ -21,6 +21,7 @@ const path = require('path');
 const zlib = require('zlib');
 const { LogWatcher, acharLog, logDaPasta, ehLogPoe1 } = require('./logwatcher');
 const { TimerMapa } = require('./timer-mapa');
+const Niveis = require('./niveis');
 const { MapDevice } = require('./map-device');
 const { criarBuilder } = require('./builder/builder');
 const { Campanha, norm } = require('./campanha');
@@ -677,7 +678,7 @@ const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
     plataforma: process.platform,
-    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, nuvem: cfg.nuvem || { ativo: false }, jogo: cfg.jogo, idioma: cfg.idioma, idiomaJogo: idiomaJogo(), logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
+    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, nuvem: cfg.nuvem || { ativo: false }, jogo: cfg.jogo, idioma: cfg.idioma, idiomaJogo: idiomaJogo(), logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, nivel: Niveis.normalizar(cfg.nivel), telasLiberadas: Niveis.limparLiberadas(cfg.telasLiberadas), gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
     parciais: campanha.parciais(), ultimaCorrida, treinos, timerMapa: timerMapa ? timerMapa.estado() : null, mapDevice: mapDevice ? mapDevice.estado() : null, builder: builder ? builder.estado() : null, temposMapa: cfg.temposMapa || {},
     campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
   };
@@ -1932,6 +1933,14 @@ ipcMain.handle('idioma', (_, l) => {
   itensPtCache = null; craftCache = null; dadosVer++; enviar(); montarMenu();
 });
 ipcMain.handle('build', (_, id) => { ativarBuild(id); salvarCfg(); enviar(); });
+// nível do jogador (Iniciante, Intermediário, Avançado) e telas destrancadas à mão: só muda o que o painel mostra
+ipcMain.handle('nivel', (_, m) => {
+  if (!m || typeof m !== 'object') return;
+  if (Niveis.NIVEIS.includes(m.nivel)) cfg.nivel = m.nivel;
+  if (typeof m.liberar === 'string' && Niveis.TELAS[m.liberar]) cfg.telasLiberadas = Niveis.limparLiberadas([...(cfg.telasLiberadas || []), m.liberar]);
+  if (m.trancarTudo) delete cfg.telasLiberadas;
+  salvarCfg(); enviar();
+});
 // fase da build no HUD e na árvore: 'auto' (o ato em que você está) ou uma variante fixa (a3, eg0 = Early...)
 ipcMain.handle('buildFase', (_, id, fase) => { cfg.buildFase = cfg.buildFase || {}; if (!fase || fase === 'auto') delete cfg.buildFase[id]; else cfg.buildFase[id] = String(fase); salvarCfg(); enviar(); });
 // gema pega: o check verde da gema (vale para a build inteira, em todos os atos)

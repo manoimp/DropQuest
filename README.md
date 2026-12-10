@@ -4,11 +4,13 @@
 
 **O companheiro gratuito para Path of Exile 2: campanha, builds, Atlas, crafting e economia num app só.**
 
+> 🧪 **Versão Beta.** O DropQuest está em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona e as atualizações chegam pelo botão **Atualizar** do app. O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md).
+
 ![Tela de carregamento do DropQuest](docs/telas/00-intro.png)
 
 > 🇧🇷 O **DropQuest** é um companheiro gratuito para **Path of Exile 2**: o guia da campanha que avança sozinho, as builds com os cálculos do Path of Building, as estratégias de Atlas, um simulador de crafting e os preços do mercado, tudo num painel e num HUD discreto por cima do jogo.
 >
-> 🇺🇸 **DropQuest** is a free companion app for **Path of Exile 2**: a campaign guide that follows you through the acts, builds with Path of Building calculations, Atlas strategies, a crafting simulator and market prices, in one panel and a small overlay on top of the game. The app is in Portuguese and English, and reads item names in all 10 game languages.
+> 🇺🇸 **DropQuest** is a free companion app for **Path of Exile 2**: a campaign guide that follows you through the acts, builds with Path of Building calculations, Atlas strategies, a crafting simulator and market prices, in one panel and a small overlay on top of the game. The app is in Portuguese and English. It is in **Beta** until the official launch, DropQuest 2.0.
 
 ## Impstudio
 
@@ -115,7 +117,7 @@ O ícone de tradutor, no canto do painel, troca o idioma do app e dos itens: por
 
 | Sistema | Arquivo na página de Releases | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-<versão>.exe` | **Versão oficial**, completa |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-<versão>.exe` | **Versão principal** (Beta), completa |
 | Linux (64 bits) | `DropQuest-<versão>-linux-x86_64.AppImage` | ⚠️ **Versão de teste**: pode apresentar bugs |
 | Mac com chip Apple (M1 a M4) | `DropQuest-<versão>-mac-arm64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
 | Mac com processador Intel | `DropQuest-<versão>-mac-x64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |

@@ -68,3 +68,6 @@ html body .tm{border-radius:var(--raio-m);border-left-width:2px}
 html body #gema-aviso{border-radius:var(--raio-m)}
 html body .tm-b,html body .bj,html body .treinos-h .clicavel{border-radius:var(--raio-p)}
 html body .barra-j{border-radius:var(--raio-m);border-top:1px solid var(--linha2)}
+
+/* selo da versão: Beta até o lançamento oficial (2.0) */
+.barra .selo-beta em{font-style:normal;margin-left:5px;padding:0 4px;background:var(--vermelho);color:#fff;font-weight:800;letter-spacing:.12em;border-radius:2px}

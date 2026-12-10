@@ -101,4 +101,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           V="${{ needs.versao.outputs.versao }}"
-          gh release edit "v$V" --title "DROP QUEST v$V" --notes-file .github/notas-versao.md
+          gh release edit "v$V" --title "DROP QUEST v$V · Beta" --notes-file .github/notas-versao.md

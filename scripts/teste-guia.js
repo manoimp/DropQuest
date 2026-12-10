@@ -29,6 +29,14 @@ const casos = [
   ['levar build do pob para o hud', 'builder-hud'], ['arvore do atlas da build', 'builder-atlas'], ['ver item da build', 'builder-itens'],
   ['improtar bild', 'importar-build'], ['cronometo', 'cronometro'], ['controli', 'controle'], ['crafitng', 'crafting'],
   ['how do i import a build', 'importar-build'], ['how to check gems', 'marcar-gema'], ['where is the passive tree', 'arvore-hud'], ['map timer', 'drop-atlas'],
+  ['quanto vale o divino hoje', 'economia'], ['onde vejo os precos das moedas', 'economia'], ['historico de preco', 'economia'],
+  ['o que vale farmar agora', 'top5'], ['qual mecanica da mais lucro', 'top5'], ['top 5 mecanicas', 'top5'],
+  ['quanto vale esse item', 'price-check'], ['como uso o ctrl+d', 'price-check'], ['price check', 'price-check'],
+  ['esse item e melhor que o meu', 'comparar-item'], ['comparar item do chao', 'comparar-item'], ['ctrl+shift+d', 'comparar-item'],
+  ['o que e regex', 'regex'], ['onde colo o regex', 'regex'], ['regex das waystones', 'regex'],
+  ['como funcionam as tabuas', 'tabuas'], ['tabua nas torres', 'tabuas'],
+  ['onde fica a genesis tree', 'genesis'], ['codigo dqg1', 'genesis'],
+  ['quem sao os mestres do atlas', 'mestres'], ['doryani', 'mestres'],
   ['qual o melhor jogo do mundo', null], ['bom dia', null], ['quanto custa uma pizza', null]
 ];
 let ok = 0; const erros = [];

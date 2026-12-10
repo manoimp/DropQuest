@@ -1,0 +1,63 @@
+/* Identidade visual (nome DropQuest, marca e símbolo de membros do Mano Imp, ícone, paleta, telas e layouts)
+   © 2026 Mano Imp. Não está coberta pela licença MIT do código: ver IDENTIDADE-VISUAL.md. */
+/* Glossário, rodapé "Pergunte ao Jarvimp", menu com tela trancada e a escolha do nível (Ajustes). */
+
+/* ---------- rodapé padrão: as palavras do Jarvimp de cada tela ---------- */
+.rodape-palavras{flex:none;display:flex;align-items:center;gap:10px;min-height:38px;padding:5px 16px 5px 12px;background:var(--sup);border-top:1px solid var(--linha);box-shadow:inset 3px 0 0 var(--acento)}
+.rodape-palavras[hidden]{display:none}
+.rp-lant{width:16px;height:20px;flex:none;filter:drop-shadow(0 0 6px rgba(255,140,40,.5))}.rp-lant svg{width:100%;height:100%;display:block}
+.rp-t{flex:none;font-size:11px;line-height:1;color:var(--texto3);white-space:nowrap}.rp-t b{font-size:11.5px;color:var(--texto);font-weight:600;margin-right:5px}
+.rp-chips{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.rp-chips::-webkit-scrollbar{display:none}
+.rp-chips.corta{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.rp-chips{align-items:center;gap:4px}
+.rp-chips button{flex:none;display:flex;align-items:center;justify-content:center;min-width:0;height:22px;padding:0 9px;white-space:nowrap;font-size:11px;line-height:1;color:var(--texto);border:1px solid var(--linha2);background:var(--bg);border-radius:var(--raio);transition:border-color .15s,color .15s}   /* mesmo tamanho e altura: alinhados */
+.rp-chips button:hover,.rp-chips button:focus-visible{border-color:var(--acento);outline:none}
+.rp-chips button.on{background:var(--acento);border-color:var(--acento);color:var(--tinta)}
+.rp-glos{flex:none;display:flex;align-items:center;height:22px;white-space:nowrap;font-size:11px;font-weight:600;color:var(--acento)}
+.rp-t{width:auto}   /* largura fixa: as palavras começam no mesmo ponto em todas as telas */
+.rp-glos:hover,.rp-glos:focus-visible{text-decoration:underline;outline:none}
+
+/* ---------- menu: tela trancada pelo nível do jogador ---------- */
+.nav.trancada{opacity:.5}
+.nav.trancada:hover{opacity:.8}
+.nav .cadeado{margin-left:auto;width:13px;height:13px;flex:none;color:currentColor}
+
+/* ---------- Glossário ---------- */
+#glossario h1{display:flex;align-items:center;gap:10px}
+.gl-ico{width:26px;height:26px;color:var(--acento);display:inline-flex}.gl-ico svg{width:100%;height:100%}
+.gl-topo{display:flex;align-items:center;gap:16px;margin:14px 0 16px}
+.gl-busca{flex:1;display:flex}
+.gl-busca input{flex:1;min-width:0;height:40px;padding:0 14px;font:inherit;font-size:14.5px;color:var(--texto);background:var(--sup);border:1px solid var(--linha2);border-radius:var(--raio)}
+.gl-busca input:focus{outline:none;border-color:var(--acento)}
+.gl-n{font-size:12.5px;color:var(--texto3);white-space:nowrap}
+.gl-corpo{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.gl-telas{display:flex;flex-direction:column;padding:6px 0;position:sticky;top:0}
+.gl-tela{display:flex;align-items:center;gap:8px;padding:9px 14px;text-align:left;color:var(--texto2);border-left:3px solid transparent;font-size:13.5px}
+.gl-tela small{margin-left:auto;color:var(--texto3);font-size:11.5px}
+.gl-tela:hover{color:var(--texto)}
+.gl-tela.on{color:var(--gelo);font-weight:600;border-left-color:var(--acento);background:var(--acento-suave)}
+.gl-tela:focus-visible{outline:2px solid var(--acento);outline-offset:-2px}
+.gl-cab{font-family:var(--titulo);font-size:26px;color:var(--gelo);line-height:1.1;margin:0 0 4px}
+.gl-cab-p{font-size:20px;margin-top:10px}
+.gl-faz{color:var(--texto2);margin:0 0 12px}
+.gl-as{background:var(--sup);border:1px solid var(--linha);border-radius:var(--raio);padding:11px 14px;margin-bottom:10px}
+.gl-as h3{margin:0 0 3px;font-size:14.5px;font-weight:600;color:var(--gelo)}
+.gl-as p{margin:0 0 8px;font-size:13px;color:var(--texto2)}
+.gl-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:4px}   /* grade: as palavras ficam em colunas iguais, alinhadas */
+.gl-chip{display:flex;align-items:center;justify-content:center;min-width:0;height:22px;padding:0 8px;font-size:11px;line-height:1;color:var(--texto);border:1px solid var(--linha2);background:var(--bg);border-radius:var(--raio);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl-chip span{overflow:hidden;text-overflow:ellipsis}
+.gl-chip:hover,.gl-chip:focus-visible{border-color:var(--acento);outline:none}
+.gl-chip.on{border-color:var(--acento)}
+.gl-chip.sel{background:var(--acento);border-color:var(--acento);color:var(--tinta)}
+.gl-vazio>p{color:var(--texto2)}
+.gl-ia{margin-top:8px}
+@media (max-width:860px){.gl-corpo{grid-template-columns:1fr}.gl-telas{position:static;flex-direction:row;overflow-x:auto}.gl-tela{border-left:0;border-bottom:3px solid transparent;white-space:nowrap}.gl-tela.on{border-bottom-color:var(--acento)}}
+
+/* ---------- Ajustes: nível do jogador ---------- */
+.nv-opcoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.nv-op{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px;border:1px solid var(--linha2);border-radius:var(--raio);background:var(--bg);color:var(--texto2)}
+.nv-op b{color:var(--gelo);font-size:14px}.nv-op small{font-size:12px;line-height:1.4}
+.nv-op:hover{border-color:var(--texto3)}
+.nv-op.on{border-color:var(--acento);background:var(--acento-suave)}
+.nv-lib{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--texto3)}
+@media (max-width:760px){.nv-opcoes{grid-template-columns:1fr}}

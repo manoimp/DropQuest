@@ -9,7 +9,7 @@
       nome: 'Jarvimp', sub: 'guia do DropQuest', subIA: 'guia do DropQuest · ChatGPT ligado', ola: 'Oi, eu sou o Jarvimp! Tá com alguma dúvida? Me pergunta como usar qualquer parte do app ou o que é alguma coisa do jogo (tipo “o que é uma Orbe Divina?”) que eu te ajudo!', chama: 'Oi, eu sou o Jarvimp! Tá com alguma dúvida? Me acende que te ajudo!',
       ph: 'Pergunte algo…', enviar: 'Enviar', ir: 'Me leve lá', naoSei: 'Hmm, não entendi essa. Me ajuda escolhendo uma opção ou perguntando de outro jeito:', quis: 'Você quis dizer:', menus: 'Ir direto para um menu:', comoPerg: 'Pergunte com o nome do menu ou da coisa. Exemplos (clique para testar):', exemplos: ['como importo uma build?', 'onde vejo o tempo dos mapas?', 'como marco a gema que peguei?', 'o que é uma Orbe Divina?'], dicaIA: 'Dica: com a sua chave da OpenAI em Ajustes → Guia, eu respondo qualquer pergunta.',
       pensando: 'Pensando…', erroIA: 'Não consegui falar com o ChatGPT agora', noJogo: 'No jogo', tipos: { currency: 'Currency', essence: 'Essência', alloy: 'Liga', liquid: 'Emoção líquida', catalyst: 'Catalisador', quality: 'Qualidade', augment: 'Aumento', abyss: 'Osso do Abismo', omen: 'Presságio', rune: 'Runa', gema: 'Gema de habilidade', suporte: 'Gema de suporte', notavel: 'Passiva notável', pedra: 'Pedra angular' },
-      fechar: 'Fechar', abrir: 'Jarvimp · guia do DropQuest (clique para acender)',
+      fechar: 'Fechar', trancada: (n, nv) => `A tela ${n} faz parte do modo ${nv}. Quer liberar só ela? O resto do app continua igual.`, liberarBt: 'Liberar e abrir', liberadaOk: 'Pronto, liberei. Para trancar de novo, é só ir em Ajustes.', abrir: 'Jarvimp · guia do DropQuest (clique para acender)',
       ajTit: 'Guia (Jarvimp)', ajDica: 'O Jarvimp responde pelo próprio vocabulário, sem internet. Se quiser que ele responda qualquer pergunta, coloque a sua chave da API da OpenAI (platform.openai.com → API keys). A chave fica guardada criptografada neste PC e só a pergunta vai para a OpenAI; o uso é cobrado na sua conta da OpenAI (à parte da assinatura do ChatGPT).',
       ajChave: 'Chave da API da OpenAI', ajModelo: 'Modelo', ajSalvar: 'Testar e salvar', ajTirar: 'Tirar a chave', ajLigada: 'ChatGPT ligado ao guia ✓', ajDesligada: 'Sem chave: o Jarvimp usa só o vocabulário dele.', ajTestando: 'Testando a chave…',
       erros: { 'chave-invalida': 'Essa chave não parece uma chave da OpenAI (começa com sk-).', 'sem-cripto': 'O Windows não liberou a criptografia para guardar a chave.', 'sem-chave': 'Sem chave da OpenAI.' } },
@@ -17,7 +17,7 @@
       nome: 'Jarvimp', sub: 'DropQuest guide', subIA: 'DropQuest guide · ChatGPT on', ola: 'Hi, I\'m Jarvimp! Got a question? Ask me how to use any part of the app or what something in the game is (like “what is a Divine Orb?”) and I\'ll help!', chama: 'Hi, I\'m Jarvimp! Got a question? Light me up and I\'ll help!',
       ph: 'Ask something…', enviar: 'Send', ir: 'Take me there', naoSei: 'Hmm, I didn\'t get that one. Help me by picking an option or asking another way:', quis: 'Did you mean:', menus: 'Go straight to a menu:', comoPerg: 'Ask with the menu name or the thing. Examples (click to try):', exemplos: ['how do I import a build?', 'where is my map time?', 'how do I check a gem I got?', 'what is a Divine Orb?'], dicaIA: 'Tip: with your OpenAI key in Settings → Guide, I can answer anything.',
       pensando: 'Thinking…', erroIA: 'Couldn\'t reach ChatGPT right now', noJogo: 'In game', tipos: { currency: 'Currency', essence: 'Essence', alloy: 'Alloy', liquid: 'Liquid emotion', catalyst: 'Catalyst', quality: 'Quality', augment: 'Augment', abyss: 'Abyss bone', omen: 'Omen', rune: 'Rune', gema: 'Skill gem', suporte: 'Support gem', notavel: 'Notable passive', pedra: 'Keystone' },
-      fechar: 'Close', abrir: 'Jarvimp · DropQuest guide (click to light up)',
+      fechar: 'Close', trancada: (n, nv) => `The ${n} screen is part of ${nv} mode. Want to unlock just this one? The rest of the app stays the same.`, liberarBt: 'Unlock and open', liberadaOk: 'Done, unlocked. To lock it again, go to Settings.', abrir: 'Jarvimp · DropQuest guide (click to light up)',
       ajTit: 'Guide (Jarvimp)', ajDica: 'Jarvimp answers from his own vocabulary, offline. If you want him to answer anything, add your OpenAI API key (platform.openai.com → API keys). The key is stored encrypted on this PC and only the question goes to OpenAI; usage is billed to your OpenAI account (separate from a ChatGPT subscription).',
       ajChave: 'OpenAI API key', ajModelo: 'Model', ajSalvar: 'Test and save', ajTirar: 'Remove the key', ajLigada: 'ChatGPT connected to the guide ✓', ajDesligada: 'No key: Jarvimp uses only his vocabulary.', ajTestando: 'Testing the key…',
       erros: { 'chave-invalida': 'That doesn\'t look like an OpenAI key (it starts with sk-).', 'sem-cripto': 'Windows did not allow encryption to store the key.', 'sem-chave': 'No OpenAI key.' } }
@@ -153,6 +153,7 @@
     if (m.wiki) h += `<div class="gm-wiki"><b>${esc(m.wiki.titulo)}</b><small>${m.wiki.pt ? tx('doPoe2db') : tx('emIngles')}</small><p>${esc(m.wiki.texto)}</p><div class="gm-links"><a data-link="${esc(m.wiki.wiki)}">${tx('verWiki')} ↗</a><a data-link="${esc(m.wiki.poe2db)}">${tx('verDb')} ↗</a></div></div>`;
     if (m.noticias) h += `<div class="gm-wiki"><small>${tx('noticiasTit')}</small>${m.noticias.map(n => `<a class="gm-not" data-link="${esc(n.url)}"><b>${esc(n.titulo)}</b><span>${esc(new Date(n.data).toLocaleDateString(window.L === 'en' ? 'en-US' : 'pt-BR'))}</span></a>`).join('')}</div>`;
     if (m.ir) h += `<button class="gm-ir" data-guia-ir="${esc(m.ir)}">➜ ${tx('ir')}</button>`;
+    if (m.liberar) h += `<button class="gm-ir" data-guia-liberar="${esc(m.liberar)}">➜ ${tx('liberarBt')}</button>`;
     if (m.sug && m.sug.length) h += `<div class="gm-sug"><span>${tx('quis')}</span>${m.sug.map(s => `<button data-guia-perg="${esc(s.q)}">${esc(s.q)}</button>`).join('')}</div>`;
     if (m.ajuda) {
       const menus = MENUS.map(([id, pt, en]) => `<button class="gm-menu" data-guia-ir="${id}">${esc(window.L === 'en' ? en : pt)}</button>`).join('');
@@ -263,12 +264,31 @@
     }, it.tela ? 380 : 0);
   }
   window.__guiaLevar = levar;
+  // rodapé "Pergunte ao Jarvimp" e Glossário: clicar numa palavra faz o Jarvimp responder com o texto do vocabulário,
+  // mesmo que a pessoa nunca tenha aberto o guia. O "Me leve lá" continua sendo um clique dela (nada abre sozinho).
+  window.guiaResponder = async (id, rotulo) => {
+    await carregar();
+    const it = busca && busca.porId(id); if (!it) return;
+    if (!modo) modo = 'app';   // veio de um menu do app: não precisa perguntar "app ou jogo?"
+    msgs.push({ de: 'eu', txt: rotulo || ((window.L === 'en' ? it.se : it.s) || [])[0] || id }, { de: 'ela', txt: textoDe(it), ir: (it.tela || it.alvo) ? it.id : null });
+    if (!aberto) abrir(); else desenhar();
+    humor('falar', 2.4);
+  };
+  // tela trancada pelo nível do jogador: o Jarvimp avisa e oferece destrancar só ela
+  window.guiaTrancada = (tela, nome, nivelNome) => {
+    if (!modo) modo = 'app';
+    const ult = msgs[msgs.length - 1];
+    if (!(ult && ult.liberar === tela)) msgs.push({ de: 'ela', txt: tx('trancada')(nome, nivelNome), liberar: tela });   // clicou de novo: não repete
+    if (!aberto) abrir(); else desenhar();
+    humor('falar', 2);
+  };
   chat.addEventListener('submit', ev => { ev.preventDefault(); const i = chat.querySelector('input'); const q = i.value; i.value = ''; perguntar(q).then(() => { const n = chat.querySelector('input'); n && n.focus(); }); });
   chat.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-guia-fechar')) return fechar();
     if (b.dataset.guiaPerg) return perguntar(b.dataset.guiaPerg);
     if (b.dataset.guiaIr) return levar(b.dataset.guiaIr);
+    if (b.dataset.guiaLiberar) { const tl = b.dataset.guiaLiberar; b.disabled = true; msgs.push({ de: 'ela', txt: tx('liberadaOk') }); humor('comemorar', 1.6); desenhar(); return window.liberarTela && window.liberarTela(tl); }
     if (b.hasAttribute('data-guia-tour')) return iniciarTour();
     if (b.dataset.guiaModo) { modo = b.dataset.guiaModo; msgs.push({ de: 'eu', txt: modo === 'app' ? tx('mApp') : tx('mFora') }, { de: 'ela', txt: modo === 'app' ? tx('mAppOk') : tx('mForaOk') }); humor('falar', 2); return desenhar(); }
   });

@@ -290,6 +290,38 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   if (r.status !== 0 || /esperado/.test(r.stdout)) { console.log(r.stdout); throw new Error('guia: ' + t + ' falhou'); }
 }
 
+// níveis do jogador: quem já usava fica no Avançado (tudo liberado); Iniciante não vê o Atlas, mas pode destrancar
+{
+  const N = require('../src/niveis');
+  assert.strictEqual(N.normalizar(undefined), 'avancado'); assert.strictEqual(N.normalizar('xyz'), 'avancado');
+  for (const tl of [...Object.keys(N.TELAS), ...N.SEMPRE]) assert.ok(N.podeVer(undefined, tl), 'avançado vê ' + tl);
+  assert.ok(!N.podeVer('iniciante', 'mapas') && !N.podeVer('iniciante', 'builder') && N.podeVer('iniciante', 'campanha'));
+  assert.ok(N.podeVer('iniciante', 'mapas', ['mapas']) && !N.podeVer('intermediario', 'builder') && N.podeVer('intermediario', 'mapas'));
+  for (const n of N.NIVEIS) for (const tl of N.SEMPRE) assert.ok(N.podeVer(n, tl), n + ' sempre vê ' + tl);
+  assert.deepStrictEqual(N.limparLiberadas(['mapas', 'mapas', 'xyz', 'ajustes', 7]), ['mapas']);
+  assert.strictEqual(N.nivelDaTela('builder'), 'avancado'); assert.strictEqual(N.nivelDaTela('mapas'), 'intermediario');
+  // as telas da tabela existem no menu do painel
+  const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'painel.html'), 'utf8');
+  for (const tl of [...Object.keys(N.TELAS), 'glossario']) assert.ok(html.includes(`data-guia="${tl}"`), 'menu tem ' + tl);
+}
+// rodapé "Pergunte ao Jarvimp" e Glossário: toda palavra aponta para um assunto que existe no vocabulário do Jarvimp
+{
+  const base = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'guia.json'), 'utf8'));
+  const ids = new Set(base.intencoes.map(i => i.id));
+  const { PALAVRAS } = require('../src/renderer/rodape-palavras');
+  for (const [tl, lista] of Object.entries(PALAVRAS)) { assert.ok(lista.length, 'rodapé vazio: ' + tl); for (const [pt, en, id] of lista) assert.ok(pt && en && ids.has(id), `rodapé ${tl}: "${pt}" → ${id}`); }
+  const G = require('../src/renderer/glossario');
+  const grupos = G.agrupar(base);
+  assert.strictEqual(grupos.reduce((n, g) => n + g.itens.length, 0), base.intencoes.length, 'glossário mostra todos os assuntos');
+  assert.strictEqual(grupos[0].tela, 'campanha');
+  assert.ok(G.buscar(base, 'regx').some(i => i.id === 'regex'), 'busca com erro de digitação');
+  assert.ok(G.buscar(base, 'Tábuas').some(i => i.id === 'tabuas'), 'busca com acento');
+  assert.strictEqual(G.buscar(base, 'pizza de calabresa').length, 0);
+  assert.strictEqual(G.buscar(base, '   ').length, 0);
+  // os textos novos existem nas duas línguas
+  const i18n = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'i18n.js'), 'utf8');
+  for (const k of ['navGlossario', 'rpTit', 'rpSub', 'rpGlos', 'glosTotal', 'glosIaTxt', 'nivelTit', 'nivelTrancadaDica', ...grupos.map(g => 'glosNome_' + g.tela), ...grupos.map(g => 'glosFaz_' + g.tela)]) assert.strictEqual((i18n.match(new RegExp('\\b' + k + ':', 'g')) || []).length, 2, 'texto em PT e EN: ' + k);
+}
 // Top 5 mecânicas: o ranking sai da amostra de preços, ordenado pela nota, no máximo 5, com guia para cada uma
 {
   const MC = require('../src/mecanicas');

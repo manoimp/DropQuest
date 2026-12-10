@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('imp', {
   marcosVistos: () => ipcRenderer.invoke('marcosVistos'),
   jogo: j => ipcRenderer.invoke('jogo', j),
   idioma: l => ipcRenderer.invoke('idioma', l),
+  nivel: m => ipcRenderer.invoke('nivel', m),
   buildFase: (id, fase) => ipcRenderer.invoke('buildFase', id, fase),
   gemaPega: (id, gema, suportes) => ipcRenderer.invoke('gemaPega', id, gema, suportes),
   mapDevice: acao => ipcRenderer.invoke('mapDevice', acao),
