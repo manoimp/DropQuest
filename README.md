@@ -29,7 +29,7 @@
 - **Chefes e monstros.** Fraquezas, resistências e tipo de dano de cada chefe, e os monstros da área com o que cada um resiste.
 - **Builds do canal.** As gemas (habilidade e suportes) das builds dos vídeos, separadas por faixa de nível. O HUD mostra as gemas certas para o nível do seu personagem.
 - **Só dentro do jogo.** O DropQuest reconhece o jogo pelo executável (`PathOfExile*.exe`, `Diablo IV.exe`), troca sozinho o separador do jogo e só mostra o HUD e liga os atalhos com o jogo na frente.
-- **Segure ESC no jogo.** Como no Guia do Exilado e no Exile-UI: segurar ESC abre o DropQuest por cima do jogo, sem pausar; um toque rápido continua indo para o jogo; clicar de volta no jogo esconde o painel.
+- **Segure ESC no jogo.** Segurar ESC abre o DropQuest por cima do jogo, sem pausar; um toque rápido continua indo para o jogo; clicar de volta no jogo esconde o painel.
 - **Progresso do ato e prêmios.** Barra do ato no HUD com os passos que dão prêmio permanente, ícones oficiais dos prêmios (passiva, espírito, resistências, gemas) e um sinal quando você conclui uma quest importante.
 - **HUD em três posições.** Esquerda, meio (faixa embaixo + mapa grande no centro) ou direita, longe do minimapa e das missões do jogo.
 - **Controle do seu jeito, igual à Steam.** Cabo, receptor sem fio ou Bluetooth. Em Ajustes → Controle você vê os controles conectados (o que está em uso fica aceso, com o botão ↻ para atualizar sem fechar o app), escolhe o que cada botão faz e usa o **Mapeamento automático** (como o Definir layout da Steam: cada botão acende no desenho e você aperta o mesmo), que faz funcionar também os controles fora do padrão.
@@ -105,7 +105,7 @@ O DropQuest foi **desenvolvido pelo Mano Imp**, usando referências da internet 
 
 - **[POE2WAY](https://www.poe2way.com)**: guia dos atos (passos, prêmios, dicas e mapas das áreas), em português e inglês.
 - **[poe2db](https://poe2db.tw)**: áreas, monstros, chefes e os ícones oficiais de minimapa do jogo.
-- **Ideias de referência:** [Exile-UI](https://github.com/Lailloken/Exile-UI) e [Guia do Exilado](https://github.com/zahduk/guia-do-exilado). Nenhum código deles foi copiado.
+- **Inspiração:** o projeto é inspirado em aplicativos e sites como [Overwolf](https://www.overwolf.com), [Maxroll](https://maxroll.gg), [Mobalytics](https://mobalytics.gg) e [POE2WAY](https://www.poe2way.com). Nenhum código deles foi copiado.
 
 Os dados das fontes pertencem aos seus autores; o app só os lê e mostra, sempre com crédito. Mais detalhes em [NOTICE.md](NOTICE.md).
 

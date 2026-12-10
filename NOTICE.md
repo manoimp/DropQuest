@@ -41,9 +41,9 @@
 - **League Gothic** (The League of Moveable Type): SIL Open Font License 1.1.
 - **Poppins** (Indian Type Foundry): SIL Open Font License 1.1.
 
-## Referências de ideia
+## Inspiração
 
-- Exile-UI (https://github.com/Lailloken/Exile-UI) e Guia do Exilado (https://github.com/zahduk/guia-do-exilado). Nenhum código desses projetos foi usado.
+- O projeto é inspirado em aplicativos e sites como Overwolf (https://www.overwolf.com), Maxroll (https://maxroll.gg), Mobalytics (https://mobalytics.gg) e POE2WAY (https://www.poe2way.com). Nenhum código deles foi usado.
 
 ## Bibliotecas
 
