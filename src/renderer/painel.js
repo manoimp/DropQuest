@@ -53,7 +53,7 @@ function desenhar(forcar) {
   window.L = E.cfg.idioma || 'pt';
   document.documentElement.lang = window.L === 'en' ? 'en' : 'pt-BR';
   document.querySelectorAll('.bandeira').forEach(b => { const on = b.dataset.lang === window.L; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), ajustes: t('navAjustes') };
+  const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), mecanicas: t('navMecanicas'), ajustes: t('navAjustes') };
   document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia && (!b.dataset.grupoNav || b.dataset.grupoNav === jogoAtual())); if (nomesNav[b.dataset.guia] && !b.dataset.fixo) b.lastChild.textContent = nomesNav[b.dataset.guia]; });
   $('#apoio-nome').textContent = t('apoioNav'); $('#apoio-sub').textContent = t('apoioSub');
   { const sb = $('#selo-beta'); if (sb) { sb.textContent = t('seloBeta'); sb.title = t('seloBetaDica'); } }
@@ -95,6 +95,7 @@ function desenhar(forcar) {
     // Drop Builder: montado uma vez por visita (a tela conversa com o motor sozinha); o estado só atualiza o cartão do motor
     if (guia === 'builder' && !d4) { const bd = $('#builder'); if (novaAba || !bd || bd.dataset.l !== window.L) { window.montarBuilder(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } else window.atualizarBuilder(E.builder); relogios(); return; }
     if (guia === 'mapas' && mapasAba === 'passivas' && !d4) { const ap = $('#atlas-passivas'); if (novaAba || !ap || ap.dataset.l !== window.L) { window.montarAtlasPassivas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
+    if (guia === 'mecanicas' && !d4) { const mc = $('#mecanicas'); if (novaAba || !mc || mc.dataset.l !== window.L) { window.montarMecanicas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'craft' && !d4) { const cr = $('#craft'); if (novaAba || !cr || cr.dataset.l !== window.L) { window.montarCraft(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     const rol = novaAba ? null : [m.scrollTop, ($('.foco') || {}).scrollTop];
     m.innerHTML = d4 ? telaEmBreve() : guia === 'campanha' ? telaCampanha() : guia === 'builds' ? telaBuilds() : guia === 'mapas' ? telaMapas() : guia === 'apoio' ? telaApoio() : telaAjustes();
@@ -424,6 +425,8 @@ function telaAjustes() {
         <div class="linha-btn"><kbd class="${window.__tecla === k ? 'gravando' : ''}">${window.__tecla === k ? t('teclaAperte') : esc(at[k] || t('cNada'))}</kbd>
         <button class="btn" data-tecla="${k}">${window.__tecla === k ? t('cCancelar') : t('teclaAlterar')}</button></div></div>`).join('')}
       <div class="linha-btn" style="margin-top:12px"><button class="btn" id="teclas-padrao">${t('teclasPadrao')}</button></div></div>
+    ${secaoNuvem()}
+    ${secaoBackup()}
     <div class="secao cartao" id="sec-zerar"><h2>${t('zerarTit')}</h2>
       <div class="campo"><div>${t('zerarRot')}<div class="desc">${t('zerarDica')}</div></div><button class="btn" id="zerar">${t('zerar')}</button></div></div>
     ${window.htmlGuiaAjustes ? window.htmlGuiaAjustes() : ''}
@@ -559,6 +562,9 @@ function ligar() {
   on('#atualizar', () => window.imp.atualizar());
   on('#auto-atual', () => window.imp.atualizarSozinho(!E.cfg.atualizarSozinho));
   on('#zerar',() => { if (confirm(t('zerarConf'))) window.imp.zerar(); });
+  ligarBackup();
+  on('#nv-ativo', () => window.imp.nuvem(!(E.cfg.nuvem || {}).ativo));
+  { const g = document.querySelector('#sec-nuvem .nv-guia'); if (g) g.ontoggle = () => { window.__nvAberto = g.open; }; }
   const op = $('#h-op'); if (op) op.onchange = () => window.imp.hud({ opacidade: +op.value });
 }
 
@@ -595,6 +601,38 @@ function tabelaSR() {
   const fim = u ? `<div class="sr-fim ${u.recorde ? 'sr-verde' : ''}">${t('srUltima')}: <b>${tempo(u.total)}</b>${u.recorde ? ' · ' + t('srRecorde') : u.refAntes ? ' · ' + difSR(u.total - u.refAntes) : ''}</div>` : '';
   return `<div class="cartao sr-tab"><div class="rot">${t('srParciais')}</div>
     <div class="sr-l sr-cab"><span>${t('srAto')}</span><span>${t('srTempo')}</span><span>${t('srRef')}</span><span>${t('srDif')}</span></div>${linhas}${fim}</div>`;
+}
+// Modo nuvem: jogar pelo GeForce Now, Boosteroid ou Shadow (o painel pode ficar no segundo monitor)
+function secaoNuvem() {
+  const on = !!(E.cfg.nuvem || {}).ativo;
+  return `<div class="secao cartao" id="sec-nuvem"><h2>${t('nvTit')} <span class="nv-teste">${t('nvTag')}</span></h2><p class="desc">${t('nvSub')}</p>
+    <p class="nv-aviso"><b>!</b>${t('nvAviso')}</p>
+    <div class="campo"><div>${t('nvUsar')}<div class="desc">${t('nvDica')}</div></div><button class="chave ${on ? 'on' : ''}" id="nv-ativo" aria-pressed="${on}"></button></div>
+    ${on ? `<p class="desc">${t('nvComo', esc((E.cfg.atalhos || {}).marcar || 'Ctrl+F7'))}</p>` : ''}
+    <details class="nv-guia" ${window.__nvAberto ? 'open' : ''}><summary>${t('nvGuiaTit')}</summary>
+      ${t('nvGuia').map(([tit, itens]) => `<div class="nv-g"><b>${tit}</b><ol>${itens.map(i => `<li>${i}</li>`).join('')}</ol></div>`).join('')}
+    </details></div>`;
+}
+// backup: salvar as informações do usuário numa pasta e carregar de volta
+let msgBackup = null;
+function secaoBackup() {
+  const m = msgBackup;
+  return `<div class="secao cartao" id="sec-backup"><h2>${t('bkTit')}</h2><p class="desc">${t('bkSub')}</p>
+    <div class="campo"><div>${t('bkSalvar')}<div class="desc">${t('bkSalvarDica')}</div></div><button class="btn prim" id="bk-salvar">${t('bkSalvarBtn')}</button></div>
+    <div class="campo"><div>${t('bkCarregar')}<div class="desc">${t('bkCarregarDica')}</div></div><button class="btn" id="bk-carregar">${t('bkCarregarBtn')}</button></div>
+    ${m ? `<p class="desc ${m.erro ? 'erro' : ''}" style="margin-top:8px">${esc(m.texto)}</p>` : ''}</div>`;
+}
+async function fazerBackup(acao) {
+  if (acao === 'carregar' && !confirm(t('bkConf'))) return;
+  const r = await window.imp.backup(acao);
+  if (!r || r.cancelado) return;
+  msgBackup = r.erro ? { erro: true, texto: r.erro === 'nao-e-backup' ? t('bkNaoE') : t('bkErro', r.erro) } : { texto: acao === 'salvar' ? t('bkSalvo', r.pasta) : t('bkCarregado') };
+  const s = document.querySelector('#sec-backup'); if (s) { s.outerHTML = secaoBackup(); ligarBackup(); }
+}
+function ligarBackup() {
+  const a = document.querySelector('#bk-salvar'), b = document.querySelector('#bk-carregar');
+  if (a) a.onclick = () => fazerBackup('salvar');
+  if (b) b.onclick = () => fazerBackup('carregar');
 }
 function secaoSR() {
   const s = E.cfg.speedrun || {};

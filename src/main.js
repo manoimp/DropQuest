@@ -26,7 +26,7 @@ const { criarBuilder } = require('./builder/builder');
 const { Campanha, norm } = require('./campanha');
 const { atualizar, lerDados } = require('./atualizador');
 const { pathToFileURL } = require('url');
-const { janelaNaFrente, jogoDoExe, teclaApertada, jogosAbertos } = require('./janela-jogo');
+const { janelaNaFrente, jogoDoExe, teclaApertada, jogosAbertos, definirNuvem } = require('./janela-jogo');
 const RAIZ = path.join(__dirname, '..');
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 const PRINT = process.env.MIP_PRINT || '';   // pasta para prints de conferência (teste)
@@ -69,6 +69,7 @@ function avisoResgate(temVersao) {
 // abrir; esta vigia (um PowerShell solto, escondido) garante: espera o DropQuest.exe ser trocado e, se ninguém
 // abriu o app em até 3 min, abre ele.
 function reabrirDepoisDeInstalar() {
+  if (process.platform !== 'win32') return;   // no Linux e no Mac o próprio atualizador reabre o app
   try {
     cfg.abrirPainelAoIniciar = true; salvarCfg();
     const exe = process.execPath.replace(/'/g, "''"), antes = Date.now();
@@ -566,7 +567,7 @@ function origemApp() {
 const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
-    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, jogo: cfg.jogo, idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
+    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, nuvem: cfg.nuvem || { ativo: false }, jogo: cfg.jogo, idioma: cfg.idioma, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
     parciais: campanha.parciais(), ultimaCorrida, treinos, timerMapa: timerMapa ? timerMapa.estado() : null, mapDevice: mapDevice ? mapDevice.estado() : null, builder: builder ? builder.estado() : null, temposMapa: cfg.temposMapa || {},
     campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
   };
@@ -1559,6 +1560,67 @@ ipcMain.handle('ir', (_, a, p) => { campanha.ir(a, p); salvarCfg(); enviar(); })
 ipcMain.handle('avancar', () => { campanha.avancar(); salvarCfg(); enviar(); });
 ipcMain.handle('voltar', () => { campanha.voltar(); salvarCfg(); enviar(); });
 ipcMain.handle('zerar', () => { campanha.zerar(); salvarCfg(); enviar(); });
+// Modo nuvem: a janela do GeForce Now / Boosteroid / Shadow conta como o jogo (sem log: as quests avançam pelo atalho)
+ipcMain.handle('nuvem', (_, ativo) => { cfg.nuvem = { ...(cfg.nuvem || {}), ativo: !!ativo }; definirNuvem(cfg.nuvem.ativo, cfg.jogo); salvarCfg(); enviar(); });
+
+// ---------- Top 5 mecânicas: preços do servidor do DropQuest (poe.ninja de hora em hora, ver src/precos.js) ----------
+let precosApi = null;
+const precos = () => precosApi || (precosApi = require('./precos').criarPrecos({ pastaUsuario: app.getPath('userData'), pastaApp: RAIZ }));
+ipcMain.handle('mecanicas', async (_, forcar) => {
+  const M = require('./mecanicas');
+  let guias = null; try { guias = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'mecanicas-guias.json'), 'utf8')); } catch {}
+  try {
+    const ind = await precos().ligas(!!forcar);
+    const r = await precos().liga(M.ligaDoRanking(ind), !!forcar);
+    return { ranking: M.rankear(r.dados, precos().nomes()), origem: r.origem, guias };
+  } catch (e) { return { erro: String(e.message || e), guias }; }
+});
+
+// ---------- backup: o usuário guarda as informações dele numa pasta e carrega de volta se o app der problema ----------
+// Vai no backup só o que é do usuário (ajustes, controle, speedrun, progresso, builds, inventário do Crafting, Drop Atlas);
+// o que o app baixa de novo sozinho (dados do jogo, ícones, Path of Building, caches) fica de fora.
+const ITENS_BACKUP = ['config.json', 'builds', 'craft-inventario.json', 'dropbuilder-atlas.json', 'dropbuilder-atlas-lista.json'];
+const carimbo = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}`; };
+function copiarItens(de, para) {
+  const feitos = [];
+  for (const nome of ITENS_BACKUP) {
+    const o = path.join(de, nome); if (!fs.existsSync(o)) continue;
+    fs.cpSync(o, path.join(para, nome), { recursive: true, force: true }); feitos.push(nome);
+  }
+  return feitos;
+}
+ipcMain.handle('backup', async (_, acao) => {
+  const ud = app.getPath('userData');
+  if (acao === 'salvar') {
+    const r = await dialog.showOpenDialog(painel || undefined, { title: 'DropQuest · backup', properties: ['openDirectory', 'createDirectory'] });
+    if (r.canceled || !r.filePaths[0]) return { cancelado: true };
+    try {
+      salvarCfgAgora();
+      const dest = path.join(r.filePaths[0], 'DropQuest-backup-' + carimbo());
+      fs.mkdirSync(dest, { recursive: true });
+      const itens = copiarItens(ud, dest);
+      fs.writeFileSync(path.join(dest, 'backup.json'), JSON.stringify({ app: 'DropQuest', versao: app.getVersion(), quando: new Date().toISOString(), itens }, null, 2));
+      return { ok: true, pasta: dest, itens };
+    } catch (e) { return { erro: e.message }; }
+  }
+  if (acao === 'carregar') {
+    const r = await dialog.showOpenDialog(painel || undefined, { title: 'DropQuest · carregar backup', properties: ['openDirectory'] });
+    if (r.canceled || !r.filePaths[0]) return { cancelado: true };
+    const pasta = r.filePaths[0];
+    let info = null; try { info = JSON.parse(fs.readFileSync(path.join(pasta, 'backup.json'), 'utf8')); } catch {}
+    if (!info || info.app !== 'DropQuest') return { erro: 'nao-e-backup' };
+    try {
+      // antes de trocar, o estado de agora vira uma reserva na pasta do usuário (dá para voltar se carregou o backup errado)
+      clearTimeout(tSalvar); salvarCfgAgora();
+      copiarItens(ud, path.join(ud, 'antes-do-backup-' + carimbo()));
+      const itens = copiarItens(pasta, ud);
+      // reabre o app já com as informações do backup (app.exit não grava a configuração da memória por cima)
+      setTimeout(() => { app.relaunch(); app.exit(0); }, 400);
+      return { ok: true, itens, versao: info.versao, quando: info.quando };
+    } catch (e) { return { erro: e.message }; }
+  }
+  return { erro: 'acao' };
+});
 ipcMain.handle('marcosVistos', () => { vivo.marcosNovos = 0; enviar(); });
 ipcMain.handle('jogo', (_, j) => { cfg.jogo = j === 'd4' ? 'd4' : 'poe2'; salvarCfg(); enviar(); });
 ipcMain.handle('idioma', (_, l) => { cfg.idioma = l === 'en' ? 'en' : 'pt'; salvarCfg(); enviar(); montarMenu(); });
@@ -1645,7 +1707,7 @@ ipcMain.handle('abrirLink', (_, url) => { if (/^https:\/\//.test(url)) shell.ope
 //  - quando a versão muda, o cache das telas (páginas, código e sombreadores do Chromium) da versão anterior é apagado.
 // A versão antiga do programa em si o próprio instalador já remove ao instalar a nova. Ajustes, builds e mapas ficam.
 async function faxinaAtualizacao() {
-  const pastaUpd = PRINT ? path.join(PRINT, 'updater-teste') : path.join(process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local'), require('../package.json').name + '-updater');
+  const pastaUpd = PRINT ? path.join(PRINT, 'updater-teste') : path.join(process.platform === 'win32' ? (process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local')) : app.getPath('cache'), require('../package.json').name + '-updater');
   let livre = 0;
   try {
     for (const f of fs.readdirSync(pastaUpd)) {
@@ -1675,6 +1737,7 @@ app.whenReady().then(async () => {
   session.defaultSession.setPermissionCheckHandler((_wc, perm) => PERMITIDAS.has(perm));
   session.defaultSession.setPermissionRequestHandler((_wc, perm, ok) => ok(PERMITIDAS.has(perm)));
   lerCfg();
+  definirNuvem((cfg.nuvem || {}).ativo, cfg.jogo);
   timerMapa = new TimerMapa(cfg.temposMapa = cfg.temposMapa || {});
   mapDevice = new MapDevice(cfg.mapDevice); cfg.mapDevice = mapDevice.d;
   builder = criarBuilder({ pastaDados: app.getPath('userData'), aoMudar: () => enviar(), jogoAberto: () => !!vivo.jogo });

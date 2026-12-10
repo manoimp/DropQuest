@@ -3,7 +3,7 @@
 -- o relógio de verdade (o do wrapper sempre devolve 0), as pastas das bibliotecas e funções que o DropQuest chama.
 -- Roda com a pasta de trabalho = <pob>/src. DQ_RUNTIME = <pob>/runtime (definido antes de carregar este arquivo).
 package.path = DQ_RUNTIME .. "/lua/?.lua;" .. DQ_RUNTIME .. "/lua/?/init.lua;" .. package.path
-package.cpath = DQ_RUNTIME .. "/?.dll;" .. package.cpath
+package.cpath = DQ_RUNTIME .. "/?." .. (DQ_EXT or "dll") .. ";" .. package.cpath
 
 dofile("_SimpleGraphic.def.lua")
 local inicio = os.clock()

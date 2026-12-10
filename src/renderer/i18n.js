@@ -12,7 +12,7 @@ const TEXTOS = {
   pt: {
     abrirDb: 'Abrir no Drop Builder',
     seloBeta: 'ACESSO ANTECIPADO · BETA', seloBetaDica: 'Acesso antecipado: o DropQuest está em teste e ainda pode ter erros. Avise o Mano Imp se achar algum.',
-    navCampanha: 'Campanha', navBuilds: 'Builds Importadas', navCraft: 'Crafting', navAjustes: 'Ajustes', navMapas: 'Drop Atlas',
+    navCampanha: 'Campanha', navBuilds: 'Builds Importadas', navCraft: 'Crafting', navMecanicas: 'Top 5 mecânicas', navAjustes: 'Ajustes', navMapas: 'Drop Atlas',
     mdSub: 'Tempo de cada mapa do Atlas, contado sozinho pelo log: começa quando o mapa abre e termina quando o próximo começa. No esconderijo o tempo para.',
     persNovo: 'Personagem novo · nível 1',
     abrirBuilder: 'Abrir no Drop Builder', jogarBuilder: 'Jogar essa build para o Drop Builder', jogarBuilderDica: 'Abre esta build no Drop Builder com os cálculos do Path of Building (árvore e gemas de cada fase)', jogarBuilderAbrindo: 'Montando a build…', jogarBuilderErro: 'Não deu para abrir no Drop Builder', abrirBuilderDica: 'Esta build veio do Drop Builder: abre lá de novo, com os cálculos do Path of Building.',
@@ -57,13 +57,29 @@ const TEXTOS = {
     atalhos: 'Atalhos', aHud: 'Mostrar ou esconder o HUD', aPainel: 'Abrir ou esconder este painel', aAvancar: 'Avançar um passo',
     aVoltar: 'Voltar um passo', aModo: 'HUD: trocar de tela (entre as duas do par)',
     zerarTit: 'Corrida', zerarRot: 'Começar do zero', zerarDica: 'Volta ao Ato 1 e zera os tempos.', zerar: 'Zerar corrida',
+    nvTit: 'Cloud gaming (Modo nuvem)', nvTag: 'Em teste', nvGuiaTit: 'Guia: como usar o DropQuest na nuvem',
+    nvGuia: [
+      ['Como funciona', ['Na nuvem o Path of Exile 2 roda no computador do serviço (GeForce Now, Boosteroid ou Shadow). No seu PC só existe a janela do app de streaming.', 'Por isso o DropQuest não consegue ler o log do jogo: ele não sabe sozinho em que área você está nem quando uma quest acabou.', 'Com o Modo nuvem ligado, a janela do serviço conta como o jogo aberto: a HUD aparece, os atalhos funcionam e o painel abre por cima.']],
+      ['Antes de jogar', ['Ligue o Modo nuvem aqui em cima.', 'Abra o app do serviço e entre no Path of Exile 2.', 'Com dois monitores: deixe o jogo num e o painel do DropQuest no outro. Com um monitor: use o serviço em janela sem bordas para a HUD ficar por cima.', 'Confira os atalhos em Ajustes → Atalhos. Eles são lidos no seu PC, então funcionam mesmo com o jogo na nuvem.']],
+      ['Durante a campanha', ['Escolha o ato e o passo em que você está pelas setas ◀ ▶ do guia.', 'A cada quest concluída, aperte Marcar quest concluída (Ctrl+F7) ou clique no passo.', 'O speedrun também funciona: o tempo só conta pelos seus atalhos, como no modo normal.', 'Builds, Drop Atlas, Drop Builder, Crafting, Economia e Top 5 mecânicas funcionam igual, porque usam a internet e não o jogo.']],
+      ['Price check na nuvem', ['O price check aperta Ctrl+C no jogo e lê o item na área de transferência do seu PC.', 'Na nuvem o item é copiado no computador do serviço: ele só chega ao seu PC se o serviço sincronizar a área de transferência.', 'Teste rápido: no jogo, passe o mouse num item e aperte Ctrl+C. Depois cole (Ctrl+V) num bloco de notas do seu PC. Se o texto do item aparecer, o price check tem chance de funcionar; se não aparecer, ele não vai achar o item.', 'Sem o price check, os preços continuam na tela Economia: procure o item pelo nome.']],
+      ['Se algo der errado', ['A HUD não aparece: confira se o Modo nuvem está ligado e se a janela do serviço está na frente.', 'Os atalhos não respondem: alguns serviços capturam o teclado em tela cheia; teste em modo janela.', 'Nada resolveu: desligue o Modo nuvem e conte pra gente qual serviço e qual problema.']]
+    ],
+    nvAviso: 'Função em teste: ainda não foi validada em todos os serviços (GeForce Now, Boosteroid, Shadow) nem em todas as configurações. Pode não reconhecer a janela do serviço, a HUD pode não ficar por cima do jogo e o Ctrl+C de itens pode não funcionar. Se algo der errado, desligue o Modo nuvem e conte pra gente o que aconteceu.', nvSub: 'Para quem joga o Path of Exile 2 pelo GeForce Now, Boosteroid ou Shadow no PC. Com dois monitores, deixe o jogo num e o painel do DropQuest no outro.',
+    nvUsar: 'Usar Modo nuvem', nvDica: 'A janela do app de cloud gaming passa a contar como o jogo aberto: a HUD aparece e os atalhos funcionam.',
+    nvComo: k => 'Na nuvem o jogo roda no computador do serviço, então o app não lê o log: as quests avançam pelo atalho Marcar quest concluída (' + k + ') ou pelas setas ◀ ▶. O Ctrl+C de itens depende de o serviço passar a área de transferência para o seu PC.',
+    bkTit: 'Backup das suas informações', bkSub: 'Guarde numa pasta sua os ajustes, o controle, o speedrun, o progresso, as builds, o inventário do Crafting e o Drop Atlas. Se o app der problema ou você trocar de PC, é só carregar.',
+    bkSalvar: 'Salvar backup', bkSalvarDica: 'Cria a pasta DropQuest-backup com a data dentro da pasta que você escolher.', bkSalvarBtn: 'Salvar backup',
+    bkCarregar: 'Carregar backup', bkCarregarDica: 'Escolha uma pasta DropQuest-backup. O estado de agora fica guardado como reserva e o app reabre com as informações do backup.', bkCarregarBtn: 'Carregar backup',
+    bkConf: 'Carregar um backup troca as suas informações de agora pelas do backup (as de agora ficam guardadas como reserva). O app vai reabrir. Continuar?',
+    bkSalvo: p => 'Backup salvo em ' + p, bkCarregado: 'Backup carregado. Reabrindo o app…', bkNaoE: 'Essa pasta não é um backup do DropQuest (falta o arquivo backup.json).', bkErro: e => 'Não deu certo: ' + e,
     zerarConf: 'Zerar a corrida e voltar ao Ato 1?', fonte: 'Campanha', ggg: "Path of Exile é marca da Grinding Gear Games; este app não é afiliado à GGG. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.",
     idioma: 'Idioma', hudEscolha: 'Escolha uma build no painel.', nv: 'Nv'
   },
   en: {
     abrirDb: 'Open in Drop Builder',
     seloBeta: 'EARLY ACCESS · BETA', seloBetaDica: 'Early access: DropQuest is being tested and may still have bugs. Let Mano Imp know if you find one.',
-    navCampanha: 'Campaign', navBuilds: 'Imported builds', navCraft: 'Crafting', navAjustes: 'Settings', navMapas: 'Drop Atlas',
+    navCampanha: 'Campaign', navBuilds: 'Imported builds', navCraft: 'Crafting', navMecanicas: 'Top 5 mechanics', navAjustes: 'Settings', navMapas: 'Drop Atlas',
     mdSub: 'Time of each Atlas map, counted from the log: starts when the map opens and ends when the next one starts. The clock stops in the hideout.',
     persNovo: 'New character · level 1',
     abrirBuilder: 'Open in Drop Builder', jogarBuilder: 'Send this build to Drop Builder', jogarBuilderDica: 'Opens this build in Drop Builder with Path of Building calculations (tree and gems of each phase)', jogarBuilderAbrindo: 'Building it…', jogarBuilderErro: 'Could not open in Drop Builder', abrirBuilderDica: 'This build came from Drop Builder: open it there again, with the Path of Building calculations.',
@@ -108,6 +124,22 @@ const TEXTOS = {
     atalhos: 'Shortcuts', aHud: 'Show or hide the HUD', aPainel: 'Open or hide this panel', aAvancar: 'Next step',
     aVoltar: 'Previous step', aModo: 'HUD: switch screen (between the pair)',
     zerarTit: 'Run', zerarRot: 'Start over', zerarDica: 'Goes back to Act 1 and resets the timers.', zerar: 'Reset run',
+    nvTit: 'Cloud gaming (Cloud mode)', nvTag: 'Testing', nvGuiaTit: 'Guide: how to use DropQuest in the cloud',
+    nvGuia: [
+      ['How it works', ['In the cloud, Path of Exile 2 runs on the service’s computer (GeForce Now, Boosteroid or Shadow). Your PC only has the streaming app window.', 'That is why DropQuest cannot read the game log: it cannot tell on its own which area you are in or when a quest is done.', 'With Cloud mode on, the service window counts as the open game: the HUD shows up, shortcuts work and the panel opens on top.']],
+      ['Before playing', ['Turn on Cloud mode above.', 'Open the service app and launch Path of Exile 2.', 'With two monitors: keep the game on one and the DropQuest panel on the other. With one monitor: use the service in borderless window so the HUD stays on top.', 'Check the shortcuts in Settings → Shortcuts. They are read on your PC, so they work even with the game in the cloud.']],
+      ['During the campaign', ['Pick the act and step you are on with the guide’s ◀ ▶ arrows.', 'After each finished quest, press Mark quest done (Ctrl+F7) or click the step.', 'Speedrun works too: time only counts through your shortcuts, as in normal mode.', 'Builds, Drop Atlas, Drop Builder, Crafting, Economy and Top 5 mechanics work the same, since they use the internet, not the game.']],
+      ['Price check in the cloud', ['Price check presses Ctrl+C in the game and reads the item from your PC’s clipboard.', 'In the cloud the item is copied on the service’s computer: it only reaches your PC if the service syncs the clipboard.', 'Quick test: in game, hover an item and press Ctrl+C. Then paste (Ctrl+V) into a notepad on your PC. If the item text shows up, price check may work; if not, it will not find the item.', 'Without price check, prices are still on the Economy screen: search the item by name.']],
+      ['If something goes wrong', ['The HUD does not show: check that Cloud mode is on and the service window is in front.', 'Shortcuts do not respond: some services capture the keyboard in fullscreen; try window mode.', 'Nothing helped: turn Cloud mode off and tell us which service and which problem.']]
+    ],
+    nvAviso: 'Feature in testing: it has not been validated on every service (GeForce Now, Boosteroid, Shadow) or every setup yet. It may not recognise the service window, the HUD may not stay over the game and Ctrl+C on items may not work. If something goes wrong, turn Cloud mode off and let us know what happened.', nvSub: 'For playing Path of Exile 2 through GeForce Now, Boosteroid or Shadow on PC. With two monitors, keep the game on one and the DropQuest panel on the other.',
+    nvUsar: 'Use Cloud mode', nvDica: 'The cloud gaming app window counts as the open game: the HUD shows up and shortcuts work.',
+    nvComo: k => 'In the cloud the game runs on the service’s computer, so the app cannot read the log: quests move on with the Mark quest done shortcut (' + k + ') or the ◀ ▶ arrows. Ctrl+C on items depends on the service passing the clipboard to your PC.',
+    bkTit: 'Backup of your information', bkSub: 'Save your settings, controller, speedrun, progress, builds, Crafting inventory and Drop Atlas to a folder of your own. If the app breaks or you switch PCs, just load it.',
+    bkSalvar: 'Save backup', bkSalvarDica: 'Creates a dated DropQuest-backup folder inside the folder you choose.', bkSalvarBtn: 'Save backup',
+    bkCarregar: 'Load backup', bkCarregarDica: 'Pick a DropQuest-backup folder. Your current state is kept as a spare and the app reopens with the backup.', bkCarregarBtn: 'Load backup',
+    bkConf: 'Loading a backup replaces your current information with the backup (the current one is kept as a spare). The app will reopen. Continue?',
+    bkSalvo: p => 'Backup saved to ' + p, bkCarregado: 'Backup loaded. Reopening the app…', bkNaoE: 'This folder is not a DropQuest backup (backup.json is missing).', bkErro: e => 'It did not work: ' + e,
     zerarConf: 'Reset the run and go back to Act 1?', fonte: 'Campaign', ggg: "Path of Exile is a trademark of Grinding Gear Games. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.",
     idioma: 'Language', hudEscolha: 'Pick a build in the panel.', nv: 'Lv'
   }

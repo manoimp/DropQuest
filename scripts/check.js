@@ -290,4 +290,22 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   if (r.status !== 0 || /esperado/.test(r.stdout)) { console.log(r.stdout); throw new Error('guia: ' + t + ' falhou'); }
 }
 
-console.log('ok: leitor do log, cronômetro do mapa, Drop Atlas, crafting (regras, cálculo e clonar), Drop Builder → HUD, guia (vocabulário e glossário), campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos) e builds');
+// Top 5 mecânicas: o ranking sai da amostra de preços, ordenado pela nota, no máximo 5, com guia para cada uma
+{
+  const MC = require('../src/mecanicas');
+  const amostra = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'precos', 'liga-standard.json'), 'utf8'));
+  const r = MC.rankear(amostra, {});
+  assert.ok(r.top.length > 0 && r.top.length <= 5);
+  for (let i = 1; i < r.top.length; i++) assert.ok(r.top[i - 1].nota >= r.top[i].nota);
+  const guias = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'mecanicas-guias.json'), 'utf8'));
+  for (const m of MC.MECANICAS) assert.ok(guias.mecanicas[m.id] && guias.mecanicas[m.id].pt.passos.length && guias.mecanicas[m.id].en.passos.length, 'guia ' + m.id);
+  assert.strictEqual(MC.ligaDoRanking({ ligas: [{ id: 'Standard' }, { id: 'Hardcore' }, { id: 'Liga Nova' }] }), 'Liga Nova');
+}
+// Modo nuvem: a janela do GeForce Now só conta como o jogo com o modo ligado
+{
+  const J = require('../src/janela-jogo');
+  J.definirNuvem(false); assert.strictEqual(J.jogoDoExe('GeForceNOW.exe'), null);
+  J.definirNuvem(true, 'poe2'); assert.strictEqual(J.jogoDoExe('GeForceNOW.exe'), 'poe2'); assert.strictEqual(J.jogoDoExe('Boosteroid.exe'), 'poe2');
+  J.definirNuvem(false);
+}
+console.log('ok: leitor do log, cronômetro do mapa, Drop Atlas, crafting (regras, cálculo e clonar), Drop Builder → HUD, guia (vocabulário e glossário), campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos), builds, Top 5 mecânicas e Modo nuvem');

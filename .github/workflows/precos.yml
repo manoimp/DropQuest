@@ -1,0 +1,47 @@
+# Servidor de preços do DropQuest (regra do poe.ninja: app de desktop passa por um servidor próprio com cache).
+# De hora em hora baixa a economia pública do poe.ninja e publica os arquivos no ramo "precos" deste repositório.
+# Os apps instalados leem https://raw.githubusercontent.com/manoimp/DropQuest/precos/<arquivo> (1x por hora).
+name: Preços (poe.ninja)
+
+on:
+  schedule:
+    - cron: '17 * * * *'   # minuto 17 de cada hora (o PoE2 no poe.ninja atualiza de hora em hora)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: precos
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Trazer os arquivos atuais (histórico e cache)
+        run: |
+          mkdir -p saida
+          if git ls-remote --exit-code --heads origin precos > /dev/null; then
+            git fetch --depth 1 origin precos
+            git --work-tree=saida checkout origin/precos -- . || true
+          fi
+
+      - name: Coletar
+        run: node scripts/precos/coletar.js saida
+
+      - name: Publicar no ramo precos (um commit só, sem crescer o repositório)
+        run: |
+          cd saida
+          git init -q -b precos
+          git config user.name "dropquest-precos"
+          git config user.email "dropquest-precos@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Preços $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" precos
