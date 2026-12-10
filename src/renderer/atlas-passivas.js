@@ -61,7 +61,7 @@
   let secao = 'atlas';
   // cor de cada mestre (cartão, painel e habilidades acesas) e a animação quando o mestre escolhido muda
   const COR_M = { Doryani: '#FF0037', Hilda: '#2EE6D6', Jado: '#F2B53A' };
-  let ultimoM = null, animM = false;
+  let ultimoM = null, animM = false, mhNovo = null;   // mhNovo: a habilidade que acabou de acender (só ela anima)
   let MESTRES = [], OPCOES = {}, GEN = null, GSALVAS = [], gMsg = '', gErro = false, gSaida = '';
   const UTERO = { pt: { Currency: 'Útero de Moedas', Amulet: 'Útero de Amuletos', Belt: 'Útero de Cintos', Ring: 'Útero de Anéis', Breachstone: 'Útero de Breachstones' } };
   const nomeUtero = k => LG() === 'pt' && UTERO.pt[k] ? UTERO.pt[k] + ' (' + k + ' Womb)' : k + ' Womb';
@@ -131,11 +131,11 @@
     const nomesM = ['Doryani', 'Hilda', 'Jado'], dele = n => MESTRES.filter(h => h.mestre === n).sort((x, y) => +x.id.replace(/\D/g, '') - +y.id.replace(/\D/g, ''));
     const habsM = ms ? dele(ms.nome) : [], esc4 = new Set(ms ? ms.habilidades || [] : []);
     const cartaoM = n => '<button class="da-mc ' + (ms && ms.nome === n ? 'on' : '') + (rasc ? ' ed' : '') + '" style="--c:' + COR_M[n] + '" ' + (rasc ? 'data-da-mestre="' + n + '"' : 'tabindex="-1"') + '><span class="da-mc-fundo"></span><img class="da-mc-fig da-mc-cartao" src="../../assets/mestres/cartao/' + n + '.webp" alt="">' + '<i class="da-mc-em"><img src="../../assets/mestres/emblemas/' + n + (ms && ms.nome === n ? '-on' : '') + '.webp" alt=""></i>' + '<b>' + n + '</b></button>';
-    const grade = ms ? '<div class="da-mp"><div class="da-mp-tit">' + esc((habsM[0] && habsM[0].grupo[LG()]) || ms.nome) + '</div><div class="da-mp-grade">' + habsM.map((h, i) => '<button class="da-mh ' + (esc4.has(h.id) ? 'on' : '') + (rasc ? ' ed' : '') + '" style="--i:' + i + '" ' + (rasc ? 'data-da-hab="' + esc(h.id) + '"' : 'tabindex="-1"') + ' title="' + esc(h.nome[LG()] + ' (T' + h.tier + ') — ' + (h.desc[LG()] || []).join(' · ')) + '"><i class="da-mh-luz"></i><img src="../../assets/mestres/icones/' + esc(h.id) + '.webp" alt=""></button>').join('') + '</div><div class="da-mp-n"><b>' + esc4.size + ' / 4</b>' + (esc4.size >= 4 && rasc ? '<small>' + tx('mestreCheio') + '</small>' : '') + '</div></div>'
+    const grade = ms ? '<div class="da-mp"><div class="da-mp-tit">' + esc((habsM[0] && habsM[0].grupo[LG()]) || ms.nome) + '</div><div class="da-mp-grade">' + habsM.map((h, i) => '<button class="da-mh ' + (esc4.has(h.id) ? 'on' + (mhNovo === h.id ? ' novo' : '') : '') + (rasc ? ' ed' : '') + '" style="--i:' + i + '" ' + (rasc ? 'data-da-hab="' + esc(h.id) + '"' : 'tabindex="-1"') + ' title="' + esc(h.nome[LG()] + ' (T' + h.tier + ') — ' + (h.desc[LG()] || []).join(' · ')) + '"><i class="da-mh-luz"></i><img src="../../assets/mestres/icones/' + esc(h.id) + (esc4.has(h.id) ? '-on' : '') + '.webp" alt=""></button>').join('') + '</div><div class="da-mp-n"><b>' + esc4.size + ' / 4</b>' + (esc4.size >= 4 && rasc ? '<small>' + tx('mestreCheio') + '</small>' : '') + '</div></div>'
       : '<div class="da-mp vazio"><p>' + tx(rasc ? 'mestreEscolha' : 'mestreNenhum') + '</p></div>';
     const lista = ms ? habsM.filter(h => esc4.has(h.id)) : [];
     const mestre = (ms || rasc) ? '<div class="cartao da-mestre" style="--mc:' + (ms ? COR_M[ms.nome] || '#FF0037' : '#FF0037') + '"><div class="rot">' + tx('mestres') + '</div><div class="da-m-palco' + (animM ? ' anim' : '') + '"><div class="da-m-cartoes">' + nomesM.map(cartaoM).join('') + '</div>' + grade
-      + '<div class="da-m-lcol">' + (lista.length ? '<ul class="da-m-lista">' + lista.map(h => '<li><img src="https://cdn.poe2db.tw/image/' + esc(h.icone) + '.webp" alt=""><div><b>' + esc(h.nome[LG()]) + ' <small>T' + h.tier + '</small></b>' + (h.desc[LG()] || []).map(l => '<span>' + esc(l) + '</span>').join('') + '</div></li>').join('') + '</ul>' : '<div class="da-m-lista vazia">' + tx(rasc ? 'mestreEscolha' : 'mestreNenhum') + '</div>') + '</div></div></div>' : '';
+      + '<div class="da-m-lcol">' + (lista.length ? '<ul class="da-m-lista">' + lista.map(h => '<li><img src="../../assets/mestres/icones/' + esc(h.id) + '-on.webp" alt=""><div><b>' + esc(h.nome[LG()]) + ' <small>T' + h.tier + '</small></b>' + (h.desc[LG()] || []).map(l => '<span>' + esc(l) + '</span>').join('') + '</div></li>').join('') + '</ul>' : '<div class="da-m-lista vazia">' + tx(rasc ? 'mestreEscolha' : 'mestreNenhum') + '</div>') + '</div></div></div>' : '';
     // Genesis Tree: a árvore dos úteros (liga Breach), com o mesmo desenho e os mesmos controles da árvore do Atlas
     const gen = (rasc || a).genesis || [];
     const genBarra = `<div class="da-gen-barra"><input id="da-gen-cod" class="db-at-campo" type="text" spellcheck="false" placeholder="${esc(tx('genCodPh'))}"><button class="btn prim" data-dg="importar">${tx('genImportar')}</button><button class="btn" data-dg="exportar">${tx('genExportar')}</button></div>
@@ -243,8 +243,8 @@
     if ((e = q('[data-da-mestre]'))) { if (rasc) { const n = e.dataset.daMestre; rasc.mestre = rasc.mestre && rasc.mestre.nome === n ? rasc.mestre : { nome: n, habilidades: [] }; desenhar(); } return; }
     if ((e = q('[data-da-hab]'))) {
       if (!rasc || !rasc.mestre) return; const h = e.dataset.daHab, l = rasc.mestre.habilidades || (rasc.mestre.habilidades = []), i = l.indexOf(h);
-      if (i >= 0) l.splice(i, 1); else if (l.length < 4) l.push(h); else { msg = tx('mestreCheio'); erro = true; }
-      return desenhar();
+      if (i >= 0) l.splice(i, 1); else if (l.length < 4) { l.push(h); mhNovo = h; } else { msg = tx('mestreCheio'); erro = true; }
+      desenhar(); mhNovo = null; return;
     }
     if ((e = q('[data-da-rec]'))) { window.open(e.dataset.daRec, '_blank'); return; }
     if ((e = q('[data-da-var]'))) { sel = +e.dataset.daVar; passo = null; return desenhar(); }
