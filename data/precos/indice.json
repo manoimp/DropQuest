@@ -1,0 +1,22 @@
+{
+ "fonte": "poe.ninja (https://poe.ninja/poe2/economy)",
+ "gerado": "2026-12-10T00:12:49.209Z",
+ "ligas": [
+  {
+   "id": "Standard",
+   "nome": "Standard",
+   "arquivo": "liga-standard.json",
+   "historico": "hist-standard.json",
+   "itens": 597,
+   "gerado": "2026-12-10T00:12:49.213Z"
+  },
+  {
+   "id": "Hardcore",
+   "nome": "Hardcore",
+   "arquivo": "liga-hardcore.json",
+   "historico": "hist-hardcore.json",
+   "itens": 27,
+   "gerado": "2026-12-10T00:13:22.879Z"
+  }
+ ]
+}

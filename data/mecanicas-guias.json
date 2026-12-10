@@ -1,0 +1,150 @@
+{
+  "nota": "Guias de farm do Top 5 mecânicas. Rascunho escrito pelo Jarvimp em 09/12/2026: o Mano Imp revisa antes de publicar (campo revisado).",
+  "revisado": false,
+  "mecanicas": {
+    "ritual": {
+      "pt": {
+        "nome": "Ritual",
+        "resumo": "Altares nos mapas: você mata os monstros dentro do círculo, junta Tributo e troca por recompensas. Os Presságios são o que mais vale.",
+        "passos": [
+          "Ative Ritual nos mapas com as Tábuas de Ritual e pegue as passivas de Ritual na árvore do Atlas.",
+          "Complete cada altar do mapa: mate os monstros dentro do círculo até o ritual acabar.",
+          "Gaste o Tributo no último altar. Se nada valer a pena, adie (Defer) o item: ele volta mais barato num ritual seguinte.",
+          "Priorize Presságios que estão caros no mercado (veja os destaques ao lado) e venda no Câmbio de Moedas."
+        ],
+        "vender": "Presságios (Omens) e o que sair caro na lista de recompensas."
+      },
+      "en": {
+        "nome": "Ritual",
+        "resumo": "Altars in maps: kill the monsters inside the circle, earn Tribute and spend it on rewards. Omens are the most valuable part.",
+        "passos": [
+          "Enable Ritual in maps with Ritual Tablets and take the Ritual passives on the Atlas tree.",
+          "Complete every altar in the map: kill the monsters inside the circle until the ritual ends.",
+          "Spend Tribute at the last altar. If nothing is worth it, Defer an item: it comes back cheaper in a later ritual.",
+          "Prioritise Omens that are expensive on the market (see the highlights) and sell them on the Currency Exchange."
+        ],
+        "vender": "Omens and anything expensive in the reward list."
+      }
+    },
+    "abismo": {
+      "pt": {
+        "nome": "Abismo",
+        "resumo": "Fendas do Abismo nos mapas soltam monstros abissais e Ossos do Abismo, usados para profanar itens no crafting.",
+        "passos": [
+          "Pegue as passivas do Abismo na árvore do Atlas e use Tábuas do Abismo nos mapas.",
+          "Siga a fenda até o fim e abra os poços: é ali que saem os baús e os chefes abissais.",
+          "Guarde os Ossos do Abismo (Ancient, Preserved, Gnawed) e veja quais estão subindo de preço.",
+          "Venda os ossos mais negociados no Câmbio de Moedas; os raros vão bem para quem faz crafting de profanação."
+        ],
+        "vender": "Ossos do Abismo e itens com modificadores profanos bons."
+      },
+      "en": {
+        "nome": "Abyss",
+        "resumo": "Abyss cracks in maps release abyssal monsters and Abyssal Bones, used to desecrate items in crafting.",
+        "passos": [
+          "Take the Abyss passives on the Atlas tree and use Abyss Tablets in maps.",
+          "Follow the crack to the end and open the pits: that is where chests and abyssal bosses come from.",
+          "Keep the Abyssal Bones (Ancient, Preserved, Gnawed) and check which ones are rising in price.",
+          "Sell the most traded bones on the Currency Exchange; rare ones sell well to desecration crafters."
+        ],
+        "vender": "Abyssal Bones and items with good desecrated modifiers."
+      }
+    },
+    "breach": {
+      "pt": {
+        "nome": "Breach",
+        "resumo": "Fendas de Breach que crescem enquanto você mata. Soltam Fragmentos de Breach e Catalisadores, que melhoram joias e anéis.",
+        "passos": [
+          "Use Tábuas de Breach e pegue as passivas de Breach na árvore do Atlas.",
+          "Fique perto da mão da Breach e mate rápido: quanto mais monstros, maior a fenda e mais drops.",
+          "Junte os Fragmentos de Breach para montar a Breachstone e enfrentar a chefe da mecânica.",
+          "Venda os Catalisadores (os Refinados valem mais) e os Fragmentos pelo Câmbio de Moedas."
+        ],
+        "vender": "Catalisadores, Fragmentos de Breach e Breachstones."
+      },
+      "en": {
+        "nome": "Breach",
+        "resumo": "Breaches that grow while you kill. They drop Breach Splinters and Catalysts, which upgrade jewellery.",
+        "passos": [
+          "Use Breach Tablets and take the Breach passives on the Atlas tree.",
+          "Stay near the Breach hand and kill fast: more monsters means a bigger breach and more drops.",
+          "Collect Breach Splinters to build a Breachstone and fight the mechanic's boss.",
+          "Sell Catalysts (Refined ones are worth more) and Splinters on the Currency Exchange."
+        ],
+        "vender": "Catalysts, Breach Splinters and Breachstones."
+      }
+    },
+    "delirium": {
+      "pt": {
+        "nome": "Delirium",
+        "resumo": "O Espelho do Delirium cobre o mapa de névoa: mais perigo e mais recompensa. Solta Emoções Líquidas e Fragmentos de Simulacro.",
+        "passos": [
+          "Use Tábuas de Delirium e pegue as passivas de Delirium na árvore do Atlas.",
+          "Toque no espelho e limpe o mapa rápido: a névoa vai sumindo e as recompensas acumulam enquanto ela dura.",
+          "Junte os Fragmentos de Simulacro para abrir o Simulacro (ondas de monstros com mais drops).",
+          "Venda as Emoções Líquidas que estão caras: elas são usadas para melhorar amuletos e joias."
+        ],
+        "vender": "Emoções Líquidas, Fragmentos de Simulacro e Simulacros."
+      },
+      "en": {
+        "nome": "Delirium",
+        "resumo": "The Delirium Mirror covers the map in fog: more danger, more reward. It drops Liquid Emotions and Simulacrum Splinters.",
+        "passos": [
+          "Use Delirium Tablets and take the Delirium passives on the Atlas tree.",
+          "Touch the mirror and clear the map fast: the fog fades and rewards stack while it lasts.",
+          "Collect Simulacrum Splinters to open the Simulacrum (waves of monsters with more drops).",
+          "Sell the Liquid Emotions that are expensive: they are used to upgrade amulets and jewels."
+        ],
+        "vender": "Liquid Emotions, Simulacrum Splinters and Simulacrums."
+      }
+    },
+    "expedicao": {
+      "pt": {
+        "nome": "Expedição",
+        "resumo": "Você planta explosivos, detona e desenterra baús e monstros. Solta artefatos, Diários de Expedição e moedas da mecânica.",
+        "passos": [
+          "Use Tábuas de Expedição e pegue as passivas de Expedição na árvore do Atlas.",
+          "Posicione os explosivos para pegar o máximo de marcadores e baús no raio de cada um.",
+          "Rode os Diários de Expedição (Logbooks): é onde a mecânica paga mais.",
+          "Venda os itens da Expedição que estão em alta no Câmbio de Moedas."
+        ],
+        "vender": "Diários de Expedição e os itens da Expedição em alta."
+      },
+      "en": {
+        "nome": "Expedition",
+        "resumo": "Place explosives, detonate and dig up chests and monsters. It drops artifacts, Expedition Logbooks and the mechanic's currency.",
+        "passos": [
+          "Use Expedition Tablets and take the Expedition passives on the Atlas tree.",
+          "Place explosives to cover as many markers and chests as possible in each blast radius.",
+          "Run Expedition Logbooks: that is where the mechanic pays the most.",
+          "Sell the Expedition items that are trending on the Currency Exchange."
+        ],
+        "vender": "Expedition Logbooks and the trending Expedition items."
+      }
+    },
+    "essencias": {
+      "pt": {
+        "nome": "Essências",
+        "resumo": "Monstros presos em cristais nos mapas. Ao libertar e matar, você ganha Essências, que garantem um modificador no crafting.",
+        "passos": [
+          "Pegue as passivas de Essência na árvore do Atlas para aparecerem mais monstros com Essência.",
+          "Liberte e mate cada monstro encristalado do mapa.",
+          "As Essências Maiores e Perfeitas valem bem mais: confira quais estão em alta.",
+          "Venda pelo Câmbio de Moedas; as comuns rendem pouco, mas saem rápido em volume."
+        ],
+        "vender": "Essências Maiores e Perfeitas."
+      },
+      "en": {
+        "nome": "Essences",
+        "resumo": "Monsters trapped in crystals in maps. Free and kill them to get Essences, which guarantee a modifier in crafting.",
+        "passos": [
+          "Take the Essence passives on the Atlas tree so more Essence monsters show up.",
+          "Free and kill every encased monster in the map.",
+          "Greater and Perfect Essences are worth much more: check which ones are trending.",
+          "Sell them on the Currency Exchange; common ones are cheap but move fast in volume."
+        ],
+        "vender": "Greater and Perfect Essences."
+      }
+    }
+  }
+}

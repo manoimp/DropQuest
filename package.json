@@ -8,6 +8,8 @@
     "start": "electron .",
     "check": "node scripts/check.js",
     "dist": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
     "release": "electron-builder --win --publish always",
     "dist:teste": "electron-builder --publish never"
   },
@@ -58,6 +60,43 @@
       "icon": "assets/icone.ico",
       "artifactName": "DropQuest-Setup-${version}.${ext}"
     },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "assets/icone.png",
+      "category": "public.app-category.games",
+      "identity": "-",
+      "artifactName": "DropQuest-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icone.png",
+      "category": "Game",
+      "artifactName": "DropQuest-${version}-linux-${arch}.${ext}",
+      "maintainer": "Mano Imp",
+      "synopsis": "DropQuest: companheiro para Path of Exile 2"
+    },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
@@ -80,38 +119,8 @@
     "asarUnpack": [
       "node_modules/koffi/**"
     ],
-    "mac": {
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        }
-      ],
-      "icon": "assets/icone.png",
-      "category": "public.app-category.games",
-      "identity": null,
-      "artifactName": "DropQuest-${version}-mac-${arch}.${ext}"
-    },
     "dmg": {
       "title": "DropQuest ${version}"
-    },
-    "linux": {
-      "target": [
-        {
-          "target": "AppImage",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "assets/icone.png",
-      "category": "Game",
-      "artifactName": "DropQuest-${version}-linux-${arch}.${ext}",
-      "maintainer": "Mano Imp",
-      "synopsis": "DropQuest: companheiro para Path of Exile 2"
     }
   }
 }

@@ -1,0 +1,27 @@
+/* Tela Top 5 mecânicas (paleta da Identidade 2027: vermelho só em marcas pequenas; ▲ verde / ▼ vermelho como no Crafting) */
+.mecanicas .mc-info{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 10px;font-size:12px;color:var(--texto2)}
+.mecanicas .mc-info b{color:var(--gelo)}.mecanicas .mc-info em{color:var(--texto3)}
+.mecanicas .mc-lembrete{display:flex;gap:8px;align-items:flex-start;margin:0 0 14px;padding:8px 10px;font-size:11.5px;line-height:1.45;color:var(--texto2);background:#120e0d;border:1px solid var(--linha2)}
+.mecanicas .mc-lembrete b{flex:none;display:grid;place-items:center;width:16px;height:16px;margin-top:1px;font-size:11px;color:#0B0807;background:var(--gelo);border-radius:50%}
+.mecanicas .mc-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.mecanicas .mc-card{background:#0b0807;border:1px solid var(--linha2);border-left:3px solid var(--linha2);opacity:0;transform:translateY(8px);animation:mc-entra .42s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i) * 60ms);transition:border-color .2s}
+.mecanicas .mc-card:hover,.mecanicas .mc-card.on{border-left-color:var(--vermelho)}
+@keyframes mc-entra{to{opacity:1;transform:none}}
+.mecanicas .mc-cab{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:34px 40px 1fr auto auto 22px;align-items:center;gap:12px;padding:10px 12px;cursor:pointer}
+.mecanicas .mc-pos{font-family:var(--titulo);font-weight:400;font-size:30px;line-height:1;color:var(--gelo);text-align:center}
+.mecanicas .mc-ico{width:40px;height:40px;display:grid;place-items:center;background:#191312;border:1px solid var(--linha2);border-radius:50%}
+.mecanicas .mc-ico img{width:30px;height:30px;object-fit:contain}.mecanicas .mc-ico i{width:10px;height:10px;background:var(--vermelho);transform:rotate(45deg)}
+.mecanicas .mc-nome{min-width:0}.mecanicas .mc-nome b{display:block;font-family:var(--titulo);font-weight:400;font-size:22px;letter-spacing:.02em;color:var(--gelo)}
+.mecanicas .mc-nome small{display:block;font-size:11.5px;line-height:1.35;color:var(--texto2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mecanicas .mc-num{text-align:right;min-width:110px}.mecanicas .mc-num small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--texto3)}
+.mecanicas .mc-num b{font-size:14px;color:var(--gelo);font-variant-numeric:tabular-nums}
+.mecanicas .mc-t{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}.mecanicas .mc-t.sobe{color:#3DD68C}.mecanicas .mc-t.cai{color:var(--vermelho)}.mecanicas .mc-t.igual{color:var(--texto3)}
+.mecanicas .mc-mais{font-size:18px;color:var(--texto3);text-align:center}
+.mecanicas .mc-dest{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 12px 10px 98px}
+.mecanicas .mc-dest>small{width:100%;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--texto3)}
+.mecanicas .mc-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;font-size:11.5px;background:#191312;border:1px solid var(--linha2)}
+.mecanicas .mc-chip img{width:18px;height:18px;object-fit:contain}.mecanicas .mc-chip b{font-weight:500;color:var(--gelo)}.mecanicas .mc-chip em{font-style:normal;color:var(--texto2);font-variant-numeric:tabular-nums}.mecanicas .mc-chip .mc-t{font-size:11px}
+.mecanicas .mc-guia{margin:0 12px 12px 98px;padding:10px 12px;background:#120e0d;border:1px solid var(--linha2);animation:mc-entra .3s ease forwards}
+.mecanicas .mc-guia ol{margin:6px 0 8px;padding-left:20px;font-size:12.5px;line-height:1.55;color:var(--texto)}
+.mecanicas .mc-guia li+li{margin-top:4px}.mecanicas .mc-vender{margin:0;font-size:12px;color:var(--texto2)}.mecanicas .mc-vender b{color:var(--gelo)}
+.mecanicas .mc-resto{margin-top:10px}

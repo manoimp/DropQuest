@@ -11,7 +11,13 @@ function abrirMotor(pastaPob) {
   const info = JSON.parse(fs.readFileSync(path.join(pastaPob, 'dropquest-pob.json'), 'utf8'));
   // as DLLs do PoB ficam na pasta runtime: o Windows acha a lua51.dll já carregada quando a lua-utf8.dll pedir
   process.env.PATH = rt + path.delimiter + (process.env.PATH || '');
-  const L51 = koffi.load(path.join(rt, 'lua51.dll'));
+  // Windows: a lua51.dll que vem com o PoB. Linux e Mac: o LuaJIT instalado no sistema (o PoB só traz o runtime do Windows)
+  const libs = process.platform === 'win32' ? [path.join(rt, 'lua51.dll')]
+    : process.platform === 'darwin' ? ['/opt/homebrew/lib/libluajit-5.1.dylib', '/usr/local/lib/libluajit-5.1.dylib', 'libluajit-5.1.dylib', 'libluajit-5.1.2.dylib']
+    : ['libluajit-5.1.so.2', 'libluajit-5.1.so', '/usr/lib/x86_64-linux-gnu/libluajit-5.1.so.2', '/usr/lib/libluajit-5.1.so.2', '/usr/lib64/libluajit-5.1.so.2'];
+  let L51 = null;
+  for (const l of libs) { try { L51 = koffi.load(l); break; } catch {} }
+  if (!L51) throw new Error(process.platform === 'darwin' ? 'sem-luajit: instale o LuaJIT (brew install luajit luarocks && luarocks --lua-version=5.1 install luautf8)' : 'sem-luajit: instale o LuaJIT (ex.: sudo apt install libluajit-5.1-2 lua-luautf8)');
   const f = {
     novo: L51.func('void* luaL_newstate()'),
     libs: L51.func('void luaL_openlibs(void* L)'),
@@ -42,6 +48,7 @@ function abrirMotor(pastaPob) {
   process.chdir(src);
   definir('DQ_RUNTIME', rt.replace(/\\/g, '/'));
   definir('DQ_VERSAO', info.tag);
+  definir('DQ_EXT', process.platform === 'win32' ? 'dll' : 'so');
   const t0 = Date.now(); let testesCarregados = false;
   rodar(fs.readFileSync(path.join(__dirname, 'ponte.lua'), 'utf8'), '@ponte.lua');
   return { info, abriuEm: Date.now() - t0, calcular: xml => JSON.parse(chamar('dq_calcular', xml)), vazia: () => JSON.parse(chamar('dq_vazia')),

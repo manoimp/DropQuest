@@ -19,12 +19,18 @@ for (const d of 'CDEFGH') {
   CANDIDATOS.push(`${d}:\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt`);
   CANDIDATOS.push(`${d}:\\Path of Exile 2\\logs\\Client.txt`);
 }
-
-// Linux (Steam com Proton) e Mac (versão de teste): pastas da Steam no usuário
+// Linux (Steam com Proton, também a Steam em Flatpak) e Mac (Steam e o cliente da GGG): o jogo grava o log na pasta
+// logs da instalação; no Mac o cliente da GGG também pode usar a pasta Caches da biblioteca do usuário.
 if (process.platform !== 'win32') {
-  const casa = require('os').homedir(), jogo = ['steamapps', 'common', 'Path of Exile 2', 'logs', 'Client.txt'];
-  for (const base of [['.steam', 'steam'], ['.local', 'share', 'Steam'], ['.var', 'app', 'com.valvesoftware.Steam', '.local', 'share', 'Steam'], ['Library', 'Application Support', 'Steam']])
-    CANDIDATOS.push(path.join(casa, ...base, ...jogo));
+  const casa = require('os').homedir(), jogo = 'Path of Exile 2';
+  const steams = process.platform === 'darwin'
+    ? [path.join(casa, 'Library', 'Application Support', 'Steam')]
+    : [path.join(casa, '.local', 'share', 'Steam'), path.join(casa, '.steam', 'steam'), path.join(casa, '.var', 'app', 'com.valvesoftware.Steam', '.local', 'share', 'Steam')];
+  for (const s of steams) CANDIDATOS.push(path.join(s, 'steamapps', 'common', jogo, 'logs', 'Client.txt'));
+  if (process.platform === 'darwin') {
+    CANDIDATOS.push(path.join(casa, 'Library', 'Caches', 'com.GGG.PathOfExile2', 'Logs', 'Client.txt'));
+    CANDIDATOS.push(path.join(casa, 'Library', 'Application Support', 'Path of Exile 2', 'logs', 'Client.txt'));
+  }
 }
 
 // Na pasta logs do jogo, o arquivo de log mexido por último (Client.txt ou outro nome que o jogo use, ex.:

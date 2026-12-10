@@ -1,5 +1,6 @@
 # Publica uma versão nova do app quando o número de versão do package.json muda na main.
-# Gera o instalador do Windows e cria a Release; os apps instalados passam a mostrar o botão Atualizar.
+# Gera os instaladores de Windows, Linux (AppImage) e Mac (dmg) e coloca os três na mesma Release;
+# os apps instalados passam a mostrar o botão Atualizar (no Mac sem assinatura da Apple a atualização é manual).
 name: Publicar versão
 
 on:
@@ -11,8 +12,12 @@ permissions:
   contents: write
 
 jobs:
-  publicar:
-    runs-on: windows-latest
+  # 1. confere a versão e roda os testes uma vez só
+  versao:
+    runs-on: ubuntu-latest
+    outputs:
+      existe: ${{ steps.versao.outputs.existe }}
+      versao: ${{ steps.versao.outputs.versao }}
     steps:
       - uses: actions/checkout@v4
 
@@ -38,8 +43,45 @@ jobs:
           npm run check
           node --check src/main.js
 
-      - name: Gerar o instalador e publicar a Release
-        if: steps.versao.outputs.existe == 'nao'
+  # 2. Windows primeiro: ele cria a Release
+  windows:
+    needs: versao
+    if: needs.versao.outputs.existe == 'nao'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Gerar o instalador do Windows e publicar a Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npx electron-builder --win --publish always
+
+  # 3. Linux e Mac depois, enviando os arquivos para a mesma Release
+  outros:
+    needs: [versao, windows]
+    if: needs.versao.outputs.existe == 'nao'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            alvo: --linux
+          - os: macos-latest
+            alvo: --mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Gerar o instalador e enviar para a Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder ${{ matrix.alvo }} --publish always
