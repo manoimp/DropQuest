@@ -26,3 +26,13 @@ body.sobre:not(.fixa) .canto-j{opacity:1;pointer-events:auto}
 body.fixa .hud{-webkit-app-region:no-drag}
 body:not(.fixa) .caixa{-webkit-app-region:drag}
 body.oculta .barra-j{display:none}
+/* HUD do meio: alças nas laterais (estica pelos dois lados) e o canto some */
+.lado-j{position:fixed;top:50%;width:10px;height:54px;margin-top:-27px;z-index:50;cursor:ew-resize;opacity:0;pointer-events:none;transition:opacity .16s,background .16s;-webkit-app-region:no-drag;
+  border-radius:5px;background:rgba(25,19,18,.95);border:1px solid var(--linha2);display:none}
+.lado-j::after{content:"";position:absolute;left:3px;right:3px;top:14px;bottom:14px;border-left:1.5px solid var(--vermelho);border-right:1.5px solid var(--vermelho)}
+.lado-j.esq{left:3px}.lado-j.dir{right:0}
+.lado-j:hover{background:var(--vermelho)}.lado-j:hover::after{border-color:var(--tinta)}
+body.pos-meio .lado-j{display:block}
+body.pos-meio.sobre:not(.fixa) .lado-j{opacity:1;pointer-events:auto}
+body.pos-meio .canto-j{display:none}
+.bj-larg{font-size:14px}

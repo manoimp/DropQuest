@@ -1482,6 +1482,12 @@ function vigiarMouse() {
   }
 }
 let redim = null, mover = null, opacidadeT = null;
+function larguraNoCentro(w, largura, c, tela, b) {
+  largura = Math.max(300, Math.min(1400, tela.width - 40, largura));
+  const x = Math.max(tela.x, Math.min(Math.round(c - largura / 2), tela.x + tela.width - largura));
+  cfg.hud.largura = largura; if (cfg.hud.manual) cfg.hud.x = x;
+  movendoPorCodigo = true; w.setBounds({ x, y: b.y, width: largura, height: b.height });
+}
 ipcMain.handle('janela', (_, qual, acao, valor) => {
   const w = janelaDe(qual); if (!w || w.isDestroyed()) return;
   if (acao === 'zonas') { zonas[qual] = Array.isArray(valor) ? valor.slice(0, 40) : []; mouseSobre[qual] = -1; return; }
@@ -1508,6 +1514,24 @@ ipcMain.handle('janela', (_, qual, acao, valor) => {
     }, 16);
     return;
   }
+  // HUD do meio: estica e encolhe pelas duas laterais, sempre a partir do centro (cresce para a esquerda e para a direita
+  // ao mesmo tempo); o botão ↔ da barrinha passa pelos tamanhos prontos
+  if (acao === 'redim-lados-inicio' && !fixa(qual)) {
+    clearInterval(redim);
+    const b0 = w.getBounds(), c = b0.x + b0.width / 2, tela = screen.getDisplayMatching(b0).workArea;
+    redim = setInterval(() => {
+      const p = screen.getCursorScreenPoint(), b = w.getBounds();
+      larguraNoCentro(w, Math.round(2 * (Math.abs(p.x - c) + 6)), c, tela, b);
+    }, 16);
+    return;
+  }
+  if (acao === 'largura' && !fixa(qual)) {
+    const b = w.getBounds(), tela = screen.getDisplayMatching(b).workArea, PASSOS = [400, 560, 720, 900, 1100];
+    const prox = PASSOS.find(v => v > b.width + 10) || PASSOS[0];
+    larguraNoCentro(w, prox, b.x + b.width / 2, tela, b); salvarCfg();
+    setTimeout(() => { movendoPorCodigo = false; hud.webContents.executeJavaScript('window.medir && window.medir()').catch(() => {}); }, 80);
+    return;
+  }
   // mover pela barrinha: a janela segue o cursor mantendo o ponto onde foi agarrada
   if (process.env.MIP_DEPURAR && /^mover/.test(acao)) process.stderr.write(`[mover] ${qual} ${acao} fixa=${fixa(qual)} cursor=${JSON.stringify(screen.getCursorScreenPoint())} botao=${teclaApertada(0x01)}` + String.fromCharCode(10));
   if (acao === 'mover-inicio' && !fixa(qual)) {
@@ -1530,7 +1554,7 @@ ipcMain.handle('janela', (_, qual, acao, valor) => {
     const [x, y] = w.getPosition();
     if (qual === 'hud') Object.assign(cfg.hud, { x, y, manual: true });
   }
-  if (acao === 'redim-fim') { clearInterval(redim); redim = null; movendoPorCodigo = false; if (qual === 'hud') hud.webContents.executeJavaScript('window.medir && window.medir()').catch(() => {}); }
+  if (acao === 'redim-fim') { clearInterval(redim); redim = null; movendoPorCodigo = false; salvarCfg(); if (qual === 'hud') hud.webContents.executeJavaScript('window.medir && window.medir()').catch(() => {}); }
   salvarCfg(); enviar();
 });
 

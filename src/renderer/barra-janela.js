@@ -16,18 +16,21 @@
   barra.className = 'barra-j';
   barra.innerHTML = `${QUAL === 'hud' ? `<button class="bj" data-q="voltar" title="">◀</button><button class="bj" data-q="avancar" title="">▶</button><button class="bj marcar" data-q="marcar" title="">⚑</button><span class="bj-sep"></span>` : ''}
     <span class="bj-esp"></span>
+    ${QUAL === 'hud' ? '<button class="bj bj-larg" data-a="largura">↔</button>' : ''}
     <button class="bj" data-a="pin">${ICO.pin}</button>
     <input class="bj-op" type="range" min="0.3" max="1" step="0.02">
     <button class="bj" data-a="ajustes">${ICO.eng}</button>
     <button class="bj fechar" data-a="fechar">${ICO.x}</button>`;
   const canto = document.createElement('div'); canto.className = 'canto-j';
-  document.body.append(barra, canto);
+  // HUD do meio: alças nas duas laterais (estica para os dois lados a partir do centro)
+  const lados = ['esq', 'dir'].map(l => { const d = document.createElement('div'); d.className = 'lado-j ' + l; return d; });
+  document.body.append(barra, canto, ...lados);
   const op = barra.querySelector('.bj-op');
   let E = null, tSome = null, sobreBarra = false;
 
   const T = {
-    pt: { voltar: 'Voltar a quest', avancar: 'Avançar a quest', marcar: 'Marcar quest concluída (avança; com a corrida rodando, grava o tempo do passo)', iniciar: 'Iniciar a corrida do speedrun (a primeira marcação começa o tempo)', pin: 'PIN: travar no lugar (o clique passa para o jogo)', pinOff: 'PIN ligado: clique para soltar e poder arrastar', op: 'Opacidade (liga com o PIN)', ajustes: 'Configurações desta janela', fechar: 'Fechar esta janela', canto: 'Arraste para mudar o tamanho' },
-    en: { voltar: 'Previous quest', avancar: 'Next quest', marcar: 'Mark quest done (advances; with the run going, records the step time)', iniciar: 'Start the speedrun (the first mark starts the clock)', pin: 'PIN: lock in place (clicks go to the game)', pinOff: 'PIN on: click to unlock and drag', op: 'Opacity (on with the PIN)', ajustes: 'Settings for this window', fechar: 'Close this window', canto: 'Drag to resize' }
+    pt: { voltar: 'Voltar a quest', avancar: 'Avançar a quest', marcar: 'Marcar quest concluída (avança; com a corrida rodando, grava o tempo do passo)', iniciar: 'Iniciar a corrida do speedrun (a primeira marcação começa o tempo)', pin: 'PIN: travar no lugar (o clique passa para o jogo)', pinOff: 'PIN ligado: clique para soltar e poder arrastar', op: 'Opacidade (liga com o PIN)', ajustes: 'Configurações desta janela', fechar: 'Fechar esta janela', canto: 'Arraste para mudar o tamanho', lado: 'Arraste para esticar ou encolher (pelos dois lados)', largura: 'Trocar o tamanho da caixa' },
+    en: { voltar: 'Previous quest', avancar: 'Next quest', marcar: 'Mark quest done (advances; with the run going, records the step time)', iniciar: 'Start the speedrun (the first mark starts the clock)', pin: 'PIN: lock in place (clicks go to the game)', pinOff: 'PIN on: click to unlock and drag', op: 'Opacity (on with the PIN)', ajustes: 'Settings for this window', fechar: 'Close this window', canto: 'Drag to resize', lado: 'Drag to stretch or shrink (both sides)', largura: 'Change the box size' }
   };
   function aplicar() {
     if (!E) return;
@@ -43,6 +46,10 @@
     barra.querySelector('[data-a="ajustes"]').title = tx.ajustes;
     barra.querySelector('[data-a="fechar"]').title = tx.fechar;
     canto.title = tx.canto;
+    const meio = QUAL === 'hud' && E.cfg.hud.posicao === 'meio';
+    document.body.classList.toggle('pos-meio', meio);
+    lados.forEach(l => l.title = tx.lado);
+    const bl = barra.querySelector('.bj-larg'); if (bl) { bl.hidden = !meio || fixo; bl.title = tx.largura; }
     document.body.classList.toggle('oculta', QUAL === 'hud' && !E.cfg.hud.visivel);
   }
   window.imp.aoMudar(e => { E = e; aplicar(); });
@@ -56,7 +63,7 @@
     clearTimeout(tSome); tSome = setTimeout(() => { if (!sobreBarra) document.body.classList.remove('sobre'); }, 1800);
   });
   document.addEventListener('mouseleave', () => { if (!sobreBarra) document.body.classList.remove('sobre'); });
-  for (const el of [barra, canto]) {
+  for (const el of [barra, canto, ...lados]) {
     el.addEventListener('mouseenter', () => { sobreBarra = true; window.imp.janela(QUAL, 'mouse', true); });
     el.addEventListener('mouseleave', () => { sobreBarra = false; window.imp.janela(QUAL, 'mouse', false); });
   }
@@ -89,4 +96,9 @@
   canto.addEventListener('pointerdown', ev => { if (document.body.classList.contains('fixa')) return; canto.setPointerCapture(ev.pointerId); window.imp.janela(QUAL, 'redim-inicio'); });
   canto.addEventListener('pointerup', () => window.imp.janela(QUAL, 'redim-fim'));
   canto.addEventListener('lostpointercapture', () => window.imp.janela(QUAL, 'redim-fim'));
+  for (const l of lados) {
+    l.addEventListener('pointerdown', ev => { if (document.body.classList.contains('fixa')) return; l.setPointerCapture(ev.pointerId); window.imp.janela(QUAL, 'redim-lados-inicio'); });
+    l.addEventListener('pointerup', () => window.imp.janela(QUAL, 'redim-fim'));
+    l.addEventListener('lostpointercapture', () => window.imp.janela(QUAL, 'redim-fim'));
+  }
 })();
