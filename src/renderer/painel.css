@@ -1727,3 +1727,34 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .db-sem-aviso{display:flex;flex-direction:column;gap:3px;margin-bottom:6px;padding:8px 10px;background:#1c0a0d;border:1px solid rgba(255,0,55,.55);border-left:3px solid var(--vermelho);font:500 11.5px/1.45 Poppins,sans-serif;color:var(--gelo)}
 .db-sem-aviso b{font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#ff5a78}
 .db-sem-aviso span{color:var(--texto2,#bdb6b0)}
+/* janela de gemas: cartões com altura fixa, alinhados no topo mesmo com poucos resultados */
+.cf-gpk-grade{align-content:start;grid-auto-rows:78px}
+.cf-gpk-card{min-height:0;height:78px}
+/* dica da gema: propriedades, efeitos com os números destacados e a qualidade, como o quadro do jogo */
+.cf-gdica{width:400px}
+.cf-gdica-props{display:flex;flex-direction:column;gap:1px;font-size:12.5px;color:#8f8a84}
+.cf-gdica-props b{color:#e8e4df;font-weight:600}.cf-gdica-props i{font-style:normal}
+.cf-gdica-mods,.cf-gdica-q{display:flex;flex-direction:column;gap:3px;width:100%;padding-top:8px;border-top:1px solid #23283a;font-size:13px;line-height:1.4;color:#8a9cff}
+.cf-gdica-mods i,.cf-gdica-q i,.cf-gdica-props i{font-style:normal;color:#e8e4df;font-weight:600}
+.cf-gdica-q em{font-style:normal;font-size:11.5px;color:#e8e4df;margin-bottom:2px}
+.cf-gdica-niv{font-size:10.5px;color:#6f6a64;font-style:italic}
+/* dica da gema na identidade do canal: painel escuro, barra vermelha no alto, nome em League Gothic, números em vermelho */
+.cf-gdica{width:400px;background:#0f0b0a;border:1px solid #3a2a28;border-top:3px solid #FF0037;border-radius:0;box-shadow:0 18px 44px rgba(0,0,0,.8),0 0 0 1px rgba(255,0,55,.08);font-family:Poppins,sans-serif}
+.cf-gdica-topo,.cf-gdica-topo.c-r,.cf-gdica-topo.c-g{display:flex;align-items:center;gap:12px;padding:12px 14px 10px;text-align:left;background:linear-gradient(180deg,rgba(255,0,55,.12),transparent);border-bottom:1px solid #2a2321;color:inherit;font-size:inherit}
+.cf-gdica-topo .cf-gpk-ico{width:50px;height:50px;flex:0 0 50px}
+.cf-gdica-topo div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cf-gdica-topo b{font:400 25px/1 'League Gothic',sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#f2f2f2;margin:0}
+.cf-gdica-topo small{font:700 10px Poppins,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#FF0037}
+.cf-gdica-corpo{align-items:stretch;text-align:left;gap:8px;padding:10px 14px 12px}
+.cf-gdica-tags{font-size:11.5px;color:var(--texto3,#8f8a84);font-weight:600;letter-spacing:.02em}
+.cf-gdica-props{font-size:12.5px;color:#8f8a84}
+.cf-gdica-props b{color:#f2f2f2}
+.cf-gdica-corpo p{font-size:13px;color:#d6d2cc;line-height:1.5}
+.cf-gdica-mods,.cf-gdica-q{color:#d6d2cc;border-top:1px solid #2a2321;gap:4px}
+.cf-gdica-mods span,.cf-gdica-q span{position:relative;padding-left:12px}
+.cf-gdica-mods span::before,.cf-gdica-q span::before{content:'';position:absolute;left:0;top:.6em;width:5px;height:5px;background:#FF0037;transform:rotate(45deg)}
+.cf-gdica-mods i,.cf-gdica-q i,.cf-gdica-props i{color:#FF0037;font-weight:700}
+.cf-gdica-props b i{color:#f2f2f2}
+.cf-gdica-q em{font:700 10px Poppins,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8f8a84}
+.cf-gdica-niv{font-style:normal;color:#6f6a64}
+.cf-gdica-cor{display:flex;align-items:center;gap:6px;font:700 10px Poppins,sans-serif;font-variant:normal;letter-spacing:.14em;text-transform:uppercase;color:#8f8a84;padding-top:8px;border-top:1px solid #2a2321}
