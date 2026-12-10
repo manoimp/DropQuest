@@ -482,7 +482,9 @@ const ARQ_ITENS_PT = () => path.join(PASTA_DADOS(), 'itens-pt.json');
 // idiomas do jogo além do PT (textos lidos do jogo instalado): um arquivo por idioma
 const IDIOMAS_JOGO = ['pt', 'en', 'es', 'fr', 'de', 'ru', 'ja', 'ko', 'th', 'zh-TW'];
 const ARQ_ITENS = cod => cod === 'pt' ? ARQ_ITENS_PT() : path.join(PASTA_DADOS(), 'itens-' + cod + '.json');
-const idiomaJogo = () => IDIOMAS_JOGO.includes(cfg.idiomaJogo) ? cfg.idiomaJogo : (cfg.idioma === 'en' ? 'en' : 'pt');
+// liberados por enquanto: os outros idiomas aparecem no menu, apagados, até ficarem prontos
+const IDIOMAS_LIBERADOS = ['pt', 'en'];
+const idiomaJogo = () => IDIOMAS_LIBERADOS.includes(cfg.idiomaJogo) ? cfg.idiomaJogo : (cfg.idioma === 'en' ? 'en' : 'pt');
 // pacote de tradução em uso: o do idioma do jogo escolhido (sem ele, o PT); só o PT é usado por dentro (POE2WAY etc.)
 function lerItensPt(soPt) {
   const cod = soPt ? 'pt' : idiomaJogo();
@@ -1960,7 +1962,8 @@ ipcMain.handle('backup', async (_, acao) => {
 ipcMain.handle('marcosVistos', () => { vivo.marcosNovos = 0; enviar(); });
 ipcMain.handle('jogo', (_, j) => { cfg.jogo = j === 'd4' ? 'd4' : 'poe2'; salvarCfg(); enviar(); });
 ipcMain.handle('idioma', (_, l) => {
-  const cod = IDIOMAS_JOGO.includes(l) ? l : 'pt';
+  if (!IDIOMAS_LIBERADOS.includes(l)) return;
+  const cod = l;
   cfg.idioma = cod === 'pt' ? 'pt' : 'en'; cfg.idiomaJogo = cod; salvarCfg();
   itensPtCache = null; craftCache = null; dadosVer++; enviar(); montarMenu();
   // idioma novo ainda sem os textos: lê do jogo instalado (se houver)

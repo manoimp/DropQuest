@@ -1,8 +1,14 @@
-# DROP QUEST v1.1.6 · Impstudio
+# DROP QUEST v1.1.7 · Impstudio
 
-Gemas e engastes de joia no Crafting e Mestres do Atlas renovados no DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
+Itens sem preço destacados no Drop Builder e a volta da versão de teste para Mac no DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
-## O que mudou na 1.1.6
+## O que mudou na 1.1.7
+
+- **Itens sem preço destacados** no Drop Builder: depois do **Calcular custo**, o item que o trade não achou (nenhum anúncio parecido) pisca em vermelho no slot. Passe o mouse: o aviso diz que ele não entrou na conta e deve ser procurado à mão no site do trade, afrouxando os afixos.
+- **Idiomas**: por enquanto o app fica em português e inglês. Os outros idiomas aparecem no menu apagados, com **EM BREVE**.
+- **Mac de teste de volta**: os arquivos de Mac (chip Apple e Intel) voltam a sair em toda versão.
+
+## Na 1.1.6
 
 - **Gemas no Crafting**: abaixo da Cor da Brasa, até 15 linhas de gema, cada uma com a habilidade e os 5 suportes; o **(criar)** libera uma linha nova.
 - **Janela de escolher gema**: filtros por tipo (Habilidades, Espírito, Meta-gemas, De itens e armas, Suportes), cor, tag e ordem (Tier ou Nome A–Z), com nome em PT-BR, tags, tier e a descrição ao passar o mouse (dados do poe2db).
@@ -39,10 +45,10 @@ Gemas e engastes de joia no Crafting e Mestres do Atlas renovados no DropQuest, 
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.1.5.exe` | **Versão oficial**, completa |
-| Linux (64 bits) | `DropQuest-1.1.5-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.1.5-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.1.5-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.1.7.exe` | **Versão oficial**, completa |
+| Linux (64 bits) | `DropQuest-1.1.7-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.1.7-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.1.7-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 

@@ -69,15 +69,19 @@ const BANDEIRA = {
   th: '<rect width="28" height="20" fill="#A51931"/><rect y="3.33" width="28" height="13.33" fill="#F4F5F8"/><rect y="6.67" width="28" height="6.67" fill="#2D2A4A"/>',
   'zh-TW': '<rect width="28" height="20" fill="#D52B1E"/><rect width="14" height="10" fill="#1F3A8F"/><circle cx="7" cy="5" r="2.4" fill="#EDEDED"/>'
 };
+// só PT e EN prontos por enquanto: os outros ficam no menu, apagados e sem clique, com "em breve"
+const IDIOMAS_LIBERADOS = ['pt', 'en'];
 const bandeira = c => `<svg class="im-band" viewBox="0 0 28 20" width="24" height="17" aria-hidden="true">${BANDEIRA[c] || ''}</svg>`;
 const menuIdiomas = () => {
   const atual = (E && E.cfg && (E.cfg.idiomaJogo || E.cfg.idioma)) || 'pt', m = $('#idiomas-menu');
-  m.innerHTML = `<div class="im-tit">${window.L === 'en' ? 'Language' : 'Idioma'}</div>` + IDIOMAS.map(([c, n, s]) => `<button role="menuitemradio" aria-checked="${c === atual}" class="${c === atual ? 'on' : ''}" data-idioma="${c}">${bandeira(c)}<span class="im-nome">${n}</span><span class="im-cod">${s}</span>${c === atual ? '<i>✓</i>' : ''}</button>`).join('')
-    + `<p class="im-nota">${window.L === 'en' ? 'Interface in Portuguese or English. Other languages: the game’s official texts (items, modifiers, gems, passives).' : 'Interface em português ou inglês. Nos outros idiomas, os textos oficiais do jogo (itens, modificadores, gemas, passivas).'}</p>`;
+  m.innerHTML = `<div class="im-tit">${window.L === 'en' ? 'Language' : 'Idioma'}</div>` + IDIOMAS.map(([c, n, s]) => IDIOMAS_LIBERADOS.includes(c)
+    ? `<button role="menuitemradio" aria-checked="${c === atual}" class="${c === atual ? 'on' : ''}" data-idioma="${c}">${bandeira(c)}<span class="im-nome">${n}</span><span class="im-cod">${s}</span>${c === atual ? '<i>✓</i>' : ''}</button>`
+    : `<button role="menuitemradio" aria-checked="false" aria-disabled="true" class="off" disabled title="${window.L === 'en' ? 'Coming soon' : 'Em breve'}">${bandeira(c)}<span class="im-nome">${n}</span><span class="im-breve">${window.L === 'en' ? 'SOON' : 'EM BREVE'}</span></button>`).join('')
+    + `<p class="im-nota">${window.L === 'en' ? 'Portuguese and English for now. The other languages are coming soon.' : 'Por enquanto, português e inglês. Os outros idiomas chegam em breve.'}</p>`;
 };
 const abrirIdiomas = abrir => { const m = $('#idiomas-menu'), b = $('#tradutor'); if (abrir) menuIdiomas(); m.hidden = !abrir; b.setAttribute('aria-expanded', String(!!abrir)); b.classList.toggle('on', !!abrir); };
 $('#tradutor').onclick = ev => { ev.stopPropagation(); abrirIdiomas($('#idiomas-menu').hidden); };
-$('#idiomas-menu').onclick = ev => { const b = ev.target.closest('[data-idioma]'); if (!b) return; abrirIdiomas(false); window.imp.idioma(b.dataset.idioma); };
+$('#idiomas-menu').onclick = ev => { const b = ev.target.closest('[data-idioma]'); if (!b || b.disabled) return; abrirIdiomas(false); window.imp.idioma(b.dataset.idioma); };
 document.addEventListener('click', ev => { if (!ev.target.closest('#idiomas')) abrirIdiomas(false); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') abrirIdiomas(false); });
 
