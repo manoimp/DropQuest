@@ -17,6 +17,7 @@
   // as funções de cada jogo (as telas do app); Diablo IV ainda não tem
   const FUNCS = { poe2: ['campanha', 'builds', 'mapas', 'builder', 'craft'], d4: [] };
   const JOGO_IMG = { poe2: '../../assets/jogos/poe2.png', d4: '../../assets/jogos/d4.png' };
+  const JOGO_TXT = { poe2: 'POE2', d4: 'D4' };   // o jogo da vez em contorno branco fino (no lugar do logo do jogo)
   const raiz = document.getElementById('raiz'), esc = window.esc;
   let E = null, aberto = '', hover = '', chaveAnt = '', zonasAnt = '';
   const tx = k => (T[window.L] || T.pt)[k];
@@ -28,7 +29,7 @@
   function painelAtlas() {
     const md = E.mapDevice || {}, a = md.atual, s = md.sessao || [], ult = s[0], melhor = s.slice().sort((x, y) => x.tempo - y.tempo)[0];
     const med = (md.medias || []).filter(m => m.valor != null).pop();
-    return `<div class="painel" id="painel"><div class="p-cab"><span>◆ ${esc(tx('atlas'))}${a ? ' · ' + esc(a.nome) : ''}</span>${a ? `<em>${esc(tx('mapa')((md.feitos || 0) + 1))}</em>` : ''}</div>
+    return `<div class="painel" id="painel"><div class="p-cab"><span>◆ ${esc(tx('atlas'))}${a ? ' · ' + esc(a.nome) : ''}</span>${a ? `<em>${esc(tx('mapa')((md.feitos || 0) + 1))}</em>` : ''}<button class="p-x" data-acao="fechar" title="${window.L === 'en' ? 'Close' : 'Fechar'}" aria-label="${window.L === 'en' ? 'Close' : 'Fechar'}">✕</button></div>
       ${a ? `<div class="p-tempo"><b id="p-t" class="${a.cor === 'vermelho' ? 'verm' : ''}">${tempo(a.tempo)}</b>${med ? `<span>${esc(tx('media')(tempo(med.valor)))}</span>` : ''}</div>` : `<p class="p-vazio">${esc(tx('semMapa'))}</p>`}
       ${ult ? `<div class="p-l"><span>${esc(tx('ultimo'))}</span><b>${esc(ult.nome || '')} · ${tempo(ult.tempo)}</b></div>` : ''}
       ${melhor ? `<div class="p-l"><span>${esc(tx('melhor'))}</span><b>${esc(melhor.nome || '')} · ${tempo(melhor.tempo)}</b></div>` : ''}
@@ -44,7 +45,7 @@
     const chave = JSON.stringify([window.L, jogo, aberto, hover, E.cfg.hud.visivel, (E.vivo || {}).telaApp, a && [a.nome, a.rodando, a.cor], md.feitos, aberto === 'mapas' && (md.sessao || []).length]);
     if (chave !== chaveAnt) {
       chaveAnt = chave;
-      raiz.innerHTML = `<div class="barra" id="barra"><div class="app" data-f="app" aria-label="DropQuest"><img src="../../assets/icone.png" alt=""></div><img class="jogo" src="${JOGO_IMG[jogo]}" alt="">
+      raiz.innerHTML = `<div class="barra" id="barra"><div class="app neon" data-f="app" aria-label="DropQuest"><span class="dq-neon">DQ</span></div><span class="jogo-neon" title="${esc(jogo === 'd4' ? 'Diablo IV' : 'Path of Exile 2')}">${JOGO_TXT[jogo] || ''}</span>
         ${fs.length ? fs.map(id => botao(id)).join('') : `<span class="breve">${esc(tx('breve'))}</span>`}<i class="sep"></i>${botao('jarvimp')}${botao('hud', E.cfg.hud.visivel ? '' : 'apagado')}${botao('ajustes')}</div>
         ${aberto === 'mapas' ? painelAtlas() : hover ? dica(hover) : ''}`;
       zonas();
@@ -76,7 +77,7 @@
   document.addEventListener('mouseleave', () => { if (hover) { hover = ''; desenhar(); } });
   raiz.addEventListener('click', ev => {
     const ac = ev.target.closest('[data-acao]');
-    if (ac) { const a = ac.dataset.acao; if (a === 'sessao') window.imp.barra('sessao'); else if (a === 'abrir-mapas') { aberto = ''; window.imp.barra('abrir', 'mapas'); } desenhar(); return; }
+    if (ac) { const a = ac.dataset.acao; if (a === 'fechar') aberto = ''; else if (a === 'sessao') window.imp.barra('sessao'); else if (a === 'abrir-mapas') { aberto = ''; window.imp.barra('abrir', 'mapas'); } desenhar(); return; }
     const b = ev.target.closest('[data-f]'); if (!b) return;
     const id = b.dataset.f;
     if (id === 'mapas') { aberto = aberto === 'mapas' ? '' : 'mapas'; hover = ''; return desenhar(); }

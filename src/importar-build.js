@@ -94,8 +94,10 @@ async function importar(caminhos, pastaBuilds, gemas, arvore) {
   // ascendência: o arquivo traz um código (ex.: "Monk1"); o nome de verdade vem da árvore (ex.: "Martial Artist")
   if (arvore) for (const lista of [...Object.values(build.arvore), ...build.endgame.map(e => e.passivas || [])]) { const n = lista.map(([id]) => arvore.nos[arvore.ids[id]]).find(n => n && n[6]); if (n) { build.ascendencia = n[6]; break; } }
   await baixarIcones(build, path.join(pastaBuilds, 'icones'), arvore);
+  // grava num .tmp e troca de uma vez: a build nunca fica pela metade se o app fechar no meio
   fs.mkdirSync(pastaBuilds, { recursive: true });
-  fs.writeFileSync(path.join(pastaBuilds, build.id + '.json'), JSON.stringify(build, null, 1));
+  const arq = path.join(pastaBuilds, build.id + '.json');
+  fs.writeFileSync(arq + '.tmp', JSON.stringify(build, null, 1)); fs.renameSync(arq + '.tmp', arq);
   return build;
 }
 

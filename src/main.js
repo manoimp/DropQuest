@@ -133,7 +133,9 @@ const PASTA_BUILDS = () => path.join(app.getPath('userData'), 'builds');
 const PADRAO = {
   logPath: '', idioma: 'pt', jogo: 'poe2', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, speedrun: { ativo: false, ref: null }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', par: 'iniciante', tela: 'campanha' },
   buildAtiva: '', progresso: {}, atalhos: {
-    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', arvore: 'Ctrl+F9', corridaIniciar: 'Ctrl+F10', corridaPausar: 'Ctrl+F11', corridaParar: 'Ctrl+Shift+F10', corridaResetar: 'Ctrl+Shift+F11', mapaIniciar: 'Ctrl+Alt+F10', mapaPausar: 'Ctrl+Alt+F11', mapaParar: 'Ctrl+Alt+Shift+F10', mapaZerar: 'Ctrl+Alt+Shift+F11', gemaProxima: 'Ctrl+F8', gemaDesfazer: 'Ctrl+Shift+F8'
+    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', arvore: 'Ctrl+F9', corridaIniciar: 'Ctrl+F10', corridaPausar: 'Ctrl+F11', corridaParar: 'Ctrl+Shift+F10', corridaResetar: 'Ctrl+Shift+F11', mapaIniciar: 'Ctrl+Alt+F10', mapaPausar: 'Ctrl+Alt+F11', mapaParar: 'Ctrl+Alt+Shift+F10', mapaZerar: 'Ctrl+Alt+Shift+F11', gemaProxima: 'Ctrl+F8', gemaDesfazer: 'Ctrl+Shift+F8', precoItem: 'Ctrl+D',
+    // price check com a janelinha aberta (não são atalhos globais: só valem dentro dela)
+    pcBuscar: 'Ctrl+Enter', pcTrade: 'Ctrl+T', pcEconomia: 'Ctrl+E'
   }
 };
 let cfg = PADRAO;
@@ -182,6 +184,9 @@ function salvarCfgAgora() {
   } catch (e) { process.stderr.write('[config] não gravou: ' + e.message + String.fromCharCode(10)); }
 }
 function salvarCfg() { clearTimeout(tSalvar); tSalvar = setTimeout(salvarCfgAgora, 300); }
+// grava um arquivo de dados do jogador sem risco de ficar pela metade (app fechado ou PC desligado no meio):
+// escreve num .tmp ao lado e troca de uma vez. Usado nas builds, nas estratégias do Atlas e nas árvores Genesis.
+function gravarJson(arq, obj, recuo) { fs.mkdirSync(path.dirname(arq), { recursive: true }); const tmp = arq + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(obj, null, recuo)); fs.renameSync(tmp, arq); }
 
 // ==============================================================================================================
 // 3. Dados do jogo: campanha, builds, árvore de passivas, traduções e crafting
@@ -389,6 +394,50 @@ function lerDescricoes() {
   return descCache;
 }
 ipcMain.handle('descricoes', () => lerDescricoes());
+// Economia e Price check: preços do servidor do DropQuest (poe.ninja, de hora em hora). Ver src/precos.js.
+let precosApi = null;
+const precos = () => precosApi || (precosApi = require('./precos').criarPrecos({ pastaUsuario: app.getPath('userData'), pastaApp: RAIZ }));
+// Price check (atalho precoItem, só com o jogo na frente): ver src/price-check.js
+let pcApi = null;
+// ligas para escolher: as do poe.ninja (com preço) + as do trade oficial (todas as que existem agora)
+// Todas as variações de liga que dá para escolher hoje, em grupos:
+//   trade   = ligas com trade (Standard, Hardcore e a liga temporária da vez), com preço do poe.ninja quando ele tem
+//   ssf     = Solo Self-Found de cada uma (sem trade: o preço mostrado é o da liga "mãe", só como referência)
+//   privada = ligas privadas que o jogador adicionou (têm trade próprio; preço de referência da Standard)
+let ligasCache = null;
+function ssfDe(id) {
+  if (id === 'Standard') return 'Solo Self-Found';
+  if (id === 'Hardcore') return 'Hardcore SSF';
+  return /^Hardcore /.test(id) ? 'HC SSF ' + id.replace(/^Hardcore /, '') : 'SSF ' + id;
+}
+async function listaLigas() {
+  const comPreco = new Set();
+  try { for (const l of (await precos().ligas()).ligas || []) comPreco.add(l.id); } catch {}
+  let doTrade = [];
+  try { doTrade = (await trade().ligas()).map(l => ({ id: l.id, nome: l.text || l.id })); } catch {}
+  if (!doTrade.length) doTrade = [...comPreco].map(id => ({ id, nome: id }));
+  const lista = [];
+  for (const l of doTrade) lista.push({ id: l.id, nome: l.nome, grupo: 'trade', trade: true, precos: comPreco.has(l.id), precoDe: comPreco.has(l.id) ? l.id : (/Hardcore|HC/.test(l.id) ? 'Hardcore' : 'Standard') });
+  for (const l of doTrade) { const id = ssfDe(l.id); lista.push({ id, nome: id, grupo: 'ssf', trade: false, precos: false, precoDe: lista.find(x => x.id === l.id).precoDe }); }
+  for (const id of cfg.ligasPrivadas || []) lista.push({ id, nome: id, grupo: 'privada', trade: true, precos: false, precoDe: 'Standard' });
+  ligasCache = lista;
+  return { ligas: lista, escolhida: cfg.liga || null };
+}
+const ligaInfo = id => (ligasCache || []).find(l => l.id === id) || null;
+let tradeApi = null;
+const trade = () => tradeApi || (tradeApi = require('./trade').criarTrade({ pastaUsuario: app.getPath('userData'), versao: app.getVersion() }));
+const priceCheck = () => pcApi || (pcApi = require('./price-check').criarPriceCheck({ precos: precos(), trade: trade(), cfg: () => cfg, listaLigas, ligaInfo: id => ligaInfo(id), definirLiga: id => { cfg.liga = id; salvarCfg(); }, pastaApp: RAIZ, preload: path.join(__dirname, 'preload.js'), abrirEconomia: (cat, id) => { criarPainel(); if (painel) { painel.show(); painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('economia'); setTimeout(() => window.economiaAbrirItem && window.economiaAbrirItem(${JSON.stringify(cat)}, ${JSON.stringify(id)}), 400)`); } } }));
+ipcMain.handle('precos', async (_, acao, a, b) => {
+  if (acao === 'ligas') return precos().ligas(!!a);
+  // a liga em que o jogador joga é UMA só no app (Economia, Price check e busca no trade): cfg.liga
+  if (acao === 'liga') { if (!ligasCache) await listaLigas().catch(() => {}); const esc = a || cfg.liga, inf = ligaInfo(esc); return precos().liga(inf ? inf.precoDe : esc, !!b).then(r => ({ ...r, ligaEscolhida: esc || r.dados.liga, ligaInfo: inf })); }
+  if (acao === 'addPrivada') { const id = String(a || '').trim().slice(0, 80); if (id) { cfg.ligasPrivadas = [...new Set([...(cfg.ligasPrivadas || []), id])]; cfg.liga = id; salvarCfg(); } return listaLigas(); }
+  if (acao === 'definirLiga') { cfg.liga = String(a || '').slice(0, 80) || undefined; salvarCfg(); return true; }
+  if (acao === 'listaLigas') return listaLigas();
+  if (acao === 'nomes') return precos().nomes();
+  if (acao === 'pcAcao') return priceCheck().acao(a, b);
+  return null;
+});
 // retrato da ascendência (ou da classe) para o centro da árvore de passivas: o arquivo "<Nome> portrait.png" da wiki
 // do PoE2 (poe2wiki.net), baixado uma vez e guardado em <dados>/retratos; sem internet, a árvore fica sem ele
 const PASTA_RETRATOS = () => path.join(app.getPath('userData'), 'retratos');
@@ -476,7 +525,7 @@ async function atualizarTraducaoFn(idioma) {
   try {
     const pastaJogo = pastaDoJogo();
     if (pastaJogo) {
-      const atual = lerItensPt(true), marca = marcaDoJogo(pastaJogo), data = (() => { try { return fs.statSync(path.join(pastaJogo, 'Bundles2', '_.index.bin')).mtime.toISOString(); } catch { return ''; } })();
+      const atual = lerItensPt(true), marca = marcaDoJogo(pastaJogo);
       const faltaIdioma = !['pt', 'en'].includes(idiomaJogo()) && !fs.existsSync(ARQ_ITENS(idiomaJogo()));
       if (atual.origem === 'jogo' && atual.marca === marca && !faltaIdioma) {
         tradAtual.emDia = true; tradAtual.fim = { bases: Object.keys(atual.bases || {}).length, linhas: Object.keys(atual.moldes || {}).length, data: atual.gerado, versao: atual.versao, origem: 'jogo' };
@@ -578,7 +627,7 @@ async function importarBuild(caminhos) {
   const gemas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8'));
   const b = await require('./importar-build').importar(caminhos, PASTA_BUILDS(), gemas, lerArvore());
   // a árvore do Atlas que veio no arquivo (cada variante com os nós pegos): aparece na aba Árvore do Atlas
-  try { const at = atlasDosArquivos(caminhos); if (at.variantes.length) { b.atlas = at.variantes; fs.writeFileSync(path.join(PASTA_BUILDS(), b.id + '.json'), JSON.stringify(b, null, 1)); } } catch {}
+  try { const at = atlasDosArquivos(caminhos); if (at.variantes.length) { b.atlas = at.variantes; gravarJson(path.join(PASTA_BUILDS(), b.id + '.json'), b, 1); } } catch {}
   buildsCache = lerBuilds(); dadosVer++; enviar();
   return { ok: true, id: b.id, nome: b.nome, atos: Object.keys(b.atos) };
 }
@@ -779,10 +828,28 @@ let mestresCache = null;
 // Drop Atlas › Waystones: dados do jogo (mods de Waystone/Tábua, mapas, biomas) e os setups do jogador (variantes)
 let waystonesCache = null;
 const ARQ_WS = () => path.join(app.getPath('userData'), 'waystones-setups.json');
-ipcMain.handle('waystones', (_, acao, d) => {
-  if (acao === 'dados') return waystonesCache || (waystonesCache = (() => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'waystones.json'), 'utf8')); } catch { return null; } })());
+const lerWaystones = () => waystonesCache || (waystonesCache = (() => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'waystones.json'), 'utf8')); } catch { return null; } })());
+// código DQW1- e importação do SET-UP do Maxroll: src/waystones-codigo.js (puro, testado em scripts/check.js)
+const WSC = require('./waystones-codigo');
+async function waystonesDoMaxroll(link) {
+  const m = /maxroll\.gg\/poe2\/[a-z0-9-]*planner\/([a-z0-9]+)/i.exec(String(link)); if (!m) return { erro: 'link-invalido' };
+  const r = await fetch('https://planners.maxroll.gg/profiles/poe2/' + m[1], { headers: { 'User-Agent': 'DropQuest (github.com/manoimp/DropQuest)' } }).catch(() => null);
+  if (!r || !r.ok) return { erro: 'link-falhou' };
+  let j, d; try { j = await r.json(); d = JSON.parse(j.data || '{}'); } catch { return { erro: 'link-falhou' }; }
+  return WSC.doMaxroll(d, (lerWaystones() || {}).maxroll, j.name || '');
+}
+ipcMain.handle('waystones', async (_, acao, d) => {
+  if (acao === 'dados') return lerWaystones();
   if (acao === 'ler') { try { return JSON.parse(fs.readFileSync(ARQ_WS(), 'utf8')); } catch { return null; } }
-  if (acao === 'salvar') { try { const tmp = ARQ_WS() + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(d)); fs.renameSync(tmp, ARQ_WS()); return true; } catch (e) { return false; } }
+  if (acao === 'salvar') { try { gravarJson(ARQ_WS(), d); return true; } catch (e) { return false; } }
+  if (acao === 'codigo') { const c = WSC.paraCodigo(d); return c ? { codigo: c } : { erro: 'vazio' }; }
+  // importar: código DQW1-… ou link do planner do Maxroll → { variantes } (a tela junta às que já existem)
+  if (acao === 'importar') {
+    const txt = String(d || '').trim();
+    if (txt.replace(/\s+/g, '').startsWith(WSC.DQW)) return WSC.doCodigo(txt);
+    if (/maxroll\.gg\/poe2\//i.test(txt)) { try { return await waystonesDoMaxroll(txt); } catch { return { erro: 'link-falhou' }; } }
+    return { erro: 'link-invalido' };
+  }
   return null;
 });
 ipcMain.handle('mestresAtlas', () => mestresCache || (mestresCache = (() => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'mestres-atlas.json'), 'utf8')).habilidades || []; } catch { return []; } })()));
@@ -802,7 +869,7 @@ async function opcoesDoNo(nome) {
     } catch {}
   }
   opcoesCache[nome] = lista.en ? lista : null;
-  try { fs.writeFileSync(ARQ_OPCOES(), JSON.stringify(opcoesCache)); } catch {}
+  try { gravarJson(ARQ_OPCOES(), opcoesCache); } catch {}
   return opcoesCache[nome];
 }
 ipcMain.handle('atlasOpcoes', async (_, nomes) => { const o = {}; for (const n of (Array.isArray(nomes) ? nomes : []).slice(0, 40)) o[n] = await opcoesDoNo(String(n)); return o; });
@@ -816,7 +883,7 @@ function lerAtlasLista() {
   }
   return L;
 }
-function guardarAtlasLista(L) { fs.writeFileSync(ARQ_ATLAS_LISTA(), JSON.stringify(L)); return L; }
+function guardarAtlasLista(L) { gravarJson(ARQ_ATLAS_LISTA(), L); return L; }
 function resumoAtlasLista(L) { return { ativa: L.ativa, lista: L.lista.map(a => ({ id: a.id, nome: a.nome, link: a.link || '', fonte: a.fonte || '', propria: !!a.propria, quando: a.quando || 0, passivas: Math.max(0, ...(a.variantes || []).map(v => (v.nos || []).length)) })) }; }
 function lerAtlasDb() { const L = lerAtlasLista(); return L.lista.find(a => a.id === L.ativa) || null; }
 // lista de passivas do Atlas → ids da árvore (número ou nome interno); o que não existe na árvore atual é contado
@@ -914,8 +981,8 @@ async function acaoAtlas(acao, dados) {
   if (acao === 'genesisCodigo') { const nos = resolverGenesis((dados || {}).nos); if (!nos.length) return { erro: 'genesis-vazia' }; return { codigo: DQG + zlib.deflateRawSync(Buffer.from(JSON.stringify({ n: String((dados || {}).nome || '').slice(0, 80), g: nos, v: lerGenesis().v }))).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') }; }
   if (acao === 'genesisLer') return await genesisDoTexto(String((dados || {}).texto || ''));
   if (acao === 'genesisLista') return lerGenesisSalvas();
-  if (acao === 'genesisGuardar') { const L = lerGenesisSalvas(), nos = resolverGenesis((dados || {}).nos); if (!nos.length) return { erro: 'genesis-vazia' }; L.unshift({ id: 'gn' + Date.now().toString(36), nome: String((dados || {}).nome || '').trim().slice(0, 60) || 'Genesis ' + (L.length + 1), nos, quando: Date.now() }); fs.writeFileSync(ARQ_GEN_SALVAS(), JSON.stringify(L.slice(0, 100))); return L; }
-  if (acao === 'genesisApagar') { const L = lerGenesisSalvas().filter(x => x.id !== (dados || {}).id); fs.writeFileSync(ARQ_GEN_SALVAS(), JSON.stringify(L)); return L; }
+  if (acao === 'genesisGuardar') { const L = lerGenesisSalvas(), nos = resolverGenesis((dados || {}).nos); if (!nos.length) return { erro: 'genesis-vazia' }; L.unshift({ id: 'gn' + Date.now().toString(36), nome: String((dados || {}).nome || '').trim().slice(0, 60) || 'Genesis ' + (L.length + 1), nos, quando: Date.now() }); gravarJson(ARQ_GEN_SALVAS(), L.slice(0, 100)); return L; }
+  if (acao === 'genesisApagar') { const L = lerGenesisSalvas().filter(x => x.id !== (dados || {}).id); gravarJson(ARQ_GEN_SALVAS(), L); return L; }
   if (acao === 'atlasAbrir') { const L = lerAtlasLista(); if (L.lista.some(a => a.id === dados.id)) { L.ativa = dados.id; guardarAtlasLista(L); } return lerAtlasDb(); }
   if (acao === 'atlasApagar') { const L = lerAtlasLista(); L.lista = L.lista.filter(a => a.id !== dados.id); if (L.ativa === dados.id) L.ativa = null; guardarAtlasLista(L); return lerAtlasDb(); }
   let r;
@@ -954,8 +1021,7 @@ async function levarParaHud(salvar, nome) {
   const r = require('./builder/para-hud').converter(h, { nome, arvore: lerArvore(), gemas, codigo, versao: builder.estado().ativa });
   const resumo = { id: r.build.id, nome: r.build.nome, classe: h.classe, ascendencia: h.ascendencia, nivel: h.nivel, mapa: r.mapa, total: r.total, arvores: (h.arvores || []).length, conjuntos: (h.conjuntos || []).length, existe: fs.existsSync(path.join(PASTA_BUILDS(), r.build.id + '.json')) };
   if (!salvar) return resumo;
-  fs.mkdirSync(PASTA_BUILDS(), { recursive: true });
-  fs.writeFileSync(path.join(PASTA_BUILDS(), r.build.id + '.json'), JSON.stringify(r.build, null, 1));
+  gravarJson(path.join(PASTA_BUILDS(), r.build.id + '.json'), r.build, 1);
   // os ícones das gemas e das passivas grandes ficam na pasta de builds (funciona sem internet depois)
   await require('./importar-build').baixarIcones(r.build, path.join(PASTA_BUILDS(), 'icones'), lerArvore()).catch(() => {});
   buildsCache = lerBuilds(); dadosVer++;
@@ -1617,7 +1683,12 @@ function varianteAtual(b) {
   const id = (campanha.atos[campanha.ato] || {}).id || 'a1', k = /^i/.test(id) ? 'interludio' : id;
   return b.atos[k] ? k : ORDEM_ATOS.find(x => b.atos[x]) || Object.keys(b.atos).find(x => /^eg\d+$/.test(x));
 }
-const ordemGemas = b => ((b.atos || {})[varianteAtual(b)] || []).flatMap(g => [g, ...(g.suportes || [])]).filter(g => g && g.id);
+// cada suporte é marcada DENTRO da habilidade dela ("<habilidade>><suporte>"): marcar uma habilidade marca só as
+// suportes dela, nunca a mesma suporte usada em outra habilidade (pedido do Imp, 10/12/2026). A habilidade continua
+// valendo pelo id dela em todos os atos. Marcação antiga (só o id da suporte) ainda conta onde a habilidade está marcada.
+const chaveSup = (g, s) => g.id + '>' + s.id;
+const ordemGemas = b => ((b.atos || {})[varianteAtual(b)] || []).flatMap(g => g && g.id ? [{ ...g, chave: g.id }, ...(g.suportes || []).filter(x => x && x.id).map(x => ({ ...x, chave: chaveSup(g, x), principal: g.id }))] : []);
+const gemaTem = (pegas, o) => pegas.has(o.chave) || (!!o.principal && pegas.has(o.id) && pegas.has(o.principal));
 const gemasMarcadas = [];   // a pilha do "desmarcar a última" (só nesta sessão)
 function buildDoHud() { const vis = buildsCache.filter(b => !(cfg.buildsOcultas || []).includes(b.id)); return vis.find(b => b.id === cfg.buildAtiva) || vis[0]; }
 function marcarGema(acao) {
@@ -1627,22 +1698,24 @@ function marcarGema(acao) {
   const pegas = new Set(cfg.gemasPegas[b.id] || []), ordem = ordemGemas(b);
   let alvo = null;
   if (acao === 'proxima') {
-    alvo = ordem.find(g => !pegas.has(g.id));
+    alvo = ordem.find(g => !gemaTem(pegas, g));
     if (!alvo) { vivo.gemaAviso = { tipo: 'completa', hora }; return; }
-    pegas.add(alvo.id); gemasMarcadas.push({ bid: b.id, id: alvo.id });
+    pegas.add(alvo.chave); gemasMarcadas.push({ bid: b.id, id: alvo.chave });
   } else {
     let u = gemasMarcadas.pop(); while (u && u.bid !== b.id) u = gemasMarcadas.pop();
-    const id = u ? u.id : [...ordem].reverse().map(g => g.id).find(x => pegas.has(x));   // sem pilha: a última marcada na ordem
-    alvo = ordem.find(g => g.id === id) || (id ? { id, nome: id } : null);
+    const ultima = u ? ordem.find(g => g.chave === u.id) : [...ordem].reverse().find(g => gemaTem(pegas, g));   // sem pilha: a última marcada na ordem
+    alvo = ultima || (u ? { chave: u.id, id: u.id, nome: u.id } : null);
     if (!alvo) { vivo.gemaAviso = { tipo: 'nada', hora }; return; }
-    pegas.delete(alvo.id);
+    pegas.delete(alvo.chave); if (alvo.principal) pegas.delete(alvo.id);
   }
   cfg.gemasPegas[b.id] = [...pegas];
-  const prox = ordem.find(g => !pegas.has(g.id));
+  const prox = ordem.find(g => !gemaTem(pegas, g));
   vivo.gemaAviso = { tipo: acao === 'proxima' ? 'marcou' : 'desmarcou', nome: alvo.nome, proxima: prox ? prox.nome : null, hora };
 }
 function acaoControle(a) {
   if (cfg.controle.ativo === false) return;
+  if (a === 'precoItem') return priceCheck().verificar();
+  if (/^pc[A-Z]/.test(a)) return priceCheck().comando(a);   // comandos da janelinha do price check pelo controle
   if (a === 'avancar') campanha.avancar();
   else if (a === 'marcar') campanha.marcar();
   else if (a === 'corridaIniciar') acaoCorrida('iniciar');
@@ -1733,7 +1806,8 @@ function registrarAtalhos() {
     posicao: () => escolherPosicao({ esquerda: 'meio', meio: 'direita', direita: 'esquerda' }[cfg.hud.posicao] || 'esquerda'),
     modo: () => { trocarTela('teclado'); salvarCfg(); enviar(); },
     gemaProxima: () => { marcarGema('proxima'); salvarCfg(); enviar(); },
-    gemaDesfazer: () => { marcarGema('desfazer'); salvarCfg(); enviar(); }
+    gemaDesfazer: () => { marcarGema('desfazer'); salvarCfg(); enviar(); },
+    precoItem: () => priceCheck().verificar()
   };
   for (const [k, fn] of Object.entries(acoes)) { try { if (cfg.atalhos[k]) globalShortcut.register(cfg.atalhos[k], fn); } catch {} }
 }
@@ -1742,7 +1816,9 @@ ipcMain.handle('atalho', (_, k, acc) => {
   if (!(k in PADRAO.atalhos)) return 'acao';
   if (acc === null) { cfg.atalhos = { ...PADRAO.atalhos }; }
   else {
-    if (acc && Object.entries(cfg.atalhos).some(([o, v]) => o !== k && v === acc)) return 'repetida';
+    // a mesma tecla em outro lugar: sai de lá e o painel avisa ("movido:<de onde saiu>")
+    const outro = acc && Object.keys(cfg.atalhos).find(o => o !== k && cfg.atalhos[o] === acc);
+    if (outro) { cfg.atalhos[outro] = ''; cfg.atalhos[k] = acc; atalhosLigados = null; globalShortcut.unregisterAll(); ajustarAtalhos(); salvarCfg(); enviar(); return 'movido:' + outro; }
     if (acc && !/^((Ctrl|Alt|Shift|Super)\+)*[^+]+$/.test(acc)) return 'invalida';
     cfg.atalhos[k] = acc || '';
   }
@@ -1784,9 +1860,7 @@ ipcMain.handle('zerar', () => { campanha.zerar(); salvarCfg(); enviar(); });
 // Modo nuvem: a janela do GeForce Now / Boosteroid / Shadow conta como o jogo (sem log: as quests avançam pelo atalho)
 ipcMain.handle('nuvem', (_, ativo) => { cfg.nuvem = { ...(cfg.nuvem || {}), ativo: !!ativo }; definirNuvem(cfg.nuvem.ativo, cfg.jogo); salvarCfg(); enviar(); });
 
-// ---------- Top 5 mecânicas: preços do servidor do DropQuest (poe.ninja de hora em hora, ver src/precos.js) ----------
-let precosApi = null;
-const precos = () => precosApi || (precosApi = require('./precos').criarPrecos({ pastaUsuario: app.getPath('userData'), pastaApp: RAIZ }));
+// ---------- Top 5 mecânicas: preços do servidor do DropQuest (o mesmo precos() da Economia e do Price check) ----------
 ipcMain.handle('mecanicas', async (_, forcar) => {
   const M = require('./mecanicas');
   let guias = null; try { guias = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'mecanicas-guias.json'), 'utf8')); } catch {}
@@ -1860,7 +1934,7 @@ ipcMain.handle('buildFase', (_, id, fase) => { cfg.buildFase = cfg.buildFase || 
 // noutra build). Gema da build fora dessa lista e não marcada = gema NOVA (outro planner ou a build atualizada com
 // uma gema diferente): o HUD mostra o slot vazio com um X vermelho até você pegar e marcar.
 function idsDaBuild(b) {
-  const ids = new Set(), grupo = g => { if (!g) return; if (g.id) ids.add(g.id); for (const s of g.suportes || []) if (s.id) ids.add(s.id); };
+  const ids = new Set(), grupo = g => { if (!g) return; if (g.id) ids.add(g.id); for (const s of g.suportes || []) if (s.id) { ids.add(s.id); if (g.id) ids.add(chaveSup(g, s)); } };
   for (const lista of Object.values((b && b.atos) || {})) for (const g of lista || []) grupo(g);
   for (const e of (b && b.endgame) || []) for (const g of e.grupos || []) grupo(g);
   return ids;
@@ -1888,7 +1962,16 @@ function ativarBuild(id) {
 // marcar a habilidade principal marca as suportes dela juntas (desmarcar a habilidade desmarca todas)
 ipcMain.handle('gemaPega', (_, id, gema, suportes) => {
   cfg.gemasPegas = cfg.gemasPegas || {}; const l = new Set(cfg.gemasPegas[id] || []), sups = Array.isArray(suportes) ? suportes.map(String).filter(Boolean).slice(0, 12) : [];
-  if (gema === '*limpar') { l.clear(); if (cfg.gemasBase) delete cfg.gemasBase[id]; } else { garantirBase(id); if (l.has(gema)) { l.delete(gema); for (const s of sups) l.delete(s); } else { l.add(String(gema)); for (const s of sups) l.add(s); } }
+  gema = String(gema);
+  // marcação antiga de suporte (só o id dela) conta como marcada onde a habilidade está marcada: clicar nela desmarca
+  const [pai, sup] = gema.includes('>') ? gema.split('>') : [null, null];
+  const marcada = l.has(gema) || (!!pai && l.has(pai) && l.has(sup));
+  if (gema === '*limpar') { l.clear(); if (cfg.gemasBase) delete cfg.gemasBase[id]; }
+  else {
+    garantirBase(id);
+    if (marcada) { l.delete(gema); if (pai) l.delete(sup); for (const x of sups) { l.delete(x); if (x.includes('>')) l.delete(x.split('>')[1]); } }
+    else { l.add(gema); for (const x of sups) l.add(x); }
+  }
   cfg.gemasPegas[id] = [...l]; salvarCfg(); enviar();
 });
 ipcMain.handle('pausarAtalhos', (_, v) => { if (v) { globalShortcut.unregisterAll(); atalhosLigados = null; } else ajustarAtalhos(); });
@@ -2024,6 +2107,18 @@ async function tirarPrints() {
   for (const w of [painel, hud]) w.webContents.on('console-message', (_e, nivel, msg, linha) => process.stderr.write(`[tela] ${msg} (linha ${linha})\n`));
   const guia = process.env.MIP_GUIA || 'campanha';
   if (process.env.MIP_IMPORTAR) { try { process.stderr.write('[importar] ' + JSON.stringify(await importarBuild(process.env.MIP_IMPORTAR.split('|'))) + String.fromCharCode(10)); } catch (e) { process.stderr.write('[importar] erro ' + e.message + String.fromCharCode(10)); } }
+  if (guia === 'preco') {   // teste do Price check: MIP_PRECO=<arquivo com o texto do item> (Ctrl+Alt+C do jogo)
+    if (process.env.MIP_LANG) cfg.idioma = process.env.MIP_LANG;
+    const textos = process.env.MIP_PRECO.split('|');
+    for (const [i, arq] of textos.entries()) {
+      await priceCheck().testar(fs.readFileSync(arq, 'utf8')); await espera(1600);
+      const w = priceCheck().janela();
+      if (process.env.MIP_JS) { await w.webContents.executeJavaScript(process.env.MIP_JS); await espera(+process.env.MIP_JS_ESPERA || 4000); }
+      fs.writeFileSync(path.join(PRINT, `preco-${i + 1}-${cfg.idioma}.png`), (await w.webContents.capturePage()).toPNG());
+    }
+    if (process.env.MIP_SEGURAR) await espera(+process.env.MIP_SEGURAR);   // testes por CDP: segura o app aberto com a janelinha
+    app.saindo = true; app.quit(); return;
+  }
   if (guia === 'intro') {
     criarIntro(); introJan.setOpacity(0.01); await espera(1800);
     passoIntro({ etapa: 'log', pct: 38 }); await espera(900);
@@ -2046,8 +2141,12 @@ async function tirarPrints() {
   // teste: roda passos na tela antes do print (ex.: abrir uma aba, clicar num botão); passos separados por ";;"
   if (process.env.MIP_JS) for (const p of process.env.MIP_JS.split(';;')) { try { await painel.webContents.executeJavaScript(p); } catch (e) { process.stderr.write('[js] ' + e.message + String.fromCharCode(10)); } await espera(700); }
   if (process.env.MIP_ROLAR) { await painel.webContents.executeJavaScript(`document.querySelector(${JSON.stringify(process.env.MIP_ROLAR)})?.scrollIntoView({block:'start'})`); await espera(400); }
+  if (process.env.MIP_JS) { try { await painel.webContents.executeJavaScript(process.env.MIP_JS); } catch (e) { process.stderr.write('[js] ' + e.message + String.fromCharCode(10)); } await espera(+process.env.MIP_JS_ESPERA || 900); }   // teste: um clique/estado antes do print
   fs.writeFileSync(path.join(PRINT, `painel-${guia}-${cfg.idioma}.png`), (await painel.webContents.capturePage()).toPNG());
+  if (process.env.MIP_HUD_JS) { await hud.webContents.executeJavaScript(process.env.MIP_HUD_JS).catch(() => {}); await espera(500); }   // teste: estado do HUD (ex.: mouse por cima)
   fs.writeFileSync(path.join(PRINT, `hud-${cfg.hud.posicao}-${cfg.hud.par}-${cfg.hud.tela}-${cfg.idioma}.png`), (await hud.webContents.capturePage()).toPNG());
+  if (process.env.MIP_BARRA_JS && barraJan && !barraJan.isDestroyed()) { await barraJan.webContents.executeJavaScript(process.env.MIP_BARRA_JS).catch(() => {}); await espera(600); }
+  if (process.env.MIP_BARRA && barraJan && !barraJan.isDestroyed()) fs.writeFileSync(path.join(PRINT, `barra-${cfg.idioma}.png`), (await barraJan.webContents.capturePage()).toPNG());   // teste: a barra no jogo
   if (process.env.MIP_SEGURAR) await espera(+process.env.MIP_SEGURAR);   // testes por CDP: segura o app aberto (invisível)
   app.saindo = true; app.quit();
 }

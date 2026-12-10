@@ -18,7 +18,13 @@
       buscar: 'Buscar…', nada: 'Nada encontrado.', prefixo: 'Prefixo', sufixo: 'Sufixo', personalizado: 'Personalizado', tiersN: n => `${n} tier${n === 1 ? '' : 's'}`,
       biomasDe: 'Biomas', nivel: n => `nível ${n}`, salvo: 'Salvo', semDados: 'Os dados de Waystones não foram encontrados no app.', limpar: 'Limpar variante', limparOk: 'Variante limpa.',
       fonte: 'Mods, mapas e biomas: poe2db · traduções que faltavam: POE2WAY · set-up no formato do planner do Maxroll', copiar: 'Copiar resumo', copiado: 'Resumo copiado.',
-      resumo: 'Resumo para colar no Discord ou nas notas', evitarTag: 'Evitar', obrigTag: 'Obrigatório', recomTag: 'Opcional'
+      resumo: 'Resumo para colar no Discord ou nas notas', evitarTag: 'Evitar', obrigTag: 'Obrigatório', recomTag: 'Opcional',
+      importarRot: 'Importar set-up', importarPh: 'Cole o link do planner do Maxroll ou um código DQW1-…', importar: 'Importar', importando: 'Importando…',
+      importarDica: 'Aceita o link de uma estratégia de farm do Maxroll (traz as Waystones e Tábuas do SET-UP) ou um código de set-up do DropQuest. As variantes importadas entram junto com as suas.',
+      importou: (n, f) => `${n} variante${n === 1 ? '' : 's'} importada${n === 1 ? '' : 's'}${f ? ' de ' + f : ''}.`,
+      codigo: 'Copiar código', codigoDica: 'Copia um código com todas as variantes deste set-up: cole no DropQuest de outro PC (Importar set-up) para ficar igualzinho.',
+      codigoCopiado: 'Código copiado. No outro PC, cole em Importar set-up e clique em Importar.',
+      erros: { 'link-invalido': 'Cole um link do planner do Maxroll (maxroll.gg/poe2/…) ou um código que comece com DQW1-.', 'link-falhou': 'Não consegui abrir esse link do Maxroll. Confira o link e a internet.', 'codigo-invalido': 'Esse código não é um set-up de Waystones válido.', 'sem-setup': 'Essa estratégia do Maxroll não tem Waystones nem Tábuas no SET-UP.', vazio: 'Não há nada para copiar.' }
     },
     en: {
       sub: 'Build the set-up for your Waystones and Tablets: what to look for when rolling, which maps and biomes to prefer and what to avoid. Keep variants for each farming stage.',
@@ -33,7 +39,13 @@
       buscar: 'Search…', nada: 'Nothing found.', prefixo: 'Prefix', sufixo: 'Suffix', personalizado: 'Custom', tiersN: n => `${n} tier${n === 1 ? '' : 's'}`,
       biomasDe: 'Biomes', nivel: n => `level ${n}`, salvo: 'Saved', semDados: 'Waystone data was not found in the app.', limpar: 'Clear variant', limparOk: 'Variant cleared.',
       fonte: 'Mods, maps and biomes: poe2db · missing PT-BR translations: POE2WAY · set-up in the Maxroll planner format', copiar: 'Copy summary', copiado: 'Summary copied.',
-      resumo: 'Summary to paste on Discord or in your notes', evitarTag: 'Avoid', obrigTag: 'Must have', recomTag: 'Optional'
+      resumo: 'Summary to paste on Discord or in your notes', evitarTag: 'Avoid', obrigTag: 'Must have', recomTag: 'Optional',
+      importarRot: 'Import set-up', importarPh: 'Paste a Maxroll planner link or a DQW1-… code', importar: 'Import', importando: 'Importing…',
+      importarDica: 'Accepts a Maxroll farming strategy link (brings the Waystones and Tablets from its SET-UP) or a DropQuest set-up code. Imported variants are added next to yours.',
+      importou: (n, f) => `${n} variant${n === 1 ? '' : 's'} imported${f ? ' from ' + f : ''}.`,
+      codigo: 'Copy code', codigoDica: 'Copies a code with every variant of this set-up: paste it into DropQuest on another PC (Import set-up) to get it exactly the same.',
+      codigoCopiado: 'Code copied. On the other PC, paste it into Import set-up and click Import.',
+      erros: { 'link-invalido': 'Paste a Maxroll planner link (maxroll.gg/poe2/…) or a code starting with DQW1-.', 'link-falhou': 'Could not open that Maxroll link. Check the link and your connection.', 'codigo-invalido': 'That code is not a valid Waystones set-up.', 'sem-setup': 'That Maxroll strategy has no Waystones or Tablets in its SET-UP.', vazio: 'There is nothing to copy.' }
     }
   };
   const LG = () => window.L === 'en' ? 'en' : 'pt';
@@ -46,6 +58,7 @@
   const SETA = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.4 6 7.8l3.5-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   let raiz = null, D = null, S = null, aberto = null, busca = '', recolhido = { w: false, t: false }, renomeando = false, aviso = '', avisoAte = 0, timerSalvar = 0;
+  let entrada = '', importando = false, erroImp = '';   // o campo "Importar set-up" (link do Maxroll ou código DQW1-)
   const vazia = n => ({ nome: '', tier: 0, minMods: 1, rolls: [], custom: [], mapasPref: [], mapasEvitar: [], biomas: [], area: [], slots: ['', '', ''], tabObrig: [], tabRec: [], tabEvitar: [], n });
   const V = () => S.variantes[S.ativa] || S.variantes[0];
   const nomeVar = (v, i) => v.nome || tx('variante', i + 1);
@@ -134,8 +147,12 @@
         <i class="ws-div"></i><button class="ws-ico" data-ws-renomear title="${esc(tx('renomear'))}">${LAPIS}</button>
         ${S.variantes.length > 1 ? `<button class="ws-ico" data-ws-apagar title="${esc(tx('apagarVar'))}">${LIXO}</button>` : ''}
         <button class="ws-link" data-ws-nova>${tx('novaVar')}</button></div></div>`;
-    raiz.innerHTML = topo + `<div class="ws-quadro">${barra}<div class="ws-grade">${painel('w', tx('waystones'), colunaWaystones(v))}${painel('t', tx('tabuas'), colunaTabuas(v))}</div></div>
-      <div class="ws-rodape"><span class="desc">${tx('fonte')}</span><div class="linha-btn"><button class="btn leve" data-ws-limpar>${tx('limpar')}</button><button class="btn" data-ws-copiar title="${esc(tx('resumo'))}">${tx('copiar')}</button></div></div>
+    const importar = `<div class="ws-importar"><div class="ws-rot" title="${esc(tx('importarDica'))}">${tx('importarRot')}</div>
+      <div class="ws-importar-linha"><input id="ws-entrada" class="db-at-campo" type="text" spellcheck="false" placeholder="${esc(tx('importarPh'))}" value="${esc(entrada)}" ${importando ? 'disabled' : ''}>
+      <button class="btn prim" data-ws-importar ${importando ? 'disabled' : ''}>${tx(importando ? 'importando' : 'importar')}</button></div>
+      ${erroImp ? `<p class="ws-erro">${esc(erroImp)}</p>` : `<p class="desc">${tx('importarDica')}</p>`}</div>`;
+    raiz.innerHTML = topo + importar + `<div class="ws-quadro">${barra}<div class="ws-grade">${painel('w', tx('waystones'), colunaWaystones(v))}${painel('t', tx('tabuas'), colunaTabuas(v))}</div></div>
+      <div class="ws-rodape"><span class="desc">${tx('fonte')}</span><div class="linha-btn"><button class="btn leve" data-ws-limpar>${tx('limpar')}</button><button class="btn" data-ws-copiar title="${esc(tx('resumo'))}">${tx('copiar')}</button><button class="btn" data-ws-codigo title="${esc(tx('codigoDica'))}">⧉ ${tx('codigo')}</button></div></div>
       <p class="ws-aviso" ${aviso && Date.now() < avisoAte ? '' : 'hidden'}>${esc(aviso)}</p>`;
     if (raiz.parentElement) raiz.parentElement.scrollTop = y;
     const b = raiz.querySelector('.ws-busca'); if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length); }
@@ -153,6 +170,23 @@
     const tp = v.slots.map(id => { const t = D.tabuas.tipos.find(x => x.id === id); return t ? (LG() === 'pt' ? t.pt : t.en) : null; }).filter(Boolean);
     add(tx('slots'), tp); add(tx('obrig'), nomes('tabObrig')); add(tx('recom'), nomes('tabRec')); add(tx('evitar'), nomes('tabEvitar'));
     return L.join('\n');
+  }
+
+  // ---------- importar: link do Maxroll ou código DQW1- ----------
+  // As variantes que chegam entram DEPOIS das que já existem (nada se perde); se o set-up só tinha uma variante
+  // vazia, ela dá lugar às importadas. A primeira importada fica aberta.
+  async function importarSetup() {
+    const txt = (entrada || '').trim(); if (!txt || importando) return;
+    importando = true; erroImp = ''; desenhar();
+    let r; try { r = await window.imp.waystones('importar', txt); } catch { r = { erro: 'link-falhou' }; }
+    importando = false;
+    if (!r || r.erro || !(r.variantes || []).length) { erroImp = tx('erros')[(r && r.erro) || 'link-falhou'] || tx('erros')['link-falhou']; desenhar(); return; }
+    const vazio = v => !v.nome && !v.tier && v.minMods === 1 && !['rolls', 'custom', 'mapasPref', 'mapasEvitar', 'biomas', 'area', 'tabObrig', 'tabRec', 'tabEvitar'].some(c => (v[c] || []).length) && !v.slots.some(Boolean);
+    if (S.variantes.length === 1 && vazio(S.variantes[0])) S.variantes = [];
+    const inicio = S.variantes.length;
+    for (const v of r.variantes) S.variantes.push(Object.assign(vazia(S.variantes.length + 1), v, { n: S.variantes.length + 1 }));
+    S.ativa = inicio; entrada = ''; aberto = null; salvar();
+    avisar(tx('importou', r.variantes.length, r.fonte === 'maxroll' ? (r.nome ? 'Maxroll · ' + r.nome : 'Maxroll') : ''));
   }
 
   // ---------- cliques e teclas ----------
@@ -174,6 +208,9 @@
       if (q('[data-ws-apagar]')) { if (S.variantes.length > 1) { S.variantes.splice(S.ativa, 1); S.ativa = Math.max(0, S.ativa - 1); salvar(); desenhar(); } return; }
       if (q('[data-ws-limpar]')) { const nome = V().nome; S.variantes[S.ativa] = Object.assign(vazia(S.ativa + 1), { nome }); salvar(); avisar(tx('limparOk')); return; }
       if (q('[data-ws-copiar]')) { window.imp.copiarTexto(resumo()).then(() => avisar(tx('copiado'))).catch(() => {}); return; }
+      // código DQW1- com todas as variantes (para outro PC ou outro jogador)
+      if (q('[data-ws-codigo]')) { window.imp.waystones('codigo', S).then(r => { if (r && r.codigo) { window.imp.copiarTexto(r.codigo); avisar(tx('codigoCopiado')); } else avisar(tx('erros').vazio); }).catch(() => {}); return; }
+      if (q('[data-ws-importar]')) { importarSetup(); return; }
       // clique fora do menu aberto fecha o menu
       if (aberto && !q('.ws-menu')) { aberto = null; busca = ''; desenhar(); }
     });
@@ -184,6 +221,7 @@
     });
     raiz.addEventListener('input', e => {
       const t = e.target;
+      if (t.id === 'ws-entrada') { entrada = t.value; if (erroImp) { erroImp = ''; const p = raiz.querySelector('.ws-erro'); if (p) p.remove(); } return; }
       if (t.matches('[data-ws-busca]')) {
         busca = t.value;
         // só a lista do menu é refeita (o campo de busca fica, sem perder o cursor)
@@ -199,6 +237,7 @@
     });
     raiz.addEventListener('keydown', e => {
       if (e.key === 'Escape' && (aberto || renomeando)) { aberto = null; busca = ''; renomeando = false; desenhar(); }
+      if (e.key === 'Enter' && e.target.id === 'ws-entrada') { e.preventDefault(); importarSetup(); return; }
       if (e.key === 'Enter' && e.target.matches('[data-ws-busca]')) { const p = raiz.querySelector('.ws-menu li[data-ws-por]'); if (p) p.click(); e.preventDefault(); }
     });
     raiz.addEventListener('focusout', e => { if (renomeando && e.target.closest('[data-ws-nome]')) setTimeout(() => { if (renomeando && !raiz.contains(document.activeElement)) { V().nome = e.target.value.trim(); renomeando = false; salvar(); desenhar(); } }, 0); });

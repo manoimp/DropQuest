@@ -1,0 +1,164 @@
+// Price check: com o jogo na frente, o jogador aponta o mouse num item e aperta o atalho (padrão Ctrl+D).
+//   1. o DropQuest manda ao jogo UMA cópia avançada do item (Ctrl+Alt+C) e lê a área de transferência;
+//      a cópia que já estava lá volta no fim (o jogador não perde o que tinha copiado);
+//   2. src/item-texto.js lê o texto (jogo em inglês ou português);
+//   3. src/precos.js acha o preço (servidor de preços do DropQuest ← poe.ninja);
+//   4. uma janelinha abre ao lado do mouse com o preço. Fecha com Esc, clicando no jogo ou no ✕.
+// Uma tecla = uma ação no jogo (só a cópia). Nada de gancho de teclado/mouse: o atalho é o mesmo registro dos
+// outros atalhos do app, que só vale com o jogo na frente.
+'use strict';
+const { BrowserWindow, clipboard, screen, shell } = require('electron');
+const path = require('path');
+const { ler } = require('./item-texto');
+
+let teclas = null;
+function carregarTeclas() {
+  if (teclas !== null) return teclas;
+  try {
+    const koffi = require('koffi');
+    const user32 = koffi.load('user32.dll');
+    teclas = { keybd_event: user32.func('void __stdcall keybd_event(uint8 vk, uint8 scan, uint32 flags, uintptr_t extra)') };
+  } catch { teclas = false; }
+  return teclas;
+}
+const VK = { CTRL: 0x11, ALT: 0x12, SHIFT: 0x10, C: 0x43 }, SOLTA = 0x0002;
+function copiaAvancada() {
+  const k = carregarTeclas(); if (!k) return false;
+  const e = (vk, up) => k.keybd_event(vk, 0, up ? SOLTA : 0, 0);
+  e(VK.SHIFT, true);                                 // Shift preso mudaria a cópia
+  e(VK.CTRL); e(VK.ALT); e(VK.C); e(VK.C, true); e(VK.ALT, true); e(VK.CTRL, true);
+  return true;
+}
+const esperar = ms => new Promise(r => setTimeout(r, ms));
+const ehItem = t => /^(Item Class|Classe d[oe] Item|Rarity|Raridade)\s*:/m.test(t || '');
+
+function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade, listaLigas, ligaInfo, definirLiga }) {
+  let ultimoTexto = '';
+  let jan = null, ultimo = null, inversos = null, bases = null, moldes = null;
+  const Molde = require('./renderer/itens-pt-molde.js');
+  // bases do Crafting (nome PT, classe e ícone) e moldes de tradução das linhas (EN → PT)
+  function dadosBase(en) {
+    if (!bases) {
+      bases = {};
+      try { for (const b of JSON.parse(require('fs').readFileSync(path.join(pastaApp, 'data', 'craft.json'), 'utf8')).bases) bases[b.nome.en] = { pt: b.nome.pt, classe: b.classe, icone: b.icone, req: b.req }; } catch {}
+    }
+    return bases[en] || null;
+  }
+  function emPt(linha) {
+    if (!moldes) { try { moldes = JSON.parse(require('fs').readFileSync(path.join(pastaApp, 'data', 'itens-pt.json'), 'utf8')).moldes || {}; } catch { moldes = {}; } }
+    return linha.split(' / ').map(l => Molde.traduzir(l, moldes)).join(' / ');
+  }
+
+  function janela() {
+    if (jan && !jan.isDestroyed()) return jan;
+    jan = new BrowserWindow({
+      width: 460, height: 600, show: false, frame: false, transparent: true, resizable: false, skipTaskbar: true, alwaysOnTop: true,
+      backgroundColor: '#00000000', hasShadow: false,
+      webPreferences: { preload, contextIsolation: true, nodeIntegration: false, sandbox: true }
+    });
+    jan.setAlwaysOnTop(true, 'screen-saver');
+    jan.loadFile(path.join(__dirname, 'renderer', 'preco.html'));
+    jan.on('blur', () => { if (!process.env.MIP_PRINT && jan && !jan.isDestroyed()) jan.hide(); });   // clicou no jogo: fecha
+    return jan;
+  }
+
+  // nome do jogo em português → inglês (o poe.ninja só tem inglês)
+  function emIngles(n) {
+    if (!n) return n;
+    if (!inversos) { inversos = {}; for (const [en, pt] of Object.entries(precos.nomes())) inversos[pt] = en; }
+    return inversos[n] || n;
+  }
+
+  async function calcular(texto) {
+    const item = ler(texto);
+    if (!item) return { erro: 'naoItem' };
+    item.nomeEn = emIngles(item.nome); item.baseEn = emIngles(item.base);
+    const liga = cfg().liga;
+    let r = null;
+    let ligas = []; try { ligas = (await listaLigas()).ligas; } catch {}
+    const inf = ligaInfo(liga);
+    try { r = await precos.precoDe({ ...item, nome: item.nomeEn, base: item.baseEn }, inf ? inf.precoDe : liga); } catch (e) { return { item, erro: 'semPrecos', msg: String(e.message || e) }; }
+    const d = r.dados;
+    item.baseInfo = dadosBase(item.baseEn);
+    // cada afixo: texto em PT e o "stat" do trade (para poder marcar e buscar o preço)
+    for (const m of item.mods) {
+      m.pt = emPt(m.texto);
+      try {
+        const partes = await Promise.all(m.texto.split(' / ').map(l => trade.statDe(l, m.tipo)));
+        if (partes.every(Boolean)) m.trade = partes;
+      } catch { m.semTrade = true; }
+    }
+    // a liga escolhida pelo jogador manda; se o poe.ninja não tem preço dela, o preço vem da primeira liga com preço
+    const escolhida = liga || d.liga;
+    const base = { item, liga: escolhida, ligaPreco: d.liga, ligas, semTrade: !!(inf && !inf.trade), gerado: d.gerado, core: d.core, nomesPt: precos.nomes() };
+    if (!r.achado) return { ...base, achado: null };
+    return { ...base, achado: { cat: r.achado.tipo, tipo: r.achado.c.tipo, it: r.achado.it }, outros: (r.outros || []).map(o => ({ cat: o.tipo, it: o.it })) };
+  }
+
+  function mostrar(dados) {
+    const w = janela();
+    const c = screen.getCursorScreenPoint(), a = screen.getDisplayNearestPoint(c).workArea;
+    const [lw, lh] = w.getSize();
+    // ao lado do mouse, sem cobrir o item; vira para o outro lado na borda da tela
+    let x = c.x + 28, y = c.y - 60;
+    if (x + lw > a.x + a.width) x = c.x - lw - 28;
+    y = Math.max(a.y + 8, Math.min(y, a.y + a.height - lh - 8));
+    w.setPosition(Math.round(x), Math.round(y));
+    const enviar = () => { w.webContents.send('preco', { ...dados, idioma: cfg().idioma || 'pt', atalhos: cfg().atalhos || {} }); w.showInactive(); w.focus(); };
+    if (w.webContents.isLoading()) w.webContents.once('did-finish-load', enviar); else enviar();
+  }
+
+  async function verificar() {
+    const antes = clipboard.readText();
+    clipboard.writeText('');
+    if (!copiaAvancada()) { mostrar({ erro: 'semTeclado' }); return; }
+    let texto = '';
+    for (let i = 0; i < 20 && !ehItem(texto); i++) { await esperar(25); texto = clipboard.readText(); }
+    clipboard.writeText(antes || '');                // devolve o que o jogador tinha copiado
+    if (!ehItem(texto)) { mostrar({ erro: 'naoItem' }); return; }
+    ultimoTexto = texto; ultimo = await calcular(texto);
+    mostrar(ultimo);
+  }
+
+  // testes e prévia: abre a janelinha com um texto de item pronto (sem mexer no jogo)
+  async function testar(texto) { ultimoTexto = texto; ultimo = await calcular(texto); mostrar(ultimo); return ultimo; }
+
+  function acao(tipo, dado) {
+    if (tipo === 'addPrivada' && dado) { const id = String(dado).trim().slice(0, 80); cfg().ligasPrivadas = [...new Set([...(cfg().ligasPrivadas || []), id])]; definirLiga(id); return calcular(ultimoTexto).then(r => { ultimo = r; mostrar(r); return true; }); }
+    if (tipo === 'liga' && dado) {   // trocou a liga na janelinha: vale para o app todo e o preço é refeito
+      definirLiga(String(dado));
+      return calcular(ultimoTexto).then(r => { ultimo = r; mostrar(r); return true; });
+    }
+    if (tipo === 'fechar') { if (jan && !jan.isDestroyed()) jan.hide(); return true; }
+    if (tipo === 'link' && /^https:\/\//.test(dado || '')) {
+      // no teste das telas (MIP_PRINT) só anota o link, sem abrir o navegador de quem está testando
+      if (process.env.MIP_PRINT) process.stderr.write('[pc-link] ' + dado + '\n'); else shell.openExternal(dado);
+      if (jan) jan.hide(); return true;
+    }
+    if (tipo === 'economia' && ultimo && ultimo.achado) { if (jan) jan.hide(); abrirEconomia(ultimo.achado.cat, ultimo.achado.it.id); return true; }
+    if (tipo === 'altura' && jan && !jan.isDestroyed()) {   // a janela cresce com o resultado, sem sair da tela
+      const [x, y] = jan.getPosition(), area = screen.getDisplayNearestPoint({ x, y }).workArea;
+      const h = Math.max(160, Math.min(area.height - 16, Math.round(dado)));
+      jan.setBounds({ x, y: Math.max(area.y + 8, Math.min(y, area.y + area.height - h - 8)), width: 460, height: h });
+      return true;
+    }
+    if (tipo === 'buscar' && ultimo && ultimo.item) {
+      const it = ultimo.item;
+      return trade.buscar({ liga: ultimo.liga || cfg().liga, tipo: it.baseEn, raridade: it.raridade, nome: it.nomeEn, ilvl: dado.ilvl, stats: dado.stats })
+        .then(r => ({ ok: true, ...r, core: ultimo.core }))
+        .catch(e => ({ ok: false, espera: e.espera || 0, msg: String(e.message || e) }));
+    }
+    return false;
+  }
+
+  // comando vindo do controle (Buscar preço, Abrir no trade, Economia, Fechar): só com a janelinha aberta
+  function comando(a) {
+    if (!jan || jan.isDestroyed() || !jan.isVisible()) return;
+    if (a === 'pcFechar') { jan.hide(); return; }
+    jan.webContents.send('pcComando', a);
+  }
+
+  return { verificar, testar, acao, comando, janela: () => jan };
+}
+
+module.exports = { criarPriceCheck };

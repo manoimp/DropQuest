@@ -1,15 +1,15 @@
-# DROP QUEST v1.0.0 · by Mano Imp
+# DROP QUEST v1.1.0 · by Mano Imp
 
-A primeira versão oficial do DropQuest: o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
+Price Check, Economia e o set-up de Waystones chegaram ao DropQuest, o companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 ## Qual arquivo baixar
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.0.0.exe` | **Versão oficial**, completa |
-| Linux (64 bits) | `DropQuest-1.0.0-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.0.0-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.0.0-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.1.0.exe` | **Versão oficial**, completa |
+| Linux (64 bits) | `DropQuest-1.1.0-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.1.0-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.1.0-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 

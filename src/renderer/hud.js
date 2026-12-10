@@ -6,7 +6,7 @@
 const esc = window.esc;
 const tempo = window.tempo;
 const caixa = document.getElementById('hud');
-window.medir = () => window.imp.hudAltura(Math.ceil(caixa.getBoundingClientRect().bottom) + 8);   // inclui a barrinha fixa em cima
+window.medir = () => window.imp.hudAltura(Math.ceil(caixa.getBoundingClientRect().bottom) + 8);   // a barrinha fica dentro da caixa (aparece com o mouse)
 // largura mudada pelo canto: o texto se reorganiza e a altura da janela acompanha
 new ResizeObserver(() => window.medir()).observe(caixa);
 

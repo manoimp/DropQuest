@@ -1,5 +1,16 @@
+// Painel principal do DropQuest (a janela grande). O menu da esquerda troca a "guia" (aba) e desenhar() monta a tela:
+//   campanha  · Campanha: o passo atual do ato, prêmios, chefes e mapa da área, cronômetros e corrida (speedrun)
+//   builds    · Builds Importadas: as builds do planejador do jogo / Mobalytics, gemas e passivas por ato
+//   builder   · Drop Builder: o Path of Building PoE2 dentro do app (tela em builder.js)
+//   craft     · Crafting: bancada de craft e inventário do personagem (tela em craft.js)
+//   mapas     · Drop Atlas: métricas dos mapas, Passivas do Atlas (atlas-passivas.js) e Waystones (waystones.js)
+//   mecanicas · Top 5 mecânicas lucrativas pelo mercado (mecanicas.js)
+//   ajustes   · Ajustes: idioma, atalhos, controle, HUD, dados, tradução, backup, Modo nuvem e "Sobre"
+//   apoio     · Vale um Café?: formas de apoiar o projeto e as redes do Mano Imp
+// As telas grandes (Crafting, Drop Builder, Drop Atlas, Mecânicas) são montadas uma vez por visita pelo próprio
+// arquivo delas (window.montarX); as outras são refeitas aqui só quando o conteúdo muda. Textos PT-BR/EN em i18n.js.
+// Teste do modo de resgate: abrir com ?quebrar faz o painel falhar de propósito (o app tem que se recuperar).
 if (location.search.includes('quebrar')) throw new Error('teste de resgate');
-// Painel principal: Campanha, Builds Importadas e Ajustes (PT-BR / EN pelas bandeirinhas).
 const $ = s => document.querySelector(s);
 const esc = window.esc;
 const tempo = window.tempo;
@@ -81,7 +92,7 @@ function desenhar(forcar) {
   window.L = E.cfg.idioma || 'pt'; { const lj = E.cfg.idiomaJogo || window.L; if (lj !== window.LJ) { window.LJ = lj; if (window.carregarItensPt) Promise.resolve(window.carregarItensPt()).then(() => { if (typeof desenhar === 'function') desenhar(true); }); } }
   document.documentElement.lang = window.L === 'en' ? 'en' : 'pt-BR';
   { const c = E.cfg.idiomaJogo || window.L, it = IDIOMAS.find(x => x[0] === c); $('#tradutor-cod').textContent = it ? it[2] : 'PT'; $('#tradutor-band').innerHTML = bandeira(it ? it[0] : 'pt'); $('#tradutor').title = (it ? it[1] : '') + ' · ' + (window.L === 'en' ? 'Language' : 'Idioma'); }
-  const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), mecanicas: t('navMecanicas'), ajustes: t('navAjustes') };
+  const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), mecanicas: t('navMecanicas'), economia: t('navEconomia'), ajustes: t('navAjustes') };
   document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia && (!b.dataset.grupoNav || b.dataset.grupoNav === jogoAtual())); if (nomesNav[b.dataset.guia] && !b.dataset.fixo) b.lastChild.textContent = nomesNav[b.dataset.guia]; });
   $('#apoio-nome').textContent = t('apoioNav'); $('#apoio-sub').textContent = t('apoioSub');
   { const sb = $('#selo-beta'); if (sb) { const v = String((E.appAtual && E.appAtual.atual) || '1.0.0').replace(/-.*$/, ''); sb.textContent = 'v' + v.replace(/^(\d+\.\d+)\.0$/, '$1'); sb.title = t('seloVersaoDica'); } }
@@ -127,6 +138,7 @@ function desenhar(forcar) {
     if (guia === 'mapas' && mapasAba === 'passivas' && !d4) { const ap = $('#atlas-passivas'); if (novaAba || !ap || ap.dataset.l !== window.L) { window.montarAtlasPassivas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'mapas' && mapasAba === 'waystones' && !d4) { const ws = $('#waystones'); if (novaAba || !ws || ws.dataset.l !== window.L) { window.montarWaystones(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'mecanicas' && !d4) { const mc = $('#mecanicas'); if (novaAba || !mc || mc.dataset.l !== window.L) { window.montarMecanicas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
+    if (guia === 'economia' && !d4) { const ec = $('#economia'); if (novaAba || !ec || ec.dataset.l !== window.L) { window.montarEconomia(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'craft' && !d4) { const cr = $('#craft'); if (novaAba || !cr || cr.dataset.l !== window.L) { window.montarCraft(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     const rol = novaAba ? null : [m.scrollTop, ($('.foco') || {}).scrollTop];
     m.innerHTML = d4 ? telaEmBreve() : guia === 'campanha' ? telaCampanha() : guia === 'builds' ? telaBuilds() : guia === 'mapas' ? telaMapas() : guia === 'apoio' ? telaApoio() : telaAjustes();
@@ -152,17 +164,17 @@ function orientacao() {
 }
 
 // captura da tecla nova (Ajustes → Atalhos): precisa ter Ctrl, Alt ou Shift, ou ser uma tecla F
-const TECLA_NOME = { ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', ' ': 'Space', '+': 'Plus' };
 document.addEventListener('keydown', async ev => {
   if (!window.__tecla) return;
   ev.preventDefault(); ev.stopPropagation();
   if (ev.key === 'Escape') { window.__tecla = null; window.imp.pausarAtalhos(false); return desenhar(true); }
-  if (['Control', 'Shift', 'Alt', 'Meta'].includes(ev.key)) return;
-  let k = TECLA_NOME[ev.key] || (/^F\d{1,2}$/.test(ev.key) ? ev.key : ev.code.startsWith('Key') ? ev.code.slice(3) : ev.code.startsWith('Digit') ? ev.code.slice(5) : ev.key.length === 1 ? ev.key.toUpperCase() : ev.key);
+  const k = window.Teclas.tecla(ev); if (!k) return;   // só Ctrl/Alt/Shift: espera a tecla (mesma leitura da janelinha do Price check)
   const mods = [ev.ctrlKey && 'Ctrl', ev.altKey && 'Alt', ev.shiftKey && 'Shift'].filter(Boolean);
   if (!mods.length && !/^F\d{1,2}$/.test(k)) { window.__teclaErro = 'sozinha'; return desenhar(true); }
   const acc = [...mods, k].join('+'), alvo = window.__tecla;
-  const erro = await window.imp.atalho(alvo, acc);
+  let erro = await window.imp.atalho(alvo, acc);
+  window.__mapAviso = '';
+  if (erro && erro.startsWith('movido:')) { const nm = nomesAtalhos(); window.__mapAvisoOnde = ATALHOS_PC.includes(alvo) ? 'pc' : 'teclado'; window.__mapAviso = t('movidoTecla', acc, nm[erro.slice(7)] || erro.slice(7), nm[alvo] || alvo); erro = ''; }
   window.__teclaErro = erro; if (!erro) { window.__tecla = null; window.imp.pausarAtalhos(false); }
   desenhar(true);
 }, true);
@@ -420,10 +432,22 @@ document.addEventListener('click', ev => {
   const id = h.parentElement.id; if (secFechadas.has(id)) secFechadas.delete(id); else secFechadas.add(id);
   localStorage.setItem('secFechadas', JSON.stringify([...secFechadas])); aplicarSecoes();
 });
+// nomes de todas as ações de teclado (app e price check): usados nas listas e no aviso de "saiu de lá"
+const ATALHOS_PC = ['precoItem', 'pcBuscar', 'pcTrade', 'pcEconomia'];
+function nomesAtalhos() {
+  return { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), arvore: t('aArvore'), corridaIniciar: t('cCorIniciar'), corridaPausar: t('cCorPausar'), corridaParar: t('cCorParar'), corridaResetar: t('cCorResetar'), mapaIniciar: t('cMapIniciar'), mapaPausar: t('cMapPausar'), mapaParar: t('cMapParar'), mapaZerar: t('cMapZerar'), gemaProxima: t('cGemaProx'), gemaDesfazer: t('cGemaDesf'), posicao: t('aPosicao'), modo: t('aModo'), precoItem: t('aPrecoItem'), pcBuscar: t('pcBuscar'), pcTrade: t('pcTrade'), pcEconomia: t('pcEconomia') };
+}
+// uma linha de tecla (Alterar / gravando / erro)
+function linhaTecla(k, n, at) {
+  return `<div class="campo"><div>${n}${window.__tecla === k && window.__teclaErro ? `<div class="desc erro">${t('teclaErro_' + window.__teclaErro)}</div>` : ''}</div>
+    <div class="linha-btn"><kbd class="${window.__tecla === k ? 'gravando' : ''}">${window.__tecla === k ? t('teclaAperte') : esc(at[k] || t('cNada'))}</kbd>
+    <button class="btn" data-tecla="${k}">${window.__tecla === k ? t('cCancelar') : t('teclaAlterar')}</button></div></div>`;
+}
+const avisoMap = () => window.__mapAviso ? `<p class="map-aviso">${esc(window.__mapAviso)}</p>` : '';
 function telaAjustes() {
   const h = E.cfg.hud, at = E.cfg.atalhos;
   const chave = (id, on) => `<button class="chave ${on ? 'on' : ''}" id="${id}" aria-pressed="${on}"></button>`;
-  const nomes = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), arvore: t('aArvore'), corridaIniciar: t('cCorIniciar'), corridaPausar: t('cCorPausar'), corridaParar: t('cCorParar'), corridaResetar: t('cCorResetar'), mapaIniciar: t('cMapIniciar'), mapaPausar: t('cMapPausar'), mapaParar: t('cMapParar'), mapaZerar: t('cMapZerar'), gemaProxima: t('cGemaProx'), gemaDesfazer: t('cGemaDesf'), posicao: t('aPosicao'), modo: t('aModo') };
+  const nomes = nomesAtalhos(), _nomesAntigos = { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), arvore: t('aArvore'), corridaIniciar: t('cCorIniciar'), corridaPausar: t('cCorPausar'), corridaParar: t('cCorParar'), corridaResetar: t('cCorResetar'), mapaIniciar: t('cMapIniciar'), mapaPausar: t('cMapPausar'), mapaParar: t('cMapParar'), mapaZerar: t('cMapZerar'), gemaProxima: t('cGemaProx'), gemaDesfazer: t('cGemaDesf'), posicao: t('aPosicao'), modo: t('aModo'), precoItem: t('aPrecoItem') };
   const fonte = window.L === 'en' ? (E.fonteEn || E.fonte) : E.fonte;
   return `<section><h1>${t('navAjustes')}</h1>
     <div class="secao cartao" id="sec-log"><h2>${t('logJogo')}</h2>
@@ -447,15 +471,21 @@ function telaAjustes() {
         <div class="pares-h">${['gemas', 'cronometro'].map(m => `<button class="${(h.atlasModo || 'gemas') === m ? 'on' : ''}" data-atlas-modo="${m}"><b>${t('atlasModo_' + m)}</b><small>${t('atlasModo_' + m + '_d')}</small></button>`).join('')}</div></div>
       <div class="campo"><div>${t('opacidade')}</div><input type="range" id="h-op" min="0.5" max="1" step="0.02" value="${h.opacidade}"></div></div>
     ${secaoSR()}
-    ${secaoMapeamento()}
     ${secaoTraducao()}
+    <div class="map-cat" id="sec-mapeamentos"><div class="map-cat-cab"><h2>${t('mapCatTit')}</h2><p class="desc">${t('mapCatDica')}</p></div>
+    ${secaoMapeamento()}
     ${window.guiaControle(E, t, esc)}
-    <div class="secao cartao" id="sec-atalhos"><h2>${t('atalhos')}</h2><p class="desc" style="margin-bottom:6px">${t('teclasDica')}</p>
+    <div class="secao cartao" id="sec-atalhos"><h2>${t('uiTeclado')}</h2><p class="desc" style="margin-bottom:6px">${t('teclasDica')}</p>${window.__mapAvisoOnde === 'teclado' ? avisoMap() : ''}
       <div class="campo"><div>${t('escSegurar')}<div class="desc">${t('escDica')}</div></div><kbd>ESC</kbd></div>
-      ${Object.entries(nomes).map(([k, n]) => `<div class="campo"><div>${n}${window.__tecla === k && window.__teclaErro ? `<div class="desc erro">${t('teclaErro_' + window.__teclaErro)}</div>` : ''}</div>
-        <div class="linha-btn"><kbd class="${window.__tecla === k ? 'gravando' : ''}">${window.__tecla === k ? t('teclaAperte') : esc(at[k] || t('cNada'))}</kbd>
-        <button class="btn" data-tecla="${k}">${window.__tecla === k ? t('cCancelar') : t('teclaAlterar')}</button></div></div>`).join('')}
+      ${Object.entries(nomes).filter(([k]) => !ATALHOS_PC.includes(k)).map(([k, n]) => linhaTecla(k, n, at)).join('')}
+      <div class="rot" style="margin-top:14px">${t('mouseTit')}</div><p class="desc">${t('mouseDica')}</p>
       <div class="linha-btn" style="margin-top:12px"><button class="btn" id="teclas-padrao">${t('teclasPadrao')}</button></div></div>
+    <div class="secao cartao" id="sec-atalhos-pc"><h2>${t('uiPc')}</h2><p class="desc" style="margin-bottom:6px">${t('pcTeclasDica')}</p>${window.__mapAvisoOnde === 'pc' ? avisoMap() : ''}
+      ${ATALHOS_PC.map(k => linhaTecla(k, nomes[k], at)).join('')}
+      <div class="campo"><div>${t('pcEsc')}</div><kbd>ESC</kbd></div>
+      <div class="rot" style="margin-top:14px">${t('pcMouseTit')}</div>
+      <div class="campo"><div>${t('pcMouse1')}</div><kbd>${t('mouseTit')}</kbd></div><div class="campo"><div>${t('pcMouse2')}</div><kbd>${t('mouseTit')}</kbd></div></div>
+    </div>
     ${secaoNuvem()}
     ${secaoBackup()}
     <div class="secao cartao" id="sec-zerar"><h2>${t('zerarTit')}</h2>
@@ -491,6 +521,7 @@ function ligar() {
   on('[data-build]', el => { verBuild = el.dataset.build; desenhar(true); });
   on('[data-usar]', el => window.imp.build(el.dataset.usar));
   on('[data-link]', el => window.imp.abrirLink(el.dataset.link));
+  on('[data-copiar]', el => { window.imp.copiarTexto(el.dataset.copiar); window.__ppCopiado = true; desenhar(true); setTimeout(() => { window.__ppCopiado = false; desenhar(true); }, 2200); });
   // build feita no Drop Builder: reabre lá para editar (o código do PoB fica guardado na build)
   on('[data-abrir-db]', async el => { const b = E.builds.find(x => x.id === el.dataset.abrirDb); if (!b || !b.pob) return; el.disabled = true; await window.imp.builder('calcular', { codigo: b.pob }); irGuia('builder'); });
   on('#pasta-builds', () => window.imp.abrirPastaBuilds());
@@ -571,6 +602,10 @@ function ligar() {
   // trocar o comando de um botão: cada ação fica num botão só (a que estava em outro sai de lá)
   document.querySelectorAll('select[data-botao]').forEach(sel => sel.onchange = () => {
     const bt = window.botoesCfg(E.cfg.controle), slot = sel.dataset.botao, acao = sel.value, novo = {};
+    // aviso: o que estava neste botão sai, e a ação que estava em outro botão sai de lá
+    const nomeB = i => window.nomeBotaoControle ? window.nomeBotaoControle(E, i) : i, nomeA = a => window.nomeAcaoControle ? window.nomeAcaoControle(a, t) : a;
+    const antes = bt[slot], deOnde = acao ? Object.keys(bt).find(i => i !== slot && bt[i] === acao) : null;
+    window.__mapAvisoOnde = 'controle'; window.__mapAviso = deOnde != null ? t('movidoAcao', nomeA(acao), nomeB(deOnde), nomeB(slot)) : antes && antes !== acao && acao ? t('movidoBotao', nomeB(slot), nomeA(antes), nomeA(acao)) : '';
     for (let i = 0; i <= 16; i++) novo[i] = bt[i] && bt[i] !== acao ? bt[i] : '';
     novo[slot] = acao;
     window.__slotSel = +slot; window.imp.controleCfg({ botoes: novo });
@@ -578,6 +613,7 @@ function ligar() {
   // teclado: clique em Alterar e aperte a combinação nova
   on('[data-tecla]', el => { window.__tecla = window.__tecla === el.dataset.tecla ? null : el.dataset.tecla; window.__teclaErro = ''; window.imp.pausarAtalhos(!!window.__tecla); desenhar(true); });
   on('#teclas-padrao', () => window.imp.atalho('hud', null));
+  on('[data-map-aba]', el => { window.__mapAba = el.dataset.mapAba; window.__mapAviso = ''; desenhar(true); });
   on('#orient-ajustar', () => { window.imp.controleCfg({ orientado: true }); irGuia('ajustes', E.vivo.controle ? 'sec-controle' : 'sec-atalhos'); });
   on('#orient-depois', () => window.imp.controleCfg({ orientado: true }));
   on('[data-quest]', el => el.dataset.quest === 'voltar' ? window.imp.voltar() : window.imp.marcar());
@@ -742,9 +778,16 @@ function desenharRedes() {
   $('#redes').innerHTML = `<span>${t('redes')}</span>` + REDES.map(r => `<button class="rede" data-link="${r.url}" title="${r.nome}" aria-label="${r.nome}" style="--rc:${r.cor}">${icoRede(r, 'ri')}</button>`).join('');
   $('#redes').querySelectorAll('[data-link]').forEach(b => b.onclick = () => window.imp.abrirLink(b.dataset.link));
 }
+// outras formas de doar (pedido do Mano Imp, 10/12/2026): gorjeta pelo StreamLabs e PayPal pelo e-mail
+const APOIO = { streamlabs: 'https://streamlabs.com/mano_imp1/tip', paypal: 'maikonsarroche@gmail.com' };
+const ICO_DOAR = {
+  streamlabs: '<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.6-7.5 10-7.5 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  paypal: '<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3.5 6.5 8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+};
 function telaApoio() {
   const yt = REDES[0], tw = REDES[1];
   return `<div class="tela-apoio"><h1>☕ ${t('apoioTit')}</h1><p class="sub">${t('apoioIntro')}</p>
+    <div class="apoio-retorno"><span class="los"></span><div><b>${t('apoioRetTit')}</b><p>${t('apoioRetTxt')}</p></div></div>
     <div class="apoio-grade">
       <div class="cartao apoio-pix"><div class="rot">${t('apoioPixTit')}</div>
         <div class="qr-moldura"><img src="../../assets/apoio-pix.png" alt="QR Code Pix"></div>
@@ -755,7 +798,14 @@ function telaApoio() {
         <div class="apoio-canais">
           <button class="canal" data-link="${yt.url}" style="--rc:${yt.cor}">${icoRede(yt, 'ci')}<span><b>YouTube</b><small>${t('apoioYt')}</small></span></button>
           <button class="canal" data-link="${tw.url}" style="--rc:${tw.cor}">${icoRede(tw, 'ci')}<span><b>Twitch</b><small>${t('apoioTw')}</small></span></button>
-        </div></div>
+        </div>
+        <div class="rot apoio-doar-tit">${t('apoioDoarTit')}</div>
+        <p>${t('apoioDoarTxt')}</p>
+        <div class="apoio-canais">
+          <button class="canal" data-link="${APOIO.streamlabs}" style="--rc:#31C3A2">${ICO_DOAR.streamlabs}<span><b>StreamLabs</b><small>${t('apoioSl')}</small></span></button>
+          <button class="canal" data-copiar="${APOIO.paypal}" style="--rc:#0070E0">${ICO_DOAR.paypal}<span><b>PayPal</b><small id="apoio-pp">${window.__ppCopiado ? t('apoioPpCopiado') : APOIO.paypal}</small></span></button>
+        </div>
+        <p class="apoio-pp-dica">${t('apoioPpDica')}</p></div>
     </div></div>`;
 }
 

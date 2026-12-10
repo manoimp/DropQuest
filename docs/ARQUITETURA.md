@@ -32,6 +32,11 @@ telas (cliques) ── preload.js (window.imp) ─┘ <── pedidos (IPC)
 | `atualizador.js` | Baixa a campanha do POE2WAY e áreas/chefes do poe2db (botão Atualizar dados) |
 | `importar-build.js` | Lê o .zip/.build do planejador (Mobalytics) → gemas e árvore por ato |
 | `janela-jogo.js` | Windows (koffi): janela da frente, exe do jogo, tecla apertada, jogos abertos |
+| `mecanicas.js` | Top 5 mecânicas lucrativas: ordena as mecânicas do endgame pelo mercado dos drops (preços de `precos.js`) |
+| `waystones-codigo.js` | Waystones: código de compartilhar (DQW1-…) e importação do SET-UP do planner do Maxroll (puro, testado). Os códigos do jogo que o Maxroll grava viram os itens do `data/waystones.json` pela tabela `maxroll`, gerada por `node scripts/gerar-ids-maxroll.js` |
+| `price-check.js` · `item-texto.js` · `trade.js` | Price check (Ctrl+D com o jogo na frente): copia o item (Ctrl+Alt+C), lê o texto (EN/PT, prefixos e sufixos com tier), mostra o preço do poe.ninja ou, nos raros, a janela no estilo do slot do Crafting para escolher afixos e buscar no trade oficial (busca anônima, respeitando o limite de pedidos). Liga única no app (`cfg.liga`): trade, SSF e privadas |
+| `precos.js` | Preços da economia: lê os arquivos do servidor de preços do DropQuest (nunca o poe.ninja direto), com cópia no PC e amostra |
+| `traducao-itens.js` · `traducao-jogo-proc.js` | Tradução dos itens EN ↔ PT-BR (sites de dados ou os arquivos do jogo instalado, num processo à parte) |
 
 ## Gemas da build: marcar pelo teclado e pelo controle
 O log do jogo não registra gemas (conferido num log real). Os comandos `gemaProxima` (marca a PRÓXIMA gema que falta,
@@ -68,7 +73,7 @@ próprio código dele rodando sem janela. Nada vem do Solved Exile (ele usa a me
 | Arquivo | O que faz |
 |---|---|
 | `i18n.js` | Textos PT/EN (`t()`), ajudantes comuns (`esc`, `tempo`), nomes no idioma (`duplo`, `duploTxt`), ajudantes de campanha e de gemas |
-| `painel.html/js/css` | Janela principal: Campanha, Builds do canal, Crafting, Ajustes, Me pague um Café |
+| `painel.html/js/css` | Janela principal: o menu da esquerda e as telas Campanha, Builds Importadas, Ajustes e Vale um Café (as outras telas grandes ficam nos arquivos delas, abaixo). O topo do `painel.js` lista cada aba |
 | `arvore.js` | Árvore de passivas por ato (aba da build) |
 | `builder.js` | Tela do Drop Builder › Path of Exile 2: personagem, código do PoB, equipamento do Crafting, habilidade e Cálculos |
 | `craft-motor.js` | Regras do crafting (puro, testado) · `craft-calc.js` = DPS, defesas e o conjunto (puro, testado) · `craft-texto.js` = Clonar item, lê o Ctrl+C do jogo (puro, testado) |
@@ -77,7 +82,14 @@ próprio código dele rodando sem janela. Nada vem do Solved Exile (ele usa a me
 | `barra-janela.js/css` | Barrinha do HUD (◀ ▶ ⚑, PIN, opacidade, engrenagem, fechar) |
 | `arvore-jogo.html/js` | Árvore da build por cima da árvore do jogo (Ctrl+F9) |
 | `controle.js` · `controle-guia.js` | Leitura do controle (Gamepad API + HID) e a tela de mapeamento (modelo Steam) |
-| `intro.html/js` · `vigia.js` · `base.css` | Abertura, vigia de erro de tela e o visual comum |
+| `atlas.js` · `atlas-passivas.js` · `waystones.js` | Drop Atlas: árvore do Atlas, Passivas do Atlas (estratégias do Maxroll) e Waystones (set-up de Waystones e Tábuas) |
+| `mecanicas.js/css` | Tela Top 5 mecânicas lucrativas |
+| `economia.js/css` | Tela Economia (como o poe.ninja): categorias, busca, ordenar, valor em Divine/Exalted/Chaos, histórico, pares do câmbio e página de cada item |
+| `preco.html/js/css` | A janelinha do Price check por cima do jogo |
+| `barra-jogo.html/js` | Barra do DropQuest dentro do jogo, ao lado do minimapa |
+| `guia.js` · `guia-busca.js` · `guia-glossario.js` · `guia-avatar.js` | Guia Jarvimp: a conversa, o "cérebro" local (sem internet), o glossário do jogo e o personagem 3D |
+| `icones-calc.js` · `itens-pt-molde.js` | Ícones dos Cálculos do Drop Builder · moldes de tradução das linhas de item |
+| `intro.html/js` · `vigia.js` · `base.css` · `tema-suave.css` | Abertura, vigia de erro de tela, o visual comum e a repaginada minimalista (carrega por último) |
 
 ## Dados (`data/`) e geradores (`scripts/`)
 
@@ -108,6 +120,8 @@ Depois de um patch do jogo: rodar os geradores, conferir `node scripts/check.js`
 - **Área de transferência:** só é lida quando o jogador aperta **Clonar item**, e só volta para a tela se o texto for de um item
   do jogo ("Item Class:"/"Rarity:"); qualquer outra coisa copiada é ignorada.
 - **Inventário do Crafting:** `craft-inventario.json` nos dados do app, gravado do mesmo jeito seguro (temporário + `.bak`).
+- **Outros dados do jogador** (builds, estratégias do Atlas, árvores Genesis, set-up de Waystones): também gravados num
+  temporário e trocados de uma vez (`gravarJson` no `main.js`), para nunca ficarem pela metade se o app fechar no meio.
 - **Faxina:** ao abrir, apaga só o cache do atualizador e (uma vez) os mapas antigos; ajustes, builds e tempos ficam.
 - **Ainda não:** o instalador não tem assinatura digital (o Windows pode mostrar o aviso do SmartScreen).
 

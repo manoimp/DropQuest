@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- Painel principal (a janela grande do app). Os scripts carregam nesta ordem: vigia (resgate se algo quebrar),
+     textos PT/EN, as telas (controle, árvores, crafting, Drop Atlas, mecânicas, Drop Builder), o painel e o guia Jarvimp. -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -8,6 +10,7 @@
 <link rel="stylesheet" href="painel.css">
 <link rel="stylesheet" href="mecanicas.css">
 <link rel="stylesheet" href="waystones.css">
+<link rel="stylesheet" href="economia.css">
 <link rel="stylesheet" href="tema-suave.css">
 </head>
 <body data-papel="painel">
@@ -24,6 +27,7 @@
         <button class="nav" data-guia="builder"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.8 21 7v10l-9 5.2L3 17V7z" opacity=".22"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 1.8 21 7v10l-9 5.2L3 17V7z"/><path fill="currentColor" d="M7.2 14.6h2.6v2.6H7.2zM10.7 11.2h2.6v6h-2.6zM14.2 7.8h2.6v9.4h-2.6z"/></svg></span>Drop Builder</button>
         <button class="nav" data-guia="craft"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 7.2h16.8l3.9-.9v3.9h-4.6c-1.5 0-2.4 1-2.4 2.4v1.7l2.9 2.3v1.9H6.9v-1.9l2.9-2.3v-1.7c0-1.4-.9-2.4-2.4-2.4H5.6c-2.2 0-3.6-1.2-4.1-3z" fill="currentColor"/><path d="M19.6 2.2l.5 1.6M22.6 3.4l-1.3 1.1M16.7 3.1l1.2 1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg></span>Crafting</button>
         <button class="nav" data-guia="mecanicas"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="4" height="8" fill="currentColor"/><rect x="10" y="8" width="4" height="13" fill="currentColor"/><rect x="17" y="4" width="4" height="17" fill="currentColor"/><path d="M3 9.5 9 5l4 2.5L20.5 2" fill="none" stroke="var(--acento,#FF0037)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Top 5 mecânicas</button>
+        <button class="nav" data-guia="economia"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="9" cy="6.2" rx="6" ry="2.6" fill="currentColor"/><path d="M3 6.2v3.4c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6V6.2c0 1.4-2.7 2.6-6 2.6S3 7.6 3 6.2z" fill="currentColor" opacity=".6"/><path d="M3 10.6V14c0 1.4 2.7 2.6 6 2.6.7 0 1.4-.1 2-.2v-3.4c-.6.1-1.3.2-2 .2-3.3 0-6-1.2-6-2.6z" fill="currentColor" opacity=".6"/><path d="M13.6 13.4 17 18l2.4-3.2 2.6 3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.4 21.4h9.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>Economia</button>
       </div>
     </div>
     <div class="grupo-jogo" data-grupo="d4">
@@ -51,6 +55,7 @@
 <div class="redes" id="redes"></div>
 <script src="vigia.js"></script>
 <script src="i18n.js"></script>
+<script src="teclas.js"></script>
 <script src="controle-guia.js"></script>
 <script src="arvore.js"></script>
 <script src="atlas.js"></script>
@@ -63,6 +68,7 @@
 <script src="craft.js"></script>
 <script src="mecanicas.js"></script>
 <script src="waystones.js"></script>
+<script src="economia.js"></script>
 <script src="icones-calc.js"></script>
 <script src="builder.js"></script>
 <script src="painel.js"></script>

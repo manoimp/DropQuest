@@ -1,12 +1,12 @@
-/* barrinha das janelinhas (HUD e mapa central): fixa em cima da janela, na largura exata dela.
-   Quando a janela muda de tamanho, a barrinha acompanha. Fica discreta e acende com o mouse. */
+/* barrinha das janelinhas (HUD e mapa central): uma janela só (pedido do Imp, 10/12/2026). A barrinha fica DENTRO
+   da caixa, na faixa de cima, e só aparece com o mouse dentro da janela; sem o mouse, a caixa fica inteira para o HUD.
+   Quando a janela muda de tamanho, a barrinha acompanha (mesma largura da caixa, sem a faixa vermelha da esquerda). */
 :root{--barra-h:30px}
-body{padding-top:calc(var(--barra-h) + 4px)}
-.barra-j{position:fixed;top:0;left:6px;right:6px;height:var(--barra-h);z-index:50;display:flex;align-items:center;gap:2px;padding:0 4px;
-  background:rgba(11,8,7,.92);border:1px solid var(--linha2);border-top:2px solid var(--vermelho);
-  opacity:0;pointer-events:none;transition:opacity .16s var(--ease);-webkit-app-region:no-drag}
+.barra-j{position:fixed;top:9px;left:12px;right:9px;height:var(--barra-h);z-index:50;display:flex;align-items:center;gap:2px;padding:0 6px 0 8px;
+  background:rgba(25,19,18,.98);border-bottom:1px solid var(--linha2);box-shadow:0 6px 14px rgba(0,0,0,.35);border-radius:0 9px 0 0;
+  opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .16s var(--ease),transform .16s var(--ease);-webkit-app-region:no-drag}
 /* só aparece com o mouse por cima da janela */
-body.sobre .barra-j,.barra-j:hover{opacity:1;pointer-events:auto}
+body.sobre .barra-j,.barra-j:hover{opacity:1;transform:none;pointer-events:auto}
 /* sem área de arrastar do Windows na barrinha: ela engolia o clique dos botões. Arrastar pela barrinha é feito pelo app. */
 body:not(.fixa) .barra-j{cursor:move}
 .barra-j>*{cursor:default}
@@ -20,7 +20,7 @@ body:not(.fixa) .barra-j{cursor:move}
 .bj-esp{flex:1;min-width:6px;height:100%}
 .bj-op{flex:0 1 70px;min-width:36px;accent-color:var(--vermelho)}
 .bj-op:disabled{opacity:.3}
-.canto-j{position:fixed;right:6px;bottom:6px;width:16px;height:16px;z-index:50;cursor:nwse-resize;opacity:0;pointer-events:none;transition:opacity .16s;-webkit-app-region:no-drag;
+.canto-j{position:fixed;right:10px;bottom:10px;width:16px;height:16px;z-index:50;cursor:nwse-resize;opacity:0;pointer-events:none;transition:opacity .16s;-webkit-app-region:no-drag;
   background:linear-gradient(135deg,transparent 50%,var(--vermelho) 50%,var(--vermelho) 60%,transparent 60%,transparent 72%,var(--vermelho) 72%,var(--vermelho) 82%,transparent 82%)}
 body.sobre:not(.fixa) .canto-j{opacity:1;pointer-events:auto}
 body.fixa .hud{-webkit-app-region:no-drag}

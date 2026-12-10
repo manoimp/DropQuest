@@ -1,3 +1,6 @@
+// Ponte entre as telas e o processo principal (src/main.js). As telas não têm acesso ao Node nem ao Electron:
+// tudo o que elas pedem (estado do jogo, dados, salvar, abrir janela) passa por window.imp; cada função aqui vira
+// um pedido que o main.js responde na seção "Pedidos das telas (IPC)". aoX(fn) = avisos que o main.js manda.
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('imp', {
@@ -59,6 +62,9 @@ contextBridge.exposeInMainWorld('imp', {
   batida: () => ipcRenderer.send('batida'),
   retrato: nome => ipcRenderer.invoke('retrato', nome),
   descricoes: () => ipcRenderer.invoke('descricoes'),
+  precos: (acao, a, b) => ipcRenderer.invoke('precos', acao, a, b),
+  aoPreco: fn => ipcRenderer.on('preco', (_, d) => fn(d)),
+  aoPcComando: fn => ipcRenderer.on('pcComando', (_, a) => fn(a)),
   mapeamento: m => ipcRenderer.invoke('mapeamento', m),
   iconeUnico: (nome, base) => ipcRenderer.invoke('iconeUnico', nome, base),
   builder: (acao, dados) => ipcRenderer.invoke('builder', acao, dados),

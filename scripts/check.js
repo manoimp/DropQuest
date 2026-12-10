@@ -318,4 +318,37 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   assert.ok(W.biomas.length >= 3 && W.area.length >= 5, 'biomas e conteúdos');
   assert.strictEqual(new Set(W.mods.map(m => m.en.join(' | '))).size, W.mods.length, 'mods repetidos');
 }
+// Mapeamentos: Ajustes grava a tecla e a janelinha do Price check lê do MESMO jeito (src/renderer/teclas.js)
+{
+  const K = require('../src/renderer/teclas');
+  const ev = (key, code, m = {}) => ({ key, code, ctrlKey: !!m.c, altKey: !!m.a, shiftKey: !!m.s });
+  const casos = [[ev('d', 'KeyD', { c: 1 }), 'Ctrl+D'], [ev('Enter', 'Enter', { c: 1 }), 'Ctrl+Enter'], [ev('!', 'Digit1', { s: 1 }), 'Shift+1'], [ev('ArrowUp', 'ArrowUp', { c: 1 }), 'Ctrl+Up'],
+    [ev(' ', 'Space', { a: 1 }), 'Alt+Space'], [ev('F5', 'F5'), 'F5'], [ev('E', 'KeyE', { c: 1, s: 1 }), 'Ctrl+Shift+E'], [ev('ç', 'Semicolon', { c: 1 }), 'Ctrl+Ç']];
+  for (const [e, esperado] of casos) assert.strictEqual(K.combo(e), esperado, 'tecla ' + esperado);
+  assert.strictEqual(K.combo(ev('Shift', 'ShiftLeft', { s: 1 })), null, 'só o Shift não é atalho');
+  // padrão do controle: Price check nos botões livres, nenhum botão com dois comandos
+  const ctl = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'controle.js'), 'utf8');
+  const bp = eval('(' + /const BOTOES_PADRAO = ({[^}]+})/.exec(ctl)[1] + ')');
+  for (const a of ['precoItem', 'pcBuscar', 'pcTrade', 'pcEconomia', 'pcFechar', 'mod']) assert.ok(Object.values(bp).includes(a), 'controle padrão: ' + a);
+}
+// Waystones: código DQW1- (ida e volta) e o SET-UP do planner do Maxroll (formato real conferido no site em 10/12/2026)
+{
+  const W = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'waystones.json'), 'utf8')), C = require('../src/waystones-codigo');
+  const S = { ativa: 0, variantes: [{ nome: 'Breach T15', tier: 15, minMods: 4, rolls: [W.mods[0].en.join(' | ')], custom: ['30% pack size'], mapasPref: ['MapAlpineRidge'], mapasEvitar: [], biomas: ['Mountain'], area: ['Breach'], slots: ['Breach_Tablet', '', ''], tabObrig: [], tabRec: [], tabEvitar: [] }] };
+  const cod = C.paraCodigo(S); assert.ok(cod.startsWith('DQW1-'), 'código DQW1');
+  const volta = C.doCodigo(cod.slice(0, 20) + '  ' + cod.slice(20));
+  assert.deepStrictEqual(volta.variantes[0].rolls, S.variantes[0].rolls); assert.strictEqual(volta.variantes[0].tier, 15); assert.strictEqual(volta.variantes[0].custom[0], '30% pack size');
+  assert.strictEqual(C.doCodigo('DQW1-lixo').erro, 'codigo-invalido');
+  assert.ok(W.maxroll && Object.keys(W.maxroll.rolls).length >= 20 && Object.keys(W.maxroll.tipos).length === 8, 'tabela do Maxroll');
+  const farming = { waystones: { tier: 15, minMods: 4, rolls: ['MapMonsterDamageAsFire', { text: 'teste rolagem' }], layouts: ['MapAlpineRidge'], avoidLayouts: ['MapCenotes'], biomes: ['Mountain', 'EzomyteCity'], areaMods: ['Breach', 'Incursion'] },
+    tablets: { types: ['Metadata/Items/TowerAugment/BreachAugment', null, 'Metadata/Items/TowerAugment/GenericAugment'], must: ['TowerDroppedItemRarityIncrease1'], optional: ['TowerPackSizeIncrease1'], avoid: ['TowerMonsterEffectiveness1'] } };
+  const r = C.doMaxroll({ profiles: [{ name: 'Variant 1', farming }, { name: 'Vazia' }] }, W.maxroll, 'Breach farm');
+  const v = r.variantes[0], chaves = l => new Set(l.map(m => m.en.join(' | ')));
+  assert.strictEqual(r.variantes.length, 1); assert.strictEqual(v.tier, 15); assert.strictEqual(v.minMods, 4);
+  assert.ok(chaves(W.mods).has(v.rolls[0]) && /Extra Fire/.test(v.rolls[0]), 'roll do Maxroll'); assert.deepStrictEqual(v.custom, ['teste rolagem']);
+  assert.deepStrictEqual([v.mapasPref, v.mapasEvitar, v.biomas, v.area], [['MapAlpineRidge'], ['MapCenotes'], ['Mountain', 'Ezomyte City'], ['Breach', 'Vaal Beacons']]);
+  assert.deepStrictEqual(v.slots, ['Breach_Tablet', '', 'Irradiated_Tablet']);
+  for (const k of ['tabObrig', 'tabRec', 'tabEvitar']) assert.ok(chaves(W.tabuas.mods).has(v[k][0]), 'tábua ' + k);
+  assert.strictEqual(C.doMaxroll({ profiles: [{ name: 'x' }] }, W.maxroll, 'y').erro, 'sem-setup');
+}
 console.log('ok: leitor do log, cronômetro do mapa, Drop Atlas, crafting (regras, cálculo e clonar), Drop Builder → HUD, guia (vocabulário e glossário), campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos), builds, Top 5 mecânicas, Modo nuvem e Waystones');
