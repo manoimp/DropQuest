@@ -36,6 +36,9 @@ contextBridge.exposeInMainWorld('imp', {
   abrirPastaBuilds: () => ipcRenderer.invoke('abrirPastaBuilds'),
   abrirSteam: () => ipcRenderer.invoke('abrirSteam'),
   abrirLink: url => ipcRenderer.invoke('abrirLink', url),
+  abrirPastaFiltro: () => ipcRenderer.invoke('abrirPastaFiltro'),   // aba Filtro de itens: pasta do .filter no PC
+  aoVivo: acao => ipcRenderer.invoke('aoVivo', acao),   // aba Parceiros: quem está ao vivo na Twitch
+  aoMudarAoVivo: fn => ipcRenderer.on('aoVivo', (_, l) => fn(l)),
   posicao: p => ipcRenderer.invoke('posicao', p),
   controleAcao: a => ipcRenderer.invoke('controleAcao', a),
   controleEstado: e => ipcRenderer.invoke('controleEstado', e),

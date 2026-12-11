@@ -15,9 +15,11 @@
     builder: [['DPS', 'DPS', 'drop-builder'], ['código do PoB', 'PoB code', 'pob-codigo'], ['levar para o HUD', 'send to HUD', 'builder-hud'], ['itens da build', 'build items', 'builder-itens'], ['comparar item', 'compare item', 'comparar-item'], ['árvore do PoB', 'PoB tree', 'builder-passivas']],
     craft: [['como funciona', 'how it works', 'crafting'], ['trazer item do jogo', 'bring an item', 'clonar'], ['inventário', 'inventory', 'inventario'], ['Abismo', 'Abyss', 'abismo'], ['DPS da arma', 'weapon DPS', 'calc-item']],
     mecanicas: [['o que farmar', 'what to farm', 'top5'], ['economia', 'economy', 'economia'], ['regex', 'regex', 'regex']],
+    filtro: [['o que é filtro', 'what is a filter', 'filtro'], ['rigidez', 'strictness', 'filtro-rigidez'], ['baixar ou sincronizar', 'download or sync', 'filtro-exportar'], ['atualizar o filtro', 'update the filter', 'filtro-atualizar']],
     economia: [['preços', 'prices', 'economia'], ['quanto vale (Ctrl+D)', 'price check (Ctrl+D)', 'price-check'], ['o que farmar', 'what to farm', 'top5']],
     ajustes: [['HUD', 'HUD', 'hud'], ['log do jogo', 'game log', 'log'], ['atalhos', 'shortcuts', 'atalhos'], ['controle', 'controller', 'controle'], ['idioma', 'language', 'idioma'], ['atualizar', 'update', 'atualizar'], ['banco de dados', 'database', 'banco-dados'], ['é seguro?', 'is it safe?', 'seguranca'], ['ChatGPT', 'ChatGPT', 'guia-ia']],
     apoio: [['como apoiar', 'how to support', 'apoio']],
+    parceiros: [['parceiros', 'partners', 'parceiros'], ['como apoiar', 'how to support', 'apoio']],
     glossario: [['ChatGPT', 'ChatGPT', 'guia-ia'], ['atalhos', 'shortcuts', 'atalhos'], ['é seguro?', 'is it safe?', 'seguranca']]
   };
   const api = { PALAVRAS };

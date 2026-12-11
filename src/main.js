@@ -2217,6 +2217,18 @@ ipcMain.handle('speedrun', (_, m) => {
 ipcMain.handle('controleCfg', (_, m) => { Object.assign(cfg.controle, m); salvarCfg(); enviar(); });
 ipcMain.handle('abrirSteam', () => shell.openExternal('steam://open/bigpicture'));
 ipcMain.handle('abrirLink', (_, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
+// aba Filtro de itens: abre a pasta onde o jogo lê o .filter (Documentos/My Games/Path of Exile 2). Só abre se já existir:
+// o app não cria pasta nem mexe em filtro (criar, baixar e atualizar é no FilterBlade).
+ipcMain.handle('abrirPastaFiltro', async () => {
+  const p = path.join(app.getPath('documents'), 'My Games', 'Path of Exile 2');
+  if (!fs.existsSync(p)) return false;
+  return (await shell.openPath(p)) === '';
+});
+// aba Parceiros: quem está ao vivo na Twitch (src/twitch-ao-vivo.js). A tela pede o estado; o main avisa quando muda.
+let aoVivoApi = null;
+const aoVivo = () => aoVivoApi || (aoVivoApi = require('./twitch-ao-vivo').criarAoVivo({ pastaApp: RAIZ, versao: app.getVersion(),
+  aoMudar: l => { if (painel && !painel.isDestroyed()) painel.webContents.send('aoVivo', l); } }));
+ipcMain.handle('aoVivo', (_, acao) => { if (acao === 'verificar') aoVivo().verificar(); return aoVivo().ler(); });
 
 // ==============================================================================================================
 // 11. Início do app
@@ -2265,6 +2277,7 @@ app.whenReady().then(async () => {
   builder = criarBuilder({ pastaDados: app.getPath('userData'), aoMudar: () => enviar(), jogoAberto: () => !!vivo.jogo });
   await faxinaAtualizacao();
   iniciarAtualizador();
+  aoVivo().ligar();   // aba Parceiros: confere a Twitch a cada 3 minutos (só texto público, sem login)
   try {
   // o HUD sempre começa fechado: só abre quando o Imp aperta o comando (Ctrl+F1 ou View + ↓ no controle)
   if (!PRINT) cfg.hud.visivel = false;

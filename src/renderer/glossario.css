@@ -27,6 +27,30 @@
 #glossario h1{display:flex;align-items:center;gap:10px}
 .gl-ico{width:26px;height:26px;color:var(--acento);display:inline-flex}.gl-ico svg{width:100%;height:100%}
 .gl-topo{display:flex;align-items:center;gap:16px;margin:14px 0 16px}
+/* listinha de jogos: botão compacto ao lado da busca; a lista abre por cima do conteúdo */
+.gl-jogos{position:relative;flex:none}
+.gl-jsel{display:flex;align-items:center;gap:9px;height:40px;padding:0 12px 0 7px;max-width:300px;background:var(--sup);border:1px solid var(--linha2);border-radius:var(--raio);color:var(--gelo);transition:border-color .2s}
+.gl-jsel:hover,.gl-jsel:focus-visible,.gl-jsel.aberta{border-color:var(--acento);outline:none}
+.gl-jsel b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gl-jsel em{font-style:normal;flex:none;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--texto3);border:1px solid var(--linha2);padding:1px 6px}
+.gl-jsel img,.gl-jsel .gl-jogo-ic,.gl-jopc img,.gl-jopc .gl-jogo-ic{width:26px;height:26px;flex:none;border-radius:var(--raio);object-fit:cover}
+.gl-jogo-ic{display:grid;place-items:center;color:var(--gelo);background:var(--sup2)}.gl-jogo-ic svg{width:18px;height:18px}
+.gl-seta{width:12px;height:12px;flex:none;margin-left:2px;color:var(--texto3);transition:transform .2s var(--ease)}
+.gl-jsel.aberta .gl-seta{transform:rotate(180deg)}
+.gl-jlista{position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:100%;width:max-content;max-width:340px;padding:5px;display:flex;flex-direction:column;gap:2px;
+  background:var(--sup);border:1px solid var(--linha2);border-radius:var(--raio);box-shadow:0 12px 30px rgba(0,0,0,.55);animation:glLista .18s var(--ease)}
+.gl-jlista[hidden]{display:none}
+@keyframes glLista{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.gl-jopc{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 7px;text-align:left;color:var(--texto2);border-radius:var(--raio);border-left:3px solid transparent}
+.gl-jopc b{font-size:13px;color:inherit;font-weight:600;white-space:nowrap}
+.gl-jopc small{margin-left:auto;padding-left:14px;font-size:11px;color:var(--texto3);white-space:nowrap}
+.gl-jopc:hover,.gl-jopc:focus-visible{background:var(--sup2);color:var(--gelo);outline:none}
+.gl-jopc.on{color:var(--gelo);border-left-color:var(--acento);background:var(--acento-suave)}
+.gl-jopc.breve{opacity:.6}.gl-jopc.breve img{filter:grayscale(.8)}.gl-jopc.breve small{font-weight:700;letter-spacing:.1em}
+.gl-corpo.so-breve{grid-template-columns:minmax(0,1fr)}.gl-corpo.so-breve .gl-telas{display:none}
+.gl-breve{display:flex;align-items:center;gap:18px;padding:22px}
+.gl-breve img{width:64px;height:64px;border-radius:var(--raio);filter:grayscale(.6)}
+.gl-breve .gl-cab em{font-style:normal;font-size:11px;letter-spacing:.1em;margin-left:8px;padding:2px 7px;border:1px solid var(--linha2);color:var(--texto3)}
 .gl-busca{flex:1;display:flex}
 .gl-busca input{flex:1;min-width:0;height:40px;padding:0 14px;font:inherit;font-size:14.5px;color:var(--texto);background:var(--sup);border:1px solid var(--linha2);border-radius:var(--raio)}
 .gl-busca input:focus{outline:none;border-color:var(--acento)}

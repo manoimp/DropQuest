@@ -14,7 +14,7 @@
 
 ## Impstudio
 
-O **Impstudio** é o estúdio de desenvolvimento do **[Mano Imp](https://www.youtube.com/@ManoImp)**. É onde nascem os apps e ferramentas do canal, feitos com **codificação por IA** e **desenvolvimento manual de APIs**: a IA acelera o código e as telas, e as integrações com o jogo e com os dados da comunidade (log do jogo, arquivos de tradução, câmbio, trade, Path of Building) são desenhadas e conferidas à mão.
+O **Impstudio** é o estúdio de desenvolvimento do **[Mano Imp](https://www.youtube.com/@ManoImp)**. É onde nascem os apps e ferramentas do canal, feitos com **codificação por IA** e **desenvolvimento manual de APIs**: a IA acelera o código e as telas, e as integrações com o jogo e com os dados da comunidade (log do jogo, banco de dados e tradução, câmbio, trade, Path of Building) são desenhadas e conferidas à mão.
 
 O DropQuest é o primeiro projeto do Impstudio. Ele usa como referência os bancos de dados públicos da comunidade, como **[poe2db](https://poe2db.tw)**, **[POE2WAY](https://www.poe2way.com)**, **[poe.ninja](https://poe.ninja/poe2)**, o **[Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2)** e o **RePoE**, sempre com crédito. A lista completa está em [Créditos e fontes](#créditos-e-fontes) e no [NOTICE.md](NOTICE.md).
 
@@ -234,18 +234,44 @@ O app não coleta dados de ninguém; só baixa as páginas públicas das fontes 
 
 ## Créditos e fontes
 
-O DropQuest foi **desenvolvido pelo Mano Imp no Impstudio**, usando referências da internet como base e bancos de dados públicos para alimentar o programa:
+O DropQuest foi **desenvolvido pelo Mano Imp no Impstudio**, usando referências da internet como base e bancos de dados públicos para alimentar o programa. A lista completa, com cada arquivo e cada licença, está no **[NOTICE.md](NOTICE.md)**.
 
-- **[POE2WAY](https://www.poe2way.com)**: o **banco de dados** (itens, bases, modificadores, únicos e a arte deles, dados do simulador de crafting), a **tradução PT-BR** (itens, gemas, passivas, patuás, Waystones e nomes da Economia) e o **guia dos atos** da campanha, em português e inglês.
-- **[poe2db](https://poe2db.tw)**: áreas, monstros, chefes e os ícones oficiais de minimapa do jogo.
+**Softwares**
+- **[Electron](https://www.electronjs.org)**, **electron-updater** e **[electron-builder](https://www.electron.build)** (MIT): a base do app, o botão Atualizar e os instaladores.
+- **[Path of Building Community PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2)** (MIT), com **LuaJIT** e **lua-utf8**: o motor de cálculo do Drop Builder.
+- **[koffi](https://koffi.dev)** (MIT): roda o motor do Path of Building dentro do app.
+- **[three.js](https://threejs.org)** (MIT): o Jarvimp em 3D.
+- Fontes **League Gothic** e **Poppins** (SIL Open Font License 1.1).
+- Para construir: **Node.js**, **Python** (Pillow), **Git**, **GitHub Actions** e **[Claude Code](https://claude.com/claude-code)** (Anthropic), a codificação por IA do Impstudio.
+
+**Dados**
+- **[Grinding Gear Games](https://www.pathofexile.com)**: o export oficial da árvore de passivas, o **[trade oficial](https://www.pathofexile.com/trade2)** e os textos oficiais do jogo.
+- **[POE2WAY](https://www.poe2way.com)**: o **banco de dados** (itens, bases, modificadores, únicos e a arte deles, dados do simulador de crafting), a **tradução PT-BR** (itens, gemas, passivas, patuás, Waystones e nomes da Economia) e o **guia dos atos** da campanha.
+- **[poe2db](https://poe2db.tw)**: áreas, monstros, chefes, Waystones, patuás, descrições em PT-BR e os ícones do jogo.
 - **[poe.ninja](https://poe.ninja)**: preços da Economia, do Top 5 mecânicas, do Price check e do Custo da build.
-- **[Trade oficial](https://www.pathofexile.com/trade2)** (Grinding Gear Games): itens parecidos para o Price check e o Custo da build.
-- **[Path of Building Community PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2)** (MIT): o motor de cálculo do Drop Builder e os dados da árvore de passivas.
-- **[Maxroll](https://maxroll.gg)**: os planners de Atlas e de Waystones e Tábuas que o app importa pelo link.
-- **[Mobalytics](https://mobalytics.gg)**: o arquivo de build que o app importa.
-- **Agradecimentos e inspiração:** [Overwolf](https://www.overwolf.com), [Exile UI](https://github.com/Lailloken/Exile-UI), [Solved Exile](https://solvedexile.com), [Maxroll](https://maxroll.gg), [Mobalytics](https://mobalytics.gg) e [POE2WAY](https://www.poe2way.com), que mostraram o caminho para um companheiro de Path of Exile 2. Nenhum código deles foi copiado, e nenhum dado do Solved Exile é usado.
+- **[RePoE](https://github.com/repoe-fork/repoe-fork)**, **[ExileData](https://data.exiledata.dev)**, **[Path of Exile 2 Wiki](https://www.poe2wiki.net)** e **[vaal.tools](https://vaal.tools)**: dados abertos do jogo, o Atlas, a Genesis Tree e as novidades de cada patch.
 
-Os dados das fontes pertencem aos seus autores; o app só os lê e mostra, sempre com crédito. Mais detalhes em [NOTICE.md](NOTICE.md).
+**Serviços e importações**
+- **[Maxroll](https://maxroll.gg)** e **[Mobalytics](https://mobalytics.gg)**: planners de Atlas, Waystones e Tábuas e arquivos de build que o app importa.
+- **pobb.in**, **pob.codes** e **Pastebin**: links de código do Path of Building.
+- **[FilterBlade](https://www.filterblade.xyz)** e o **filtro [NeverSink](https://www.twitch.tv/neversink)**: a aba Filtro de itens ensina a usar o FilterBlade e leva ao site; criar, editar, baixar e atualizar o filtro é sempre feito lá.
+- **[DecAPI](https://decapi.me)**: na aba Parceiros, quem está ao vivo na Twitch, o jogo e a foto do canal (só dados públicos, sem login).
+- **OpenAI** (opcional): só se o usuário colocar a própria chave do Jarvimp em Ajustes.
+
+Os dados das fontes pertencem aos seus autores; o app só os lê e mostra, sempre com crédito.
+
+### Agradecimentos diretos
+
+**Muito obrigado, de coração**, a todos que tornaram o DropQuest possível:
+
+- À **Grinding Gear Games**, por Path of Exile 2 e por abrir dados e regras claras para ferramentas da comunidade.
+- Ao **Path of Building Community** (David Gowor, LocalIdentity, Wires77 e colaboradores), cujo motor é o coração do Drop Builder.
+- Ao **POE2WAY**, base de quase tudo que o DropQuest mostra em português, e ao **poe2db**, ao **poe.ninja**, ao **RePoE**, ao **ExileData**, à **Path of Exile 2 Wiki** e ao **vaal.tools**, pelos dados abertos.
+- Ao **Electron**, ao **three.js**, ao **koffi**, ao **LuaJIT** e às fontes **League Gothic** e **Poppins**, que fazem o app rodar e ter a cara que tem.
+- Ao **Maxroll**, ao **Mobalytics**, ao **FilterBlade** e ao **NeverSink**, a **Krakenbul** e à **Prohibited Library**, por guias, filtros e estimativas que a comunidade inteira usa.
+- A quem inspirou sem que nenhum código fosse copiado: **[Overwolf](https://www.overwolf.com)**, **[Exile UI](https://github.com/Lailloken/Exile-UI)** de Lailloken, **[Solved Exile](https://solvedexile.com)** (nenhum dado dele é usado), Maxroll, Mobalytics e POE2WAY.
+- Ao **Claude Code**, da Anthropic, parceiro de codificação por IA do Impstudio, e às ferramentas de todo dia: **Node.js**, **Python**, **Git** e **GitHub**.
+- À **comunidade do canal Mano Imp**, que testa, manda print, reporta erro e sugere melhorias.
 
 *Path of Exile e Path of Exile 2 são marcas da Grinding Gear Games. Este projeto é feito por um fã e não é afiliado, patrocinado nem aprovado pela Grinding Gear Games.*
 

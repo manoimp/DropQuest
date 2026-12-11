@@ -422,6 +422,12 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   assert.ok(G.buscar(base, 'Tábuas').some(i => i.id === 'tabuas'), 'busca com acento');
   assert.strictEqual(G.buscar(base, 'pizza de calabresa').length, 0);
   assert.strictEqual(G.buscar(base, '   ').length, 0);
+  // Glossário por jogo: cada palavra fica em um jogo só (PoE2 ou app), e a busca respeita o jogo escolhido
+  { const soma = j => G.agrupar(base, j).reduce((n, g) => n + g.palavras, 0);
+    assert.strictEqual(soma('poe2') + soma('d4') + soma('app'), grupos.reduce((n, g) => n + g.palavras, 0), 'glossário por jogo soma todas as palavras');
+    assert.ok(soma('poe2') > 0 && soma('app') > 0 && soma('d4') === 0);
+    assert.ok(G.buscar(base, 'regex', 'poe2').length && !G.buscar(base, 'regex', 'app').length, 'busca só no jogo escolhido');
+    assert.strictEqual(G.jogoDaTela('parceiros'), 'app'); assert.strictEqual(G.jogoDaTela('craft'), 'poe2'); }
   // os textos novos existem nas duas línguas
   const i18n = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'i18n.js'), 'utf8');
   for (const k of ['rcFaixa_basico', 'rcFaixa_intermediario', 'rcFaixa_avancado', 'navReceitas', 'rcSub', 'rcTestar', 'rcQuando', 'rcDica', 'rcFala', 'nivelSelo', 'menuAjuda', 'bvNivTit', 'bvNivTxt', 'bvNiv_iniciante', 'bvNiv_intermediario', 'bvNiv_avancado', 'avcTit', 'avcTxt', 'avcFala1', 'avcFala2', 'avcQuieto', 'avcPalavras', 'navBuilder', 'nvcTit', 'navFarm', 'navInicio', 'navDuvidas', 'navGlossario', 'rpTit', 'rpSub', 'rpGlos', 'glosTotal', 'glosIaTxt', 'nivelTit', 'nivelTrancadaDica', ...grupos.map(g => 'glosNome_' + g.tela), ...grupos.map(g => 'glosFaz_' + g.tela)]) assert.strictEqual((i18n.match(new RegExp('\\b' + k + ':', 'g')) || []).length, 2, 'texto em PT e EN: ' + k);
@@ -727,4 +733,29 @@ console.log('ok: escala da tela (1080p, 2K, 4K, ultrawide), leitor do log, cron�
   assert.ok(BU.codigoDQB2({ nome: 'x', arvore: { eg1: { 1: null } } }).startsWith('DQB2-'));
   assert.strictEqual(BU.paraAtos(BU.normalizar({ id: 'q', codigo: 'abc', equip: { gemas: [{ hab: 'A' }] } }), h => h).pob, 'abc');
   console.log('ok: build unificada (PoB, DQB1, DQB2, migração, HUD)');
+}
+{
+  // aba Parceiros: leitura da resposta do decapi.me e a lista de canais
+  const TV = require('../src/twitch-ao-vivo');
+  assert.deepStrictEqual(TV.lerUptime('mano_imp is offline'), { aoVivo: false });
+  assert.deepStrictEqual(TV.lerUptime('1 day, 4 hours, 54 minutes, 46 seconds'), { aoVivo: true, minutos: 1734 });
+  assert.deepStrictEqual(TV.lerUptime('2 hours, 5 minutes'), { aoVivo: true, minutos: 125 });
+  assert.strictEqual(TV.lerUptime('Error: user not found'), null);
+  const P = require('../data/parceiros.json');
+  assert.ok(P.canais.length && P.canais.every(c => /^[a-z0-9_]{3,25}$/.test(c.twitch) && c.nome), 'parceiros.json: login e nome de cada canal');
+  console.log('ok: aba Parceiros (status da Twitch)');
+}
+{
+  // aba Filtro de itens: só ensina; todo link vai para o FilterBlade (site do NeverSink) ou a Twitch dele
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'filtro.js'), 'utf8');
+  const urls = src.match(/https?:\/\/[^'"\s)]+/g) || [];
+  assert.ok(urls.length >= 3, 'aba Filtro sem links');
+  for (const u of urls) assert.ok(/^https:\/\/(www\.filterblade\.xyz|www\.twitch\.tv\/neversink$)/.test(u), 'aba Filtro: link fora do FilterBlade/NeverSink: ' + u);
+  assert.ok(src.includes('?game=Poe2'), 'aba Filtro abre o FilterBlade no PoE 2');
+  for (const f of ['filterblade-logo.png', 'fundo-lumerius.webp']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'filtro', f)), 'falta assets/filtro/' + f);
+  assert.ok(/FilterBlade/.test(fs.readFileSync(path.join(__dirname, '..', 'NOTICE.md'), 'utf8')), 'crédito do FilterBlade no NOTICE.md');
+  const i18n = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'i18n.js'), 'utf8');
+  for (const k of ['navFiltro', 'glosNome_filtro', 'glosFaz_filtro']) assert.strictEqual((i18n.match(new RegExp('\\b' + k + ':', 'g')) || []).length, 2, 'texto em PT e EN: ' + k);
+  assert.strictEqual(require('../src/niveis').mostrar('iniciante', 'filtro'), 'ver', 'Filtro de itens aparece para todos os níveis');
+  console.log('ok: aba Filtro de itens (só links do FilterBlade/NeverSink, créditos)');
 }

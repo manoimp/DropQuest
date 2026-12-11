@@ -1,0 +1,56 @@
+/* Aba Parceiros e o selo AO VIVO do topo. Verde = ao vivo, vermelho = offline, cinza = ainda conferindo. */
+:root{--tw:#9146FF;--pv-on:#3DD68C;--pv-off:#FF0037}
+.pv-bola{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--texto3);flex:none}
+.on .pv-bola,.pv-bola.on{background:var(--pv-on);box-shadow:0 0 0 0 rgba(61,214,140,.6);animation:pvPulso 1.8s var(--ease,ease-out) infinite}
+.off .pv-bola,.pv-bola.off{background:var(--pv-off)}
+@keyframes pvPulso{0%{box-shadow:0 0 0 0 rgba(61,214,140,.55)}70%{box-shadow:0 0 0 7px rgba(61,214,140,0)}100%{box-shadow:0 0 0 0 rgba(61,214,140,0)}}
+
+/* selo no topo (fica antes dos botões da janela, que ocupam o canto direito) */
+.selo-vivo{margin-left:auto;margin-right:140px;display:flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 8px;font-size:11px;font-weight:700;letter-spacing:.1em;
+  color:var(--texto2);background:var(--sup);border:1px solid var(--linha2);border-radius:var(--raio-p,4px);cursor:pointer;-webkit-app-region:no-drag;transition:border-color .2s,color .2s,transform .2s var(--ease,ease-out)}
+.selo-vivo svg{width:14px;height:14px;color:var(--tw)}
+.selo-vivo.on{color:var(--gelo);border-color:rgba(61,214,140,.55)}
+.selo-vivo:hover,.selo-vivo:focus-visible{border-color:var(--tw);transform:translateY(-1px);outline:none}
+.selo-vivo[hidden]{display:none}
+
+/* bolinha verde no botão do menu */
+.pv-nav{margin-left:auto;width:9px;height:9px;border-radius:50%;background:var(--pv-on);animation:pvPulso 1.8s ease-out infinite}
+
+/* a tela */
+.tela-parceiros .sub{max-width:720px}
+.pv-topo{display:flex;align-items:center;gap:14px;margin:18px 0 14px}
+.pv-resumo{display:flex;align-items:center;gap:8px;color:var(--texto2);font-size:13px}
+.pv-atual{margin-left:auto}
+.pv-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:14px}
+.pv-card{display:flex;align-items:center;gap:16px;padding:16px 18px;border-left:3px solid var(--linha2);min-width:0;opacity:0;transform:translateY(8px);animation:pvEntra .45s var(--ease,ease-out) forwards}
+.pv-card:nth-child(2){animation-delay:.06s}.pv-card:nth-child(3){animation-delay:.12s}.pv-card:nth-child(n+4){animation-delay:.18s}
+@keyframes pvEntra{to{opacity:1;transform:none}}
+.pv-card.on{border-left-color:var(--pv-on)}
+.pv-card.off{border-left-color:var(--pv-off)}
+.pv-foto{position:relative;width:64px;height:64px;flex:none}
+.pv-foto img,.pv-sem{width:64px;height:64px;border-radius:50%;display:block;object-fit:cover;box-shadow:0 0 0 2px var(--tw)}
+.pv-sem{display:grid;place-items:center;background:var(--sup2);color:var(--gelo);font:400 28px var(--titulo)}
+.pv-card.off .pv-foto img{filter:grayscale(.65) brightness(.8)}
+.pv-foto .pv-bola{position:absolute;right:1px;bottom:3px;width:15px;height:15px;border:3px solid var(--sup)}
+.pv-corpo{flex:1;min-width:0}
+.pv-linha{display:flex;align-items:center;gap:10px;min-width:0}
+.pv-nome{color:var(--gelo);font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-status{display:flex;align-items:center;gap:6px;flex:none;font-size:10.5px;font-weight:700;letter-spacing:.1em;padding:2px 8px;border:1px solid var(--linha2);color:var(--texto2)}
+.on .pv-status{color:var(--pv-on);border-color:rgba(61,214,140,.5)}
+.off .pv-status{color:var(--pv-off);border-color:rgba(255,0,55,.45)}
+.pv-papel{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;margin-top:4px;color:var(--texto3);font-size:12px;min-width:0}
+.pv-papel svg{width:13px;height:13px;color:var(--tw);flex:none}
+.pv-papel span{overflow-wrap:anywhere}
+.pv-ponto{flex:none}
+.pv-jogo{margin-top:9px;display:flex;align-items:baseline;gap:8px;min-width:0}
+.pv-jogo small{flex:none;color:var(--texto3);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.pv-jogo b{min-width:0;color:var(--gelo);font-family:var(--titulo);font-weight:400;font-size:19px;letter-spacing:.03em;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.on .pv-jogo b{color:#fff}
+.pv-jogo .pv-tempo{text-transform:none;letter-spacing:0;font-weight:400;font-size:11.5px}
+.pv-apagado{color:var(--texto3)}
+.pv-selo-jogo{font-style:normal;font-weight:600;letter-spacing:.02em;color:var(--texto);padding-left:6px;margin-left:2px;border-left:1px solid var(--linha2);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-tit{margin-top:2px;color:var(--texto2);font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.pv-ver{flex:none;display:flex;align-items:center;gap:7px}
+.pv-ver svg{width:15px;height:15px}
+.pv-fonte{margin-top:18px;color:var(--texto3);font-size:11.5px}
+@media (prefers-reduced-motion:reduce){.pv-card{animation:none;opacity:1;transform:none}.pv-bola,.pv-nav{animation:none}}

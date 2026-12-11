@@ -25,7 +25,7 @@
   // tela inicial de cada nível (quando o app abre)
   const INICIAL = { iniciante: 'inicio', intermediario: 'farm' };
   // telas que qualquer nível vê sempre (o app inteiro depende delas)
-  const SEMPRE = ['ajustes', 'apoio', 'glossario'];
+  const SEMPRE = ['ajustes', 'apoio', 'glossario', 'parceiros'];
   const normalizar = n => NIVEIS.includes(n) ? n : PADRAO;
   // a partir de qual nível a tela aparece sozinha (para o aviso "essa tela é do modo X")
   const nivelDaTela = tela => (TELAS[tela] || NIVEIS)[0];

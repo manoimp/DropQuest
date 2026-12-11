@@ -1,0 +1,6 @@
+{
+  "_sobre": "Canais da aba Parceiros do DropQuest. Para pôr alguém novo, acrescente {\"twitch\": \"login_do_canal\", \"nome\": \"Nome que aparece\", \"papel\": {\"pt\": \"...\", \"en\": \"...\"}}. O primeiro da lista é o do selo AO VIVO no topo do app.",
+  "canais": [
+    { "twitch": "mano_imp", "nome": "Mano Imp", "papel": { "pt": "Criador do DropQuest", "en": "DropQuest creator" } }
+  ]
+}

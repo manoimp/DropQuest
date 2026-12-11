@@ -4,6 +4,11 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 ## 1.6.0
 
+- Filtro de itens (src/renderer/filtro.js): guia do FilterBlade/NeverSink; o app só ensina e abre o site no clique.
+- Parceiros (src/twitch-ao-vivo.js, src/renderer/parceiros.js, data/parceiros.json): mano_imp na Twitch pelo decapi.me a cada 3 min; bolinha verde/vermelha, jogo na frente, selo AO VIVO no topo e bolinha no menu.
+- Glossário por jogo: listinha (Path of Exile 2 · Diablo IV em breve · O app) que filtra telas, palavras e busca.
+- Vale um Café?: caixinha de membro do YouTube (plano base R$ 3,99/mês, youtube.com/@manoimp/join) e aviso de que apoiar não é obrigatório.
+- NOTICE.md e README reorganizados (Softwares e bibliotecas, Dados, Arte e marcas, Agradecimentos diretos); uiohook-napi tirado dos créditos (não é mais usado).
 - Drop Builder unificado (src/build-unificada.js): cada build de Minhas builds guarda o PoB + árvore por fase (a1–a6, eg1), Atlas e equipamento; botões Nova/Editar/Salvar tudo/Deletar e Calcular PoB/Usar no HUD/Gerar código DQ; selo da build aberta; colar código ou link já importa e salva (sem duplicar); aba Árvore de passivas (CRIAR, src/renderer/arvore-editor.js) e aba ATLAS; Crafting › Ligar manda equipamento, joias e gemas (botão Atualizar a build); espelho db-<id>.json em Builds Importadas/HUD; código DQB2 com a build inteira; migração com backup em userData/backups; retratos das ascendências (poe2db).
 - Drop Builder: joias da árvore numa faixa entre atributos e habilidades (grade auto-fill). Interlúdio removido (saiu do jogo): builds/HUD sem a aba, campanha só com atos, atualizador ignora Interlude do POE2WAY.
 - Árvore de passivas 1.0 (export oficial da GGG, poe2-skilltree-export): 4.987 passivas, ascendências novas; joias nos encaixes em toda árvore (regra global).

@@ -101,7 +101,7 @@ document.querySelectorAll('.nav-seta').forEach(seta => {
 document.querySelectorAll('.jogo-cab').forEach(c => c.onclick = () => {
   const j = c.dataset.jogo; submenu(j, true);
   if (j !== jogoAtual()) window.imp.jogo(j);
-  if (j === 'd4' || guia === 'ajustes' || guia === 'apoio') irGuia('campanha');
+  if (j === 'd4' || guia === 'ajustes' || guia === 'apoio' || guia === 'parceiros') irGuia('campanha');
 });
 // ícone de tradutor: abre a lista de todos os idiomas do jogo. PT e EN mudam também a interface; nos outros a
 // interface fica em inglês e os textos do jogo (itens, modificadores, gemas, passivas) saem no idioma escolhido.
@@ -152,7 +152,7 @@ function desenhar(forcar) {
     const ii = E.cfg.idiomaItem, dif = !!ii && ii !== window.L, nomeI = ((IDIOMAS.find(x => x[0] === ii) || [])[1]) || '';
     $('#tradutor').classList.toggle('aviso-idioma', dif);
     if (dif) $('#tradutor').title = window.L === 'en' ? `Your game is in ${nomeI}: switch DropQuest to ${nomeI} for the right translation` : `Seu jogo está em ${nomeI}: mude o DropQuest para ${nomeI} para a tradução certa`; }
-  const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), mecanicas: t('navMecanicas'), economia: t('navEconomia'), ajustes: t('navAjustes'), glossario: t('navGlossario'), inicio: t('navInicio'), duvidas: t('navDuvidas'), farm: t('navFarm'), receitas: t('navReceitas') };
+  const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), mecanicas: t('navMecanicas'), economia: t('navEconomia'), ajustes: t('navAjustes'), glossario: t('navGlossario'), inicio: t('navInicio'), duvidas: t('navDuvidas'), farm: t('navFarm'), receitas: t('navReceitas'), parceiros: t('navParceiros'), filtro: t('navFiltro') };
   document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia && (!b.dataset.grupoNav || b.dataset.grupoNav === jogoAtual())); if (nomesNav[b.dataset.guia] && !b.dataset.fixo) { const tn = [...b.childNodes].reverse().find(n => n.nodeType === 3); if (tn) tn.textContent = nomesNav[b.dataset.guia]; } });   // o texto do botão (o cadeado, quando tem, fica depois dele)
   $('#apoio-nome').textContent = t('apoioNav'); $('#apoio-sub').textContent = t('apoioSub');
   // selo do nível no topo (clicar leva para Ajustes → Nível) e o rótulo "Ajuda" do menu
@@ -175,7 +175,8 @@ function desenhar(forcar) {
   window.__E = E; if (window.atualizarInicio) window.atualizarInicio(E); if (window.atualizarFarm) window.atualizarFarm(E);
   document.body.classList.toggle('tela-inicio', guia === 'inicio' && E.cfg.jogo !== 'd4');   // trocou para um nível que não vê esta tela
   document.body.classList.toggle('tela-farm', guia === 'farm' && E.cfg.jogo !== 'd4');       // Meu farm: o Jarvimp do topo é o único (a lanterninha do canto some)
-  if (window.atualizarRodape) window.atualizarRodape(guia, E.cfg.jogo === 'd4' && guia !== 'ajustes' && guia !== 'apoio');
+  if (window.atualizarRodape) window.atualizarRodape(guia, E.cfg.jogo === 'd4' && guia !== 'ajustes' && guia !== 'apoio' && guia !== 'parceiros');
+  if (window.atualizarParceiros) window.atualizarParceiros();
   { const sb = $('#selo-beta'); if (sb) { const v = String((E.appAtual && E.appAtual.atual) || '1.0.0').replace(/-.*$/, ''); sb.innerHTML = 'v' + v.replace(/^(\d+\.\d+)\.0$/, '$1') + ' <em>BETA</em>'; sb.title = t('seloVersaoDica'); } }   // Beta até o lançamento oficial (2.0)
   // Linux e Mac: versões de teste, com aviso fixo no alto do painel
   { const so = $('#aviso-so'), teste = E.plataforma && E.plataforma !== 'win32'; if (so) { so.hidden = !teste; if (teste) so.innerHTML = `<b>${t('soTesteTag')}</b><span>${esc(t('soTeste', E.plataforma === 'darwin' ? 'Mac' : 'Linux'))}</span>`; } }
@@ -211,14 +212,19 @@ function desenhar(forcar) {
   const m = $('#conteudo');
   if (forcar || chave !== chaveAnt) {
     chaveAnt = chave; ctlAnt = chaveCtl;
-    const d4 = E.cfg.jogo === 'd4' && guia !== 'ajustes' && guia !== 'apoio';
+    const d4 = E.cfg.jogo === 'd4' && guia !== 'ajustes' && guia !== 'apoio' && guia !== 'parceiros';
     const novaAba = guia + E.cfg.jogo !== abaAnt; abaAnt = guia + E.cfg.jogo;
+    if (guia !== 'parceiros' && window.sairParceiros) window.sairParceiros();
+    // Parceiros: montada uma vez por visita; quem está ao vivo chega sozinho do main (src/twitch-ao-vivo.js)
+    if (guia === 'parceiros') { const pv = $('#parceiros'); if (novaAba || !pv || pv.dataset.l !== window.L) { window.montarParceiros(m, novaAba); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     // Crafting: montado uma vez por visita (a tela cuida dela mesma; não acompanha o relógio do app)
     // Drop Builder: montado uma vez por visita (a tela conversa com o motor sozinha); o estado só atualiza o cartão do motor
     if (guia === 'builder' && !d4) { const bd = $('#builder'); if (novaAba || !bd || bd.dataset.l !== window.L) { window.montarBuilder(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } else window.atualizarBuilder(E.builder); relogios(); return; }
     if (guia === 'mapas' && mapasAba === 'passivas' && !d4) { const ap = $('#atlas-passivas'); if (novaAba || !ap || ap.dataset.l !== window.L) { window.montarAtlasPassivas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'mapas' && mapasAba === 'waystones' && !d4) { const ws = $('#waystones'); if (novaAba || !ws || ws.dataset.l !== window.L) { window.montarWaystones(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'mecanicas' && !d4) { const mc = $('#mecanicas'); if (novaAba || !mc || mc.dataset.l !== window.L) { window.montarMecanicas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
+    // Filtro: guia do FilterBlade, montado uma vez por visita (só ensina; tudo é feito no site)
+    if (guia === 'filtro' && !d4) { const fb = $('#filtro'); if (novaAba || !fb || fb.dataset.l !== window.L) { window.montarFiltro(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'economia' && !d4) { const ec = $('#economia'); if (novaAba || !ec || ec.dataset.l !== window.L) { window.montarEconomia(m, novaAba); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'inicio' && !d4) { const ii = $('#inicio'); if (novaAba || !ii || ii.dataset.l !== window.L) { window.montarInicio(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'farm' && !d4) { const fm = $('#farm'); if (novaAba || !fm || fm.dataset.l !== window.L) { window.montarFarm(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } else window.atualizarFarm(E); relogios(); return; }
@@ -904,7 +910,9 @@ function desenharRedes() {
   $('#redes').querySelectorAll('[data-link]').forEach(b => b.onclick = () => window.imp.abrirLink(b.dataset.link));
 }
 // outras formas de doar (pedido do Mano Imp, 10/12/2026): gorjeta pelo StreamLabs e PayPal pelo e-mail
-const APOIO = { streamlabs: 'https://streamlabs.com/mano_imp1/tip', paypal: 'maikonsarroche@gmail.com' };
+const APOIO = { streamlabs: 'https://streamlabs.com/mano_imp1/tip', paypal: 'maikonsarroche@gmail.com',
+  // membro do canal no YouTube: plano base (Membro Nível 1), conferido na página de membros em 11/12/2026
+  membroUrl: 'https://www.youtube.com/@manoimp/join', membroValor: 'R$ 3,99' };
 const ICO_DOAR = {
   streamlabs: '<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.6-7.5 10-7.5 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
   paypal: '<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3.5 6.5 8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
@@ -924,6 +932,10 @@ function telaApoio() {
           <button class="canal" data-link="${yt.url}" style="--rc:${yt.cor}">${icoRede(yt, 'ci')}<span><b>YouTube</b><small>${t('apoioYt')}</small></span></button>
           <button class="canal" data-link="${tw.url}" style="--rc:${tw.cor}">${icoRede(tw, 'ci')}<span><b>Twitch</b><small>${t('apoioTw')}</small></span></button>
         </div>
+        <div class="apoio-membro" style="--rc:${yt.cor}">${icoRede(yt, 'ci')}
+          <div class="am-txt"><p>${t('apoioMembroTxt')}</p><div class="am-valor"><b>${APOIO.membroValor}</b><span>${t('apoioMembroMes')}</span></div></div>
+          <button class="btn am-btn" data-link="${APOIO.membroUrl}">${t('apoioMembroBt')}<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
         <div class="rot apoio-doar-tit">${t('apoioDoarTit')}</div>
         <p>${t('apoioDoarTxt')}</p>
         <div class="apoio-canais">
@@ -931,7 +943,8 @@ function telaApoio() {
           <button class="canal" data-copiar="${APOIO.paypal}" style="--rc:#0070E0">${ICO_DOAR.paypal}<span><b>PayPal</b><small id="apoio-pp">${window.__ppCopiado ? t('apoioPpCopiado') : APOIO.paypal}</small></span></button>
         </div>
         <p class="apoio-pp-dica">${t('apoioPpDica')}</p></div>
-    </div></div>`;
+    </div>
+    <div class="apoio-aviso"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.2" fill="currentColor"/></svg><p>${t('apoioAviso')}</p></div></div>`;
 }
 
 // ---------------- jogos: Path of Exile 2 e Diablo IV ----------------

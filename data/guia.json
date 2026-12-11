@@ -850,6 +850,118 @@
    "tela": "apoio"
   },
   {
+   "id": "parceiros",
+   "k": [
+    "parceiros",
+    "parceiro",
+    "twitch",
+    "ao vivo",
+    "live",
+    "online",
+    "stream",
+    "partners"
+  ],
+   "p": "Na aba Parceiros você vê os canais do DropQuest na Twitch: bolinha verde é ao vivo agora, vermelha é offline, e o jogo aparece na frente. O selo AO VIVO no topo é do canal do Mano Imp.",
+   "e": "The Partners tab shows DropQuest channels on Twitch: a green dot means live now, red means offline, and the game shows up front. The LIVE badge at the top is Mano Imp's channel.",
+   "s": [
+    "quem está ao vivo?"
+   ],
+   "se": [
+    "who is live?"
+   ],
+   "tela": "parceiros"
+  },
+  {
+  "id": "filtro",
+  "k": [
+   "filtro",
+   "filtro de itens",
+   "loot filter",
+   "item filter",
+   "filterblade",
+   "neversink",
+   "filtro neversink",
+   "esconder itens",
+   "itens no chao",
+   "filtro da ban"
+  ],
+  "p": "Hey, filtro de itens é recurso oficial do jogo: não é hack e não dá ban. Ele decide quais itens aparecem no chão, com que cor e som. Na aba Filtro de itens eu te mostro o caminho, mas criar, editar e baixar é sempre no FilterBlade, o site do NeverSink.",
+  "e": "Hey, an item filter is an official game feature: not a hack, no ban. It decides which items show on the ground, with which color and sound. The Item filter tab shows the way, but creating, editing and downloading always happen on FilterBlade, NeverSink's site.",
+  "s": [
+   "que rigidez eu uso?"
+  ],
+  "se": [
+   "which strictness should I use?"
+  ],
+  "tela": "filtro"
+ },
+  {
+  "id": "filtro-rigidez",
+  "k": [
+   "rigidez",
+   "strictness",
+   "semi-strict",
+   "semi strict",
+   "uber strict",
+   "muito item no chao",
+   "filtro mostra demais"
+  ],
+  "p": "Lembra: a rigidez (Strictness) é quanto lixo o filtro esconde. Comece no Semi-Strict e, se estiver vendo item demais, suba um nível por vez no FilterBlade. Suas mudanças continuam quando você troca.",
+  "e": "Remember: strictness is how much junk the filter hides. Start on Semi-Strict and, if you see too many items, go up one level at a time on FilterBlade. Your edits are kept when you switch.",
+  "s": [
+   "como uso no jogo?"
+  ],
+  "se": [
+   "how do I use it in game?"
+  ],
+  "tela": "filtro"
+ },
+  {
+  "id": "filtro-exportar",
+  "k": [
+   "baixar filtro",
+   "download filtro",
+   "sincronizar filtro",
+   "sync filtro",
+   "upload once",
+   "pasta do filtro",
+   "onde coloco o filtro",
+   "filtro no console",
+   "filtro ps5",
+   "filtro xbox"
+  ],
+  "p": "No FilterBlade, vá em Export. Upload once manda o filtro para a sua conta do PoE e funciona no PC, PS5 e Xbox. Download baixa o arquivo, só para PC: coloque em Documentos\\My Games\\Path of Exile 2. No jogo: Options → Game → Item Filter, atualize a lista e escolha o seu.",
+  "e": "On FilterBlade, go to Export. Upload once sends the filter to your PoE account and works on PC, PS5 and Xbox. Download gives you the file, PC only: put it in Documents\\My Games\\Path of Exile 2. In game: Options → Game → Item Filter, refresh the list and pick yours.",
+  "s": [
+   "e quando sai patch?"
+  ],
+  "se": [
+   "what about a new patch?"
+  ],
+  "tela": "filtro"
+ },
+  {
+  "id": "filtro-atualizar",
+  "k": [
+   "atualizar filtro",
+   "filtro desatualizado",
+   "filtro com erro",
+   "no base types found",
+   "filtro patch novo",
+   "filtro liga nova",
+   "filtro nao aparece"
+  ],
+  "p": "Hey, se saiu patch ou liga nova, lembra de abrir seu filtro em My Filters no FilterBlade e exportar de novo: suas mudanças vêm junto. Arquivo baixado e filtro sincronizado não se atualizam sozinhos. Se o filtro não aparecer no jogo, atualize a lista de filtros nas opções.",
+  "e": "Hey, if a patch or new league came out, remember to open your filter in My Filters on FilterBlade and export again: your edits come along. Downloaded and synced filters don't update by themselves. If it doesn't show up in game, refresh the filter list in the options.",
+  "s": [
+   "o que é filtro?"
+  ],
+  "se": [
+   "what is a filter?"
+  ],
+  "tela": "filtro"
+ },
+  {
    "id": "seguranca",
    "k": [
     "ban",

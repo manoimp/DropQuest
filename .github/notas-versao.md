@@ -6,6 +6,14 @@ O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 ## O que mudou na 1.6.0
 
+### Novidades no menu
+- **Filtro de itens:** um guia passo a passo para montar o seu filtro no **FilterBlade** (o site do filtro NeverSink). O app só ensina; criar, baixar e atualizar o filtro é sempre feito no site, que abre no seu clique.
+- **Parceiros:** o canal do Mano Imp na Twitch com a foto, a **bolinha verde (ao vivo) ou vermelha (offline)** e o **jogo na frente** ("Jogando agora" ou "Último jogo"). No alto do app, um selo mostra **AO VIVO** com o jogo, e o menu ganha uma bolinha verde quando a live está no ar. Conferido a cada 3 minutos, sem login.
+- **Glossário por jogo:** uma listinha ao lado da busca escolhe **Path of Exile 2**, **Diablo IV** (em breve) ou **O app (todos os jogos)**; as telas, as palavras e a busca mudam para o jogo escolhido.
+- **Vale um Café?:** agora dá para virar **membro do canal no YouTube** (plano base de R$ 3,99/mês) com um clique, e um aviso no fim lembra que apoiar nunca é obrigatório.
+- **Créditos:** o NOTICE e o README foram reorganizados (Softwares, Dados, Arte e marcas) e ganharam **Agradecimentos diretos** a todos os softwares, fontes de dados e inspirações do DropQuest.
+
+
 ### Árvore de passivas da 1.0
 - A árvore de passivas agora usa a **árvore oficial da GGG da versão 1.0**: 4.987 passivas e as ascendências novas **Master at Arms, Knight, Assassin e Infiltrator**.
 - Todo **encaixe de joia** com joia mostra a joia: o ícone no encaixe, o cartão completo ao passar o mouse e o nome em "Novos neste ato", em Builds Importadas e no Drop Builder.
