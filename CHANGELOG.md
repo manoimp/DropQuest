@@ -2,6 +2,14 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.6.0
+
+- Árvore de passivas 1.0 (export oficial da GGG, poe2-skilltree-export): 4.987 passivas, ascendências novas; joias nos encaixes em toda árvore (regra global).
+- Ajustes → Atualizar Banco de Dados: RePoE, POE2WAY, poe2db, Wiki e vaal.tools com pausa e cache, grava em userData/banco, resumo das novidades.
+- Crafting: soquetes com ícone/nome/efeito iguais no boneco, inventário e cartão + dica no mouse; runas de distorção e vinculadas; bloco do único; leitura do Ctrl+C em PT-BR.
+- Idioma dos itens: jogo ou app em PT-BR → PT-BR; aviso na caixinha de idioma quando o item copiado vem em outro idioma.
+- Barra no jogo sem piscar ao arrastar; Jarvimp dorme ao fechar o app pela barra; balão sai do foguinho; Drop Builder alinhado.
+
 ## 1.5.0
 
 - Price Check: 👁 item do vendedor num painel ao lado; 🏠 ir ao hideout (compra instantânea, POST /api/trade2/whisper pela sessão da conta) com aba/coluna/linha do item; Ajustes → Conta do trade (login na página oficial, partição persist:poe-conta, confere /my-account, Sair apaga a sessão).

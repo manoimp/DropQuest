@@ -1,56 +1,42 @@
-# DROP QUEST v1.5.0 · Beta · Impstudio
+# DROP QUEST v1.6.0 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.5.0
+## O que mudou na 1.6.0
 
-### Price Check com o trade completo
-- **👁 Ver o item do vendedor:** cada anúncio tem um olho que abre, ao lado, o item completo de quem vende (afixos, tier, runas, preço, vendedor e há quanto tempo está listado).
-- **🏠 Ir ao hideout:** nos anúncios de compra instantânea, a casinha leva você ao hideout do vendedor e mostra a aba, a coluna e a linha onde o item está. Para isso, entre uma vez na sua conta em **Ajustes → Conta do trade**, pela página oficial da GGG. O DropQuest nunca vê a sua senha, e "Sair da conta" apaga a sessão.
-- **Filtros completos:** Parecido ou Igual, compra instantânea ou qualquer anúncio, só online, moeda, esta base ou qualquer do tipo, raridade, corrompido, e mínimo/máximo de DPS físico, elemental e total, ataques por segundo, crítico, armadura, evasão, escudo de energia, bloqueio, qualidade, nível do item, nível requerido, soquetes, tier da Pedra-guia e cada afixo.
-- **O atalho sempre responde:** se o item não for lido, a janelinha tenta de novo e avisa, em vez de não mostrar nada.
-- Itens do jogo em português agora acham os afixos no trade; "(cold)" e o quadradinho dos únicos corrigidos; ícone do item maior.
+### Árvore de passivas da 1.0
+- A árvore de passivas agora usa a **árvore oficial da GGG da versão 1.0**: 4.987 passivas e as ascendências novas **Master at Arms, Knight, Assassin e Infiltrator**.
+- Todo **encaixe de joia** com joia mostra a joia: o ícone no encaixe, o cartão completo ao passar o mouse e o nome em "Novos neste ato", em Builds Importadas e no Drop Builder.
 
-### Barra no jogo
-- A descrição dos ícones não pula mais de um lado para o outro.
+### Atualizar Banco de Dados
+- Novo botão em **Ajustes → Atualizar Banco de Dados**: busca no POE2WAY, poe2db, vaal.tools, na Wiki do PoE2 e no RePoE os itens do patch novo (únicos, gemas, runas, núcleos de alma, ídolos, currencies, essências e presságios), com ícone e descrição completa. Mostra o progresso de cada fonte e o que entrou de novo; se uma fonte falhar, os dados de antes continuam valendo.
 
-### Da 1.4.2
-- Crafting: os Patuás ficam dentro do quadro do equipamento, embaixo do cinto.
+### Crafting
+- **Soquetes com o que está dentro:** cada soquete mostra o ícone da runa, núcleo de alma ou ídolo, igual no boneco, no inventário e no cartão. Passar o mouse mostra o nome e o efeito, com o número do jogo.
+- Reconhece as **runas de distorção** ("Can roll … modifiers"), as **vinculadas** ("Vinculado:") e o efeito aumentado por "increased effect of Socketed Items".
+- **Únicos** ganharam o bloco "Modificadores do único" (no jogo, único não tem prefixo nem sufixo).
+- **Jogo em português:** o Crafting lê o item copiado do jogo em PT-BR.
 
-### Da 1.4.0
+### Idioma dos itens
+- Jogo ou app em PT-BR: os itens aparecem em PT-BR. Jogo e app em inglês: em inglês.
+- Se o item copiado vier num idioma diferente do app, a **caixinha de idioma** mostra um aviso (!) e marca o idioma do jogo.
 
-Uma varredura completa do app, tela por tela e botão por botão, com tudo testado em 1080p, 2K, 4K, ultrawide e notebook.
-
-### No jogo
-- **A barra e o HUD seguram o clique:** clicar num ícone da barra ou num botão do HUD não chega mais ao jogo (o personagem não anda nem usa skill). O clique também funciona em monitores 2K/4K e com a escala do Windows acima de 100%.
-- **Tamanho do HUD:** o ↔, o canto e o novo "Tamanho do HUD" (em Ajustes) aumentam ou diminuem tudo junto, textos e ícones, sem quebrar o layout.
-- **Gemas de suporte** marcam direto no HUD; listas grandes rolam por dentro sem cortar.
-- **Price Check:** a janelinha fica do tamanho do item, sem cortar; afixos com prefixo/sufixo, tier, criado, profanado, talhado, runas e núcleos; textos em PT-BR quando há tradução.
-- **Comparar item** voltou a pegar o item embaixo do mouse.
-- Saiu a árvore da build por cima do jogo (Ctrl+F9).
-
-### No painel
-- **Tamanho do app** em Ajustes: Automático (pela sua tela) ou de 80% a 200%.
-- **Meu farm:** ciclo de 1 a 5 em ordem, Jarvimp 3D, ícones das mecânicas e do loot, "Escolher no Top 5" leva ao Top 5 e "Criar estratégia" abre a Nova estratégia.
-- **Meu próximo passo:** botão "Terminei a campanha"; o cartão do Intermediário ganhou o Jarvimp dando parabéns e os ícones dos menus.
-- **Drop Atlas:** dificuldade muda na hora, botão para apagar variante, Mestres sem rolagem, árvores do Atlas, das mecânicas e a Genesis Tree em PT-BR.
-- **Crafting e Drop Builder:** item colado com Ctrl+V mostra prefixo, sufixo, tier, implícito e o que está nos soquetes; Patuá entra no slot certo; o "+" das joias não pula a tela; o ✕ e os ícones do equipamento alinhados; o Drop Builder volta a instalar o Path of Building.
-- **Builds Importadas:** "Jogar essa build para o Drop Builder" não duplica mais; os ícones das passivas aparecem.
-- **Jarvimp** entende "Pedra-guia" e leva para a aba certa; "Pedra-guia" em PT-BR em todo o app (Waystone em inglês).
-- Menu com a seleção fininha e o desenho do controle centralizado nos Ajustes.
-
+### Barra no jogo e Jarvimp
+- A barra não pisca mais ao segurar e arrastar.
+- Fechar o app pelo botão do Jarvimp na barra também fecha o chat dele (ele volta a dormir).
+- O balão do Jarvimp sai do foguinho. As colunas do Drop Builder terminam alinhadas.
 - O histórico completo fica no [CHANGELOG.md](https://github.com/manoimp/DropQuest/blob/main/CHANGELOG.md).
 
 ## Qual arquivo baixar
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.5.0.exe` | **Versão principal** (Beta), completa |
-| Linux (64 bits) | `DropQuest-1.5.0-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.5.0-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.5.0-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.6.0.exe` | **Versão principal** (Beta), completa |
+| Linux (64 bits) | `DropQuest-1.6.0-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.6.0-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.6.0-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 
