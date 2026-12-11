@@ -4,6 +4,7 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 ## 1.6.0
 
+- Drop Builder unificado (src/build-unificada.js): cada build de Minhas builds guarda o PoB + árvore por fase (a1–a6, eg1), Atlas e equipamento; botões Nova/Editar/Salvar tudo/Deletar e Calcular PoB/Usar no HUD/Gerar código DQ; selo da build aberta; colar código ou link já importa e salva (sem duplicar); aba Árvore de passivas (CRIAR, src/renderer/arvore-editor.js) e aba ATLAS; Crafting › Ligar manda equipamento, joias e gemas (botão Atualizar a build); espelho db-<id>.json em Builds Importadas/HUD; código DQB2 com a build inteira; migração com backup em userData/backups; retratos das ascendências (poe2db).
 - Drop Builder: joias da árvore numa faixa entre atributos e habilidades (grade auto-fill). Interlúdio removido (saiu do jogo): builds/HUD sem a aba, campanha só com atos, atualizador ignora Interlude do POE2WAY.
 - Árvore de passivas 1.0 (export oficial da GGG, poe2-skilltree-export): 4.987 passivas, ascendências novas; joias nos encaixes em toda árvore (regra global).
 - Ajustes → Atualizar Banco de Dados: RePoE, POE2WAY, poe2db, Wiki e vaal.tools com pausa e cache, grava em userData/banco, resumo das novidades.

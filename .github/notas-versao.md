@@ -23,6 +23,16 @@ O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 - Jogo ou app em PT-BR: os itens aparecem em PT-BR. Jogo e app em inglês: em inglês.
 - Se o item copiado vier num idioma diferente do app, a **caixinha de idioma** mostra um aviso (!) e marca o idioma do jogo.
 
+### Drop Builder: uma build só para tudo
+- **Minhas builds** ganhou dois grupos de botões: **Nova build, Editar, Salvar tudo, Deletar** e **Calcular PoB, Usar no HUD, Gerar código DQ**. O selo no alto mostra a build aberta (com o retrato da ascendência), quando ela está em edição e se tem algo **não salvo**.
+- **Colar e pronto:** colar um código do Path of Building, um código do DropQuest ou um link (pobb.in, poe.ninja, Maxroll, Pastebin) já importa e salva a build. O mesmo código de novo abre a build que você já tem, sem duplicar.
+- **Árvore de passivas (CRIAR):** monte a árvore de cada fase (Ato 1 a 6 e Endgame) na árvore 1.0, com o desenho do jogo, a lista das ascendências com o retrato e o quadro da ascendência igual ao do jogo.
+- **Aba ATLAS:** a tela de estratégia do Drop Atlas dentro da build. Escolha ou crie a estratégia e salve na build.
+- **Crafting › Ligar este equipamento a uma build:** o equipamento, as joias e as gemas do Crafting entram na build escolhida. O botão **Atualizar a build** manda de novo.
+- **Usar no HUD:** a árvore de cada fase e as gemas da build aparecem por cima do jogo (em Builds Importadas, com o selo DROP BUILDER).
+- **Gerar código DQ:** um código só (DQB2) leva a build inteira: árvore de cada fase, Atlas, equipamento e o código do PoB. Os códigos antigos (DQB1, DQA1, DQG1) continuam funcionando.
+- As builds que você já tinha passam para o formato novo sozinhas, com um backup antes.
+
 ### Drop Builder e Campanha
 - **Joias na árvore** numa faixa reta entre os atributos e as habilidades do Drop Builder, ocupando o campo inteiro (com muitas joias, viram uma grade alinhada).
 - **Sem Interlúdio:** ele saiu do jogo. A aba Interlúdio saiu das builds e do HUD, e a Campanha ficou só com os atos.
