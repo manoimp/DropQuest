@@ -433,11 +433,20 @@ function criarBancoDados({ pastaApp, pastaUsuario, versao = '', pausaMs = 1500 }
   const CACHE = path.join(pastaUsuario, 'banco-cache');
   const lerJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
   const meta = () => lerJson(path.join(PASTA, 'banco-meta.json'));
-  // o banco baixado só vale na mesma versão do app que o baixou: depois de atualizar o app, os arquivos que vêm com
-  // ele são mais novos e passam na frente (antes o banco velho ficava valendo para sempre e escondia o patch novo)
-  let validoMemo = null;
-  const valido = () => validoMemo ?? (validoMemo = !!versao && (meta() || {}).app === versao);
-  const arq = nome => { const u = path.join(PASTA, nome), app = path.join(pastaApp, 'data', nome); return fs.existsSync(u) && (valido() || !fs.existsSync(app)) ? u : app; };
+  // qual vale, arquivo por arquivo: o do banco baixado, quando é MAIS NOVO que o que vem com o app (a data da última
+  // atualização do banco contra a data em que o arquivo do app foi gerado). Assim a atualização do banco continua
+  // valendo depois de atualizar o app, e um banco velho não esconde os dados mais novos de uma versão nova do app.
+  let metaMemo, baseMemo = {}, baseGeral = null;
+  const quandoBanco = () => { if (metaMemo === undefined) { const m = meta(); metaMemo = m ? +m.quando || 0 : 0; } return metaMemo; };
+  const DATA_RE = /"(gerado|extraido|quando)"\s*:\s*"(\d{4}-\d{2}-\d{2}[^"]*)"/;
+  const dataNoArquivo = f => { try { const fd = fs.openSync(f, 'r'), b = Buffer.alloc(4096), n = fs.readSync(fd, b, 0, 4096, 0); fs.closeSync(fd); const r = DATA_RE.exec(b.toString('utf8', 0, n)); return r ? Date.parse(r[2]) || 0 : 0; } catch { return 0; } };
+  const dataBase = nome => {
+    if (nome in baseMemo) return baseMemo[nome];
+    if (baseGeral == null) baseGeral = Math.max(0, ...['craft.json', 'itens-pt.json', 'catalogo.json'].map(f => dataNoArquivo(path.join(pastaApp, 'data', f))));
+    return (baseMemo[nome] = dataNoArquivo(path.join(pastaApp, 'data', nome)) || baseGeral);
+  };
+  const vale = nome => { const app = path.join(pastaApp, 'data', nome); return !fs.existsSync(app) || quandoBanco() > dataBase(nome); };
+  const arq = nome => { const u = path.join(PASTA, nome); return fs.existsSync(u) && vale(nome) ? u : path.join(pastaApp, 'data', nome); };
   let cancelar = false;
   const estado = { rodando: false, fonte: '', feito: 0, total: 0, nome: '', fontes: {}, erro: '', resumo: null };
 
@@ -519,7 +528,7 @@ function criarBancoDados({ pastaApp, pastaUsuario, versao = '', pausaMs = 1500 }
       if (!Object.keys(novos).length) throw new Error('nenhuma fonte respondeu; os dados de antes continuam valendo');
       // grava numa pasta nova (com o que já havia e não mudou) e troca de uma vez
       fs.mkdirSync(NOVO, { recursive: true });
-      if (fs.existsSync(PASTA)) for (const f of fs.readdirSync(PASTA)) if (!(f in novos) && fs.statSync(path.join(PASTA, f)).isFile() && (valido() || !fs.existsSync(path.join(pastaApp, 'data', f)))) fs.copyFileSync(path.join(PASTA, f), path.join(NOVO, f));
+      if (fs.existsSync(PASTA)) for (const f of fs.readdirSync(PASTA)) if (!(f in novos) && fs.statSync(path.join(PASTA, f)).isFile() && vale(f)) fs.copyFileSync(path.join(PASTA, f), path.join(NOVO, f));
       for (const [f, obj] of Object.entries(novos)) fs.writeFileSync(path.join(NOVO, f), JSON.stringify(obj));
       const pat = novos['novidades-patch.json'] || anterior('novidades-patch.json');
       const resumo = {
@@ -534,7 +543,7 @@ function criarBancoDados({ pastaApp, pastaUsuario, versao = '', pausaMs = 1500 }
       if (fs.existsSync(PASTA)) fs.renameSync(PASTA, VELHO);
       fs.renameSync(NOVO, PASTA);
       fs.rmSync(VELHO, { recursive: true, force: true });
-      validoMemo = null;
+      metaMemo = undefined;
       estado.resumo = resumo;
     } catch (e) {
       estado.erro = e.message === 'cancelado' ? 'cancelado' : String(e.message || e).slice(0, 300);
@@ -545,7 +554,7 @@ function criarBancoDados({ pastaApp, pastaUsuario, versao = '', pausaMs = 1500 }
     return { ...estado };
   }
   // volta para os dados que vêm com o app (apaga só a pasta do banco do usuário)
-  function restaurar() { if (estado.rodando) return false; fs.rmSync(PASTA, { recursive: true, force: true }); validoMemo = null; estado.resumo = null; estado.erro = ''; return true; }
+  function restaurar() { if (estado.rodando) return false; fs.rmSync(PASTA, { recursive: true, force: true }); metaMemo = undefined; estado.resumo = null; estado.erro = ''; return true; }
   return { atualizar, cancelar: () => { cancelar = true; }, estado: () => ({ ...estado, meta: meta() }), arq, meta, restaurar, catalogo: () => lerJson(arq('catalogo.json')), PASTA };
 }
 

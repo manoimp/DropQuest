@@ -1913,7 +1913,7 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .ae-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .ae-ctl select{height:36px;min-width:200px;background:var(--sup);border:1px solid var(--linha2);color:var(--texto);padding:0 10px;font:inherit;font-size:13.5px}
 .ae-ctl .btn{height:36px}
-.ae-atos{display:flex;gap:6px;overflow-x:auto;align-items:center;padding-bottom:2px}
+.ae-atos{display:flex;gap:6px;overflow-x:auto;align-items:center;padding:5px 5px 7px;margin:-5px -5px 0}   /* folga para o brilho do ato escolhido não ser cortado pela rolagem */
 .ae-ato{flex:none;display:flex;flex-direction:column;align-items:flex-start;padding:6px 12px;border:1px solid var(--linha2);background:var(--sup);min-width:92px;text-align:left;cursor:pointer;color:var(--texto)}
 .ae-ato b{font-size:13px;color:var(--gelo)}.ae-ato small{font-size:11.5px;color:var(--texto3)}.ae-ato.vazio b{color:var(--texto2)}
 .ae-ato.on{box-shadow:0 0 0 1px rgba(255,0,55,.9),0 0 10px rgba(255,0,55,.35);border-color:transparent}
@@ -1926,9 +1926,9 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .ae-modo button{border:0;background:none;padding:7px 12px;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--texto3);text-transform:uppercase;cursor:pointer}
 .ae-modo button.on{background:var(--sup2);color:var(--gelo);box-shadow:inset 0 -2px 0 var(--vermelho)}
 .ae-busca{position:absolute;right:12px;top:10px;width:230px}.ae-busca input{width:100%;height:34px;background:rgba(11,8,7,.9);border:1px solid var(--linha2);color:var(--texto);padding:0 10px;font:inherit;font-size:13px}
-.ae-leg{position:absolute;left:12px;bottom:10px;display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--texto2);pointer-events:none}
+.ae-leg{position:absolute;left:12px;right:12px;bottom:10px;text-shadow:0 1px 3px #000;display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--texto2);pointer-events:none}
 .ae-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.ae-ajuda{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:var(--texto3);pointer-events:none;text-align:right}
+.ae-ajuda{position:absolute;right:12px;bottom:36px;max-width:calc(100% - 24px);text-shadow:0 1px 3px #000;font-size:11.5px;color:var(--texto3);pointer-events:none;text-align:right}
 .ae-lado{display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:0}
 .ae-lado .cartao{margin:0;padding:12px 14px}
 .ae-lado .rot{display:flex;align-items:center;gap:8px}
@@ -1984,3 +1984,23 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .ae-lev-lista li.ato{margin-top:6px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--texto3,#8a7f7a);font-weight:700}
 .ae-lev-lista li.peq{padding-left:38px;font-size:11.5px;color:var(--texto3,#8a7f7a)}
 .ae-lev-obs{margin-top:6px;font-size:11.5px}
+/* Crafting › tipo de item: abas Bases | Únicos */
+.cf-modo-l{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--texto3)}
+.cf-modo{display:flex;border:1px solid var(--linha2);background:var(--sup)}
+.cf-modo button{background:none;border:0;color:var(--texto2);padding:7px 14px;font:inherit;font-size:13px;letter-spacing:0;text-transform:none;cursor:pointer;display:flex;gap:6px;align-items:center}
+.cf-modo button small{font-size:11px;color:var(--texto3)}
+.cf-modo button.on{background:var(--rc,#FF0037);color:#fff}.cf-modo button.on small{color:rgba(255,255,255,.8)}
+.cf-modo button:disabled{opacity:.4;cursor:default}
+.cf-modo button+button{border-left:1px solid var(--linha2)}
+/* Árvore (CRIAR) › lista de joias do encaixe */
+.ae-jpick{position:fixed;z-index:60;width:340px;max-width:calc(100vw - 16px);max-height:min(460px,calc(100vh - 16px));overflow-y:auto;background:#0d0a09;border:1px solid var(--linha2);border-top:2px solid #FF0037;padding:10px 12px;box-shadow:0 12px 30px rgba(0,0,0,.6);font-size:12.5px}
+.ae-jp-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.ae-jp-cab b{color:var(--gelo);font-size:13px}
+.ae-jp-cab button{background:none;border:0;color:var(--texto2);cursor:pointer;font-size:14px}
+.ae-jp-atual{margin:0 0 8px;padding:6px 8px;background:rgba(255,255,255,.04);overflow-wrap:anywhere}.ae-jp-atual small{color:var(--texto3)}
+.ae-jpick .rot{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--texto3);margin:4px 0}
+.ae-jp-lista{list-style:none;margin:0;padding:0}
+.ae-jp-lista li{display:flex;gap:10px;align-items:flex-start;padding:6px;cursor:pointer;border-radius:4px}.ae-jp-lista li:hover{background:rgba(255,0,55,.1)}
+.ae-jp-lista img{width:34px;height:34px;object-fit:contain;flex:none}
+.ae-jp-lista div{display:flex;flex-direction:column;min-width:0}.ae-jp-lista b{font-weight:600;overflow-wrap:anywhere}
+.ae-jp-lista small{color:var(--texto3)}.ae-jp-lista span{color:var(--texto2);font-size:11.5px;overflow-wrap:anywhere}
+.ae-jp-acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ae-jp-acoes .btn{font-size:12px;padding:5px 10px;min-height:0}

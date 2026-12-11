@@ -13,7 +13,7 @@ const FASES = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'eg1'];
 const SLOTS = ['Weapon 1', 'Weapon 2', 'Weapon 1 Swap', 'Weapon 2 Swap', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Belt', 'Amulet', 'Ring 1', 'Ring 2', 'Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3'];
 
 const b64 = t => Buffer.from(String(t).replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/'), 'base64');
-const b64url = buf => buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64url = buf => buf.toString('base64').replace(/=+$/, '');
 const semNone = a => a && a !== 'None' ? String(a) : '';   // o PoB escreve "None" quando a build ainda não tem ascendência
 const attr = (tag, nome) => { const m = new RegExp('\\s' + nome + '="([^"]*)"').exec(tag); return m ? m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>') : null; };
 const ent = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');

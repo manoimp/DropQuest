@@ -2,6 +2,13 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.6.6
+
+- banco-dados: arquivo do banco vale quando banco-meta.quando > data do arquivo do app (gerado/extraido), por arquivo; campanha baixada vale se meta.quando > campanha.json "gerado". limparCachesBanco() relê tudo e sobe bancoVer (Crafting/Drop Builder recarregam). data/ com catalogo.json (475 únicos) e novidades-patch.json.
+- Crafting: únicos do catálogo entram no D.unicos (pela base); abas Bases | Únicos por tipo (st.modo); "Joias únicas" virou Joias › Únicos. Nomes das gemas chegam antes do primeiro desenho.
+- Drop Builder: dq_arvore (árvore do editor → PoB, Grants Skill das ascendências), dq_joiaNo (joia do Crafting no encaixe), Nova build zerada e Editar na hora, corrida da reabertura automática, abrir build sem cálculo limpa a tela, Atualizar a build grava o código (craftPendente).
+- Códigos DQR1/DQB1/DQA1/DQG/DQW em base64 padrão (+ /), leitores aceitam os dois; aviso de código quebrado. Atlas › Importar com aviso e escolha automática.
+
 ## 1.6.5
 
 - Árvore (CRIAR) do Drop Builder: Caminho de leveling (arvore-editor.js): passivas guardam "o" (ordem do clique, caminho do início para o alvo); calcularLeveling() deduz a ordem ato a ato (sempre ligada, prioridade pelo "o", depois o galho mais novo); números no canvas, barra ponto a ponto, próxima em vermelho, lista por ato; liga/desliga em localStorage dq-leveling. build-unificada normalizarArvore mantém o "o".

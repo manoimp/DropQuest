@@ -1,10 +1,22 @@
-# DROP QUEST v1.6.5 · Beta · Impstudio
+# DROP QUEST v1.6.6 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.6.5
+## O que mudou na 1.6.6
+
+- **Banco de dados atualizado aparece em todas as telas:** o que o **Atualizar Banco de Dados** baixa (itens, gemas, únicos) agora continua valendo depois de atualizar o app (vale o mais novo, arquivo por arquivo) e as telas recarregam sozinhas. A versão já vem com o banco do patch atual: **475 únicos**.
+- **Crafting · Bases e Únicos:** cada tipo de item tem as abas **Bases | Únicos** (ex.: Elmos com 53 únicos), joias incluídas.
+- **Drop Builder · habilidades da ascendência:** pegou um nó que dá habilidade ("Grants Skill", ex.: Hollow Form do Artista Marcial)? Ela aparece sozinha na aba Build. Vale para todas as ascendências.
+- **Drop Builder · joia no encaixe:** clique num encaixe de joia da árvore (no Editar) e escolha uma joia criada no Crafting para pôr ali.
+- **Nova build:** a tela começa limpa (sem a classe, os cálculos, os itens e o Atlas da build anterior) e a árvore já fica liberada para editar, mesmo com o motor do PoB ainda abrindo.
+- **Crafting · Atualizar a build:** os itens do Crafting entram na build e ficam gravados nela.
+- **Códigos de compartilhar:** receitas, builds e estratégias de Atlas agora geram códigos sem "_" (o WhatsApp e o Discord apagavam esse caractere e o código chegava quebrado). Os códigos antigos continuam abrindo, e um código quebrado mostra o motivo.
+- **Atlas · Importar:** mostra quando a estratégia foi importada (ou o motivo do erro) e já a escolhe para a build.
+- Botões dos atos e legenda da árvore enquadrados.
+
+## Da 1.6.5
 
 - **Caminho de leveling na árvore do Drop Builder:** na aba **Árvore de passivas (Criar)**, o cartão **Caminho de leveling** (liga e desliga) mostra em que ordem pegar cada passiva, estilo Maxroll: o número em cima de cada uma, uma barra **◀ ▶** para andar ponto a ponto (a árvore mostra só o que já foi pego até ali e a **próxima** com anel vermelho) e a lista dos notáveis na ordem, separada por ato. As passivas clicadas agora guardam a ordem do clique; nas builds antigas e importadas a ordem é deduzida pela árvore de cada ato.
 
@@ -67,10 +79,10 @@ O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.6.5.exe` | **Versão principal** (Beta), completa |
-| Linux (64 bits) | `DropQuest-1.6.5-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.6.5-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.6.5-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.6.6.exe` | **Versão principal** (Beta), completa |
+| Linux (64 bits) | `DropQuest-1.6.6-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.6.6-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.6.6-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 

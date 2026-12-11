@@ -11,7 +11,7 @@
       passos: 'Itens na ordem que você usou', passo: n => `Passo ${n}`, add: '+ Adicionar item', notaPh: 'O que fez neste passo (ex.: até sair vida + resistência)',
       escolher: 'Escolher item', buscar: 'Buscar orbe, essência, presságio, runa…', salvar: 'Salvar', cancelar: 'Cancelar', editar: 'Editar', deletar: 'Deletar',
       compartilhar: 'Compartilhar', copiado: 'Código copiado. Quem tem o DropQuest cola em Receitas › Criadas › Importar código.', deletarConf: n => `Deletar a receita "${n}"?`,
-      importarPh: 'Cole aqui o código DQR1-…', importarOk: 'Receita importada.', importarErro: 'Esse código não é de uma receita do DropQuest (DQR1-…).', semNome: 'Dê um nome para a receita.',
+      importarPh: 'Cole aqui o código DQR1-…', importarOk: 'Receita importada.', importarErro: 'Esse código não é de uma receita do DropQuest (DQR1-…).', importarQuebrado: 'Esse código chegou quebrado: o WhatsApp e o Discord apagam o "_" do texto. Peça para quem mandou gerar o código de novo no DropQuest atualizado (ele não usa mais "_") ou enviar dentro de um bloco de código (``` antes e depois).', semNome: 'Dê um nome para a receita.',
       semPassos: 'Adicione pelo menos um item.', naoGravou: 'Não deu para salvar: o espaço de dados do app está cheio. Apague receitas antigas e tente de novo.', salvo: 'Receita salva.', testar: 'Testar no simulador', passosN: n => `${n} ${n === 1 ? 'passo' : 'passos'}`, subir: 'Subir', descer: 'Descer', tirar: 'Tirar', trocar: 'Trocar item',
       deOutro: a => `compartilhada por ${a}`, mais: n => `Mostrar mais (${n})`, colarTit: 'Copie aqui o item craftado', colarDica: 'Copie o item no jogo (Ctrl+C com o mouse em cima), clique aqui e aperte Ctrl+V. Fica como exemplo da receita na prática.', colarErro: 'Isso não é um item copiado do jogo (Ctrl+C no item).', colarTrocar: 'Clique aqui e aperte Ctrl+V para trocar o item', tirarItem: 'Tirar item', itemFeito: 'Item craftado', copiarItem: 'Copiar item (Ctrl+C)', itemCopiado: 'Item copiado: cole no jogo, no trade ou no Crafting.', menos: 'Mostrar menos', autor: 'Seu nome (aparece quando você compartilha)', autorPh: 'Opcional', sem: 'nenhum resultado' },
     en: { aba: 'Created', nova: '+ New recipe', importar: 'Import code', vazio: 'You have not created any recipe yet. Make your own cheat sheet: the items you used, in order, with a note on each step.',
@@ -19,7 +19,7 @@
       passos: 'Items in the order you used them', passo: n => `Step ${n}`, add: '+ Add item', notaPh: 'What you did on this step (e.g.: until life + resistance rolled)',
       escolher: 'Pick item', buscar: 'Search orb, essence, omen, rune…', salvar: 'Save', cancelar: 'Cancel', editar: 'Edit', deletar: 'Delete',
       compartilhar: 'Share', copiado: 'Code copied. Anyone with DropQuest pastes it in Recipes › Created › Import code.', deletarConf: n => `Delete the recipe "${n}"?`,
-      importarPh: 'Paste the DQR1-… code here', importarOk: 'Recipe imported.', importarErro: 'That is not a DropQuest recipe code (DQR1-…).', semNome: 'Give the recipe a name.',
+      importarPh: 'Paste the DQR1-… code here', importarOk: 'Recipe imported.', importarErro: 'That is not a DropQuest recipe code (DQR1-…).', importarQuebrado: 'This code arrived broken: WhatsApp and Discord remove the "_" from text. Ask the sender to generate the code again in the updated DropQuest (it no longer uses "_") or to send it inside a code block (``` before and after).', semNome: 'Give the recipe a name.',
       semPassos: 'Add at least one item.', naoGravou: 'Could not save: the app data space is full. Delete old recipes and try again.', salvo: 'Recipe saved.', testar: 'Try in the simulator', passosN: n => `${n} ${n === 1 ? 'step' : 'steps'}`, subir: 'Move up', descer: 'Move down', tirar: 'Remove', trocar: 'Change item',
       deOutro: a => `shared by ${a}`, mais: n => `Show more (${n})`, colarTit: 'Paste the crafted item here', colarDica: 'Copy the item in game (Ctrl+C with the mouse over it), click here and press Ctrl+V. It stays as a real example of the recipe.', colarErro: 'That is not an item copied from the game (Ctrl+C on the item).', colarTrocar: 'Click here and press Ctrl+V to replace the item', tirarItem: 'Remove item', itemFeito: 'Crafted item', copiarItem: 'Copy item (Ctrl+C)', itemCopiado: 'Item copied: paste it in game, on trade or in Crafting.', menos: 'Show less', autor: 'Your name (shown when you share)', autorPh: 'Optional', sem: 'no results' }
   };
@@ -83,8 +83,10 @@
     return `<div class="rcc-cartao r-${rar}" tabindex="0" data-rcc-cartao title="${esc(tx('copiarItem'))}"><div class="rcc-cart-cab">${nomes.map((n, i) => `<b>${esc(i === nomes.length - 1 ? base(n) : n)}</b>`).join('')}<small>${esc(classe)}</small></div>${blocos.map(b => `<div class="rcc-bl">${b.map(linha).join('')}</div>`).join('')}</div>`;
   }
 
-  // ---------- código para compartilhar (JSON comprimido em base64 de URL) ----------
-  const b64 = bytes => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  // ---------- código para compartilhar (JSON comprimido em base64) ----------
+  // base64 PADRÃO (+ e /), sem "_" nem "-": WhatsApp e Discord apagam "_" (itálico) e o código chegava quebrado.
+  // O leitor aceita os dois (os códigos antigos, com - e _, continuam abrindo)
+  const b64 = bytes => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/=+$/, ''); };
   const deB64 = s => { const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(bin, c => c.charCodeAt(0)); };
   async function paraCodigo(r) {
     const j = JSON.stringify({ n: r.nome, i: r.item || '', x: r.notas || '', a: r.autor || '', p: r.passos.map(p => [p.item, p.nota || '']), t: r.itemTxt || '' });
@@ -93,8 +95,7 @@
   }
   async function doCodigo(txt) {
     const c = String(txt || '').replace(/\s+/g, ''); if (!c.startsWith(DQR)) throw new Error('codigo');
-    const txtJ = await new Response(new Blob([deB64(c.slice(DQR.length))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
-    const j = JSON.parse(txtJ);
+    let j; try { const txtJ = await new Response(new Blob([deB64(c.slice(DQR.length))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); j = JSON.parse(txtJ); } catch { throw new Error('quebrado'); }   // começa com DQR1- mas não abre: chegou cortado (o chat apagou caracteres)
     const passos = (Array.isArray(j.p) ? j.p : []).slice(0, 60).map(x => ({ item: String((x || [])[0] || '').slice(0, 80), nota: String((x || [])[1] || '').slice(0, 500) })).filter(p => p.item);
     if (!passos.length) throw new Error('codigo');
     return { id: novoId(), nome: String(j.n || 'Receita').slice(0, 80), item: String(j.i || '').slice(0, 120), notas: String(j.x || '').slice(0, 2000), autor: String(j.a || '').slice(0, 40), itemTxt: ehItem(j.t) ? String(j.t).slice(0, 6000) : '', importada: true, passos, criada: Date.now() };
@@ -104,7 +105,7 @@
   const LIMITE = 10;   // a lista da lateral mostra 10 receitas; o resto fica em "Mostrar mais"
   let todas = false, atual = null, editando = null, picker = null, aviso = '', avisoErro = false, importando = false;
   const copia = r => JSON.parse(JSON.stringify(r));
-  function avisar(el, t, erro) { aviso = t; avisoErro = !!erro; raiz.ReceitasCriadas.desenhar(el); setTimeout(() => { if (aviso === t) { aviso = ''; const a = el.querySelector('.rcc-aviso'); if (a) a.remove(); } }, 3200); }
+  function avisar(el, t, erro) { aviso = t; avisoErro = !!erro; raiz.ReceitasCriadas.desenhar(el); setTimeout(() => { if (aviso === t) { aviso = ''; const a = el.querySelector('.rcc-aviso'); if (a) a.remove(); } }, erro ? 9000 : 3200); }
 
   function htmlLista(lista) {
     // mais de 10: mostra as 10 primeiras (e a que está aberta, se ficou para trás) e o botão Mostrar mais / Mostrar menos
@@ -192,7 +193,7 @@
       if (b.hasAttribute('data-rcc-importar-ok')) {
         const t = el.querySelector('#rcc-cod');
         try { const r = await doCodigo(t && t.value); const l = ler(); l.unshift(r); if (!gravar(l)) return avisar(el, tx('naoGravou'), true); atual = r.id; editando = null; importando = false; return avisar(el, tx('importarOk')); }
-        catch { return avisar(el, tx('importarErro'), true); }
+        catch (e) { return avisar(el, tx(e && e.message === 'quebrado' ? 'importarQuebrado' : 'importarErro'), true); }
       }
       if (b.hasAttribute('data-rcc-editar')) { const r = ler().find(x => x.id === atual); if (r) editando = copia(r); return R.desenhar(el); }
       if (b.hasAttribute('data-rcc-cancelar')) { editando = null; picker = null; return R.desenhar(el); }

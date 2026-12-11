@@ -16,6 +16,7 @@
       ajuda: 'Clique: pega o caminho até a passiva · clique numa pega: tira<br>Botão direito no "+5 atributo": Força › Destreza › Inteligência · roda: zoom · arraste: mover',
       pegar: n => `Clique para pegar · ${n} ponto${n > 1 ? 's' : ''}`, tirar: 'Clique para tirar (e o que depender dela)', tirarAsc: 'Clique para tirar', pegarAsc: 'Clique para pegar', limiteAsc: 'A ascendência tem 8 pontos (4 Provações).',
       salva: n => `Árvore salva na build ${n}.`, encaixe: 'no encaixe de joia', carregando: 'Carregando a árvore…',
+      jTit: 'Joia neste encaixe', jDoCraft: 'Suas joias do Crafting', jNenhuma: 'Nenhuma joia no Crafting ainda: crie uma joia lá (tipo Joias) e ela aparece aqui.', jTirar: 'Tirar a joia do encaixe', jTirarNo: 'Tirar a passiva (e o que depender dela)', jAqui: 'neste encaixe', jPosta: n => `${n} encaixada. Clique em Salvar tudo para guardar na build.`, jFechar: 'Fechar', jSoBuild: 'Abra uma build no Drop Builder para encaixar joias.', jClique: 'Clique para escolher a joia',
       lev: 'Caminho de leveling', levLigar: 'Ligar', levDesligar: 'Desligar', levDica: 'Mostra em que ordem pegar cada passiva, ponto a ponto, com o número em cima de cada uma (estilo Maxroll).', levPonto: (n, t) => `Ponto ${n} de ${t}`, levProx: 'Próxima', levFim: 'Árvore completa neste ato.', levTodos: 'Ver tudo', levSem: 'Pegue passivas para montar o caminho.', levDeduz: 'Ordem deduzida pela árvore de cada ato (a build não guardou a ordem dos cliques); os cliques novos já ficam na ordem certa.', levPeq: n => `+${n} passiva${n > 1 ? 's' : ''} pequena${n > 1 ? 's' : ''}` },
     en: { fases: [['a1', 'Act 1'], ['a2', 'Act 2'], ['a3', 'Act 3'], ['a4', 'Act 4'], ['a5', 'Act 5'], ['a6', 'Act 6'], ['eg1', 'Endgame']], pontos: 'points', vazio: 'empty', dicaFase: 'Each act starts with the previous act’s tree: just keep clicking.',
       pontosArv: 'points in the tree', maisAto: n => `+${n} this act`, forca: 'Strength', destreza: 'Dexterity', intel: 'Intelligence', livre: n => `+${n} in "any attribute" not chosen: right-click the node to choose.`,
@@ -25,6 +26,7 @@
       ajuda: 'Click: takes the path to the passive · click a taken one: removes it<br>Right-click "+5 attribute": Str › Dex › Int · wheel: zoom · drag: move',
       pegar: n => `Click to take · ${n} point${n > 1 ? 's' : ''}`, tirar: 'Click to remove (and what depends on it)', tirarAsc: 'Click to remove', pegarAsc: 'Click to take', limiteAsc: 'The ascendancy has 8 points (4 Trials).',
       salva: n => `Tree saved to the build ${n}.`, encaixe: 'in the jewel socket', carregando: 'Loading the tree…',
+      jTit: 'Jewel in this socket', jDoCraft: 'Your Crafting jewels', jNenhuma: 'No jewel in Crafting yet: create one there (Jewels type) and it shows up here.', jTirar: 'Remove the jewel from the socket', jTirarNo: 'Remove the passive (and what depends on it)', jAqui: 'in this socket', jPosta: n => `${n} socketed. Click Save all to keep it in the build.`, jFechar: 'Close', jSoBuild: 'Open a build in Drop Builder to socket jewels.', jClique: 'Click to choose the jewel',
       lev: 'Leveling path', levLigar: 'Turn on', levDesligar: 'Turn off', levDica: 'Shows the order to take each passive, point by point, with the number on top of each one (Maxroll style).', levPonto: (n, t) => `Point ${n} of ${t}`, levProx: 'Next', levFim: 'Tree complete for this act.', levTodos: 'Show all', levSem: 'Take passives to build the path.', levDeduz: 'Order worked out from each act’s tree (the build did not keep the click order); new clicks are kept in the right order.', levPeq: n => `+${n} small passive${n > 1 ? 's' : ''}` }
   };
   const tx = (k, ...a) => { const v = (T[window.L] || T.pt)[k]; return typeof v === 'function' ? v(...a) : v; };
@@ -47,7 +49,8 @@
   const bonusNo = h => ((ptDe(h) || [])[1]) || D.nos[h][4];
   const ascNome = (a, AP) => window.L !== 'en' && AP[a] && AP[a] !== a ? `${AP[a]} (${a})` : a;
   const limpo = t => Object.fromEntries(Object.entries(t || {}).filter(([, m]) => m && Object.keys(m).length).sort());
-  const joiaNo = h => { const s = window.DQB && DQB.salva; return s && s.equip && (s.equip.joias || []).find(j => String(j.no) === String(h)) || null; };
+  const joiaNo = h => { const v = window.dqJoiaNaArvore && window.dqJoiaNaArvore(h); if (v) return v; if (joiaTirada.has(String(h))) return null; const s = window.DQB && DQB.salva; return s && s.equip && (s.equip.joias || []).find(j => String(j.no) === String(h)) || null; };
+  const joiaTirada = new Set();
 
   // ---------- caminho (o menor, a partir do que já está pego) e soltar ----------
   function menorCaminho(alvo, mapa, vz, raizNo, bloqueio) {
@@ -68,6 +71,8 @@
     const m = atual(), n = D.nos[h]; if (!n || n[2] === 4 || !pode()) return;
     if (n[6]) return clicarAsc(h);
     if (direito) { if (m[h] && /any Attribute/.test(n[4].join(' '))) { guardar(); const ord = [null, 's', 'd', 'i']; m[h].e = ord[(ord.indexOf(m[h].e || null) + 1) % 4]; tudo(); } return; }
+    // encaixe de joia: pega o caminho (se ainda não está pego) e abre a lista das joias do Crafting para pôr nele
+    if (n[2] === 3 && !direito && ultimoClique) { const ev = ultimoClique; if (!m[h]) { const c = menorCaminho(h, m, viz, inicio(), outroInicio); if (!c) return; guardar(); let o = maxOrdem(); for (const x of c.slice().reverse()) m[x] = { ws: st.ws, o: ++o }; lev.ate = null; caminho = []; tudo(); } escolherJoia(h, ev); return; }
     guardar();
     if (m[h]) { delete m[h]; semSoltos(m, viz, inicio()); }
     else { const c = menorCaminho(h, m, viz, inicio(), outroInicio); if (!c) { desfazer.pop(); return; } let o = maxOrdem(); for (const x of c.slice().reverse()) m[x] = { ws: st.ws, o: ++o }; lev.ate = null; }
@@ -83,6 +88,40 @@
     else { const c = menorCaminho(h, so, vizA, r); if (!c || pontosAsc(m) + c.length > 8) { desfazer.pop(); if (c) avisar(tx('limiteAsc')); return; } let o = maxOrdem(); for (const x of c.slice().reverse()) m[x] = { ws: 0, o: ++o }; }
     tudo();
   }
+  // ---------- a lista de joias do encaixe ----------
+  let ultimoClique = null;
+  async function escolherJoia(h, ev) {
+    dica(null);
+    const pk = document.getElementById('ae-jpick') || Object.assign(document.body.appendChild(document.createElement('div')), { id: 'ae-jpick', className: 'ae-jpick' });
+    const atual0 = joiaNo(h), COR = { rare: '#ffd45a', unique: '#e6823c', relic: '#e6823c', magic: '#8db4ff' };
+    const pos = () => { const w = pk.offsetWidth, hh = pk.offsetHeight; pk.style.left = Math.max(8, Math.min(ev.clientX + 14, innerWidth - w - 8)) + 'px'; pk.style.top = Math.max(8, Math.min(ev.clientY + 10, innerHeight - hh - 8)) + 'px'; };
+    pk.innerHTML = `<div class="ae-jp-cab"><b>${tx('jTit')}</b><button data-jp="fechar" aria-label="${esc(tx('jFechar'))}">✕</button></div><p class="desc">…</p>`; pk.hidden = false; pos();
+    const lista = window.dqJoiasCrafting ? await window.dqJoiasCrafting().catch(() => []) : [];
+    const li = (j, i) => `<li data-jp-i="${i}"><img src="${esc(j.ic || '')}" alt=""><div><b style="color:${COR[j.rar] || '#F2F2F2'}">${esc(j.nome)}</b>${j.nome !== j.base ? `<small>${esc(j.base)}</small>` : ''}${(j.linhas || []).filter(l => !/^Unidentified$/i.test(l)).slice(0, 3).map(l => `<span>${esc(l)}</span>`).join('')}</div></li>`;
+    pk.innerHTML = `<div class="ae-jp-cab"><b>${tx('jTit')}</b><button data-jp="fechar" aria-label="${esc(tx('jFechar'))}">✕</button></div>
+      ${atual0 ? `<div class="ae-jp-atual"><b style="color:${COR[atual0.rar] || '#F2F2F2'}">${esc(atual0.nome || atual0.base)}</b> <small>${tx('jAqui')}</small></div>` : ''}
+      <div class="rot">${tx('jDoCraft')}</div>${lista.length ? `<ul class="ae-jp-lista">${lista.map(li).join('')}</ul>` : `<p class="desc">${tx('jNenhuma')}</p>`}
+      <div class="ae-jp-acoes">${atual0 ? `<button class="btn" data-jp="tirar">${tx('jTirar')}</button>` : ''}<button class="btn" data-jp="tirarNo">${tx('jTirarNo')}</button></div>`;
+    pos();
+    pk.onclick = async e => {
+      const b = e.target.closest('[data-jp], [data-jp-i]'); if (!b) return;
+      const a = b.dataset.jp;
+      if (a === 'fechar') { pk.hidden = true; return; }
+      if (a === 'tirarNo') { pk.hidden = true; const m = atual(); guardar(); delete m[h]; semSoltos(m, viz, inicio()); tudo(); return; }
+      const j = a === 'tirar' ? null : lista[+b.dataset.jpI];
+      if (!window.dqJoiaNoEncaixe) { avisar(tx('jSoBuild')); pk.hidden = true; return; }
+      // a árvore deste ato (com o caminho até o encaixe) vai para o motor antes: a joia entra num encaixe alocado
+      clearTimeout(tPob); const m0 = atual(), nos0 = Object.keys(m0).filter(k => D.nos[k]).sort().map(k => [k, (m0[k] && m0[k].ws) || 0]);
+      if (window.dqAplicarArvore) { await window.dqAplicarArvore(st.classe, st.asc, nos0); assinPob = JSON.stringify([st.classe, st.asc, nos0]); }
+      const r = await window.dqJoiaNoEncaixe(h, j ? j.texto : '');
+      pk.hidden = true;
+      if (!r || r.erro) { avisar(r && r.erro === 'sem-build' ? tx('jSoBuild') : String((r && r.erro) || '')); return; }
+      if (j) joiaTirada.delete(String(h)); else joiaTirada.add(String(h));
+      if (j) avisar(tx('jPosta', j.nome)); tudo();
+    };
+  }
+  document.addEventListener('pointerdown', e => { const pk = document.getElementById('ae-jpick'); if (pk && !pk.hidden && !pk.contains(e.target) && !(e.target.closest && e.target.closest('.ae-cv'))) pk.hidden = true; }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { const pk = document.getElementById('ae-jpick'); if (pk) pk.hidden = true; } });
   function avisar(t) { aviso = t; const o = raiz && raiz.querySelector('.ae-ok'); if (o) { o.hidden = !t; o.textContent = t; } }
   window.avisoArvore = avisar;
 
@@ -256,13 +295,25 @@
       : `<p class="desc">${esc(tx('daBuild', b.nome))}${ed ? '' : tx('paraMudar')}</p><div class="linha-btn"><button class="btn prim" data-ae="salvar" ${ed && sujo ? '' : 'disabled'}>${tx('salvarArv')}</button>${ed ? '' : `<button class="btn" data-bu-ir="editar">${tx('editarBuild')}</button>`}${sujo ? `<span class="db-nao" style="align-self:center">${tx('naoSalva')}</span>` : ''}</div>`;
     pedir();
     if (window.atualizarSeloBuilder) window.atualizarSeloBuilder();
+    levarAoPob();
+  }
+  // mudou a árvore no Editar (passiva, ascendência, classe, ato): vai para o motor do PoB logo depois (a aba Build já
+  // mostra as habilidades que a ascendência dá). Só abrir a tela não manda nada.
+  let assinPob = null, tPob = 0;
+  function levarAoPob() {
+    const m = atual(), nos = Object.keys(m).filter(h => D.nos[h]).sort().map(h => [h, (m[h] && m[h].ws) || 0]);
+    const assin = JSON.stringify([st.classe, st.asc, nos]);
+    if (assinPob === null || !(window.DQB && DQB.editando)) { assinPob = assin; return; }
+    if (assin === assinPob) return;
+    assinPob = assin; clearTimeout(tPob);
+    tPob = setTimeout(() => { if (window.dqAplicarArvore) window.dqAplicarArvore(st.classe, st.asc, nos); }, 450);
   }
   function centrar() { const n = D.nos[inicio()]; if (n) cam = { x: n[0], y: n[1], s: 0.11 }; }
 
   // ---------- a parte da build (window.DQB) ----------
   function carregar(b) {
     if (!b) { st.atos = {}; desfazer = []; if (raiz && D) tudo(); return; }
-    st.mexeuGeral = false;   // classe e ascendência só viram "mudança" quando o jogador escolhe
+    assinPob = null; st.mexeuGeral = false;   // classe e ascendência só viram "mudança" quando o jogador escolhe
     if (D) { st.classe = D.classes[b.classe] ? b.classe : (st.classe && D.classes[st.classe] ? st.classe : Object.keys(D.classes)[0]); const as = ascsDa(st.classe); st.asc = as.includes(b.ascendencia) ? b.ascendencia : ''; }
     else { st.classe = b.classe || st.classe; st.asc = b.ascendencia || ''; }
     st.atos = JSON.parse(JSON.stringify(b.arvore || {})); st.ato = fases().map(x => x[0]).find(k => st.atos[k] && Object.keys(st.atos[k]).length) || 'a1'; desfazer = [];
@@ -334,9 +385,9 @@
       const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let melhor = null, md = Infinity;
       for (const h in D.nos) { const n = D.nos[h]; if (n[6]) continue; const [x, y] = tela(n[0], n[1]); const d = Math.hypot(x - mx, y - my), lim = Math.max(8, (RAIO[n[2]] + 8) * cam.s); if (d < lim && d < md) { md = d; melhor = h; } }
       if (melhor !== hover) { hover = melhor; caminho = hover && !atual()[hover] ? menorCaminho(hover, atual(), viz, inicio(), outroInicio) || [] : []; pedir(); }
-      dica(hover, e, hover ? (atual()[hover] ? tx('tirar') : caminho.length ? tx('pegar', caminho.length) : '') : '');
+      dica(hover, e, hover ? (D.nos[hover][2] === 3 && atual()[hover] ? tx('jClique') : atual()[hover] ? tx('tirar') : caminho.length ? tx('pegar', caminho.length) : '') : '');
     });
-    cv.addEventListener('pointerup', e => { if (arr && !arr.moveu && hover && e.button === 0) clicar(hover); arr = null; });
+    cv.addEventListener('pointerup', e => { if (arr && !arr.moveu && hover && e.button === 0) { ultimoClique = { clientX: e.clientX, clientY: e.clientY }; clicar(hover); ultimoClique = null; } arr = null; });
     cv.addEventListener('pointerleave', () => { hover = null; caminho = []; dica(null); pedir(); });
     cv.addEventListener('contextmenu', e => { e.preventDefault(); if (hover) clicar(hover, true); });
     cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(), mx = e.clientX - r.left - W / 2, my = e.clientY - r.top - H / 2, wx = cam.x + mx / cam.s, wy = cam.y + my / cam.s; cam.s = Math.min(0.6, Math.max(0.02, cam.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); cam.x = wx - mx / cam.s; cam.y = wy - my / cam.s; pedir(); }, { passive: false });

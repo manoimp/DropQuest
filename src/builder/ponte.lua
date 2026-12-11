@@ -253,6 +253,51 @@ function dq_equipar(entrada)
 	runCallback("OnFrame")
 	return json.encode(resumo())
 end
+-- árvore do editor (Drop Builder › Árvore de passivas) → árvore do PoB: classe, ascendência e as passivas pegas (com o
+-- conjunto de arma). Os itens e as gemas continuam; o que as passivas dão (inclusive "Grants Skill" das ascendências,
+-- como Hollow Form) o próprio PoB calcula e põe nas habilidades
+function dq_arvore(entrada)
+	local p = json.decode(entrada)
+	local spec = build.spec
+	local tree = spec.tree
+	local classId, ascId = spec.curClassId, 0
+	for id, c in pairs(tree.classes) do
+		if c.name == p.classe then classId = id; for aid, a in pairs(c.classes or { }) do if a.name == p.ascendencia then ascId = aid end end end
+	end
+	local nos, ws = { }, { }
+	for _, x in ipairs(p.nos or { }) do local h = tonumber(x[1] or x); if h then nos[#nos + 1] = h; ws[h] = tonumber(x[2]) or 0 end end
+	spec:ImportFromNodeList(nil, classId, ascId, spec.curSecondaryAscendClassId or 0, nos, ws, { }, { })
+	spec:AddUndoState()
+	build.buildFlag = true
+	runCallback("OnFrame")
+	local r = resumo()
+	local n, faltam = 0, 0
+	for _ in pairs(spec.allocNodes) do n = n + 1 end
+	for _, h in ipairs(nos) do if not spec.nodes[h] then faltam = faltam + 1 end end
+	r.alocadas = n; r.naoExistem = faltam
+	if p.depurar then local fora = { } for _, h in ipairs(nos) do if not spec.allocNodes[h] then fora[#fora + 1] = h end end r.fora = fora end
+	return json.encode(r)
+end
+-- uma joia num encaixe ESCOLHIDO da árvore (o nó do encaixe): texto vazio tira a joia que estiver lá
+function dq_joiaNo(entrada)
+	local p = json.decode(entrada)
+	local tab, no = build.itemsTab, tonumber(p.no)
+	local alvo
+	for _, slot in pairs(tab.slots) do if slot.nodeId == no then alvo = slot end end
+	if not alvo then error("esse nó não é um encaixe de joia") end
+	if p.texto and p.texto ~= "" then
+		local item = new("Item"):Item(p.texto)
+		if not item.base then error("joia não reconhecida pelo PoB") end
+		tab:AddItem(item, true)
+		alvo:SetSelItemId(item.id)
+	else
+		alvo:SetSelItemId(0)
+	end
+	tab:PopulateSlots()
+	build.buildFlag = true
+	runCallback("OnFrame")
+	return json.encode(resumo())
+end
 -- joias do Crafting → encaixes de joia da árvore: cada joia vai para um encaixe livre, primeiro os alocados (a joia
 -- vale) e depois os não alocados (fica no encaixe, sem efeito até alocar). A joia igual que já está encaixada não
 -- entra de novo (clicar duas vezes no botão não duplica); as joias que a build já tinha continuam onde estão

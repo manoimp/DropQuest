@@ -155,7 +155,7 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape') abrirIdiom
 
 // estado muda a cada segundo; os dados grandes só são pedidos de novo quando a versão deles muda
 let D = null;
-async function receber(e, forcar) { if (!D || D.ver !== e.dadosVer) { D = await window.imp.dados(); forcar = true; } E = { ...e, ...D }; desenhar(forcar); }
+async function receber(e, forcar) { if (e && e.bancoVer) window.__bancoVer = e.bancoVer; if (!D || D.ver !== e.dadosVer) { D = await window.imp.dados(); forcar = true; } E = { ...e, ...D }; desenhar(forcar); }
 window.imp.aoMudar(e => receber(e));
 window.imp.estado().then(e => receber(e, true));
 
@@ -247,7 +247,7 @@ function desenhar(forcar) {
     if (guia === 'receitas' && !d4) { const rc = $('#receitas'); if (novaAba || !rc || rc.dataset.l !== window.L) { window.montarReceitas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'duvidas' && !d4) { const dv = $('#duvidas'); if (novaAba || !dv || dv.dataset.l !== window.L) { window.montarDuvidas(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     if (guia === 'glossario' && !d4) { const gl = $('#glossario'); if (novaAba || !gl || gl.dataset.l !== window.L) { window.montarGlossario(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
-    if (guia === 'craft' && !d4) { const cr = $('#craft'); if (novaAba || !cr || cr.dataset.l !== window.L) { window.montarCraft(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
+    if (guia === 'craft' && !d4) { const cr = $('#craft'); if (novaAba || !cr || cr.dataset.l !== window.L || cr.dataset.bv !== String(window.__bancoVer || 1)) { window.montarCraft(m); if (novaAba) setTimeout(() => m.firstElementChild?.classList.add('entra')); } relogios(); return; }
     const rol = novaAba ? null : [m.scrollTop, ($('.foco') || {}).scrollTop];
     m.innerHTML = d4 ? telaEmBreve() : guia === 'campanha' ? telaCampanha() : guia === 'builds' ? telaBuilds() : guia === 'mapas' ? telaMapas() : guia === 'apoio' ? telaApoio() : telaAjustes();
     if (novaAba) m.firstElementChild?.classList.add('entra');

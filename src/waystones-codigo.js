@@ -30,7 +30,7 @@ const temAlgo = v => v.tier || v.minMods > 1 || v.slots.some(Boolean) || CAMPOS_
 function paraCodigo(S) {
   const vs = limpar((S || {}).variantes);
   if (!vs.length) return null;
-  return DQW + zlib.deflateRawSync(Buffer.from(JSON.stringify({ v: vs.map(({ n, ...x }) => x) }))).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return DQW + zlib.deflateRawSync(Buffer.from(JSON.stringify({ v: vs.map(({ n, ...x }) => x) }))).toString('base64').replace(/=+$/, '');
 }
 function doCodigo(txt) {
   const c = String(txt || '').replace(/\s+/g, '');

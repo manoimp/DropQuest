@@ -220,14 +220,14 @@ function gravarJson(arq, obj, recuo) { fs.mkdirSync(path.dirname(arq), { recursi
 // ---------- dados ----------
 // dados do jogo: os baixados pelo botão Atualizar (pasta do usuário) ou, se não houver, os que vêm com o app
 const PASTA_DADOS = () => path.join(app.getPath('userData'), 'dados');
-let dados = null, dadosVer = 1, buildsCache = [], campanha;
+let dados = null, dadosVer = 1, bancoVer = 1, buildsCache = [], campanha;
 function carregarDados() {
   const baixados = lerDados(PASTA_DADOS());
   const embutida = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'campanha.json'), 'utf8'));
   dados = baixados || { campanha: embutida, areas: {}, chefes: {}, meta: null };
-  // campanha baixada numa versão anterior do app (ex.: ainda com os Interlúdios) não passa na frente da que vem com
-  // a versão nova: vale a embutida até o próximo Atualizar; áreas e chefes baixados continuam valendo
-  if (baixados && (baixados.meta || {}).app !== app.getVersion()) dados.campanha = embutida;
+  // campanha baixada ANTES da que vem com o app (ex.: ainda com os Interlúdios) não passa na frente dela: vale a
+  // embutida até o próximo Atualizar. Baixada depois (mais nova), continua valendo mesmo após atualizar o app.
+  if (baixados && !(((baixados.meta || {}).quando || 0) > (Date.parse(embutida.gerado || '') || 0))) dados.campanha = embutida;
   if (!dados.campanha.cidades || !dados.campanha.cidades.length) dados.campanha.cidades = embutida.cidades;
   dados.porId = {};
   for (const [nome, a] of Object.entries(dados.areas)) dados.porId[a.id] = nome;
@@ -599,6 +599,18 @@ ipcMain.handle('craft', () => {
       for (const o of [...(craftCache.acoes || []), ...(craftCache.omens || [])]) if (o.nome && pt[o.nome.en]) o.desc = { ...(o.desc || {}), pt: pt[o.nome.en] };
       // joias únicas (data/unicos.json): nome, base, modificadores e listas de sorteio
       try { const u = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'unicos.json'), 'utf8')); craftCache.unicos = u.unicos || []; craftCache.poolsUnicos = u.pools || {}; } catch { craftCache.unicos = []; craftCache.poolsUnicos = {}; }
+      // os outros únicos (armas, armaduras, acessórios e joias que faltam): do catálogo do banco de dados (Atualizar
+      // Banco de Dados, ou o que vem com o app). Cada um entra na base dele; o nome repetido das joias acima fica de fora
+      try {
+        const cat = banco().catalogo(), lista = (cat && cat.categorias && cat.categorias.unicos) || [];
+        const porNome = new Map(craftCache.bases.map(b => [b.nome && b.nome.en, b])), ja = new Set(craftCache.unicos.map(u => u.nome && u.nome.en));
+        for (const u of lista) {
+          const nome = u.nome && u.nome.en, base = porNome.get(u.base && u.base.en); if (!nome || !base || ja.has(nome)) continue; ja.add(nome);
+          const en = (u.linhas && u.linhas.en) || [], ptL = (u.linhas && u.linhas.pt) || [];
+          craftCache.unicos.push({ id: 'u-' + u.id, nome: { en: nome, pt: trSite[nome] || (u.nome.pt !== nome && u.nome.pt) || nome }, base: base.id,
+            icone: /^Art\//.test(u.icone || '') ? u.icone : base.icone, linhas: en.map((l, i) => ({ en: l, pt: ptL[i] && ptL[i] !== l ? ptL[i] : null })), sabor: u.sabor || '', nivel: u.nivel || null, doBanco: true });
+        }
+      } catch {}
       // Joia Atemporal (Timeless Jewel): base só de joia única (sem modificadores para craftar); entra no fim da lista para
       // não mudar o número das outras bases
       if (!craftCache.bases.some(b => b.id === 'Metadata/Items/Jewels/JewelTimeless')) {
@@ -736,7 +748,7 @@ function estadoCompleto() {
     plataforma: process.platform,
     vivo, cfg: { tamanhoApp: cfg.tamanhoApp, tamanhoAuto: Escala.escalaAuto(areaJogo()), nuvem: cfg.nuvem || { ativo: false }, jogo: cfg.jogo, idioma: cfg.idioma, idiomaJogo: idiomaJogo(), idiomaItem: cfg.idiomaItem || null, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, nivel: Niveis.normalizar(cfg.nivel), nivelEscolhido: !!cfg.nivel, telasLiberadas: Niveis.limparLiberadas(cfg.telasLiberadas), estrategia: cfg.estrategia || null, loot: Farm.lootDeHoje(cfg.lootDia), resumoBuild: cfg.resumoBuild || null, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
     parciais: campanha.parciais(), ultimaCorrida, treinos, timerMapa: timerMapa ? timerMapa.estado() : null, mapDevice: mapDevice ? mapDevice.estado() : null, builder: builder ? builder.estado() : null, temposMapa: cfg.temposMapa || {},
-    campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
+    campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, bancoVer, agora: Date.now()
   };
 }
 // a parte grande (atos, áreas, chefes, builds) só vai para as telas quando muda
@@ -927,12 +939,12 @@ function resolverAtlas(lista) {
 // Maxroll: maxroll.gg/poe2/planner/<id> → cada perfil e cada variante do Atlas ("history": números somam; {add, remove} muda)
 // Código DropQuest da estratégia de Atlas ("DQA1-…"): para passar a estratégia para outro PC com o DropQuest.
 // É o JSON da estratégia (nome, autor, dificuldade, categoria, notas, variantes com a ordem das passivas) comprimido em
-// base64 de URL. Ler aceita o código inteiro ou com espaços/quebras de linha no meio.
+// base64 padrão (+ e /: o WhatsApp e o Discord apagam "_"; o leitor aceita também os códigos antigos, com - e _). Ler aceita o código inteiro ou com espaços/quebras de linha no meio.
 const DQA = 'DQA1-';
 function atlasParaCodigo(a) {
   const j = { n: a.nome || '', a: a.autor || '', d: a.dificuldade || 0, t: a.tag || '', x: a.notas || '', l: a.link || '', m: a.mestre || null, r: a.recomendada || null, s: a.temporada || '', g: a.genesis || [],
     v: (a.variantes || []).map(v => ({ n: v.nome || '', o: (v.nos || []).map(Number), e: v.escolhas || {}, i: v.incluir || [], x: v.excluir || [], t: v.notasNos || [] })) };
-  return DQA + zlib.deflateRawSync(Buffer.from(JSON.stringify(j))).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return DQA + zlib.deflateRawSync(Buffer.from(JSON.stringify(j))).toString('base64').replace(/=+$/, '');
 }
 function atlasDoCodigo(txt) {
   const c = String(txt).replace(/\s+/g, ''); if (!c.startsWith(DQA)) throw new Error('atlas-link');
@@ -1010,7 +1022,7 @@ async function acaoAtlas(acao, dados) {
     L.ativa = item.id; guardarAtlasLista(L); return lerAtlasDb();
   }
   // Genesis Tree sozinha: código DQG1 (para mandar a outro jogador), ler código/link, e a lista de Genesis salvas
-  if (acao === 'genesisCodigo') { const nos = resolverGenesis((dados || {}).nos); if (!nos.length) return { erro: 'genesis-vazia' }; return { codigo: DQG + zlib.deflateRawSync(Buffer.from(JSON.stringify({ n: String((dados || {}).nome || '').slice(0, 80), g: nos, v: lerGenesis().v }))).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') }; }
+  if (acao === 'genesisCodigo') { const nos = resolverGenesis((dados || {}).nos); if (!nos.length) return { erro: 'genesis-vazia' }; return { codigo: DQG + zlib.deflateRawSync(Buffer.from(JSON.stringify({ n: String((dados || {}).nome || '').slice(0, 80), g: nos, v: lerGenesis().v }))).toString('base64').replace(/=+$/, '') }; }
   if (acao === 'genesisLer') return await genesisDoTexto(String((dados || {}).texto || ''));
   if (acao === 'genesisLista') return lerGenesisSalvas();
   if (acao === 'genesisGuardar') { const L = lerGenesisSalvas(), nos = resolverGenesis((dados || {}).nos); if (!nos.length) return { erro: 'genesis-vazia' }; L.unshift({ id: 'gn' + Date.now().toString(36), nome: String((dados || {}).nome || '').trim().slice(0, 60) || 'Genesis ' + (L.length + 1), nos, quando: Date.now() }); gravarJson(ARQ_GEN_SALVAS(), L.slice(0, 100)); return L; }
@@ -1092,7 +1104,7 @@ async function buildParaPob(id) {
 const DQB = 'DQB1-';
 async function codigoDaBuild(nome) {
   const pob = await builder.exportar(); if (typeof pob !== 'string' || !pob) throw new Error('sem-build');
-  return DQB + zlib.deflateRawSync(Buffer.from(JSON.stringify({ n: String(nome || '').slice(0, 80), c: pob }))).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return DQB + zlib.deflateRawSync(Buffer.from(JSON.stringify({ n: String(nome || '').slice(0, 80), c: pob }))).toString('base64').replace(/=+$/, '');
 }
 function lerCodigoBuild(txt) {
   const c = String(txt || '').replace(/\s+/g, ''); if (!c.startsWith(DQB)) throw new Error('nao-dqb');
@@ -1100,7 +1112,7 @@ function lerCodigoBuild(txt) {
   if (!j || typeof j.c !== 'string' || !j.c) throw new Error('codigo-invalido');
   return { nome: String(j.n || '').slice(0, 80), codigo: j.c };
 }
-const ACOES_BUILDER = new Set(['comparar', 'novaClasse', 'atual', 'equipar', 'joias', 'nivel', 'classe', 'principal', 'tirar', 'classes', 'vazia', 'testar', 'daBuild']);
+const ACOES_BUILDER = new Set(['comparar', 'novaClasse', 'atual', 'equipar', 'joias', 'joiaNo', 'arvore', 'nivel', 'classe', 'principal', 'tirar', 'classes', 'vazia', 'testar', 'daBuild']);
 // Meu farm (Intermediário): o resumo da última build calculada no Drop Builder (DPS, vida, resistências)
 function guardarResumo(r, codigo) {
   try { if (r && r.saida && typeof r.saida === 'object' && codigo) { cfg.resumoBuild = { ...pegarStats(r.saida), hora: Date.now(), cod: Farm.hashCodigo(codigo) }; salvarCfg(); setTimeout(enviar, 0); } } catch {}
@@ -1818,7 +1830,7 @@ function tarefasPesadas() {
   if (PRINT) return;
   if (vivo.jogo) return;   // com o jogo aberto espera: conferirJogo() chama de novo quando o jogo fechar
   const m = dados.meta, agora = Date.now();
-  if (cfg.atualizarSozinho && (!m || m.app !== app.getVersion() || agora - m.quando > 24 * 3600e3)) rodarAtualizacao(!m || !m.poe2dbQuando || agora - m.poe2dbQuando > 7 * 24 * 3600e3);
+  if (cfg.atualizarSozinho && (!m || agora - m.quando > 24 * 3600e3)) rodarAtualizacao(!m || !m.poe2dbQuando || agora - m.poe2dbQuando > 7 * 24 * 3600e3);
   // Drop Builder: só pergunta se há versão nova do Path of Building (1x por dia); quem atualiza é o jogador, pelo aviso
   if (builder) builder.verificar(false).catch(() => {});
 }
@@ -2031,12 +2043,17 @@ ipcMain.handle('atualizar', () => { rodarAtualizacao(true); });
 // Ajustes → "Atualizar Banco de Dados": itens novos (bases, únicos, gemas, runas, núcleos, ídolos, currencies, essências,
 // presságios) do RePoE, POE2WAY, poe2db, Path of Exile 2 Wiki e vaal.tools, gravados em <userData>/banco (src/banco-dados.js)
 function avisarBanco(e) { if (painel && !painel.isDestroyed()) painel.webContents.send('bancoDados', e); }
+// depois de Atualizar (ou Restaurar) o banco: TODA lista lida dos arquivos do banco é lida de novo (itens, gemas,
+// únicos, descrições, ícones), e as telas abertas (Crafting, Drop Builder, Builds) recarregam pelo bancoVer
+function limparCachesBanco() {
+  craftCache = null; descCache = null; icoUniMapa = null; iconesGemas = null; itensPtCache = null;
+  gemasIco = null; gemasInfoCache = null; gemasListaCache = null;
+  buildsCache = lerBuilds(); bancoVer++; dadosVer++; enviar();
+}
 async function rodarBancoDados() {
   const r = await banco().atualizar({ aviso: avisarBanco });
   if (r.resumo) {
-    // as telas passam a ler os arquivos novos (o Price check e a Economia leem ao reabrir o app)
-    craftCache = null; descCache = null; icoUniMapa = null; iconesGemas = null; itensPtCache = null;
-    dadosVer++; enviar();
+    limparCachesBanco();
   }
   avisarBanco(banco().estado());
   return banco().estado();
@@ -2044,7 +2061,7 @@ async function rodarBancoDados() {
 ipcMain.handle('bancoDados', (_, acao) => {
   if (acao === 'atualizar') { rodarBancoDados(); return banco().estado(); }
   if (acao === 'cancelar') { banco().cancelar(); return banco().estado(); }
-  if (acao === 'restaurar') { banco().restaurar(); craftCache = null; descCache = null; icoUniMapa = null; iconesGemas = null; itensPtCache = null; dadosVer++; enviar(); return banco().estado(); }
+  if (acao === 'restaurar') { banco().restaurar(); limparCachesBanco(); return banco().estado(); }
   if (acao === 'reiniciar') { setTimeout(() => { app.relaunch(); app.exit(0); }, 300); return true; }
   if (acao === 'pasta') { fs.mkdirSync(banco().PASTA, { recursive: true }); shell.openPath(banco().PASTA); return true; }
   return banco().estado();
