@@ -503,7 +503,10 @@
   window.ligarCraftNaBuild = async id => {
     if (!id) return null;
     const eq = await window.equipDoCrafting(); if (!eq) return null;
-    const r = await window.imp.dropBuilds('salvarParte', { id, parte: 'equip', dados: eq, de: 'craft' });
+    // junta com o que a build já tem: o slot que o Crafting tem substitui; o que o Crafting não tem continua igual
+    const atual = await window.imp.dropBuilds('ler', { id }), velho = (atual && !atual.erro && atual.equip) || { itens: {}, joias: [], gemas: [] };
+    const junto = { itens: { ...(velho.itens || {}), ...eq.itens }, joias: eq.joias.length ? eq.joias : (velho.joias || []), gemas: eq.gemas.length ? eq.gemas : (velho.gemas || []) };
+    const r = await window.imp.dropBuilds('salvarParte', { id, parte: 'equip', dados: junto, de: 'craft' });
     if (r && r.lista) minhas = r.lista;
     if (DQB.ativa() && DQB.ativa().id === id) { await DQB.recarregar(); if (res) await usarCrafting(); }
     return { itens: Object.keys(eq.itens).length, joias: eq.joias.length, gemas: eq.gemas.length };
