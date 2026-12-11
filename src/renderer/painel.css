@@ -201,6 +201,11 @@ h2{font-family:var(--titulo);font-weight:400;font-size:24px;line-height:1.1;lett
 .aviso-app[hidden]{display:none}
 .app-atual{margin-top:auto}
 .app-atual .btn{width:100%}
+.app-linha{display:flex;gap:6px}
+.app-linha #btn-app{flex:1;min-width:0}
+.app-atual .app-ref{width:38px;flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.app-ref.girando svg{animation:app-gira .9s linear infinite}
+@keyframes app-gira{to{transform:rotate(360deg)}}
 .app-atual small{font-size:11px;color:var(--texto3)}
 .app-atual small.tem{color:var(--gelo)}
 .app-atual + .status{margin-top:8px}

@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('imp', {
   estado: () => ipcRenderer.invoke('estado'),
   dados: () => ipcRenderer.invoke('dados'),
   atualizarApp: () => ipcRenderer.invoke('atualizarApp'),
+  procurarAtualizacaoApp: () => ipcRenderer.invoke('procurarAtualizacaoApp'),
   atualizar: () => ipcRenderer.invoke('atualizar'),
   atualizarSozinho: v => ipcRenderer.invoke('atualizarSozinho', v),
   aoSair: fn => ipcRenderer.on('sair', fn),

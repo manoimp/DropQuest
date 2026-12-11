@@ -2008,6 +2008,15 @@ ipcMain.handle('atalho', (_, k, acc) => {
 ipcMain.handle('estado', () => estadoCompleto());
 function baixarAtualizacao() { if (updater && appAtual.estado === 'disponivel') { appAtual.estado = 'baixando'; appAtual.pct = 0; enviar(); updater.downloadUpdate().catch(() => {}); } }
 // Mac sem assinatura da Apple: o atualizador não consegue instalar sozinho, então o botão abre a página da versão nova
+// botãozinho ↻ ao lado do Atualizar: procura versão nova agora (sem esperar a conferência de 30 em 30 min)
+ipcMain.handle('procurarAtualizacaoApp', async () => {
+  if (!updater) { Object.assign(appAtual, { estado: appAtual.estado === 'dev' ? 'dev' : 'nada' }); enviar(); return appAtual; }
+  if (['baixando', 'instalando'].includes(appAtual.estado)) return appAtual;
+  Object.assign(appAtual, { estado: 'verificando', erro: '' }); enviar();
+  await updater.checkForUpdates().catch(e => Object.assign(appAtual, { estado: 'nada', erro: String(e && e.message || e).slice(0, 160) }));
+  if (appAtual.estado === 'verificando') Object.assign(appAtual, { estado: 'nada' });
+  enviar(); return appAtual;
+});
 ipcMain.handle('atualizarApp', () => process.platform === 'darwin' ? shell.openExternal('https://github.com/manoimp/DropQuest/releases/latest') : baixarAtualizacao());
 // as telas avisam que desenharam (ok) ou que quebraram (erro) — sem o ok em 20 s, entra o resgate
 let painelOk = false;

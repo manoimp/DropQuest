@@ -794,9 +794,12 @@ function desenharAtualizacao() {
   const pode = a.estado === 'disponivel';
   const msg = a.estado === 'disponivel' ? t('appDisp', a.versao) : a.estado === 'verificando' ? t('appVerif') : a.estado === 'baixando' ? t('appBaixando', a.pct)
     : a.estado === 'instalando' ? t('appInst') : a.estado === 'erro' ? t('appErro') : a.estado === 'dev' ? t('appDev') : t('appSem');
-  $('#app-atual').innerHTML = `<button class="btn ${pode ? 'prim' : ''}" id="btn-app" ${pode ? '' : 'disabled'}>${t('appBtn')}</button>
+  const ocupado = ['verificando', 'baixando', 'instalando'].includes(a.estado);
+  $('#app-atual').innerHTML = `<div class="app-linha"><button class="btn ${pode ? 'prim' : ''}" id="btn-app" ${pode ? '' : 'disabled'}>${t('appBtn')}</button>
+    <button class="btn app-ref ${a.estado === 'verificando' ? 'girando' : ''}" id="btn-app-ref" title="${esc(t('appRef'))}" aria-label="${esc(t('appRef'))}" ${ocupado ? 'disabled' : ''}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
     <small class="${pode ? 'tem' : ''}">${esc(msg)}</small><small>${esc(t('appVersao', a.atual || ''))}</small>`;
   $('#btn-app').onclick = () => window.imp.atualizarApp();
+  $('#btn-app-ref').onclick = () => window.imp.procurarAtualizacaoApp();
   const av = $('#aviso-app');
   av.hidden = !pode;
   if (pode) av.innerHTML = `<span class="los"></span>${esc(t('appAviso', a.versao))}`;
