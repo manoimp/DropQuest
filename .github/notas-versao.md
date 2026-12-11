@@ -1,10 +1,14 @@
-# DROP QUEST v1.6.8 · Beta · Impstudio
+# DROP QUEST v1.6.9 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.6.8
+## O que mudou na 1.6.9
+
+- **HUD e barra não ficam mais congelados por cima do jogo:** depois de tela cheia, Alt+Tab ou troca do driver de vídeo, o HUD e a barra às vezes paravam com a última imagem. Agora eles se redesenham sozinhos ao voltar para o jogo e se recarregam se a placa de vídeo reiniciar. Se ainda travar, aperte **Ctrl+F1 duas vezes rápido**: o HUD recarrega na hora, sem fechar o app.
+
+## Da 1.6.8
 
 - **Atualizar Banco de Dados mais simples:** agora é só uma barrinha, **Atualizando o Banco de Dados do DropQuest**, com a porcentagem. Os itens vêm todos do banco de itens do **POE2WAY**, em PT-BR e em inglês: nomes, descrições, ícones, modificadores e as gemas da 1.0.
 - **Gemas novas no Crafting:** a janela de escolher gema mostra as gemas novas do patch (ex.: **Bote da Naja / Cobra Lash** e mais de 200), com ícone, tags e nome em PT-BR.

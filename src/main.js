@@ -1520,9 +1520,23 @@ function escolherPosicao(p) {
   salvarCfg(); enviar(); posicionarHud(); medirHud();
 }
 function aplicarTrava() { aplicarMouse('hud', false); }
+// janelas transparentes por cima do jogo (HUD e barra) às vezes param de se redesenhar e ficam com a última imagem
+// ("congelado"): acontece quando o processo de GPU do Chromium reinicia (tela cheia, Alt+Tab, driver) ou depois de
+// esconder e mostrar. repintar() força um quadro novo; recarregarSobreJogo() refaz a tela (some o congelado).
+function repintar() { for (const w of [hud, barraJan]) if (w && !w.isDestroyed()) { try { w.webContents.invalidate(); } catch {} } }
+function recarregarSobreJogo(motivo) {
+  anotarTravamento('hud', 'recarregou o HUD e a barra: ' + motivo);
+  for (const w of [hud, barraJan]) if (w && !w.isDestroyed()) { try { w.webContents.reload(); } catch {} }
+}
+// Ctrl+F1: liga/desliga o HUD. Ligou de novo logo depois de desligar (menos de 1,2 s, "duas vezes rápido") = recarrega
+// o HUD: é o jeito de destravar na hora, sem fechar o app
+let hudDesligadoEm = 0;
 function alternarHud(v) {
   cfg.hud.visivel = v ?? !cfg.hud.visivel;
+  if (!cfg.hud.visivel) hudDesligadoEm = Date.now();
+  else if (Date.now() - hudDesligadoEm < 1200) recarregarSobreJogo('Ctrl+F1 duas vezes');
   aplicarVisibilidade();
+  if (cfg.hud.visivel) { repintar(); setTimeout(repintar, 150); }
   salvarCfg(); enviar(); montarMenu();
 }
 // (a árvore da build por cima do jogo saiu na 1.3.2, a pedido: a árvore fica só no app, em Builds Importadas e no Drop Builder)
@@ -1717,6 +1731,7 @@ function vigiarFoco() {
   } else if (foco === 'outro') vivo.jogoFrente = null;
   const antes = vivo.foco;
   vivo.foco = foco;
+  if (foco === 'jogo' && antes !== 'jogo') setTimeout(repintar, 120);   // voltou para o jogo: HUD e barra pintam de novo
   if (PRINT && mudou) process.stderr.write('[foco] ' + foco + ' ' + f.exe + String.fromCharCode(10));
   // clicou de volta no jogo (saiu do DropQuest e voltou para o jogo): o painel que estava por cima some.
   // Logo depois de abrir (1,5 s) não esconde, para dar tempo do Windows passar o foco para o painel.
@@ -2281,6 +2296,14 @@ async function faxinaAtualizacao() {
   if (PRINT || process.env.MIP_DEPURAR) process.stderr.write(`[faxina] ${(livre / 1048576).toFixed(1)} MB de sobras apagados; versão ${ver}` + String.fromCharCode(10));
 }
 function tamanhoPasta(p) { let t = 0; try { for (const f of fs.readdirSync(p)) { const q = path.join(p, f), st = fs.statSync(q); t += st.isDirectory() ? tamanhoPasta(q) : st.size; } } catch {} return t; }
+// o processo de GPU caiu ou reiniciou (troca de tela cheia, Alt+Tab, driver de vídeo): as janelas transparentes por cima
+// do jogo podiam ficar congeladas até fechar o app. Agora o HUD e a barra se recarregam sozinhos (no máximo 1 vez por 10 s)
+let gpuRecarregouEm = 0;
+app.on('child-process-gone', (_, d) => {
+  if (app.saindo || !d || d.type !== 'GPU' || d.reason === 'clean-exit') return;
+  if (Date.now() - gpuRecarregouEm < 10000) return; gpuRecarregouEm = Date.now();
+  setTimeout(() => recarregarSobreJogo('GPU ' + d.reason), 1500);
+});
 app.whenReady().then(async () => {
   // controles lidos direto (cabo e Bluetooth): as telas do app podem abrir os controles (HID) para ler os botões.
   // Teclado e mouse o próprio Chromium bloqueia; só controle/joystick é usado. O app não envia nada ao controle.

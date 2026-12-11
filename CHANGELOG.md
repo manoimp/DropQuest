@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.6.9
+
+- main: repintar() (invalidate do HUD e da barra) ao mostrar o HUD e ao voltar o foco para o jogo; app 'child-process-gone' do GPU recarrega HUD e barra (no máximo 1 vez por 10 s); Ctrl+F1 duas vezes em menos de 1,2 s recarrega o HUD.
+
 ## 1.6.8
 
 - banco-dados: fonte única POE2WAY (/db listas pt-BR+en via payload Next.js, fichas das gemas novas para tags, crafting sem RePoE, tradução); ícones novos em banco/icones; catálogo parte do anterior; PT-BR completado por moldes (linhaPt) e fichas og:description (fichaPt). UI: uma barrinha, sem fonte.
