@@ -43,7 +43,7 @@ Os dados pertencem aos seus autores; o app só os lê e mostra, sempre com créd
 - **Árvore de passivas 1.0** (`data/arvore.json`, gerado por `scripts/gerar-arvore-ggg.js`): o export oficial **poe2-skilltree-export** (https://github.com/grindinggear/poe2-skilltree-export), com posições, nomes, bônus, ligações e ascendências, e os desenhos oficiais desse export (ícones, efeitos e molduras das passivas novas da 1.0, em `assets/arvore-jogo/*-ggg.webp`). Dados e arte © Grinding Gear Games, usados como o export indica para desenvolvedores.
 - **Trade oficial do Path of Exile 2** (https://www.pathofexile.com/trade2): o Price check e o Custo da build pesquisam itens parecidos no trade, respeitando o limite de pedidos que o site informa.
 - **Conta do trade** (Ajustes, opcional): a pessoa entra na página **oficial** de login do pathofexile.com, numa janela do app com sessão própria. O app **nunca lê, guarda nem mostra a senha ou o cookie**; quem guarda a sessão é o próprio navegador interno, e "Sair da conta" apaga tudo. Serve só para os anúncios com "Ir ao hideout" (`src/conta-poe.js`).
-- **Notícias oficiais** (RSS do pathofexile.com): títulos e links usados pela pesquisa do Jarvimp.
+- **Notícias oficiais** (RSS do pathofexile.com): títulos e links usados pela pesquisa do Jarvimp. O "o que é X?" do Jarvimp usa só o **POE2WAY** (o item no catálogo do app ou a página do termo, com link para a ficha).
 - **Tradução PT-BR/EN**: textos oficiais do Path of Exile 2, obtidos pelo banco de dados do POE2WAY (abaixo).
 
 ### POE2WAY (https://www.poe2way.com)
@@ -80,7 +80,7 @@ Conteúdo do site sob CC BY-NC-SA 3.0, salvo indicação em contrário.
 
 - **RePoE** (https://github.com/repoe-fork/repoe-fork): dados extraídos do jogo para os nomes e ícones das gemas (`data/gemas.json`), a arte das joias únicas e os nomes internos das passivas que vêm nos arquivos .build.
 - **ExileData** (https://data.exiledata.dev): a árvore do Atlas (`data/atlas.json`, Path of Exile 2 0.5.5.10) e a **Genesis Tree** (`data/genesis.json`, árvore BrequelTree).
-- **Path of Exile 2 Wiki** (https://www.poe2wiki.net, conteúdo sob CC BY-NC-SA 3.0): os resumos da pesquisa do Jarvimp (com link para a página) e os retratos "<Nome> portrait.png" das ascendências no centro da árvore.
+- **Path of Exile 2 Wiki** (https://www.poe2wiki.net, conteúdo sob CC BY-NC-SA 3.0): os retratos "<Nome> portrait.png" das ascendências no centro da árvore.
 - **vaal.tools** (https://vaal.tools): a lista do que é novo no patch que veio com o app (`data/novidades-patch.json`).
 - **poe.ninja** (https://poe.ninja): preços de moedas e itens da Economia, do Top 5 mecânicas, do Price check e do Custo da build (Currency Exchange da GGG), lidos pelo servidor de preços do DropQuest.
 - **Atualizar Banco de Dados** (Ajustes): o próprio usuário baixa de novo, com calma (um pedido por vez, pausa entre eles, User-Agent "DropQuest" e cache), só o banco de itens público do **POE2WAY** (https://www.poe2way.com/db/pt-BR), em PT-BR e em inglês: listas de cada tipo de item, a ficha das gemas novas (tags), os ícones novos, o simulador de crafting e a tradução. A tela mostra só uma barrinha, sem citar a fonte: o crédito fica aqui. Tudo fica na pasta de dados do usuário (`banco/`), nunca dentro do app instalado. Código: `src/banco-dados.js`.
