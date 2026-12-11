@@ -1,10 +1,17 @@
-# DROP QUEST v1.6.7 · Beta · Impstudio
+# DROP QUEST v1.6.8 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.6.7
+## O que mudou na 1.6.8
+
+- **Atualizar Banco de Dados mais simples:** agora é só uma barrinha, **Atualizando o Banco de Dados do DropQuest**, com a porcentagem. Os itens vêm todos do banco de itens do **POE2WAY**, em PT-BR e em inglês: nomes, descrições, ícones, modificadores e as gemas da 1.0.
+- **Gemas novas no Crafting:** a janela de escolher gema mostra as gemas novas do patch (ex.: **Bote da Naja / Cobra Lash** e mais de 200), com ícone, tags e nome em PT-BR.
+- **Mais PT-BR:** implícitos das bases, modificadores dos únicos e nomes/descrições de gemas que ainda vinham em inglês agora são traduzidos pelo POE2WAY. O que o site ainda não traduziu entra sozinho na próxima atualização do banco.
+- **Pergunte ao Jarvimp · "o que é X?":** responde pelo item do banco (no idioma do app) ou pelo termo do jogo (Poison, Stun…), com o link **Ver a ficha completa**.
+
+## Da 1.6.7
 
 - **Gemas novas do banco de dados em todas as telas:** as gemas que o **Atualizar Banco de Dados** traz do poe2db (ex.: Nova Explosiva, Inibidor de Cargas) agora aparecem na escolha de habilidades e suportes do Crafting, nos ícones do Drop Builder, no Glossário e com o nome em PT-BR. O cálculo de DPS no Drop Builder usa o Path of Building: gema que o PoB ainda não conhece entra no cálculo quando ele for atualizado (Procurar atualização).
 

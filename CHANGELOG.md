@@ -2,6 +2,12 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.6.8
+
+- banco-dados: fonte única POE2WAY (/db listas pt-BR+en via payload Next.js, fichas das gemas novas para tags, crafting sem RePoE, tradução); ícones novos em banco/icones; catálogo parte do anterior; PT-BR completado por moldes (linhaPt) e fichas og:description (fichaPt). UI: uma barrinha, sem fonte.
+- Crafting: janela de gemas inclui gemas sem tags; icoGema aceita file:.
+- Pergunte ao Jarvimp: src/pesquisa-poe2way.js (catálogo + /db/keyword), Wiki e poe2db fora da pesquisa.
+
 ## 1.6.7
 
 - gemasDoCatalogo(): gemas do catalogo.json (banco) que não estão no gemas.json entram em gemasLista, iconesGemas, lerGemasInfo, ptGemas e na base do guia; caches limpos ao atualizar o banco; Drop Builder recarrega ícones e nomes PT-BR pelo bancoVer.
