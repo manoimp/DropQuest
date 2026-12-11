@@ -2,6 +2,11 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.3.1
+
+- Correção: na barra no jogo e no HUD, o clique não acompanhava a escala por monitor da 1.3.0 (2K, 4K ou Windows acima de 100%), e os ícones da direita (Jarvimp, HUD, Ajustes) deixavam o clique passar para o jogo. Agora a conferência do clique usa o zoom da janela.
+- O HUD acompanha a escala quando a área da tela muda (barra de tarefas escondida no jogo).
+
 ## 1.3.0
 
 - **Fim de jogo**: o Meu próximo passo ganhou as abas Início do jogo e Fim de jogo. A nova tem 12 passos em 3 partes (Primeiros mapas, Entender o Atlas, O seu objetivo), com "O que é?" explicado pelo Jarvimp, "Já fiz", confirmação pelo log (chegou ao Atlas, 1º mapa, 10 mapas), progresso com mapas, maior tier e tempo médio, lembretes do endgame e o botão do guia em vídeo. Caixas do mesmo tamanho e Jarvimp acompanhando a rolagem.

@@ -529,6 +529,9 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   assert.deepStrictEqual(E.tamanhoPainel({ width: 1920, height: 1040 }), { width: 1180, height: 760 });
   assert.deepStrictEqual(E.tamanhoPainel({ width: 3840, height: 2080 }), { width: 2360, height: 1520 });
   assert.deepStrictEqual(E.tamanhoPainel({ width: 1366, height: 728 }), { width: 1180, height: 684 });
+  // clique nas janelinhas (barra, HUD): as zonas vêm em px de CSS, então o cursor é dividido pelo zoom da janela
+  const mainJs = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
+  assert.ok(/function estadoMouse[\s\S]{0,400}getZoomFactor\(\)[\s\S]{0,120}\(p\.x - b\.x\) \/ z/.test(mainJs), 'zonas de clique sem o zoom');
   // ultrawide: o conteúdo centraliza com largura máxima (16:9 não muda)
   const tema = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'tema-suave.css'), 'utf8');
   assert.ok(/@media \(min-width:2700px\)\{#conteudo>\*\{max-width:2400px/.test(tema), 'falta a regra do ultrawide');

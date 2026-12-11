@@ -1247,6 +1247,7 @@ function posicionarHud(altura) {
   const tela = screen.getDisplayMatching({ x: l.x, y: l.y, width: l.w, height: h }).workArea;
   const x = Math.max(tela.x, Math.min(l.x, tela.x + tela.width - l.w)), y = Math.max(tela.y, Math.min(l.y, tela.y + tela.height - Math.min(h, tela.height)));
   movendoPorCodigo = true;
+  const kz = escalaJogo(); if (Math.abs(hud.webContents.getZoomFactor() - kz) > 0.005) hud.webContents.setZoomFactor(kz);   // a área da tela mudou (ex.: barra de tarefas sumiu no jogo)
   hud.setBounds({ x, y, width: l.w, height: Math.min(h, tela.height) });
   setTimeout(() => { movendoPorCodigo = false; }, 300);
 }
@@ -1470,16 +1471,22 @@ ipcMain.on('erroTela', (ev, onde, msg) => anotarTravamento(String(onde || 'tela'
 function anotarTravamento(nome, oque) {
   try { fs.appendFileSync(path.join(app.getPath('userData'), 'travamentos.log'), `${new Date().toISOString()} · ${nome} · ${oque}` + String.fromCharCode(10)); } catch {}
 }
+// onde o cursor está numa janelinha: 0 fora, 1 em cima (o clique atravessa para o jogo), 2 numa zona clicável.
+// As zonas vêm da tela da janela (px de CSS); com a escala do monitor (zoom), o cursor é convertido para essa medida.
+function estadoMouse(qual, w, p) {
+  const b = w.getBounds();
+  if (!(p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height)) return 0;
+  let z = 1; try { z = w.webContents.getZoomFactor() || 1; } catch {}
+  const x = (p.x - b.x) / z, y = (p.y - b.y) / z;
+  return (qual === 'hud' && y < BARRA_H) || zonas[qual].some(r => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]) ? 2 : 1;
+}
 function vigiarMouse() {
   let p; try { p = screen.getCursorScreenPoint(); } catch { return; }
   for (const qual of ['hud', 'arvore', 'barra']) {
     const w = janelaDe(qual); let est = 0;
     if (w && !w.isDestroyed() && w.isVisible() && !(qual === 'hud' && !cfg.hud.visivel)) {
       const b = w.getBounds();
-      if (p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height) {
-        const x = p.x - b.x, y = p.y - b.y;
-        est = (qual === 'hud' && y < BARRA_H) || zonas[qual].some(z => x >= z[0] && x < z[0] + z[2] && y >= z[1] && y < z[1] + z[3]) ? 2 : 1;
-      }
+      est = estadoMouse(qual, w, p);
     }
     if (est !== 2 && mouseSobre[qual] === 2) { let segura = false; try { segura = teclaApertada(0x01); } catch {} if (segura) continue; }
     if (est === mouseSobre[qual]) continue;
@@ -2212,6 +2219,14 @@ async function tirarPrints() {
   if (process.env.MIP_HUD_JS) { await hud.webContents.executeJavaScript(process.env.MIP_HUD_JS).catch(() => {}); await espera(500); }   // teste: estado do HUD (ex.: mouse por cima)
   fs.writeFileSync(path.join(PRINT, `hud-${cfg.hud.posicao}-${cfg.hud.par}-${cfg.hud.tela}-${cfg.idioma}.png`), (await hud.webContents.capturePage()).toPNG());
   if (process.env.MIP_BARRA_JS && barraJan && !barraJan.isDestroyed()) { await barraJan.webContents.executeJavaScript(process.env.MIP_BARRA_JS).catch(() => {}); await espera(600); }
+  if (process.env.MIP_BARRA && barraJan && !barraJan.isDestroyed()) {   // teste: o centro de cada botão da barra é zona clicável?
+    try {
+      const r = await barraJan.webContents.executeJavaScript(`[...document.querySelectorAll('#barra button, #barra [data-acao], #barra a')].map(e => { const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2, e.title || e.getAttribute('aria-label') || e.className] })`);
+      const z = barraJan.webContents.getZoomFactor(), bb = barraJan.getBounds();
+      const res = r.map(([cx, cy, nome]) => estadoMouse('barra', barraJan, { x: Math.round(bb.x + cx * z), y: Math.round(bb.y + cy * z) }) === 2 ? 'ok' : 'FORA:' + nome);
+      process.stderr.write(`[barra-clique] zoom ${z.toFixed(2)} · ${res.length} botões · ${res.filter(x => x === 'ok').length} ok ${res.filter(x => x !== 'ok').join(' ')}\n`);
+    } catch (e) { process.stderr.write('[barra-clique] erro ' + e.message + '\n'); }
+  }
   if (process.env.MIP_BARRA && barraJan && !barraJan.isDestroyed()) fs.writeFileSync(path.join(PRINT, `barra-${cfg.idioma}.png`), (await barraJan.webContents.capturePage()).toPNG());   // teste: a barra no jogo
   if (process.env.MIP_SEGURAR) await espera(+process.env.MIP_SEGURAR);   // testes por CDP: segura o app aberto (invisível)
   app.saindo = true; app.quit();
