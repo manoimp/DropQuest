@@ -1,12 +1,13 @@
-# DROP QUEST v1.4.1 · Beta · Impstudio
+# DROP QUEST v1.4.2 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.4.1
+## O que mudou na 1.4.2
 
-- **Cartões de nível**: nos cartões "Modo Intermediário liberado" e "Modo Avançado ativado", o Jarvimp fica centralizado na coluna dele, com o balão logo acima.
+- **Crafting:** os Patuás ficam dentro do quadro do equipamento, embaixo do cinto e entre as luvas e as botas, como no inventário do jogo. O quadro ficou mais compacto (cabe inteiro na coluna, sem o elmo encostar na borda) e as legendas AMULETO e ANEL aparecem inteiras.
+- Cartões do Intermediário e do Avançado com o Jarvimp centralizado (1.4.1).
 
 ### Da 1.4.0
 
@@ -36,10 +37,10 @@ Uma varredura completa do app, tela por tela e botão por botão, com tudo testa
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.4.1.exe` | **Versão principal** (Beta), completa |
-| Linux (64 bits) | `DropQuest-1.4.1-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.4.1-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.4.1-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.4.2.exe` | **Versão principal** (Beta), completa |
+| Linux (64 bits) | `DropQuest-1.4.2-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.4.2-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.4.2-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 

@@ -714,12 +714,13 @@
   // ---------- patuás: 6 encaixes; clicar abre a lista com tudo de cada patuá ----------
   const patuaDe = id => (D.patuas || []).find(p => p.id === id);
   const infoPatua = p => esc(tx('patuaInfo')(p.duracao, p.cargas.uso, p.cargas.max, p.nivel));
+  // os patuás ficam dentro do boneco, embaixo do cinto e entre as luvas e as botas (como no inventário do jogo)
   function htmlPatuas() {
-    return '<div class="rot cf-inv-tit">' + tx('patuas') + '</div><div class="cf-patuas">' + st.inv.patuas.map((id, i) => {
+    return '<div class="cf-patuas cf-patuas-bon" aria-label="' + esc(tx('patuas')) + '">' + st.inv.patuas.map((id, i) => {
       const p = patuaDe(id);
       return p ? '<div class="cf-patua cheio" data-patua="' + i + '" title="' + esc(nmTxt(p.nome) + ' — ' + p.efeito[LG()] + ' · ' + p.gatilho[LG()]) + '"><img src="' + ICONE(p.icone) + '" alt=""><small>' + esc(p.nome[LG()]) + '</small><button class="cf-x" data-tirar-patua="' + i + '" title="' + esc(tx('tirar')) + '">✕</button></div>'
         : '<div class="cf-patua" data-patua="' + i + '" title="' + esc(tx('patuaEscolher')) + '"><span>+</span><small>' + tx('patua') + ' ' + (i + 1) + '</small></div>';
-    }).join('') + '</div>';
+    }).join('') + '<small class="cf-pb-rot">' + esc(tx('patuas')) + '</small></div>';
   }
   // ---------- gemas: até 15 linhas, cada uma com a habilidade e os 5 suportes ligados; o (criar) libera mais uma ----------
   let GEMAS = null, ptG = {};
@@ -794,7 +795,7 @@
   function htmlInventario() {
     const sw = st.inv.swap, s = k => htmlSlot(k);
     const boneco = `<div class="cf-boneco"><div class="cf-swap">${[1, 2].map(n => `<button class="${sw === n ? 'on' : ''}" data-swap="${n}">${tx('swap')} ${n === 1 ? 'I' : 'II'}</button>`).join('')}</div>
-      <div class="cf-boneco-grade">${s('arma' + sw)}${s('elmo')}${s('amuleto')}${s('anel1')}${s('corpo')}${s('anel2')}${s('sec' + sw)}${s('luvas')}${s('cinto')}${s('botas')}</div></div>`;
+      <div class="cf-boneco-grade">${s('arma' + sw)}${s('elmo')}${s('amuleto')}${s('anel1')}${s('corpo')}${s('anel2')}${s('sec' + sw)}${s('luvas')}${s('cinto')}${s('botas')}${htmlPatuas()}</div></div>`;
     const bau = `<div class="cf-bau">${st.inv.bau.map((uid, i) => `<div class="cf-casa" data-solta="bau" data-i="${i}">${uid ? htmlPeca(uid) : ''}</div>`).join('')}</div>`;
     const bs = st.dropBuilds || [], lig = bs.find(b => b.craft);
     const ligar = `<div class="cf-ligar"><label>${tx('ligarTit')}<select id="cf-ligar"><option value="">${esc(tx('ligarNenhuma'))}</option>${bs.map(b => `<option value="${esc(b.id)}" ${b.craft ? 'selected' : ''}>${esc(b.nome)}</option>`).join('')}</select></label>
@@ -804,7 +805,7 @@
     const nJ = st.inv.nJoias || 3;
     const joias = `<div class="rot cf-inv-tit">${tx('joiasArvore')} <span class="cf-q">${Object.keys(st.inv.equip).filter(k => /^joia/.test(k) && +k.slice(4) <= nJ).length}/${nJ}</span>${nJ > 3 ? ` <button class="cf-mini" data-joia-menos="1" title="${esc(tx('joiaMenos'))}">−</button>` : ''}</div>
       <div class="cf-joias-arv">${Array.from({ length: nJ }, (_, i) => htmlSlot('joia' + (i + 1))).join('')}${nJ < JOIAS_MAX ? `<button class="cf-jmais" data-joia-mais="1" title="${esc(tx('joiaMais'))}">+</button>` : ''}</div><p class="desc cf-jdica">${tx('joiaDica')}</p>`;
-    return `${aviso}<div class="rot">${tx('boneco')}</div>${boneco}${htmlPatuas()}${joias}<div class="rot cf-inv-tit">${tx('guardados')}</div>${bau}${ligar}${comp}<p class="desc cf-inv-dica">${tx('invDica')} ${tx('shiftDica')}</p>`;
+    return `${aviso}<div class="rot">${tx('boneco')}</div>${boneco}${joias}<div class="rot cf-inv-tit">${tx('guardados')}</div>${bau}${ligar}${comp}<p class="desc cf-inv-dica">${tx('invDica')} ${tx('shiftDica')}</p>`;
   }
   // o conjunto equipado: vida e defesas, resistências (barra até o máximo) e a legenda das cores
   // ---------- testar o item da bancada na build do Drop Builder (PoB) ----------

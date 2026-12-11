@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.4.2
+
+- Crafting: Patuás dentro do boneco (embaixo do cinto, entre luvas e botas, 3 × 2); boneco mais compacto, na mesma altura de antes; legendas AMULETO/ANEL inteiras.
+
 ## 1.4.1
 
 - Cartões do Intermediário e do Avançado: Jarvimp centralizado na coluna (vertical e horizontal), com o balão e a dica alinhados.
