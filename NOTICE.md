@@ -20,6 +20,7 @@
 - **Joias únicas** (`data/unicos.json`, gerado por `scripts/gerar-unicos.js`): modificadores do **Path of Building PoE2** (MIT), nome e textos em português do **POE2WAY**, arte do item pelo **RePoE** (servida pelo CDN do poe2db).
 - **Desenhos dos itens únicos** (`data/unicos-icones.json`, gerado por `scripts/gerar-icones-unicos.js`): a imagem de cada único vem do banco de dados do **POE2WAY** (https://www.poe2way.com/db); o app baixa só quando precisa mostrar o item e guarda nos dados do usuário. Sem ela, a arte do poe2db.
 - **RePoE** (https://github.com/repoe-fork/repoe-fork): dados extraídos do jogo para os nomes e ícones das gemas (`data/gemas.json`) e os nomes internos das passivas que vêm nos arquivos .build.
+- **Atualizar Banco de Dados** (Ajustes): o próprio usuário baixa de novo, com calma (um pedido por vez, pausa entre eles, User-Agent "DropQuest" e cache), as mesmas fontes públicas acima (**RePoE**, **POE2WAY**, **poe2db**), mais a **Path of Exile 2 Wiki** (https://www.poe2wiki.net, API pública Cargo; conteúdo sob CC BY-NC-SA 3.0) para a ficha de cada item e o **vaal.tools** (https://vaal.tools) para a versão do jogo e a lista do que é novo no patch. Tudo fica na pasta de dados do usuário (`banco/`), nunca dentro do app instalado. Código: `src/banco-dados.js`.
 - Ícones de gemas e passivas das builds importadas: arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db e guardada na pasta de builds do usuário.
 
 ## Arte e marcas

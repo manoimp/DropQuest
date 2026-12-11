@@ -551,6 +551,7 @@ function telaAjustes() {
         <div class="desc">${t('logSeguro')}</div></div>
         <div class="linha-btn"><button class="btn" id="achar">${t('procurar')}</button><button class="btn" id="escolher">${t('escolher')}</button></div></div></div>
     ${secaoDados()}
+    ${window.secaoBanco ? window.secaoBanco() : ''}
     ${secaoTamanho()}
     <div class="secao cartao" id="sec-hud"><h2>${t('hudTitulo')}</h2>
       <div class="campo pares-campo"><div>${t('tamHud')}<div class="desc">${t('tamHudDica')}</div></div>
@@ -619,6 +620,7 @@ function secaoDados() {
 
 // ---------------- ações ----------------
 function ligar() {
+  if (window.ligarBanco) window.ligarBanco();   // Ajustes → Banco de Dados (banco-dados.js)
   document.querySelectorAll('.em-breve [data-jogo]').forEach(b => b.onclick = () => window.imp.jogo(b.dataset.jogo));
   const on = (sel, fn) => document.querySelectorAll(sel).forEach(el => el.onclick = () => fn(el));
   on('.ato', el => { verAto = +el.dataset.ato === E.campanha.ato ? null : +el.dataset.ato; desenhar(true); });

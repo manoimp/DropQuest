@@ -13,7 +13,7 @@ const TIPOS = ['amulets', 'belts', 'body-armours', 'boots', 'bows', 'bucklers', 
 // personagem não entra: o app já tem os nomes dela em PT-BR e o site a divide em muitas páginas
 const ARVORES = [['atlas-passives', 'atlas-passive']];
 // todas as páginas de uma lista (?page=2, 3…): até a última que o site mostra
-async function todasPaginas(url, tipo, pausa) {
+async function todasPaginas(url, tipo, pausa, pegar = pegarSite) {
   const tudo = new Map(); let pag = 1, ultima = 1;
   do {
     const h = await pegar(url + (pag > 1 ? '?page=' + pag : ''));
@@ -24,7 +24,7 @@ async function todasPaginas(url, tipo, pausa) {
   return tudo;
 }
 const espera = ms => new Promise(r => setTimeout(r, ms));
-const pegar = async url => {
+const pegarSite = async url => {
   const r = await fetch(url, { headers: { 'User-Agent': 'DropQuest-gerador (uso unico, desenvolvimento)' } });
   if (!r.ok) throw new Error(url + ': ' + r.status);
   return r.text();
@@ -53,8 +53,9 @@ function passivas(html, tipo) {
   return out;
 }
 // versão dos dados do jogo que o site está mostrando ("build 0.5.5.10"): se não mudou, não há o que atualizar
-async function versaoDoSite() { const h = await pegar(SITE + 'pt-BR'); const v = /build\s*([0-9.]+)/.exec(h.replace(/<[^>]+>/g, ' ')); return v ? v[1] : ''; }
-async function gerarTraducaoItens({ craft, aviso = () => {}, pausa = 2500 } = {}) {
+async function versaoDoSite(pegar = pegarSite) { const h = await pegar(SITE + 'pt-BR'); const v = /build\s*([0-9.]+)/.exec(h.replace(/<[^>]+>/g, ' ')); return v ? v[1] : ''; }
+// pegar (opcional): quem chama pode mandar o próprio leitor de páginas (o do Atualizar Banco de Dados tem cache e pausa)
+async function gerarTraducaoItens({ craft, aviso = () => {}, pausa = 2500, pegar = pegarSite } = {}) {
   const bases = {}, moldes = {};
   let pares = 0, sem = 0;
   const par = (en, pt) => { const k = molde(en, pt); if (!k) { sem++; return; } if (!moldes[k.chave]) { moldes[k.chave] = k.pt; pares++; } };
@@ -73,8 +74,8 @@ async function gerarTraducaoItens({ craft, aviso = () => {}, pausa = 2500 } = {}
   const arvores = {};
   for (const [sec, tipo] of ARVORES) {
     try {
-      const pt = await todasPaginas(SITE + sec + '/pt-BR', tipo, pausa); await espera(pausa);
-      const en = await todasPaginas(SITE + sec + '/en', tipo, pausa); await espera(pausa);
+      const pt = await todasPaginas(SITE + sec + '/pt-BR', tipo, pausa, pegar); await espera(pausa);
+      const en = await todasPaginas(SITE + sec + '/en', tipo, pausa, pegar); await espera(pausa);
       const nomes = {}, linhasA = {};
       for (const [id, a] of en) { const b = pt.get(id); if (!b) continue; const n = a.nome || b.nomeEn; if (n && b.nome && n !== b.nome) nomes[n] = b.nome; if (a.texto.length === b.texto.length) a.texto.forEach((l, i) => { if (l !== b.texto[i]) linhasA[l] = b.texto[i]; }); }
       arvores[sec] = { nomes, linhas: linhasA };

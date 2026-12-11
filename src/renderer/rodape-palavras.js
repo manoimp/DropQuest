@@ -16,7 +16,7 @@
     craft: [['como funciona', 'how it works', 'crafting'], ['trazer item do jogo', 'bring an item', 'clonar'], ['inventário', 'inventory', 'inventario'], ['Abismo', 'Abyss', 'abismo'], ['DPS da arma', 'weapon DPS', 'calc-item']],
     mecanicas: [['o que farmar', 'what to farm', 'top5'], ['economia', 'economy', 'economia'], ['regex', 'regex', 'regex']],
     economia: [['preços', 'prices', 'economia'], ['quanto vale (Ctrl+D)', 'price check (Ctrl+D)', 'price-check'], ['o que farmar', 'what to farm', 'top5']],
-    ajustes: [['HUD', 'HUD', 'hud'], ['log do jogo', 'game log', 'log'], ['atalhos', 'shortcuts', 'atalhos'], ['controle', 'controller', 'controle'], ['idioma', 'language', 'idioma'], ['atualizar', 'update', 'atualizar'], ['é seguro?', 'is it safe?', 'seguranca'], ['ChatGPT', 'ChatGPT', 'guia-ia']],
+    ajustes: [['HUD', 'HUD', 'hud'], ['log do jogo', 'game log', 'log'], ['atalhos', 'shortcuts', 'atalhos'], ['controle', 'controller', 'controle'], ['idioma', 'language', 'idioma'], ['atualizar', 'update', 'atualizar'], ['banco de dados', 'database', 'banco-dados'], ['é seguro?', 'is it safe?', 'seguranca'], ['ChatGPT', 'ChatGPT', 'guia-ia']],
     apoio: [['como apoiar', 'how to support', 'apoio']],
     glossario: [['ChatGPT', 'ChatGPT', 'guia-ia'], ['atalhos', 'shortcuts', 'atalhos'], ['é seguro?', 'is it safe?', 'seguranca']]
   };

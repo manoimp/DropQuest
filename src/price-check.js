@@ -45,7 +45,9 @@ const ehItem = t => /^(Item Class|Classe d[oe] Item|Rarity|Raridade)\s*:/m.test(
 // limpa a marcação do trade: "[ItemRarity|Rarity of Items]" → "Rarity of Items", "[Chaos]" → "Chaos"
 const semMarcas = s => String(s == null ? '' : s).replace(/\[([^\]|]+)\|([^\]]+)\]/g, '$2').replace(/\[([^\]]+)\]/g, '$1');
 
-function criarPriceCheck({ precos, cfg, preload, abrirEconomia, abrirConta, conta, pastaApp, trade, listaLigas, ligaInfo, definirLiga, aoChecar }) {
+function criarPriceCheck({ precos, cfg, preload, abrirEconomia, abrirConta, conta, pastaApp, trade, listaLigas, ligaInfo, definirLiga, aoChecar, arqDado }) {
+  // arquivo de dados: o do Banco de Dados do usuário (Ajustes → Atualizar Banco de Dados), se houver, senão o do app
+  const dado = arqDado || (nome => path.join(pastaApp, 'data', nome));
   // aoChecar: avisa o app que a pessoa checou um item (Meu farm · loot checado hoje). Erro ali nunca quebra o Price Check.
   const avisar = ev => { try { if (aoChecar) aoChecar(ev); } catch {} };
   const log = m => process.stderr.write('[pc] ' + m + '\n');
@@ -68,7 +70,7 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, abrirConta, cont
   function dadosBase(en) {
     if (!bases) {
       bases = {}; classes = { ...CLASSES_PT };
-      try { for (const b of JSON.parse(require('fs').readFileSync(path.join(pastaApp, 'data', 'craft.json'), 'utf8')).bases) { bases[b.nome.en] = { pt: b.nome.pt, classe: b.classe, icone: b.icone, req: b.req }; if (b.classe && b.classe.en) classes[b.classe.en] = b.classe.pt; } } catch {}
+      try { for (const b of JSON.parse(require('fs').readFileSync(dado('craft.json'), 'utf8')).bases) { bases[b.nome.en] = { pt: b.nome.pt, classe: b.classe, icone: b.icone, req: b.req }; if (b.classe && b.classe.en) classes[b.classe.en] = b.classe.pt; } } catch {}
       classesEn = {}; for (const [en, pt] of Object.entries(classes)) if (pt) classesEn[pt.toLowerCase()] = en;
     }
     return bases[en] || null;
@@ -76,7 +78,7 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, abrirConta, cont
   function emPt(linha) {
     if (!moldes) {
       const fs = require('fs');
-      try { moldes = { ...(JSON.parse(fs.readFileSync(path.join(pastaApp, 'data', 'itens-pt.json'), 'utf8')).moldes || {}) }; } catch { moldes = {}; }
+      try { moldes = { ...(JSON.parse(fs.readFileSync(dado('itens-pt.json'), 'utf8')).moldes || {}) }; } catch { moldes = {}; }
       // linhas das Pedras-guia (Waystones) e das Tábuas: mesmo par EN/PT do planner de Waystones
       try { const W = JSON.parse(fs.readFileSync(path.join(pastaApp, 'data', 'waystones.json'), 'utf8')); for (const m of [...(W.mods || []), ...((W.tabuas && W.tabuas.mods) || [])]) (m.en || []).forEach((en, i) => { const x = m.pt && m.pt[i] && Molde.molde(en, m.pt[i]); if (x && !moldes[x.chave]) moldes[x.chave] = x.pt; }); } catch {}
     }

@@ -9,7 +9,8 @@ const path = require('path');
 const SERVIDOR = 'https://raw.githubusercontent.com/manoimp/DropQuest/precos/';
 const VALIDADE = 60 * 60 * 1000;   // o PoE2 no poe.ninja só muda de hora em hora
 
-function criarPrecos({ pastaUsuario, pastaApp }) {
+function criarPrecos({ pastaUsuario, pastaApp, arqDado }) {
+  const dado = arqDado || (nome => path.join(pastaApp, 'data', nome));
   const cache = path.join(pastaUsuario, 'precos');
   const amostra = path.join(pastaApp, 'data', 'precos');
   const mem = {};             // arquivo → { json, quando, origem }
@@ -61,7 +62,7 @@ function criarPrecos({ pastaUsuario, pastaApp }) {
 
   function nomes() {
     // nomes da economia (POE2WAY) + bases dos itens (POE2WAY, a mesma tradução do Crafting)
-    if (!nomesPt) nomesPt = { ...((lerJson(path.join(pastaApp, 'data', 'itens-pt.json')) || {}).bases || {}), ...((lerJson(path.join(pastaApp, 'data', 'economia-nomes-pt.json')) || {}).nomes || {}) };
+    if (!nomesPt) nomesPt = { ...((lerJson(dado('itens-pt.json')) || {}).bases || {}), ...((lerJson(path.join(pastaApp, 'data', 'economia-nomes-pt.json')) || {}).nomes || {}) };
     return nomesPt;
   }
 

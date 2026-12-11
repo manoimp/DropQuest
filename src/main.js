@@ -32,6 +32,11 @@ const { atualizar, lerDados } = require('./atualizador');
 const { pathToFileURL } = require('url');
 const { janelaNaFrente, jogoDoExe, teclaApertada, jogosAbertos, definirNuvem, hwndDe, hwndNaFrente, focarHwnd } = require('./janela-jogo');
 const RAIZ = path.join(__dirname, '..');
+// Banco de dados de itens (Ajustes → Atualizar Banco de Dados): o que o jogador baixou fica em <userData>/banco e vale
+// mais que o que vem com o app em data/. arqDado('craft.json') devolve o caminho certo. Ver src/banco-dados.js.
+let bancoApi = null;
+const banco = () => bancoApi || (bancoApi = require('./banco-dados').criarBancoDados({ pastaApp: RAIZ, pastaUsuario: app.getPath('userData'), versao: app.getVersion() }));
+const arqDado = nome => banco().arq(nome);
 // todo download do app tem tempo limite: um site que não responde não deixa botão nem tela presos em "carregando".
 // Os arquivos grandes do Path of Building (GitHub) têm 10 min; o resto, 90 s. Quem já passa o próprio signal fica com ele.
 {
@@ -275,7 +280,7 @@ let icoUniMapa = null;
 const PASTA_ICO_UNI = () => path.join(app.getPath('userData'), 'unicos-ico');
 const baixandoIco = new Map();
 async function icoPoe2way(nome, base) {
-  if (!icoUniMapa) { try { icoUniMapa = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'unicos-icones.json'), 'utf8')); } catch { icoUniMapa = { icones: {} }; } }
+  if (!icoUniMapa) { try { icoUniMapa = JSON.parse(fs.readFileSync(arqDado('unicos-icones.json'), 'utf8')); } catch { icoUniMapa = { icones: {} }; } }
   const rel = icoUniMapa.icones[nome + '|' + base] || icoUniMapa.icones[nome]; if (!rel || !/^\/db\/icons\/[\w/.-]+\.webp$/.test(rel)) return null;
   const arq = path.join(PASTA_ICO_UNI(), path.basename(rel));
   if (fs.existsSync(arq)) return pathToFileURL(arq).href;
@@ -312,7 +317,7 @@ let guiaBase = null;
 function lerGuia() {
   if (!guiaBase) {
     const g = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'guia.json'), 'utf8')), vistos = new Set(), gemas = [];
-    for (const x of Object.values(JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8')))) if (x.n && !vistos.has(x.n)) { vistos.add(x.n); gemas.push(x); }
+    for (const x of Object.values(JSON.parse(fs.readFileSync(arqDado('gemas.json'), 'utf8')))) if (x.n && !vistos.has(x.n)) { vistos.add(x.n); gemas.push(x); }
     guiaBase = { guia: g, gemas };
   }
   return guiaBase;
@@ -411,13 +416,13 @@ ipcMain.handle('guia', async (_, acao, d = {}) => {
 // descrições oficiais: PT-BR (poe2db, o texto do jogo em português) e EN (Path of Building). O app mostra a do idioma.
 let descCache = null;
 function lerDescricoes() {
-  if (!descCache) { const ler = f => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', f), 'utf8')); } catch { return {}; } }; descCache = { pt: ler('descricoes-pt.json'), en: ler('descricoes-en.json'), tags: ler('tags-pt.json') }; }
+  if (!descCache) { const ler = f => { try { return JSON.parse(fs.readFileSync(arqDado(f), 'utf8')); } catch { return {}; } }; descCache = { pt: ler('descricoes-pt.json'), en: ler('descricoes-en.json'), tags: ler('tags-pt.json') }; }
   return descCache;
 }
 ipcMain.handle('descricoes', () => lerDescricoes());
 // Economia e Price check: preços do servidor do DropQuest (poe.ninja, de hora em hora). Ver src/precos.js.
 let precosApi = null;
-const precos = () => precosApi || (precosApi = require('./precos').criarPrecos({ pastaUsuario: app.getPath('userData'), pastaApp: RAIZ }));
+const precos = () => precosApi || (precosApi = require('./precos').criarPrecos({ pastaUsuario: app.getPath('userData'), pastaApp: RAIZ, arqDado }));
 // Price check (atalho precoItem, só com o jogo na frente): ver src/price-check.js
 let pcApi = null;
 // ligas para escolher: as do poe.ninja (com preço) + as do trade oficial (todas as que existem agora)
@@ -451,7 +456,7 @@ const trade = () => tradeApi || (tradeApi = require('./trade').criarTrade({ past
 let contaApi = null;
 const contaTrade = () => contaApi || (contaApi = require('./conta-poe').criarConta({ versao: app.getVersion(), screen, escalaPerto: Escala.escalaPerto, aoMudar: st => { if (painel && !painel.isDestroyed()) painel.webContents.send('contaTrade', st); if (pcApi) pcApi.contaMudou(st); } }));
 ipcMain.handle('contaTrade', (_, acao) => acao === 'entrar' ? contaTrade().entrar() : acao === 'sair' ? contaTrade().sair() : acao === 'conferir' || !contaTrade().estado().conferido ? contaTrade().conferir() : contaTrade().estado());
-const priceCheck = () => pcApi || (pcApi = require('./price-check').criarPriceCheck({ conta: contaTrade(), abrirConta: () => { criarPainel(); if (painel) { painel.show(); painel.focus(); painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('ajustes', 'sec-conta-trade')`); } }, precos: precos(), trade: trade(), cfg: () => cfg, listaLigas, ligaInfo: id => ligaInfo(id), definirLiga: id => { cfg.liga = id; salvarCfg(); }, aoChecar: ev => { cfg.lootDia = Farm.registrarLoot(cfg.lootDia, ev); salvarCfg(); enviar(); }, pastaApp: RAIZ, preload: path.join(__dirname, 'preload.js'), abrirEconomia: (cat, id) => { criarPainel(); if (painel) { painel.show(); painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('economia'); setTimeout(() => window.economiaAbrirItem && window.economiaAbrirItem(${JSON.stringify(cat)}, ${JSON.stringify(id)}), 400)`); } } }));
+const priceCheck = () => pcApi || (pcApi = require('./price-check').criarPriceCheck({ arqDado, conta: contaTrade(), abrirConta: () => { criarPainel(); if (painel) { painel.show(); painel.focus(); painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('ajustes', 'sec-conta-trade')`); } }, precos: precos(), trade: trade(), cfg: () => cfg, listaLigas, ligaInfo: id => ligaInfo(id), definirLiga: id => { cfg.liga = id; salvarCfg(); }, aoChecar: ev => { cfg.lootDia = Farm.registrarLoot(cfg.lootDia, ev); salvarCfg(); enviar(); }, pastaApp: RAIZ, preload: path.join(__dirname, 'preload.js'), abrirEconomia: (cat, id) => { criarPainel(); if (painel) { painel.show(); painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('economia'); setTimeout(() => window.economiaAbrirItem && window.economiaAbrirItem(${JSON.stringify(cat)}, ${JSON.stringify(id)}), 400)`); } } }));
 // Comparar item (atalho compararItem, só com o jogo na frente): ver src/comparar-item.js. A cópia do item é a mesma do
 // Price check (uma tecla = uma cópia); a conta é do motor do PoB com a build do Drop Builder, sem mudar a build.
 let cmpApi = null;
@@ -527,8 +532,14 @@ function apagarTraducaoDoJogo() {
 const IDIOMAS_LIBERADOS = ['pt', 'en'];
 const idiomaJogo = () => IDIOMAS_LIBERADOS.includes(cfg.idiomaJogo) ? cfg.idiomaJogo : (cfg.idioma === 'en' ? 'en' : 'pt');
 // pacote de tradução em uso (PT-BR e EN): o que o usuário baixou do POE2WAY ou o que vem com o app
+// a tradução baixada mais nova (botão Atualizar tradução ou Atualizar Banco de Dados) e, por último, a do app
+function itensPtArquivos() {
+  const mt = f => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
+  const meus = [ARQ_ITENS_PT(), path.join(banco().PASTA, 'itens-pt.json')].filter(mt).sort((a, b) => mt(b) - mt(a));
+  return [...meus, path.join(RAIZ, 'data', 'itens-pt.json')];
+}
 function lerItensPt() {
-  if (!itensPtCache) { for (const f of [ARQ_ITENS_PT(), path.join(RAIZ, 'data', 'itens-pt.json')]) { try { const t = JSON.parse(fs.readFileSync(f, 'utf8')); if (t && t.origem === 'jogo') continue; itensPtCache = t; break; } catch {} } }
+  if (!itensPtCache) { for (const f of itensPtArquivos()) { try { const t = JSON.parse(fs.readFileSync(f, 'utf8')); if (t && t.origem === 'jogo') continue; itensPtCache = t; break; } catch {} } }
   return itensPtCache || { bases: {}, moldes: {} };
 }
 ipcMain.handle('itensPt', () => lerItensPt());
@@ -548,7 +559,7 @@ async function atualizarTraducaoFn(idioma) {
       tradAtual.emDia = true; tradAtual.fim = { bases: Object.keys(atual.bases || {}).length, linhas: Object.keys(atual.moldes || {}).length, data: atual.gerado, versao };
       cfg.traducaoVista = Date.now(); salvarCfg(); tradAtual.rodando = false; avisar(); return { ...tradAtual };
     }
-    const craft = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'craft.json'), 'utf8'));
+    const craft = JSON.parse(fs.readFileSync(arqDado('craft.json'), 'utf8'));
     const r = await gerarTraducaoItens({ craft, pausa: 1500, aviso: a => { if (a.feito) { tradAtual.feito = a.feito; tradAtual.total = a.total; avisar(); } } });
     r.versao = versao;
     fs.mkdirSync(PASTA_DADOS(), { recursive: true });
@@ -564,7 +575,7 @@ ipcMain.handle('atualizarTraducao', (_, idioma) => atualizarTraducaoFn(idioma));
 ipcMain.handle('craft', () => {
   if (!craftCache) {
     try {
-      craftCache = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'craft.json'), 'utf8'));
+      craftCache = JSON.parse(fs.readFileSync(arqDado('craft.json'), 'utf8'));
       // a descrição em PT-BR de cada currency e presságio vem do texto oficial do jogo em português
       const pt = lerDescricoes().pt, trSite = lerItensPt(true).bases || {};
       for (const o of [...(craftCache.acoes || []), ...(craftCache.omens || []), ...(craftCache.runas || [])]) if (o.nome && trSite[o.nome.en]) o.nome = { ...o.nome, pt: trSite[o.nome.en] };
@@ -620,7 +631,7 @@ ipcMain.handle('copiarTexto', (_, t) => { clipboard.writeText(String(t || '').sl
 ipcMain.handle('itemCopiado', () => { const t = clipboard.readText() || ''; return /^Item Class:|^Rarity:/m.test(t) ? t.slice(0, 20000) : ''; });
 // importar build (arquivo .zip ou .build do planejador do jogo, ex.: "Download Build File" do Mobalytics)
 async function importarBuild(caminhos) {
-  const gemas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8'));
+  const gemas = JSON.parse(fs.readFileSync(arqDado('gemas.json'), 'utf8'));
   const b = await require('./importar-build').importar(caminhos, PASTA_BUILDS(), gemas, lerArvore());
   // a árvore do Atlas que veio no arquivo (cada variante com os nós pegos): aparece na aba Árvore do Atlas
   try { const at = atlasDosArquivos(caminhos); if (at.variantes.length) { b.atlas = at.variantes; gravarJson(path.join(PASTA_BUILDS(), b.id + '.json'), b, 1); } } catch {}
@@ -1020,7 +1031,7 @@ async function arvoreDaBuild() {
 }
 async function levarParaHud(salvar, nome) {
   const h = await builder.acao('paraHud'), codigo = await builder.exportar();
-  const gemas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8'));
+  const gemas = JSON.parse(fs.readFileSync(arqDado('gemas.json'), 'utf8'));
   const r = require('./builder/para-hud').converter(h, { nome, arvore: lerArvore(), gemas, codigo, versao: builder.estado().ativa });
   const resumo = { id: r.build.id, nome: r.build.nome, classe: h.classe, ascendencia: h.ascendencia, nivel: h.nivel, mapa: r.mapa, total: r.total, arvores: (h.arvores || []).length, conjuntos: (h.conjuntos || []).length, existe: fs.existsSync(path.join(PASTA_BUILDS(), r.build.id + '.json')) };
   if (!salvar) return resumo;
@@ -1037,7 +1048,7 @@ async function levarParaHud(salvar, nome) {
 // ícone de cada habilidade pelo nome (data/gemas.json, ícones do poe2db): o Drop Builder mostra no DPS e nas habilidades
 let iconesGemas = null;
 ipcMain.handle('iconesGemas', () => {
-  if (!iconesGemas) { iconesGemas = {}; try { for (const g of Object.values(JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8')))) if (g.n && g.i && /^Art\//.test(g.i) && !iconesGemas[g.n]) iconesGemas[g.n] = g.i; } catch {} }
+  if (!iconesGemas) { iconesGemas = {}; try { for (const g of Object.values(JSON.parse(fs.readFileSync(arqDado('gemas.json'), 'utf8')))) if (g.n && g.i && /^Art\//.test(g.i) && !iconesGemas[g.n]) iconesGemas[g.n] = g.i; } catch {} }
   return iconesGemas;
 });
 // Builds Importadas → Drop Builder: a build do canal/Mobalytics vira build do PoB (com o código, se veio do Drop Builder;
@@ -1897,9 +1908,9 @@ let gemasListaCache = null;
 ipcMain.handle('gemasLista', () => {
   if (!gemasListaCache) {
     const m = new Map();
-    try { for (const g of Object.values(JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'gemas.json'), 'utf8')))) if (g.n && g.n !== 'Coming Soon' && !/[{}[]|DNT|UNUSED|^Test|Unknown|Monster|Player Default/i.test(g.n) && !m.has(g.n)) m.set(g.n, { n: g.n, i: /^Art\//.test(g.i || '') ? g.i : '', s: g.s ? 1 : 0 }); } catch {}
+    try { for (const g of Object.values(JSON.parse(fs.readFileSync(arqDado('gemas.json'), 'utf8')))) if (g.n && g.n !== 'Coming Soon' && !/[{}[]|DNT|UNUSED|^Test|Unknown|Monster|Player Default/i.test(g.n) && !m.has(g.n)) m.set(g.n, { n: g.n, i: /^Art\//.test(g.i || '') ? g.i : '', s: g.s ? 1 : 0 }); } catch {}
     // cor, tier e tags (inglês e PT-BR) do poe2db (data/gemas-tags.json) e a descrição de cada gema, para a janela de escolher gema
-    const ler = f => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', f), 'utf8')); } catch { return {}; } };
+    const ler = f => { try { return JSON.parse(fs.readFileSync(arqDado(f), 'utf8')); } catch { return {}; } };
     const tags = ler('gemas-tags.json'), dPt = ler('descricoes-pt.json'), dEn = ler('descricoes-en.json');
     for (const [n, x] of Object.entries(tags)) { const g = m.get(n) || { n, i: x.i || '', s: x.s }; if (x.i) g.i = x.i; Object.assign(g, { c: x.c, t: x.t, tg: x.tg, tp: x.tp, np: x.np, sec: x.sec, st: x.st || null, dp: dPt[n] || '', de: dEn[n] || '' }); m.set(n, g); }
     gemasListaCache = [...m.values()].sort((a, b) => a.n.localeCompare(b.n));
@@ -1907,6 +1918,27 @@ ipcMain.handle('gemasLista', () => {
   return gemasListaCache;
 });
 ipcMain.handle('atualizar', () => { rodarAtualizacao(true); });
+// Ajustes → "Atualizar Banco de Dados": itens novos (bases, únicos, gemas, runas, núcleos, ídolos, currencies, essências,
+// presságios) do RePoE, POE2WAY, poe2db, Path of Exile 2 Wiki e vaal.tools, gravados em <userData>/banco (src/banco-dados.js)
+function avisarBanco(e) { if (painel && !painel.isDestroyed()) painel.webContents.send('bancoDados', e); }
+async function rodarBancoDados() {
+  const r = await banco().atualizar({ aviso: avisarBanco });
+  if (r.resumo) {
+    // as telas passam a ler os arquivos novos (o Price check e a Economia leem ao reabrir o app)
+    craftCache = null; descCache = null; icoUniMapa = null; iconesGemas = null; itensPtCache = null;
+    dadosVer++; enviar();
+  }
+  avisarBanco(banco().estado());
+  return banco().estado();
+}
+ipcMain.handle('bancoDados', (_, acao) => {
+  if (acao === 'atualizar') { rodarBancoDados(); return banco().estado(); }
+  if (acao === 'cancelar') { banco().cancelar(); return banco().estado(); }
+  if (acao === 'restaurar') { banco().restaurar(); craftCache = null; descCache = null; icoUniMapa = null; iconesGemas = null; itensPtCache = null; dadosVer++; enviar(); return banco().estado(); }
+  if (acao === 'reiniciar') { setTimeout(() => { app.relaunch(); app.exit(0); }, 300); return true; }
+  if (acao === 'pasta') { fs.mkdirSync(banco().PASTA, { recursive: true }); shell.openPath(banco().PASTA); return true; }
+  return banco().estado();
+});
 ipcMain.handle('atualizarSozinho', (_, v) => { cfg.atualizarSozinho = !!v; salvarCfg(); enviar(); });
 ipcMain.handle('recarregarBuilds', () => { buildsCache = lerBuilds(); dadosVer++; enviar(); });
 ipcMain.handle('ir', (_, a, p) => { campanha.ir(a, p); salvarCfg(); enviar(); });

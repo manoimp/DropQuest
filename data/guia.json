@@ -799,6 +799,33 @@
    "alvo": "#atualizar"
   },
   {
+   "id": "banco-dados",
+   "k": [
+    "banco de dados",
+    "atualizar banco",
+    "atualizar itens",
+    "itens novos",
+    "patch novo",
+    "liga nova",
+    "dados do jogo",
+    "database",
+    "update database",
+    "new items",
+    "new patch",
+    "1.0"
+   ],
+   "p": "Hey, saiu patch novo? Em Ajustes tem o botão Atualizar Banco de Dados: ele busca no POE2WAY, no poe2db, no vaal.tools e na Wiki do PoE2 os itens novos (bases, únicos, gemas, runas, núcleos de alma, ídolos, currencies, essências e presságios) e mostra no fim o que entrou. Se uma fonte falhar, fica o que já estava.",
+   "e": "Hey, new patch out? In Settings there is the Update Database button: it checks POE2WAY, poe2db, vaal.tools and the PoE2 Wiki for new items (bases, uniques, gems, runes, soul cores, idols, currencies, essences and omens) and shows what came in at the end. If a source fails, the previous data stays.",
+   "s": [
+    "como pego os itens do patch novo?"
+   ],
+   "se": [
+    "how do I get the new patch items?"
+   ],
+   "tela": "ajustes",
+   "alvo": "#bd-atualizar"
+  },
+  {
    "id": "apoio",
    "k": [
     "apoiar",

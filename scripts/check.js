@@ -610,3 +610,81 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   assert.ok(/@media \(min-width:2700px\)\{#conteudo>\*\{max-width:2400px/.test(tema), 'falta a regra do ultrawide');
 }
 console.log('ok: escala da tela (1080p, 2K, 4K, ultrawide), leitor do log, cronômetro do mapa, Drop Atlas, crafting (regras, cálculo e clonar), Drop Builder → HUD, guia (vocabulário e glossário), campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos), builds, Top 5 mecânicas, Modo nuvem e Waystones (com regex)');
+
+// Banco de Dados (Ajustes → Atualizar Banco de Dados): leitura das fontes, catálogo, resumo do que é novo, rede com
+// pausa/cache/User-Agent DropQuest e "se a fonte falhar, fica o de antes" — tudo sem internet (fetch de mentira)
+(async () => {
+  const BD = require('../src/banco-dados');
+  const os = require('os');
+  assert.strictEqual(BD.limparWiki("+(10-20) to [[Strength]]&lt;br&gt;[[Rare|Raro]] item"), '+(10-20) to Strength\nRaro item');
+  const nov = BD.lerNovidades([{ title: 'Kalguuran Rune', context: 'New · Currency', nav_url: '/x' }, { title: 'Chaos Orb', context: 'Changed · Currency' }, { title: 'Old', context: 'Removed · Support' }, { title: 'Slam', context: 'Attack' }]);
+  assert.deepStrictEqual([nov.novo.length, nov.alterado.length, nov.removido.length], [1, 1, 1]);
+  const ic = {}; BD.icones2way('<tr class="border-t x"><a href="/db/unique/a/"></a><img src="/db/icons/a.webp"><span class="block font-bold text-fg">Headhunter</span><span class="block text-[11px] text-fg-3">Heavy Belt</span></tr>', ic);
+  assert.strictEqual(ic['Headhunter|Heavy Belt'], '/db/icons/a.webp');
+  // catálogo: cada categoria no lugar certo, com ícone, descrição e efeitos
+  const efeito = { classes: ['one-hand-swords'], stats: [['x', 10, 15]], mostra: { en: [{ text: '+{0}% to Fire Resistance', stats: [0] }], pt: [{ text: '+{0}% de Resistência a Fogo', stats: [0] }] } };
+  const ctx = {
+    craft: { bases: [{ nome: { en: 'Heavy Belt', pt: 'Cinto Pesado' }, classe: { en: 'Belts', pt: 'Cintos' }, icone: 'Art/Belt', implicitos: { en: ['+1 Charm'], pt: ['+1 Amuleto'] } }],
+      acoes: [{ nome: { en: 'Chaos Orb', pt: 'Orbe do Caos' }, icone: 'Art/Chaos', desc: { en: 'x', pt: 'x' } }], omens: [{ nome: { en: 'Omen of Light', pt: 'Presságio da Luz' }, icone: 'Art/Omen', desc: { en: 'o', pt: 'o' } }],
+      runas: [{ nome: { en: 'Desert Rune', pt: 'Runa do Deserto' }, icone: 'Art/Rune', efeitos: [efeito] }] },
+    wiki: {
+      unicos: [{ name: 'Headhunter', base_item: 'Heavy Belt', class: 'Belt', explicit_stat_text: '+(40-60) to maximum Life&lt;br&gt;Steals mods', implicit_stat_text: 'Has 1 [[Charm]] Slot', flavour_text: 'A hunter.' }],
+      gemas: [{ name: 'Fireball', class: 'Skill Gem', gem_description: 'Launch a ball of [[Fire]]', gem_tags: 'Spell,Fire' }],
+      currency: [{ name: 'Chaos Orb', class: 'Currency Item', description: 'Rerolls' }, { name: 'Essence of the Body', class: 'Currency Item', description: 'Adds life', inventory_icon: 'File:Essence of the Body inventory icon.png' },
+        { name: 'Omen of Light', class: 'Omen' }, { name: 'Desert Rune', class: 'Augment', metadata_id: 'Metadata/Items/SoulCores/RuneFire' }, { name: 'Fox Idol', class: 'Augment' }, { name: "Atziri's Soul Core of Vitality", class: 'Augment', metadata_id: 'Metadata/Items/SoulCores/SoulCoreSpecial30' }]
+    },
+    gemasArte: { Fireball: 'Art/Fireball' }, descPt: { Fireball: 'Lança uma bola de fogo' }, icones2way: { 'Headhunter|Heavy Belt': '/db/icons/hh.webp' }
+  };
+  const cat = BD.montarCatalogo(ctx).categorias;
+  for (const k of BD.CATEGORIAS) assert.strictEqual(cat[k].length, 1, 'categoria ' + k);
+  assert.strictEqual(cat.unicos[0].icone, 'https://www.poe2way.com/db/icons/hh.webp'); assert.strictEqual(cat.unicos[0].classe.pt, 'Cinto'); assert.deepStrictEqual(cat.unicos[0].linhas.en, ['+(40-60) to maximum Life', 'Steals mods']);
+  assert.strictEqual(cat.gemas[0].desc.pt, 'Lança uma bola de fogo'); assert.strictEqual(cat.gemas[0].icone, 'Art/Fireball');
+  assert.strictEqual(cat.currencies[0].nome.pt, 'Orbe do Caos'); assert.ok(/Special:FilePath\/Essence_of_the_Body/.test(cat.essencias[0].icone));
+  assert.deepStrictEqual(cat.runas[0].efeitos[0].pt, ['+(10–15)% de Resistência a Fogo']); assert.strictEqual(cat.runas[0].efeitos[0].grupo.pt, 'Armas');
+  // resumo: na primeira vez compara com os dados do app; depois, com o catálogo anterior
+  const cmp = BD.compararCatalogo({ todos: new Set(['Heavy Belt', 'Chaos Orb', 'Fireball']) }, { categorias: cat });
+  assert.strictEqual(cmp.contagem.bases, 0); assert.strictEqual(cmp.contagem.unicos, 1); assert.strictEqual(cmp.novos.unicos[0].nome.en, 'Headhunter');
+  // rede: User-Agent DropQuest, cache (sem pedir de novo), pedido condicional 304 e, sem internet, o que estava no cache
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'dq-banco-'));
+  const fetchReal = global.fetch, pedidos = [];
+  let modo = 'ok';
+  global.fetch = async (url, op) => {
+    pedidos.push({ url, h: op.headers });
+    if (modo === 'off') throw new Error('sem internet');
+    if (modo === '304') return { status: 304, ok: false, headers: new Map([['etag', 'v1']]) };
+    return { status: 200, ok: true, headers: new Map([['etag', 'v1']]), text: async () => '{"a":1}' };
+  };
+  try {
+    const rede = BD.criarRede({ pastaCache: pasta, versao: '9.9', pausaMs: 5, validadeMs: 60000 });
+    assert.deepStrictEqual(await rede.json('https://exemplo.test/a.json'), { a: 1 });
+    assert.ok(/^DropQuest\//.test(pedidos[0].h['User-Agent']));
+    await rede.json('https://exemplo.test/a.json'); assert.strictEqual(pedidos.length, 1, 'cache não foi usado');
+    const rede2 = BD.criarRede({ pastaCache: pasta, versao: '9.9', pausaMs: 5, validadeMs: 0 });
+    modo = '304'; assert.deepStrictEqual(await rede2.json('https://exemplo.test/a.json'), { a: 1 }); assert.strictEqual(pedidos[1].h['If-None-Match'], 'v1');
+    modo = 'off'; assert.deepStrictEqual(await rede2.json('https://exemplo.test/a.json'), { a: 1 }); assert.strictEqual(rede2.stats.antigos, 1);
+    await assert.rejects(rede2.json('https://exemplo.test/nunca.json'));
+    // 429: o site para de receber pedidos nesta atualização (sem insistir); o que tem cache continua servindo
+    const n429 = pedidos.length; global.fetch = async (url, op) => { pedidos.push({ url, h: op.headers }); return { status: 429, ok: false, headers: new Map() }; };
+    await assert.rejects(rede2.json('https://exemplo.test/b.json'), /429/); assert.strictEqual(pedidos.length, n429 + 1, '429 não devia repetir');
+    await assert.rejects(rede2.json('https://exemplo.test/c.json')); assert.strictEqual(pedidos.length, n429 + 1, 'site com 429 recebeu outro pedido');
+    assert.deepStrictEqual(await rede2.json('https://exemplo.test/a.json'), { a: 1 });
+    global.fetch = async (url, op) => { pedidos.push({ url, h: op.headers }); if (modo === 'off') throw new Error('sem internet'); return { status: 200, ok: true, headers: new Map([['etag', 'v1']]), text: async () => '{"a":1}' }; };
+    // sem internet nenhuma: nada é trocado e os dados do app continuam valendo
+    const banco = BD.criarBancoDados({ pastaApp: path.join(__dirname, '..'), pastaUsuario: pasta, versao: '9.9', pausaMs: 5 });
+    fs.rmSync(path.join(pasta, 'banco-cache'), { recursive: true, force: true });
+    const r = await banco.atualizar({ fontes: ['vaal'] });
+    assert.ok(r.erro && !r.resumo, 'devia falhar sem internet'); assert.strictEqual(r.fontes.vaal.estado, 'falhou');
+    assert.ok(!fs.existsSync(banco.PASTA)); assert.strictEqual(banco.arq('craft.json'), path.join(__dirname, '..', 'data', 'craft.json'));
+    // com a fonte respondendo: grava na pasta do usuário e o arq() passa a apontar para lá
+    modo = 'vaal';
+    global.fetch = async url => ({ status: 200, ok: true, headers: new Map(), text: async () => /version/.test(url) ? '{"game_version":"1.0.0"}' : /search/.test(url) ? JSON.stringify([{ title: 'Kalguuran Rune', context: 'New · Currency' }]) : '<a href="x">"/release-1-0/search/abc123.json"</a>' });
+    const r2 = await banco.atualizar({ fontes: ['vaal'] });
+    assert.ok(!r2.erro, r2.erro); assert.strictEqual(r2.resumo.versaoJogo, '1.0.0'); assert.strictEqual(r2.resumo.patch.novo, 1);
+    assert.strictEqual(banco.arq('novidades-patch.json'), path.join(pasta, 'banco', 'novidades-patch.json'));
+    assert.strictEqual(banco.arq('craft.json'), path.join(__dirname, '..', 'data', 'craft.json'));   // o que não veio continua o do app
+  } finally { global.fetch = fetchReal; fs.rmSync(pasta, { recursive: true, force: true }); }
+  // as telas leem pelo arqDado (o banco do usuário vale mais que o do app)
+  const mj = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
+  assert.ok(!/path\.join\(RAIZ, 'data', '(craft|gemas|unicos-icones|descricoes-pt|tags-pt)\.json'\)/.test(mj), 'tela lendo direto de data/ sem passar pelo banco');
+  console.log('ok: banco de dados (fontes, catálogo, novidades, rede com pausa e cache, fonte que falha mantém os dados)');
+})().catch(e => { console.error('ERRO no banco de dados:', e); process.exit(1); });

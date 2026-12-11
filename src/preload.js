@@ -61,6 +61,8 @@ contextBridge.exposeInMainWorld('imp', {
   itensPt: () => ipcRenderer.invoke('itensPt'),
   atualizarTraducao: idioma => ipcRenderer.invoke('atualizarTraducao', idioma),
   aoTraducao: f => ipcRenderer.on('traducao', (_, d) => f(d)),
+  bancoDados: acao => ipcRenderer.invoke('bancoDados', acao),
+  aoBancoDados: f => ipcRenderer.on('bancoDados', (_, d) => f(d)),
   copiarTexto: t => ipcRenderer.invoke('copiarTexto', t),
   batida: () => ipcRenderer.send('batida'),
   retrato: nome => ipcRenderer.invoke('retrato', nome),
