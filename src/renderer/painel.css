@@ -661,7 +661,7 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 .db-erro{flex:1 1 100%;margin:4px 0 0;color:var(--vermelho);font-size:12px}
 .db-instalar{display:flex;align-items:center;gap:20px;margin:16px 0;padding:18px 20px;border:1px solid var(--linha2);border-top:3px solid var(--vermelho);background:var(--sup)}
 .db-instalar b{font-size:15px;color:var(--gelo)}.db-instalar .btn{flex:none}
-.db-corpo{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:16px;align-items:start;transition:opacity .2s}
+.db-corpo{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:16px;align-items:stretch;transition:opacity .2s}
 .db-corpo.ocupado{opacity:.55;pointer-events:none}
 .db-col{background:var(--sup);border:1px solid var(--linha);padding:14px}
 .db-bloco+.db-bloco{margin-top:16px;padding-top:14px;border-top:1px solid var(--linha)}
@@ -1823,3 +1823,44 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 #craft .cf-boneco-grade{--c:45px;row-gap:18px;column-gap:9px;padding:26px 10px 32px}
 @media (max-width:1500px){#craft .cf-boneco-grade{--c:40px;row-gap:17px;column-gap:7px}}
 #craft .s-amuleto>small,#craft .s-anel1>small,#craft .s-anel2>small{max-width:none;overflow:visible;text-overflow:clip}   /* legenda inteira nos encaixes pequenos (AMULETO, ANEL) */
+/* joia encaixada nos cartões e chips da árvore (regra global: o encaixe mostra a joia, igual ao Drop Builder) */
+.av-n-joia em.av-joia-base{color:var(--texto3);letter-spacing:0;text-transform:none;font-size:11px}
+.av-n-joia.r-unique b,.av-chip-joia.r-unique,.av-n-joia.r-relic b,.av-chip-joia.r-relic{color:#E0823B}
+.av-n-joia.r-rare b,.av-chip-joia.r-rare{color:#F5D86A}
+.av-n-joia.r-magic b,.av-chip-joia.r-magic{color:#8C8CFF}
+.av-n-joia small{color:#9C9CFF}
+.av-chip-joia{font-weight:600}
+.av-n-joia .av-ic img{width:100%;height:100%;object-fit:contain}
+/* soquetes (regra global): o que está dentro aparece no boneco, no inventário e no cartão, com o mesmo ícone; o mouse em
+   cima mostra a dica. Linha de soquete sem runa conhecida nos dados = ◆ azul nos dois lugares */
+.cf-soq-arte i{pointer-events:auto;cursor:help}
+.cf-soq-it[data-soq-dica]{cursor:help}
+.cf-soq-desc{font-size:11px;line-height:1;color:#7fb6ff;text-shadow:0 0 6px rgba(127,182,255,.7)}
+.cf-peca .cf-soq-desc{font-size:9px}
+.cf-soq-arte i.cheio::after{display:none}
+.cf-sdica{position:fixed;z-index:96;min-width:220px;max-width:320px;pointer-events:none;background:rgba(10,8,8,.97);border:1px solid #3a3230;border-top:3px solid #FF0037;box-shadow:0 14px 40px rgba(0,0,0,.75);font-family:Poppins,sans-serif;padding:10px 12px}
+.cf-sdica[hidden]{display:none}
+.cf-sdica-topo{display:flex;gap:10px;align-items:center}
+.cf-sdica-topo>i{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(0,0,0,.6) 40%,rgba(30,26,24,.4));box-shadow:0 0 0 1px rgba(240,234,226,.5)}
+.cf-sdica-topo>i img{width:80%;height:80%;object-fit:contain}
+.cf-sdica-topo>i.sem{color:#7fb6ff;font-style:normal;font-size:14px}
+.cf-sdica-topo small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8f8782}
+.cf-sdica-topo b{display:block;font:400 22px/1.05 'League Gothic',sans-serif;letter-spacing:.03em;color:#F2F2F2}
+.cf-sdica-txt{margin-top:8px;padding-top:8px;border-top:1px solid #2a2422;display:grid;gap:3px}
+.cf-sdica-txt span{font-size:12.5px;color:#9C9CFF;line-height:1.4}
+.cf-sdica-txt em{font-style:normal;color:#FF0037;font-weight:600}
+/* único: as linhas dele num bloco com cabeçalho próprio (no jogo único não tem prefixo nem sufixo) */
+.cf-uni-rot{display:flex;align-items:baseline;gap:8px;margin:8px 0 2px;padding-top:6px;border-top:1px solid rgba(255,255,255,.08)}
+.cf-uni-rot span{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#E0823B}
+.cf-uni-rot small{font-size:10px;color:#8f8782}
+.cf-mod.cf-uni-l{padding-left:8px;border-left:2px solid rgba(224,130,59,.55)}
+.cf-soq-arte i:has(.cf-soq-desc)::after,.cf-soq-b:has(.cf-soq-desc)::after{display:none}   /* ◆ sem o anel tracejado: igual no boneco e no cartão */
+/* caixinha de idioma: o item copiado do jogo está em outro idioma → ponto vermelho pulsando e o idioma do jogo marcado no menu */
+#tradutor.aviso-idioma{position:relative;box-shadow:0 0 0 1px #FF0037,0 0 10px rgba(255,0,55,.45)}
+#tradutor.aviso-idioma::after{content:'!';position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;background:#FF0037;color:#0b0b0b;font:800 11px/16px Poppins,sans-serif;text-align:center;animation:idAviso 1.6s ease-in-out infinite}
+@keyframes idAviso{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){#tradutor.aviso-idioma::after{animation:none}}
+.idiomas-menu .im-aviso{margin:4px 10px 8px;padding:8px 10px;font-size:12px;line-height:1.4;color:#F2F2F2;background:rgba(255,0,55,.12);border-left:3px solid #FF0037}
+.idiomas-menu .im-aviso b{color:#FF0037}
+.idiomas-menu button.jogo{box-shadow:inset 0 0 0 1px #FF0037}
+.idiomas-menu button.jogo .im-cod{color:#FF0037;font-weight:700}

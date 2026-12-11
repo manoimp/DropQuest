@@ -66,6 +66,7 @@
       }, cb.classList.contains('on') ? 280 : 0);
     };
     lanterna(fundo.querySelector('.avc-lant'));
+    if (raiz.LanterninhaAvatar && raiz.LanterninhaAvatar.prenderBalao) raiz.LanterninhaAvatar.prenderBalao(cb, canvas, avatar);   // o balão sai do foguinho
     // introdução breve: parabéns e a dica das palavras, e pronto (depois ele só fala quando chamado)
     dizer(t(N.fala1));
     const tIntro = setTimeout(() => dizer(t(N.fala2)), 6500);

@@ -59,7 +59,7 @@ function criarConversor(ctx) {
 }
 
 // ---------- a janelinha e o atalho (Electron) ----------
-function criarComparador({ builder, cfg, preload, copiar, dados, buildAtiva }) {
+function criarComparador({ builder, cfg, preload, copiar, dados, buildAtiva, aoLer }) {
   const { BrowserWindow, screen } = require('electron');
   const { escalaPerto } = require('./escala');
   let jan = null, conv = null, ctx = null;
@@ -98,6 +98,7 @@ function criarComparador({ builder, cfg, preload, copiar, dados, buildAtiva }) {
     return r && r.itens && Object.keys(r.itens).length ? r : null;
   }
   async function calcular(texto) {
+    try { if (aoLer) aoLer(texto); } catch {}   // o idioma do jogo, visto no texto copiado
     const conv = conversor()(texto);
     if (!conv) return { erro: 'naoItem' };
     const bpt = ctx && ctx.bases && ctx.bases[conv.item.base]; if (bpt && bpt !== conv.item.base) conv.item.basePt = bpt;   // base em PT-BR (jogo em inglês)

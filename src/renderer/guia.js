@@ -69,6 +69,7 @@
   }
   function fechar() { aberto = false; caixa.classList.remove('on'); chat.hidden = true; humor('dormindo'); }
   window.abrirGuia = abrir;
+  window.fecharGuia = () => { if (aberto) fechar(); else humor('dormindo'); };   // o app fechou pela barra do jogo: o Jarvimp volta a dormir
 
   // ---------- boas-vindas (primeira vez) e o tour do Jarvimp pelas telas ----------
   const TOUR = {

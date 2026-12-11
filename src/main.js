@@ -456,11 +456,11 @@ const trade = () => tradeApi || (tradeApi = require('./trade').criarTrade({ past
 let contaApi = null;
 const contaTrade = () => contaApi || (contaApi = require('./conta-poe').criarConta({ versao: app.getVersion(), screen, escalaPerto: Escala.escalaPerto, aoMudar: st => { if (painel && !painel.isDestroyed()) painel.webContents.send('contaTrade', st); if (pcApi) pcApi.contaMudou(st); } }));
 ipcMain.handle('contaTrade', (_, acao) => acao === 'entrar' ? contaTrade().entrar() : acao === 'sair' ? contaTrade().sair() : acao === 'conferir' || !contaTrade().estado().conferido ? contaTrade().conferir() : contaTrade().estado());
-const priceCheck = () => pcApi || (pcApi = require('./price-check').criarPriceCheck({ arqDado, conta: contaTrade(), abrirConta: () => { criarPainel(); if (painel) { painel.show(); painel.focus(); painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('ajustes', 'sec-conta-trade')`); } }, precos: precos(), trade: trade(), cfg: () => cfg, listaLigas, ligaInfo: id => ligaInfo(id), definirLiga: id => { cfg.liga = id; salvarCfg(); }, aoChecar: ev => { cfg.lootDia = Farm.registrarLoot(cfg.lootDia, ev); salvarCfg(); enviar(); }, pastaApp: RAIZ, preload: path.join(__dirname, 'preload.js'), abrirEconomia: (cat, id) => { criarPainel(); if (painel) { painel.show(); painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('economia'); setTimeout(() => window.economiaAbrirItem && window.economiaAbrirItem(${JSON.stringify(cat)}, ${JSON.stringify(id)}), 400)`); } } }));
+const priceCheck = () => pcApi || (pcApi = require('./price-check').criarPriceCheck({ arqDado, conta: contaTrade(), abrirConta: () => { criarPainel(); if (painel) { painel.show(); painel.focus(); painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('ajustes', 'sec-conta-trade')`); } }, precos: precos(), trade: trade(), cfg: () => cfg, listaLigas, ligaInfo: id => ligaInfo(id), definirLiga: id => { cfg.liga = id; salvarCfg(); }, aoChecar: ev => { cfg.lootDia = Farm.registrarLoot(cfg.lootDia, ev); salvarCfg(); enviar(); }, aoLer: marcarIdiomaItem, pastaApp: RAIZ, preload: path.join(__dirname, 'preload.js'), abrirEconomia: (cat, id) => { criarPainel(); if (painel) { painel.show(); painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('economia'); setTimeout(() => window.economiaAbrirItem && window.economiaAbrirItem(${JSON.stringify(cat)}, ${JSON.stringify(id)}), 400)`); } } }));
 // Comparar item (atalho compararItem, só com o jogo na frente): ver src/comparar-item.js. A cópia do item é a mesma do
 // Price check (uma tecla = uma cópia); a conta é do motor do PoB com a build do Drop Builder, sem mudar a build.
 let cmpApi = null;
-const comparador = () => cmpApi || (cmpApi = require('./comparar-item').criarComparador({
+const comparador = () => cmpApi || (cmpApi = require('./comparar-item').criarComparador({ aoLer: marcarIdiomaItem,
   builder: { acao: (c, d) => builder.acao(c, d), calcular: e => builder.calcular(e) }, cfg: () => cfg, preload: path.join(__dirname, 'preload.js'),
   copiar: () => priceCheck().copiarItem(),
   dados: () => { const t = lerItensPt(); let nomesEn = {}; try { for (const [en, pt] of Object.entries(precos().nomes() || {})) nomesEn[pt] = en; } catch {} return { moldes: t.moldes || {}, bases: t.bases || {}, nomesEn }; },
@@ -716,7 +716,7 @@ const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
     plataforma: process.platform,
-    vivo, cfg: { tamanhoApp: cfg.tamanhoApp, tamanhoAuto: Escala.escalaAuto(areaJogo()), nuvem: cfg.nuvem || { ativo: false }, jogo: cfg.jogo, idioma: cfg.idioma, idiomaJogo: idiomaJogo(), logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, nivel: Niveis.normalizar(cfg.nivel), nivelEscolhido: !!cfg.nivel, telasLiberadas: Niveis.limparLiberadas(cfg.telasLiberadas), estrategia: cfg.estrategia || null, loot: Farm.lootDeHoje(cfg.lootDia), resumoBuild: cfg.resumoBuild || null, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
+    vivo, cfg: { tamanhoApp: cfg.tamanhoApp, tamanhoAuto: Escala.escalaAuto(areaJogo()), nuvem: cfg.nuvem || { ativo: false }, jogo: cfg.jogo, idioma: cfg.idioma, idiomaJogo: idiomaJogo(), idiomaItem: cfg.idiomaItem || null, logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, nivel: Niveis.normalizar(cfg.nivel), nivelEscolhido: !!cfg.nivel, telasLiberadas: Niveis.limparLiberadas(cfg.telasLiberadas), estrategia: cfg.estrategia || null, loot: Farm.lootDeHoje(cfg.lootDia), resumoBuild: cfg.resumoBuild || null, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
     parciais: campanha.parciais(), ultimaCorrida, treinos, timerMapa: timerMapa ? timerMapa.estado() : null, mapDevice: mapDevice ? mapDevice.estado() : null, builder: builder ? builder.estado() : null, temposMapa: cfg.temposMapa || {},
     campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
   };
@@ -1372,6 +1372,8 @@ ipcMain.handle('barra', (_, acao, valor) => {
   cfg.barra = cfg.barra || { ligada: true, opacidade: 1 };
   const aberta = painel && !painel.isDestroyed() && painel.isVisible();
   if ((acao === 'abrir' || acao === 'jarvimp') && aberta && vivo.telaApp === (acao === 'jarvimp' ? 'jarvimp' : valor)) {
+    // fechou o app pelo botão da barra: o chat do Jarvimp fecha e ele volta a dormir (não fica aberto na próxima vez)
+    painel.webContents.executeJavaScript('window.fecharGuia && window.fecharGuia()').catch(() => {});
     if (painelSobreJogo) esconderSobreJogo(); else animarPainel(false, () => marcarTela(''));
     return;
   }
@@ -1382,6 +1384,10 @@ ipcMain.handle('barra', (_, acao, valor) => {
   if (acao === 'mover-inicio' && barraJan && !barraJan.isDestroyed()) {
     clearInterval(moverBarra);
     const c0 = screen.getCursorScreenPoint(), [x0, y0] = barraJan.getPosition(); let mexeu = false;
+    // enquanto arrasta: a barra segura o mouse o tempo todo e o vigia do mouse deixa ela em paz (antes ele alternava
+    // "aceita/atravessa" a cada quadro e os menus piscavam); a tela da barra congela dica e hover até soltar
+    barraJan.setIgnoreMouseEvents(false); mouseSobre.barra = 2;
+    barraJan.webContents.executeJavaScript("document.body.classList.add('arrastando')").catch(() => {});
     moverBarra = setInterval(() => {
       let solto = false; try { solto = !teclaApertada(0x01); } catch { solto = true; }
       const c = screen.getCursorScreenPoint(), dx = c.x - c0.x, dy = c.y - c0.y;
@@ -1389,6 +1395,7 @@ ipcMain.handle('barra', (_, acao, valor) => {
       if (mexeu && barraJan && !barraJan.isDestroyed()) barraJan.setPosition(x0 + dx, y0 + dy);
       if (solto) {
         clearInterval(moverBarra); moverBarra = null;
+        if (barraJan && !barraJan.isDestroyed()) { barraJan.webContents.executeJavaScript("document.body.classList.remove('arrastando')").catch(() => {}); mouseSobre.barra = -1; }
         if (mexeu) { const [x, y] = barraJan.getPosition(); cfg.barra = { ...(cfg.barra || {}), x, y, manual: true }; salvarCfg(); enviar(); }
         else abrirTelaDoApp('');
       }
@@ -1508,6 +1515,7 @@ function vigiarMouse() {
   let segura = null; const apertado = () => { if (segura === null) { try { segura = teclaApertada(0x01) || teclaApertada(0x02); } catch { segura = false; } } return segura; };
   let alvo = null;
   for (const qual of ['hud', 'barra']) {
+    if (qual === 'barra' && moverBarra) continue;   // arrastando a barra: quem cuida do mouse é o arrasto
     const w = janelaDe(qual); let est = 0;
     if (w && !w.isDestroyed() && w.isVisible() && !(qual === 'hud' && !cfg.hud.visivel)) est = estadoMouse(qual, w, p);
     // botão apertado (arrastando a barra, o PIN ou a opacidade): a janela segura o mouse até soltar
@@ -2006,6 +2014,13 @@ ipcMain.handle('backup', async (_, acao) => {
 });
 ipcMain.handle('marcosVistos', () => { vivo.marcosNovos = 0; enviar(); });
 ipcMain.handle('jogo', (_, j) => { cfg.jogo = j === 'd4' ? 'd4' : 'poe2'; salvarCfg(); enviar(); });
+// idioma do JOGO visto no item copiado (Price Check, Crafting, Comparar): "Classe do Item:" = PT-BR, "Item Class:" = inglês.
+// Jogo em PT-BR: o texto dos itens sai em PT-BR. Se for diferente do idioma do app, a caixinha de idioma avisa.
+function marcarIdiomaItem(texto) {
+  const t = String(texto || ''), v = /^(Classe d[eo] Item|Raridade)\s*:/m.test(t) ? 'pt' : /^(Item Class|Rarity)\s*:/m.test(t) ? 'en' : null;
+  if (v && cfg.idiomaItem !== v) { cfg.idiomaItem = v; salvarCfg(); enviar(); }
+}
+ipcMain.handle('idiomaItem', (_, t) => marcarIdiomaItem(t));
 ipcMain.handle('idioma', (_, l) => {
   if (!IDIOMAS_LIBERADOS.includes(l)) return;
   const cod = l;

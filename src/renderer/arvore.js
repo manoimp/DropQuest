@@ -9,10 +9,10 @@
 (function () {
   const esc = window.esc;
   const T = {
-    pt: { pontos: 'pontos', neste: 'neste ato', novos: 'Novos neste ato', nenhumNovo: 'Nada novo: mesma árvore do ato anterior.', pequenas: n => `+ ${n} passiva${n === 1 ? '' : 's'} pequena${n === 1 ? '' : 's'}`,
+    pt: { pontos: 'pontos', neste: 'neste ato', novos: 'Novos neste ato', raio: 'Raio', nenhumNovo: 'Nada novo: mesma árvore do ato anterior.', pequenas: n => `+ ${n} passiva${n === 1 ? '' : 's'} pequena${n === 1 ? '' : 's'}`,
       notaveis: 'Notáveis da build neste ato', asc: 'Ascendência', semArvore: 'Esta build foi importada antes da árvore existir no app: importe o arquivo de novo para ver a árvore.',
       carregando: 'Carregando a árvore…', legPego: 'pego', legNovo: 'novo neste ato', legArma: n => `Arma ${n === 1 ? 'I' : 'II'}`, todas: 'Todas', atrib: 'Atributos da árvore', forca: 'Força', destreza: 'Destreza', inteligencia: 'Inteligência', livres: n => `+${n} em "qualquer atributo" (a escolha não veio na build)`, dica: 'Roda do mouse aproxima · arraste para mover · clique duplo volta', rever: 'Ver a árvore acender de novo', reverCurto: 'Animar', pedra: 'Pedra angular', notavel: 'Notável', joia: 'Encaixe de joia', fonte: 'Árvore: Path of Building (MIT) · dados do jogo: RePoE' },
-    en: { pontos: 'points', neste: 'this act', novos: 'New this act', nenhumNovo: 'Nothing new: same tree as the previous act.', pequenas: n => `+ ${n} small passive${n === 1 ? '' : 's'}`,
+    en: { pontos: 'points', neste: 'this act', novos: 'New this act', raio: 'Radius', nenhumNovo: 'Nothing new: same tree as the previous act.', pequenas: n => `+ ${n} small passive${n === 1 ? '' : 's'}`,
       notaveis: 'Build notables this act', asc: 'Ascendancy', semArvore: 'This build was imported before the app had the tree: import the file again to see it.',
       carregando: 'Loading the tree…', legPego: 'taken', legNovo: 'new this act', legArma: n => `Weapon ${n === 1 ? 'I' : 'II'}`, todas: 'All', atrib: 'Tree attributes', forca: 'Strength', destreza: 'Dexterity', inteligencia: 'Intelligence', livres: n => `+${n} in "any Attribute" (the choice did not come with the build)`, dica: 'Mouse wheel zooms · drag to move · double-click resets', rever: 'Watch the tree light up again', reverCurto: 'Animate', pedra: 'Keystone', notavel: 'Notable', joia: 'Jewel socket', fonte: 'Tree: Path of Building (MIT) · game data: RePoE' }
   };
@@ -127,8 +127,15 @@
   const imgNo = (E, ic) => `<img src="${esc(icone(E, ic))}" alt=""${E.cdn || !E.pastaBuildsUrl ? '' : ` data-cdn="${esc(icoCdn(ic))}"`}>`;
   document.addEventListener('error', ev => { const im = ev.target; if (im && im.tagName === 'IMG' && im.dataset && im.dataset.cdn) { const u = im.dataset.cdn; im.removeAttribute('data-cdn'); im.src = u; } }, true);
   const tipoTxt = t => t === 2 ? tx('pedra') : t === 1 || t === 6 ? tx('notavel') : t === 3 ? tx('joia') : '';
-  const cartaoNo = (E, h, novo) => {
+  // regra global: encaixe de joia com joia mostra a joia (nome na cor da raridade, base e modificadores), não "Encaixe de Joia"
+  const cartaoJoia = (h, novo, jo) => {
+    const L = (jo.linhas || []).map(l => esc(window.trLinha ? window.trLinha(l.t) : l.t));
+    return `<div class="av-n av-n-joia r-${esc(String(jo.raridade || '').toLowerCase())} ${novo ? 'novo' : ''}"><span class="av-ic" data-joia-no="${esc(String(h))}"><i class="av-joia"></i></span>
+      <div><b>${esc(jo.nome || jo.base || '')}</b><em class="av-joia-base">${esc([jo.base !== jo.nome ? jo.base : '', jo.raio ? tx('raio') + ' ' + jo.raio : ''].filter(Boolean).join(' · '))}</em><small>${L.join('<br>')}</small></div></div>`;
+  };
+  const cartaoNo = (E, h, novo, jo) => {
     const n = A.nos[h];
+    if (jo && n[2] === 3) return cartaoJoia(h, novo, jo);
     return `<div class="av-n ${novo ? 'novo' : ''}"><span class="av-ic">${n[2] === 3 ? '<i class="av-joia"></i>' : n[5] ? imgNo(E, n[5]) : ''}</span>
       <div><b>${nomeNo(h)}</b>${n[2] === 2 ? `<em>${tx('pedra')}</em>` : ''}<small>${bonus(h).map(esc).join('<br>')}</small></div></div>`;
   };
@@ -143,6 +150,8 @@
     const grandes = hs => hs.filter(h => [1, 2, 3].includes(A.nos[h][2]));
     const novosN = normais.filter(h => novos.has(h)), novosG = grandes(novosN), novosP = novosN.length - novosG.length;
     const ascG = asc.filter(h => A.nos[h][2] === 6), nomeAsc = asc.length ? A.nos[asc[0]][6] : '';
+    const joDe = h => Array.isArray(b.joias) ? b.joias.find(j => j && String(j.no) === String(h)) : null;   // a joia encaixada neste nó
+    const nomeChip = h => { const jo = A.nos[h][2] === 3 && joDe(h); return jo ? `<b class="av-chip-joia r-${esc(String(jo.raridade || '').toLowerCase())}">${esc(jo.nome || jo.base)}</b>` : nomeNo(h); };
     return `<div class="av ${b.jogo !== false ? 'av-modo-jogo' : ''}">
       <div class="av-palco"><canvas class="av-canvas"></canvas><div class="av-dica">${tx('dica')}</div><button class="av-rever" title="${esc(tx('rever'))}">▶ ${tx('reverCurto')}</button><div class="av-tip" hidden></div>
         <div class="av-leg"><span><i class="l-pego"></i>${tx('legPego')}</span>${b.semNovos ? '' : `<span><i class="l-novo"></i>${tx('legNovo')}</span>`}<span><i class="l-a1"></i>${tx('legArma')(1)}</span><span><i class="l-a2"></i>${tx('legArma')(2)}</span></div>
@@ -151,11 +160,11 @@
         ${htmlAtributos(b, ato)}
         <div class="av-tot"><b>${normais.length}</b> ${tx('pontos')}${ant ? ` <span class="av-mais">+${novosN.length} ${tx('neste')}</span>` : ''}</div>
         ${b.semNovos ? '' : `<div class="rot">${tx('novos')}</div>
-        ${novosG.length ? novosG.map(h => cartaoNo(E, h, true)).join('') : novosP ? '' : `<p class="desc">${tx('nenhumNovo')}</p>`}
+        ${novosG.length ? novosG.map(h => cartaoNo(E, h, true, joDe(h))).join('') : novosP ? '' : `<p class="desc">${tx('nenhumNovo')}</p>`}
         ${novosP ? `<p class="av-peq">${tx('pequenas')(novosP)}</p>` : ''}`}
         ${ascG.length ? `<div class="rot" style="margin-top:14px">${tx('asc')} · ${window.duplo(nomeAsc, (A.ascPt || {})[nomeAsc], esc)} <span class="av-q">${asc.filter(h => A.nos[h][2] !== 7).length} ${tx('pontos')}</span></div>${ascG.map(h => cartaoNo(E, h, novos.has(h))).join('')}` : ''}
         <div class="rot" style="margin-top:14px">${tx('notaveis')}</div>
-        <div class="av-chips">${grandes(normais).filter(h => !novos.has(h)).map(h => `<span title="${esc(bonus(h).join(' · '))}">${nomeNo(h)}</span>`).join('') || '—'}</div>
+        <div class="av-chips">${grandes(normais).filter(h => !novos.has(h)).map(h => `<span title="${esc(bonus(h).join(' · '))}">${nomeChip(h)}</span>`).join('') || '—'}</div>
         
       </div></div>`;
   };
@@ -279,7 +288,9 @@
     })();
     let ascTela = [];   // onde cada passiva da ascendência ficou na tela (para a dica do mouse)
     // joias encaixadas (b.joias = { nó: { ic, rar } }): a imagem de cada uma desenhada dentro do encaixe
-    const joias = b.joias || {}, imgJoia = {};
+    const joias = (b.joias && !Array.isArray(b.joias) && b.joias) || {}, imgJoia = {};
+    // o ícone de cada joia também nos cartões ao lado da árvore (Novos neste ato)
+    raiz.querySelectorAll('[data-joia-no]').forEach(el => { const j = joias[el.dataset.joiaNo]; if (j && j.ic) el.innerHTML = '<img src="' + esc(j.ic) + '" alt="">'; });
     for (const [h, j] of Object.entries(joias)) if (j.ic) { const im = new Image(); im.onload = () => { imgJoia[h] = im; redesenhar(); }; im.src = j.ic; }
     let foco = null;   // nó em destaque (clicou na joia da lista): pulsa por alguns segundos
     function desenhar() {

@@ -33,7 +33,10 @@ function converter(h, { nome, arvore, gemas, codigo, versao }) {
   const titulos = [];
   for (const x of [...(h.arvores || []), ...(h.conjuntos || [])]) { const k = chaveTitulo(x.titulo); if (!titulos.includes(k)) titulos.push(k); }
   const build = { formato: 'atos', id: '', nome: nome || 'Build do Drop Builder', autor: 'Drop Builder', link: '', classe: h.classe || '', ascendencia: h.ascendencia && h.ascendencia !== 'None' ? h.ascendencia : '',
-    atos: {}, arvore: {}, endgame: [], origem: 'dropbuilder', pob: codigo || '', fonte: 'Criada no Drop Builder · Path of Building PoE2 ' + (versao || h.pob || '') };
+    atos: {}, arvore: {}, endgame: [], origem: 'dropbuilder', pob: codigo || '',
+    // joias encaixadas na árvore (cartão completo: nome, base, raridade, modificadores, raio e o nó): a árvore da build
+    // mostra cada uma no encaixe certo, igual ao Drop Builder
+    joias: (h.joias || []).filter(j => j && j.no), fonte: 'Criada no Drop Builder · Path of Building PoE2 ' + (versao || h.pob || '') };
   const mapa = [];
   // com um conjunto só de cada (o caso mais comum: a build de endgame), os dois andam juntos mesmo sem título igual
   const unico = (h.arvores || []).length <= 1 && (h.conjuntos || []).length <= 1;

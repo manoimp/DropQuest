@@ -47,6 +47,8 @@ body{--op:1;font-family:var(--corpo,Poppins),sans-serif;color:#F2F2F2}
 .p-l{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:5px 0;border-top:1px solid rgba(255,255,255,.07);color:#bdb6b0}.p-l b{color:#F2F2F2;font-weight:600;text-align:right}
 .p-bts{display:flex;gap:6px;margin-top:10px}.p-bts button{flex:1;font:inherit;font-size:11.5px;font-weight:600;padding:6px 0;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:none;color:#F2F2F2;cursor:pointer}
 .p-bts button.prim{background:#FF0037;border-color:#FF0037;color:#0b0b0b}.p-bts button:hover{filter:brightness(1.15)}
+/* arrastando a barra pelo DQ: nada de hover, dica nem transição até soltar (não pisca) */
+body.arrastando .barra *{pointer-events:none;transition:none!important}body.arrastando .dica{display:none!important}body.arrastando .app{cursor:grabbing}
 </style>
 </head>
 <body>

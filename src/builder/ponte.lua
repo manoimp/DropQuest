@@ -356,5 +356,5 @@ function dq_paraHud()
 		local ss = st.skillSets[sid]
 		if ss then conjuntos[#conjuntos + 1] = { titulo = ss.title or "", grupos = gruposDe(ss.socketGroupList, false) } end
 	end
-	return json.encode({ classe = build.spec and build.spec.curClassName, ascendencia = build.spec and build.spec.curAscendClassName, nivel = build.characterLevel, arvores = arvores, conjuntos = conjuntos, pob = DQ_VERSAO })
+	return json.encode({ classe = build.spec and build.spec.curClassName, ascendencia = build.spec and build.spec.curAscendClassName, nivel = build.characterLevel, arvores = arvores, conjuntos = conjuntos, joias = joiasDaArvore(), pob = DQ_VERSAO })
 end

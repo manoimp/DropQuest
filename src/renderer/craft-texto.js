@@ -76,23 +76,38 @@
     // multiplicado (duas runas iguais no mesmo item somam numa linha só)
     const nums = s => (String(s).match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
     const molde = s => String(s).replace(/[+-]?\d+(?:\.\d+)?/g, '#').toLowerCase().trim();
-    function acharRuna(it, l, livres) {
+    // a runa (ou núcleo de alma, ídolo) de uma linha "(rune)": compara o texto com cada runa na classe do item.
+    // "N% increased effect of Socketed Items" no item aumenta o número (5% vira 6% com +29%); "Bound: ..." é o mesmo efeito
+    // vinculado. Mais de um soquete com a mesma runa vem somado numa linha só (k soquetes).
+    function acharRuna(it, l, livres, mult = 1) {
       if (!M.runaTexto || !M.RUNAS) return null;
-      const mo = molde(l), nv = nums(l); let melhor = null;
+      const lt = String(l).replace(/^(Bound|Bonded):\s*/i, ''), mo = molde(lt), nv = nums(lt); let melhor = null;
       for (const rid of Object.keys(M.RUNAS)) {
         const ls = M.runaTexto(rid, it, 'en'); if (ls.length !== 1 || molde(ls[0]) !== mo) continue;
         const rv = nums(ls[0]); if (rv.length !== nv.length || !rv.length) continue;
-        const k = rv[0] ? nv[0] / rv[0] : 0;
-        if (!(k >= 1 && Number.isInteger(Math.round(k * 1000) / 1000) && rv.every((x, j) => Math.abs(x * k - nv[j]) < 0.01))) continue;
-        if (k > livres) continue;
-        if (!melhor || k < melhor.k) melhor = { rid, k: Math.round(k) };
+        for (let k = 1; k <= livres; k++) {
+          const bate = [1, mult].some(m => rv.every((x, j) => Math.abs(Math.floor(x * k * m + 1e-9) - nv[j]) < 0.01 || Math.abs(x * k * m - nv[j]) < 0.01 || Math.abs(Math.round(x * k * m) - nv[j]) < 0.01));
+          if (bate) { if (!melhor || k < melhor.k) melhor = { rid, k }; break; }
+        }
       }
-      return melhor;
+      if (melhor) return melhor;
+      // runa de distorção (Warping): "Can roll Destruction modifiers" = a runa que liga a influência no item
+      const dist = /^Can roll (.+?) modifiers$/i.exec(lt);
+      if (dist) { const src = 'RuneWarping' + dist[1].replace(/\s+/g, '') + 'Influence', r = Object.values(M.RUNAS).find(x => x.src === src); if (r) return { rid: r.id, k: 1 }; }
+      // fora da lista da classe do item (dados que ainda não marcam a classe): a runa cujo efeito, em qualquer classe, dá
+      // exatamente esse texto, se houver uma só (ou uma só vinculada, quando a linha vem com "Bound:")
+      const bound = /^(Bound|Bonded):/i.test(String(l)), achou = new Set();
+      for (const r of Object.values(M.RUNAS)) for (const e of r.efeitos || []) {
+        const ls = M.linhas ? M.linhas(e, e.stats.map(x => x[1]), 'en') : []; if (ls.length !== 1 || molde(ls[0]) !== mo) continue;
+        const rv = nums(ls[0]); if (rv.length === nv.length && [1, mult].some(m => rv.every((x, j) => Math.abs(Math.round(x * m) - nv[j]) < 0.01 || Math.abs(Math.floor(x * m + 1e-9) - nv[j]) < 0.01))) achou.add(r.id);
+      }
+      let cand = [...achou]; if (bound && cand.some(id => M.RUNAS[id].vinculada)) cand = cand.filter(id => M.RUNAS[id].vinculada);
+      return cand.length === 1 ? { rid: cand[0], k: 1 } : null;
     }
 
     function ler(texto) {
       // linha recuada no tooltip do PoB vem com um espaço invisível (U+3164) na frente: some junto com os espaços
-      const bruto = String(texto || '').replace(/\r/g, '').split('\n').map(l => l.replace(/^[\sㅤ⠀ᅟᅠ]+|[\sㅤ⠀]+$/g, ''));
+      const bruto = String(texto || '').replace(/\r/g, '').split('\n').map(l => l.replace(/\s*\(Not supported in PoB yet\)/gi, '').replace(/^[\sㅤ⠀ᅟᅠ]+|[\sㅤ⠀]+$/g, ''));   // o aviso do PoB não é do jogo: sai
       if (!bruto.some(l => /^Item Class:|^Rarity:/i.test(l))) return { ok: false, msg: 'nao-e-item' };
       const blocos = []; let atual = [];
       for (const l of bruto) { if (/^-{4,}$/.test(l)) { if (atual.length) blocos.push(atual); atual = []; } else if (l) atual.push(l); }
@@ -173,12 +188,14 @@
       }
       // runas e núcleos de alma: cada linha "(rune)" vira a runa engastada no soquete (o cartão mostra o conteúdo de cada um)
       const rs = (it.fixas || []).filter(x => x.k === 'runa');
+      const mEf = /(\d+(?:\.\d+)?)% increased effect of Socketed Items/i.exec(bruto.join('\n')), multSoq = mEf ? 1 + +mEf[1] / 100 : 1;
       if (rs.length) {
-        it.runas = []; const sobra = [];
+        it.runas = []; delete it.runasTxt; const sobra = [];
         for (const x of rs) {
           const livres = Math.max(it.soquetes || 0, rs.length) - it.runas.length;
-          const r = livres > 0 ? acharRuna(it, x.t, livres) : null;
-          if (r) for (let k = 0; k < r.k; k++) it.runas.push(r.rid); else sobra.push(x);
+          const r = livres > 0 ? acharRuna(it, x.t, livres, multSoq) : null;
+          // o texto colado fica junto (com o número do jogo, já com o efeito aumentado do item)
+          if (r) for (let k = 0; k < r.k; k++) { it.runas.push(r.rid); (it.runasTxt = it.runasTxt || [])[it.runas.length - 1] = x.t; } else sobra.push(x);
         }
         it.fixas = (it.fixas || []).filter(x => x.k !== 'runa' || sobra.includes(x));
         it.soquetes = Math.max(it.soquetes || 0, it.runas.length + sobra.length);
@@ -234,7 +251,61 @@
       if (it.raridade === 'magic' && it.mods.length > 2) it.raridade = 'rare';
       return it;
     }
-    return { ler, escrever, encaixar };
+    // ---------- jogo em português ----------
+    // O Ctrl+C do jogo em PT-BR ("Classe do Item: Lanças", "Raridade: Raro", linhas em português) volta para o texto do
+    // jogo em inglês, linha por linha, para o mesmo leitor acima. pt = { moldes, bases, chave } (itens-pt.json + o molde).
+    // Linha sem molde fica como veio (aparece igual, só não vira modificador conhecido).
+    function dePortugues(texto, pt) {
+      const linhas = String(texto || '').replace(/\r/g, '').split('\n');
+      if (!linhas.some(l => /^(Classe d[eo] Item|Raridade)\s*:/i.test(l.trim()))) return texto;   // já está em inglês
+      const moldes = (pt && pt.moldes) || {}, chave = (pt && pt.chave) || (t => t), sem = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      // molde PT → chave EN e a ordem dos números
+      const inv = new Map();
+      for (const [en, p] of Object.entries(moldes)) { const ordem = []; String(p).replace(/\{(\d+)\}/g, (m, i) => { ordem.push(+i); return m; }); const k = chave(String(p).replace(/\{\d+\}/g, '0')); if (!inv.has(k)) inv.set(k, { en, ordem }); }
+      const NUM = /\(\s*[+-]?\d+(?:[.,]\d+)?\s*[–-]\s*[+-]?\d+(?:[.,]\d+)?\s*\)|[+-]?\d+(?:[.,]\d+)?/g;
+      const modEn = l => {
+        const x = inv.get(chave(l)); if (!x) return l;
+        const ns = l.match(NUM) || [], en = []; x.ordem.forEach((i, k) => { en[i] = ns[k]; });
+        let n = 0; const r = x.en.replace(/#/g, () => { const v = en[n++]; return v != null ? String(v).replace(/^\+/, '').replace(/(\d),(\d)/g, '$1.$2') : '0'; });
+        return r.charAt(0).toUpperCase() + r.slice(1);   // o molde guarda em minúsculas
+      };
+      // nomes: bases e classes do Crafting (pt → en), mais as bases do itens-pt.json
+      const base = new Map(), classe = new Map();
+      for (const b of D.bases) { if (b.nome && b.nome.pt) base.set(sem(b.nome.pt), b.nome.en); if (b.classe && b.classe.pt) classe.set(sem(b.classe.pt), b.classe.en); }
+      for (const [en, p] of Object.entries((pt && pt.bases) || {})) if (!base.has(sem(p))) base.set(sem(p), en);
+      const RAR = { normal: 'Normal', magico: 'Magic', magica: 'Magic', raro: 'Rare', rara: 'Rare', unico: 'Unique', unica: 'Unique' };
+      const PROP = { qualidade: 'Quality', 'dano fisico': 'Physical Damage', 'dano elemental': 'Elemental Damage', 'dano de caos': 'Chaos Damage', 'dano de fogo': 'Fire Damage', 'dano de frio': 'Cold Damage', 'dano de raio': 'Lightning Damage',
+        'chance de acerto critico': 'Critical Hit Chance', 'chance de critico': 'Critical Hit Chance', 'ataques por segundo': 'Attacks per Second', 'tempo de recarga': 'Reload Time', armadura: 'Armour', 'evasao': 'Evasion Rating', 'indice de evasao': 'Evasion Rating',
+        'escudo de energia': 'Energy Shield', 'chance de bloqueio': 'Block chance', 'espirito': 'Spirit', 'salvaguarda runica': 'Runic Ward', 'limitado a': 'Limited to', raio: 'Radius', soquetes: 'Sockets', engastes: 'Sockets' };
+      const MARCA = { 'implicito': 'implicit', runa: 'rune', encantamento: 'enchant', fraturado: 'fractured', criado: 'crafted', profanado: 'desecrated', aumentado: 'augmented' };
+      const out = []; let bloco = 0, nomes = 0;
+      for (const bruta of linhas) {
+        const l = bruta.trim();
+        if (/^-{4,}$/.test(l)) { bloco++; out.push(bruta); continue; }
+        let m;
+        if ((m = /^(?:Classe d[eo] Item)\s*:\s*(.+)$/i.exec(l))) { out.push('Item Class: ' + (classe.get(sem(m[1])) || m[1])); continue; }
+        if ((m = /^Raridade\s*:\s*(.+)$/i.exec(l))) { out.push('Rarity: ' + (RAR[sem(m[1])] || m[1])); continue; }
+        if (bloco === 0) { nomes++; out.push(base.get(sem(l)) || l); continue; }   // nome do item e base
+        if ((m = /^(?:N[ií]vel do Item)\s*:\s*(.+)$/i.exec(l))) { out.push('Item Level: ' + m[1]); continue; }
+        if ((m = /^(?:Requer|Requisitos)\s*:?\s*(.*)$/i.exec(l))) { out.push('Requires: ' + m[1].replace(/N[ií]vel/gi, 'Level').replace(/\bFor\b/g, 'Str').replace(/\bDes\b/g, 'Dex').replace(/\bInt\b/g, 'Int')); continue; }
+        if (/^Corrompid[oa]$/i.test(l)) { out.push('Corrupted'); continue; }
+        if ((m = /^\{(.*)\}$/.exec(l))) {   // cabeçalho do Ctrl+Alt+C
+          let h = m[1].replace(/\b(?:Modificador\s+)?Prefixo(?:\s+Modificador)?\b/i, 'Prefix Modifier').replace(/\b(?:Modificador\s+)?Sufixo(?:\s+Modificador)?\b/i, 'Suffix Modifier')
+            .replace(/\b(?:Modificador\s+)?Impl[ií]cito(?:\s+Modificador)?\b/i, 'Implicit Modifier').replace(/\b(?:Modificador\s+)?[ÚU]nico(?:\s+Modificador)?\b/i, 'Unique Modifier').replace(/\b(?:Modificador\s+de\s+)?Runa\b/i, 'Rune Modifier')
+            .replace(/\b(?:Grau|Classifica[çc][ãa]o|N[ií]vel)\s*:/gi, 'Tier:').replace(/\bCriado\b/i, 'Crafted').replace(/\bProfanado\b/i, 'Desecrated').replace(/\bFraturado\b/i, 'Fractured');
+          out.push('{' + h + '}'); continue;
+        }
+        // propriedade "Nome: valor"
+        if ((m = /^([^:{}]{2,40}):\s*(.+)$/.exec(l)) && PROP[sem(m[1])]) { out.push(PROP[sem(m[1])] + ': ' + m[2].replace(/\(aumentad[oa]\)/i, '(augmented)').replace(/(\d)\.(\d{3})/g, '$1$2').replace(/(\d),(\d)/g, '$1.$2')); continue; }
+        // linha de modificador, com a marca do fim ("(runa)", "(implícito)"...) e "Vinculado:" na frente
+        const mk = /\s*\(([^()]+)\)$/.exec(l), marca = mk && MARCA[sem(mk[1])];
+        let corpo = marca ? l.slice(0, mk.index) : l, pre = '';
+        const vi = /^Vinculad[oa]\s*:\s*(.+)$/i.exec(corpo); if (vi) { pre = 'Bonded: '; corpo = vi[1]; }
+        out.push(pre + corpo.split(' / ').map(modEn).join(' / ') + (marca ? ' (' + marca + ')' : ''));
+      }
+      return out.join('\n');
+    }
+    return { ler, escrever, encaixar, dePortugues };
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = { CraftTexto }; else raiz.CraftTexto = CraftTexto;
 })(typeof window !== 'undefined' ? window : globalThis);

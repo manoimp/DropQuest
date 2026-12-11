@@ -125,8 +125,9 @@ const IDIOMAS_LIBERADOS = ['pt', 'en'];
 const bandeira = c => `<svg class="im-band" viewBox="0 0 28 20" width="24" height="17" aria-hidden="true">${BANDEIRA[c] || ''}</svg>`;
 const menuIdiomas = () => {
   const atual = (E && E.cfg && (E.cfg.idiomaJogo || E.cfg.idioma)) || 'pt', m = $('#idiomas-menu');
-  m.innerHTML = `<div class="im-tit">${window.L === 'en' ? 'Language' : 'Idioma'}</div>` + IDIOMAS.map(([c, n, s]) => IDIOMAS_LIBERADOS.includes(c)
-    ? `<button role="menuitemradio" aria-checked="${c === atual}" class="${c === atual ? 'on' : ''}" data-idioma="${c}">${bandeira(c)}<span class="im-nome">${n}</span><span class="im-cod">${s}</span>${c === atual ? '<i>✓</i>' : ''}</button>`
+  const ii = E && E.cfg && E.cfg.idiomaItem, dif = !!ii && ii !== window.L, nomeI = ((IDIOMAS.find(x => x[0] === ii) || [])[1]) || '';
+  m.innerHTML = `<div class="im-tit">${window.L === 'en' ? 'Language' : 'Idioma'}</div>` + (dif ? `<p class="im-aviso">${window.L === 'en' ? `The item you copied is in <b>${nomeI}</b>: pick it below for the right translation.` : `O item que você copiou está em <b>${nomeI}</b>: escolha abaixo para a tradução certa.`}</p>` : '') + IDIOMAS.map(([c, n, s]) => IDIOMAS_LIBERADOS.includes(c)
+    ? `<button role="menuitemradio" aria-checked="${c === atual}" class="${c === atual ? 'on' : ''} ${dif && c === ii ? 'jogo' : ''}" data-idioma="${c}">${bandeira(c)}<span class="im-nome">${n}</span><span class="im-cod">${dif && c === ii ? (window.L === 'en' ? 'GAME' : 'JOGO') : s}</span>${c === atual ? '<i>✓</i>' : ''}</button>`
     : `<button role="menuitemradio" aria-checked="false" aria-disabled="true" class="off" disabled title="${window.L === 'en' ? 'Coming soon' : 'Em breve'}">${bandeira(c)}<span class="im-nome">${n}</span><span class="im-breve">${window.L === 'en' ? 'SOON' : 'EM BREVE'}</span></button>`).join('')
     + `<p class="im-nota">${window.L === 'en' ? 'Portuguese and English for now. The other languages are coming soon.' : 'Por enquanto, português e inglês. Os outros idiomas chegam em breve.'}</p>`;
 };
@@ -144,9 +145,13 @@ window.imp.estado().then(e => receber(e, true));
 
 function desenhar(forcar) {
   if (!E) return;
-  window.L = E.cfg.idioma || 'pt'; { const lj = E.cfg.idiomaJogo || window.L; if (lj !== window.LJ) { window.LJ = lj; if (window.carregarItensPt) Promise.resolve(window.carregarItensPt()).then(() => { if (typeof desenhar === 'function') desenhar(true); }); } }
+  window.L = E.cfg.idioma || 'pt'; window.IDIOMA_ITEM = E.cfg.idiomaItem || null; { const lj = E.cfg.idiomaJogo || window.L; if (lj !== window.LJ) { window.LJ = lj; if (window.carregarItensPt) Promise.resolve(window.carregarItensPt()).then(() => { if (typeof desenhar === 'function') desenhar(true); }); } }
   document.documentElement.lang = window.L === 'en' ? 'en' : 'pt-BR';
-  { const c = E.cfg.idiomaJogo || window.L, it = IDIOMAS.find(x => x[0] === c); $('#tradutor-cod').textContent = it ? it[2] : 'PT'; $('#tradutor-band').innerHTML = bandeira(it ? it[0] : 'pt'); $('#tradutor').title = (it ? it[1] : '') + ' · ' + (window.L === 'en' ? 'Language' : 'Idioma'); }
+  { const c = E.cfg.idiomaJogo || window.L, it = IDIOMAS.find(x => x[0] === c); $('#tradutor-cod').textContent = it ? it[2] : 'PT'; $('#tradutor-band').innerHTML = bandeira(it ? it[0] : 'pt'); $('#tradutor').title = (it ? it[1] : '') + ' · ' + (window.L === 'en' ? 'Language' : 'Idioma');
+    // o item copiado do jogo veio em outro idioma: a caixinha avisa qual escolher para a tradução certa
+    const ii = E.cfg.idiomaItem, dif = !!ii && ii !== window.L, nomeI = ((IDIOMAS.find(x => x[0] === ii) || [])[1]) || '';
+    $('#tradutor').classList.toggle('aviso-idioma', dif);
+    if (dif) $('#tradutor').title = window.L === 'en' ? `Your game is in ${nomeI}: switch DropQuest to ${nomeI} for the right translation` : `Seu jogo está em ${nomeI}: mude o DropQuest para ${nomeI} para a tradução certa`; }
   const nomesNav = { campanha: t('navCampanha'), builds: t('navBuilds'), mapas: t('navMapas'), craft: t('navCraft'), mecanicas: t('navMecanicas'), economia: t('navEconomia'), ajustes: t('navAjustes'), glossario: t('navGlossario'), inicio: t('navInicio'), duvidas: t('navDuvidas'), farm: t('navFarm'), receitas: t('navReceitas') };
   document.querySelectorAll('.nav').forEach(b => { b.classList.toggle('ativo', b.dataset.guia === guia && (!b.dataset.grupoNav || b.dataset.grupoNav === jogoAtual())); if (nomesNav[b.dataset.guia] && !b.dataset.fixo) { const tn = [...b.childNodes].reverse().find(n => n.nodeType === 3); if (tn) tn.textContent = nomesNav[b.dataset.guia]; } });   // o texto do botão (o cadeado, quando tem, fica depois dele)
   $('#apoio-nome').textContent = t('apoioNav'); $('#apoio-sub').textContent = t('apoioSub');
@@ -439,6 +444,16 @@ function fichaArea(p) {
 }
 
 // ---------------- Builds ----------------
+// a árvore da build com as joias encaixadas (regra global: encaixe com joia mostra a joia, igual ao Drop Builder).
+// O cartão de cada joia é montado uma vez por build e guardado; sem joias, liga na hora.
+const joiasCache = {};
+function ligarArvoreBuild(av, b, ver) {
+  const lista = b.joias || [];
+  if (!lista.length || !window.joiasNaArvore) return ligarArvore(av, { ...b, joias: {} }, ver);
+  const k = b.id + '|' + window.L + '|' + lista.length;
+  if (joiasCache[k]) return ligarArvore(av, { ...b, joias: joiasCache[k] }, ver);
+  window.joiasNaArvore(lista).then(m => { joiasCache[k] = m; if (av.isConnected) ligarArvore(av, { ...b, joias: m }, ver); }).catch(() => { if (av.isConnected) ligarArvore(av, { ...b, joias: {} }, ver); });
+}
 // build importada (por ato): abas Ato 1..4 / Interlúdio; abre no ato em que você está; clicar na gema abre as suportes
 let atoBuild = null, gemaAberta = null, vistaBuild = 'gemas', faseHudAnt = '';
 window.redesenharBuild = () => desenhar(true);
@@ -658,7 +673,7 @@ function ligar() {
     desenhar(true);
   });
   on('[data-vista-build]', el => { vistaBuild = el.dataset.vistaBuild; desenhar(true); });
-  { const av = document.querySelector('.av'); if (av && window.__av) ligarArvore(av, window.__av.b, window.__av.ver); }
+  { const av = document.querySelector('.av'); if (av && window.__av) ligarArvoreBuild(av, window.__av.b, window.__av.ver); }
   on('[data-ato-build]', el => { atoBuild = el.dataset.atoBuild; gemaAberta = null; desenhar(true); });
   on('[data-fase-build]', el => { atoBuild = null; window.imp.buildFase(window.__av.b.id, el.dataset.faseBuild); });
   on('[data-ck]', el => window.imp.gemaPega(el.dataset.bid, el.dataset.ck, el.dataset.sups ? el.dataset.sups.split(',') : null));

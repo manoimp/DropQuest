@@ -2,7 +2,11 @@
 window.L = 'pt';
 // idioma dos textos do jogo (itens, modificadores, gemas, passivas): pode ser outro além do PT/EN da interface
 window.LJ = 'pt';
-const LJ = () => window.LJ || window.L;
+// REGRA GLOBAL (Imp, 11/12/2026): nome e texto dos itens seguem o idioma do APP, não o do jogo. App em PT-BR: o item aparece
+// em português (copiado do jogo em português ou em inglês); app em inglês: em inglês. window.LJ (idioma do jogo) segue
+// valendo para ler o texto copiado e para recarregar as traduções.
+// Jogo em PT-BR (visto no item copiado: window.IDIOMA_ITEM): o texto dos itens sai em PT-BR mesmo com o app em inglês.
+const LJ = () => window.IDIOMA_ITEM === 'pt' ? 'pt' : (window.L || 'pt');
 // ajudantes comuns a todas as telas (cada tela carrega este arquivo primeiro)
 window.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));   // texto seguro dentro do HTML
 window.tempo = ms => {                                                                                                     // 1:23:45 / 4:05

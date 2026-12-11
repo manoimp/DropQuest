@@ -45,7 +45,7 @@ const ehItem = t => /^(Item Class|Classe d[oe] Item|Rarity|Raridade)\s*:/m.test(
 // limpa a marcação do trade: "[ItemRarity|Rarity of Items]" → "Rarity of Items", "[Chaos]" → "Chaos"
 const semMarcas = s => String(s == null ? '' : s).replace(/\[([^\]|]+)\|([^\]]+)\]/g, '$2').replace(/\[([^\]]+)\]/g, '$1');
 
-function criarPriceCheck({ precos, cfg, preload, abrirEconomia, abrirConta, conta, pastaApp, trade, listaLigas, ligaInfo, definirLiga, aoChecar, arqDado }) {
+function criarPriceCheck({ precos, cfg, preload, abrirEconomia, abrirConta, conta, pastaApp, trade, listaLigas, ligaInfo, definirLiga, aoChecar, aoLer, arqDado }) {
   // arquivo de dados: o do Banco de Dados do usuário (Ajustes → Atualizar Banco de Dados), se houver, senão o do app
   const dado = arqDado || (nome => path.join(pastaApp, 'data', nome));
   // aoChecar: avisa o app que a pessoa checou um item (Meu farm · loot checado hoje). Erro ali nunca quebra o Price Check.
@@ -139,6 +139,7 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, abrirConta, cont
   async function comTempo(p, ms) { let t; try { return await Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error('tempo')), ms); })]); } finally { clearTimeout(t); } }
 
   async function calcular(texto) {
+    try { if (aoLer) aoLer(texto); } catch {}   // o idioma do jogo, visto no texto copiado
     const item = ler(texto);
     if (!item) return { erro: 'naoItem' };
     item.nomeEn = emIngles(item.nome); item.baseEn = emIngles(item.base);

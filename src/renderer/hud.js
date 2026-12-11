@@ -222,7 +222,7 @@ function trocarParte(el, chave, html) {
 }
 let telaAnt = '', trocaAnt = 0;
 function desenhar(E) {
-  window.L = E.cfg.idioma || 'pt'; { const lj = E.cfg.idiomaJogo || window.L; if (lj !== window.LJ) { window.LJ = lj; if (window.carregarItensPt) window.carregarItensPt(); } }
+  window.L = E.cfg.idioma || 'pt'; window.IDIOMA_ITEM = E.cfg.idiomaItem || null; { const lj = E.cfg.idiomaJogo || window.L; if (lj !== window.LJ) { window.LJ = lj; if (window.carregarItensPt) window.carregarItensPt(); } }
   caixa.style.setProperty('--op', E.cfg.hud.opacidade);
   const par = parDe(E), tela = telaDe(E), c = E.campanha, tm = E.timerMapa, m0 = (E.vivo.marcos || [])[0];
   // troca de tela pelo controle: as gemas de habilidade já aparecem com os suportes abertos

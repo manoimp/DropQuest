@@ -24,7 +24,7 @@
       copiadoAviso: (n, s) => `Item copiado: ${n} (${s}). Aperte Ctrl+V para colar no slot.`, colado: s => `Item colado em ${s}.`, semLugar: 'Sem lugar: o slot e o inventário estão cheios. Libere uma casa.', aloca: 'Aloca:', vincular: 'Vincular ao slot', vincularDica: 'Algumas linhas não foram reconhecidas como prefixo ou sufixo. Vincular leva o item para o slot dele e encaixa as linhas no modelo do app.', vinculado: s => `Item vinculado a ${s}.`, colouPatua: n => `Patuá colado: ${n}.`, frasco: 'Frascos ainda não têm encaixe no Crafting: cole no Drop Builder (clique no encaixe de Frasco e aperte Ctrl+V).', patuaDesconhecido: 'Não achei este patuá nos dados do app.',
       ligarTit: 'Ligar este equipamento a uma build', ligarNenhuma: '— Nenhuma —', ligarDica: 'Escolha uma build do Drop Builder: ao abrir ela lá, os itens equipados aqui entram nela.', ligarSim: n => `Ligado a "${n}": ao abrir essa build no Drop Builder, este equipamento entra nela.`, ligarSem: 'Salve uma build no Drop Builder (Minhas builds) para poder ligar este equipamento a ela.',
       testar: 'Testar na build', testarDica: 'Coloca este item na build aberta no Drop Builder (no PoB) e compara DPS, vida e resistências com o item atual.', testando: 'Calculando na build...', testarSemBuild: 'Nenhuma build aberta no Drop Builder. Abra ou importe uma build lá e teste de novo.', testarSemSlot: 'Este tipo de item não tem slot na build.', testeTit: 'Teste na build (PoB)', buildAberta: 'Build aberta no Drop Builder', testeSlot: (s, n) => `Slot: ${s}${n ? ' · no lugar de ' + n : ''}`, testeAntes: 'Antes', testeCom: 'Com este item', testeDif: 'Diferença', testeUsar: 'Usar este item na build', testeMantido: 'Item colocado na build do Drop Builder.', melhor: '▲ Fica melhor: mais dano sem perder vida.', pior: '▼ Fica pior: menos dano e menos vida.', igual: '= Quase igual ao item atual.', troca: '◆ Troca: ganha num lado e perde no outro. Veja a tabela.', ehp: 'Vida efetiva', addCopia: 'Salvar item', addCopiaDica: 'Salva este item, do jeito que está craftado, no inventário (fica guardado enquanto o DropQuest estiver aberto).', addBranco: 'Item branco no inventário', addBrancoDica: 'Guarda esta base, sem nenhum modificador, no inventário.', addCopiaOk: 'Item salvo no inventário.', addBrancoOk: 'Item branco guardado no inventário.', compPob: 'Comparar com os itens do PoB (build do Drop Builder)', compPobOk: n => `Segure Shift em cima de um item: ele é comparado com o item da build no mesmo slot (${n} itens lidos).`, compPobSem: 'Nenhum item na build aberta no Drop Builder: abra ou importe uma build lá.',
-      soqVazio: 'Soquete vazio', soqNenhum: 'Esta base não tem soquetes no jogo.', soqMax: (m, c) => `máximo ${m} nesta base${c ? ' (corrompido: +1)' : ''}`, buscaBase: 'Buscar base ou joia única pelo nome (ex.: Diamante, Anel de Ouro, Megalomaniac)', unicaDe: b => `Única · ${b}`, joiasUnicas: 'Joias Únicas (Unique Jewels)', patuas: 'Patuás', patua: 'Patuá', patuaEscolher: 'Clique para escolher um patuá', patuaEscolherT: n => `Patuá ${n}: escolha`, patuaInfo: (d, u, m, n) => `Dura ${d} s · gasta ${u} de ${m} cargas · nível ${n}`, gemasSoq: 'Soquetes de gema', gemaPrincipal: 'Gema principal (habilidade): clique para escolher', gemaSuporte: 'Gema de suporte: clique para escolher', gemaMais: 'Liberar mais um soquete (até 20)', gemaMenos: 'Tirar o último soquete', gemaHab: 'Habilidades', gemaSup: 'Suportes', gemaEscolherT: n => `Soquete ${n}: escolha a gema`, buscar: 'Buscar pelo nome', tirar: 'Tirar', unicaCriada: 'Joia única criada NÃO identificada. Use o Pergaminho de Sabedoria (em Orbes) para identificar; a Orbe Vaal funciona mesmo sem identificar.', naoId: 'Não identificado', naoIdDica: 'Use o Pergaminho de Sabedoria para revelar os modificadores.', naBuild: 'Na build (Drop Builder)', lendoBuild: 'Lendo a build do Drop Builder...', semNaBuild: 'A build aberta no Drop Builder não tem item nesse tipo de slot.', altDica: 'Segure Shift em cima de um item para comparar com o equipado aqui; segure Alt para comparar com o item da build do Drop Builder.', espelhoCopia: 'Mirror of Kalandra: a cópia espelhada foi para o inventário (o item da bancada continua igual).', tirarMod: 'Tirar este modificador (Desfazer volta)', cmpEste: 'este item é melhor', cmpBuild: 'o da build é melhor', cmpEquip: 'o equipado é melhor', afixosTit: 'Afixos', afixosSub: 'Clique no tier ou segure e arraste até o item', afixoDica: 'Clique para pôr no item · segure e arraste até o item', afixoGrupoDica: 'Arraste até o item: entra o maior tier que o nível do item permite · clique para ver os tiers', afixoCheio: 'Sem espaço: tire um modificador (✕ no item) para pôr outro.', itemErro: 'Este item não pôde ser mostrado (dado antigo). Apague com o ✕.', telaErro: 'O Crafting não conseguiu abrir com o inventário salvo.', zerarInv: 'Abrir com inventário vazio', zerarInvDica: 'O inventário atual fica guardado num arquivo de backup (craft-inventario-backup.json), nada se perde. O erro foi anotado no travamentos.log.', resTit: 'Resistências', resAlvo: '75% é o necessário', apagarCurto: 'Apagar item', apagarConf: 'Apagar o item da bancada? Não dá para desfazer.',
+      soqVazio: 'Soquete vazio', modsUnico: 'Modificadores do único', modsUnicoDica: 'fixos do item: no jogo único não tem prefixo nem sufixo', soqNenhum: 'Esta base não tem soquetes no jogo.', soqMax: (m, c) => `máximo ${m} nesta base${c ? ' (corrompido: +1)' : ''}`, buscaBase: 'Buscar base ou joia única pelo nome (ex.: Diamante, Anel de Ouro, Megalomaniac)', unicaDe: b => `Única · ${b}`, joiasUnicas: 'Joias Únicas (Unique Jewels)', patuas: 'Patuás', patua: 'Patuá', patuaEscolher: 'Clique para escolher um patuá', patuaEscolherT: n => `Patuá ${n}: escolha`, patuaInfo: (d, u, m, n) => `Dura ${d} s · gasta ${u} de ${m} cargas · nível ${n}`, gemasSoq: 'Soquetes de gema', gemaPrincipal: 'Gema principal (habilidade): clique para escolher', gemaSuporte: 'Gema de suporte: clique para escolher', gemaMais: 'Liberar mais um soquete (até 20)', gemaMenos: 'Tirar o último soquete', gemaHab: 'Habilidades', gemaSup: 'Suportes', gemaEscolherT: n => `Soquete ${n}: escolha a gema`, buscar: 'Buscar pelo nome', tirar: 'Tirar', unicaCriada: 'Joia única criada NÃO identificada. Use o Pergaminho de Sabedoria (em Orbes) para identificar; a Orbe Vaal funciona mesmo sem identificar.', naoId: 'Não identificado', naoIdDica: 'Use o Pergaminho de Sabedoria para revelar os modificadores.', naBuild: 'Na build (Drop Builder)', lendoBuild: 'Lendo a build do Drop Builder...', semNaBuild: 'A build aberta no Drop Builder não tem item nesse tipo de slot.', altDica: 'Segure Shift em cima de um item para comparar com o equipado aqui; segure Alt para comparar com o item da build do Drop Builder.', espelhoCopia: 'Mirror of Kalandra: a cópia espelhada foi para o inventário (o item da bancada continua igual).', tirarMod: 'Tirar este modificador (Desfazer volta)', cmpEste: 'este item é melhor', cmpBuild: 'o da build é melhor', cmpEquip: 'o equipado é melhor', afixosTit: 'Afixos', afixosSub: 'Clique no tier ou segure e arraste até o item', afixoDica: 'Clique para pôr no item · segure e arraste até o item', afixoGrupoDica: 'Arraste até o item: entra o maior tier que o nível do item permite · clique para ver os tiers', afixoCheio: 'Sem espaço: tire um modificador (✕ no item) para pôr outro.', itemErro: 'Este item não pôde ser mostrado (dado antigo). Apague com o ✕.', telaErro: 'O Crafting não conseguiu abrir com o inventário salvo.', zerarInv: 'Abrir com inventário vazio', zerarInvDica: 'O inventário atual fica guardado num arquivo de backup (craft-inventario-backup.json), nada se perde. O erro foi anotado no travamentos.log.', resTit: 'Resistências', resAlvo: '75% é o necessário', apagarCurto: 'Apagar item', apagarConf: 'Apagar o item da bancada? Não dá para desfazer.',
       copiouCtrlC: n => `Item copiado: ${n}. Aperte Ctrl+V no Drop Builder (num encaixe) ou aqui no Crafting.`, colarAqui: 'Clique aqui e aperte Ctrl+V para colar um item copiado (do jogo ou do Drop Builder)', colarTem: n => `Item copiado: ${n}. Clique aqui e aperte Ctrl+V para abrir na Bancada`,
       paraBancada: 'Copiar item para a Bancada', bancadaDica: 'Passe o mouse num item (no jogo ou no Drop Builder) e aperte Ctrl+C. Depois clique aqui (ou Ctrl+V): o item abre na Bancada para você craftar, tirar e trocar modificadores.', naBancada: n => `${n} aberto na Bancada: pode craftar à vontade.`,
       clonado: 'Item clonado do jogo.', clonarNada: 'Nada de item copiado. No jogo, passe o mouse em cima do item e aperte Ctrl+C, depois clique em Clonar item.', clonarBase: 'Não achei a base deste item nos dados do Crafting.', clonarExtras: n => `${n} linha${n === 1 ? '' : 's'} sem modificador conhecido (ficam como texto).`,
@@ -59,7 +59,7 @@
       copiadoAviso: (n, s) => `Item copied: ${n} (${s}). Press Ctrl+V to paste it into the slot.`, colado: s => `Item pasted into ${s}.`, semLugar: 'No room: the slot and the inventory are full. Free a space.', aloca: 'Allocates', vincular: 'Link to slot', vincularDica: 'Some lines were not recognised as prefix or suffix. Link puts the item in its slot and fits the lines into the app layout.', vinculado: s => `Item linked to ${s}.`, colouPatua: n => `Charm pasted: ${n}.`, frasco: 'Flasks have no slot in Crafting yet: paste in Drop Builder (click the Flask slot and press Ctrl+V).', patuaDesconhecido: 'Could not find this charm in the app data.',
       ligarTit: 'Link this gear to a build', ligarNenhuma: '— None —', ligarDica: 'Pick a Drop Builder build: when you open it there, the items equipped here go into it.', ligarSim: n => `Linked to "${n}": opening that build in Drop Builder puts this gear in it.`, ligarSem: 'Save a build in Drop Builder (My builds) to link this gear to it.',
       testar: 'Test on build', testarDica: 'Puts this item on the build open in Drop Builder (PoB) and compares DPS, life and resistances with the current item.', testando: 'Calculating on the build...', testarSemBuild: 'No build open in Drop Builder. Open or import one there and try again.', testarSemSlot: 'This item type has no slot on the build.', testeTit: 'Build test (PoB)', buildAberta: 'Build open in Drop Builder', testeSlot: (s, n) => `Slot: ${s}${n ? ' · replacing ' + n : ''}`, testeAntes: 'Before', testeCom: 'With this item', testeDif: 'Difference', testeUsar: 'Use this item on the build', testeMantido: 'Item put on the Drop Builder build.', melhor: '▲ Better: more damage without losing life.', pior: '▼ Worse: less damage and less life.', igual: '= About the same as the current item.', troca: '◆ Trade-off: gains on one side, loses on the other. See the table.', ehp: 'Effective life', addCopia: 'Save item', addCopiaDica: 'Saves this item, as crafted, in the inventory (kept while DropQuest is open).', addBranco: 'Blank item to inventory', addBrancoDica: 'Stores this base, with no modifiers, in the inventory.', addCopiaOk: 'Item saved in the inventory.', addBrancoOk: 'Blank item stored in the inventory.', compPob: 'Compare with the PoB items (Drop Builder build)', compPobOk: n => `Hold Shift over an item: it is compared with the build item in the same slot (${n} items read).`, compPobSem: 'No items on the build open in Drop Builder: open or import one there.',
-      soqVazio: 'Empty socket', soqNenhum: 'This base has no sockets in the game.', soqMax: (m, c) => `max ${m} on this base${c ? ' (corrupted: +1)' : ''}`, buscaBase: 'Search a base or unique jewel by name (e.g. Diamond, Gold Ring, Megalomaniac)', unicaDe: b => `Unique · ${b}`, joiasUnicas: 'Unique Jewels', patuas: 'Charms', patua: 'Charm', patuaEscolher: 'Click to pick a charm', patuaEscolherT: n => `Charm ${n}: pick one`, patuaInfo: (d, u, m, n) => `Lasts ${d} s · uses ${u} of ${m} charges · level ${n}`, gemasSoq: 'Gem sockets', gemaPrincipal: 'Main gem (skill): click to pick', gemaSuporte: 'Support gem: click to pick', gemaMais: 'Unlock one more socket (up to 20)', gemaMenos: 'Remove the last socket', gemaHab: 'Skills', gemaSup: 'Supports', gemaEscolherT: n => `Socket ${n}: pick the gem`, buscar: 'Search by name', tirar: 'Remove', unicaCriada: 'Unique jewel created UNIDENTIFIED. Use a Scroll of Wisdom (in Orbs) to identify it; a Vaal Orb works even unidentified.', naoId: 'Unidentified', naoIdDica: 'Use a Scroll of Wisdom to reveal the modifiers.', naBuild: 'On the build (Drop Builder)', lendoBuild: 'Reading the Drop Builder build...', semNaBuild: 'The build open in Drop Builder has no item in this slot type.', altDica: 'Hold Shift over an item to compare with the one equipped here; hold Alt to compare with the Drop Builder build item.', espelhoCopia: 'Mirror of Kalandra: the mirrored copy went to the inventory (the bench item stays the same).', tirarMod: 'Remove this modifier (Undo brings it back)', cmpEste: 'this item is better', cmpBuild: 'the build one is better', cmpEquip: 'the equipped one is better', afixosTit: 'Affixes', afixosSub: 'Click a tier or hold and drag it onto the item', afixoDica: 'Click to add to the item · hold and drag onto the item', afixoGrupoDica: 'Drag onto the item: adds the highest tier the item level allows · click to see the tiers', afixoCheio: 'No room: remove a modifier (✕ on the item) to add another.', itemErro: 'This item could not be shown (old data). Delete it with ✕.', telaErro: 'Crafting could not open with the saved inventory.', zerarInv: 'Open with an empty inventory', zerarInvDica: 'The current inventory is kept in a backup file (craft-inventario-backup.json), nothing is lost. The error was written to travamentos.log.', resTit: 'Resistances', resAlvo: '75% is what you need', apagarCurto: 'Delete item', apagarConf: 'Delete the item on the bench? This cannot be undone.',
+      soqVazio: 'Empty socket', modsUnico: 'Unique modifiers', modsUnicoDica: 'fixed on the item: uniques have no prefix or suffix in the game', soqNenhum: 'This base has no sockets in the game.', soqMax: (m, c) => `max ${m} on this base${c ? ' (corrupted: +1)' : ''}`, buscaBase: 'Search a base or unique jewel by name (e.g. Diamond, Gold Ring, Megalomaniac)', unicaDe: b => `Unique · ${b}`, joiasUnicas: 'Unique Jewels', patuas: 'Charms', patua: 'Charm', patuaEscolher: 'Click to pick a charm', patuaEscolherT: n => `Charm ${n}: pick one`, patuaInfo: (d, u, m, n) => `Lasts ${d} s · uses ${u} of ${m} charges · level ${n}`, gemasSoq: 'Gem sockets', gemaPrincipal: 'Main gem (skill): click to pick', gemaSuporte: 'Support gem: click to pick', gemaMais: 'Unlock one more socket (up to 20)', gemaMenos: 'Remove the last socket', gemaHab: 'Skills', gemaSup: 'Supports', gemaEscolherT: n => `Socket ${n}: pick the gem`, buscar: 'Search by name', tirar: 'Remove', unicaCriada: 'Unique jewel created UNIDENTIFIED. Use a Scroll of Wisdom (in Orbs) to identify it; a Vaal Orb works even unidentified.', naoId: 'Unidentified', naoIdDica: 'Use a Scroll of Wisdom to reveal the modifiers.', naBuild: 'On the build (Drop Builder)', lendoBuild: 'Reading the Drop Builder build...', semNaBuild: 'The build open in Drop Builder has no item in this slot type.', altDica: 'Hold Shift over an item to compare with the one equipped here; hold Alt to compare with the Drop Builder build item.', espelhoCopia: 'Mirror of Kalandra: the mirrored copy went to the inventory (the bench item stays the same).', tirarMod: 'Remove this modifier (Undo brings it back)', cmpEste: 'this item is better', cmpBuild: 'the build one is better', cmpEquip: 'the equipped one is better', afixosTit: 'Affixes', afixosSub: 'Click a tier or hold and drag it onto the item', afixoDica: 'Click to add to the item · hold and drag onto the item', afixoGrupoDica: 'Drag onto the item: adds the highest tier the item level allows · click to see the tiers', afixoCheio: 'No room: remove a modifier (✕ on the item) to add another.', itemErro: 'This item could not be shown (old data). Delete it with ✕.', telaErro: 'Crafting could not open with the saved inventory.', zerarInv: 'Open with an empty inventory', zerarInvDica: 'The current inventory is kept in a backup file (craft-inventario-backup.json), nothing is lost. The error was written to travamentos.log.', resTit: 'Resistances', resAlvo: '75% is what you need', apagarCurto: 'Delete item', apagarConf: 'Delete the item on the bench? This cannot be undone.',
       copiouCtrlC: n => `Item copied: ${n}. Press Ctrl+V in Drop Builder (on a slot) or here in Crafting.`, colarAqui: 'Click here and press Ctrl+V to paste a copied item (from the game or Drop Builder)', colarTem: n => `Item copied: ${n}. Click here and press Ctrl+V to open it on the Bench`,
       paraBancada: 'Copy item to the Bench', bancadaDica: 'Hover an item (in game or in Drop Builder) and press Ctrl+C. Then click here (or Ctrl+V): the item opens on the Bench so you can craft, remove and swap modifiers.', naBancada: n => `${n} opened on the Bench: craft away.`,
       clonado: 'Item cloned from the game.', clonarNada: 'No item copied. In game, hover the item and press Ctrl+C, then click Clone item.', clonarBase: 'Could not find this item base in the crafting data.', clonarExtras: n => `${n} line${n === 1 ? '' : 's'} without a known modifier (kept as text).`,
@@ -82,7 +82,8 @@
         'nada-revelar': 'Nothing to reveal: use a bone first.', 'sem-eco': 'Needs the Omen of Abyssal Echoes active when revealing.', 'ja-revelado': 'Already revealed: pick one of the options.', familia: 'Already has a modifier of the same family.', 'nao-suportado': 'Not simulated yet.', unico: 'Unique item: it can be stored and compared, not crafted.' } }
   };
   const tx = k => (T[window.L] || T.pt)[k];
-  const LG = () => (window.L === 'en' ? 'en' : 'pt');
+  // idioma do TEXTO dos itens: o do app, ou PT-BR quando o jogo está em PT-BR (visto no item copiado) — mesma regra do LJ() do i18n.js
+  const LG = () => (window.IDIOMA_ITEM === 'pt' || window.L !== 'en' ? 'pt' : 'en');
   const nmTxt = o => window.duploTxt(o.en, o.pt);
   const ICONE = p => p ? 'https://cdn.poe2db.tw/image/' + p + '.webp' : '';
   const MEC = n => '../../assets/mecanicas/' + n + '.webp';    // ícones originais das mecânicas (poe2db)
@@ -520,23 +521,37 @@
     if (!mx && !it.soquetes) return `<div class="cf-soq-campo"><span>${tx('soquetes')}</span><small>${tx('soqNenhum')}</small></div>`;
     return `<div class="cf-soq-campo"><span>${tx('soquetes')}</span>${Array.from({ length: Math.max(mx, it.soquetes) + 1 }, (_, n) => `<button class="${it.soquetes === n ? 'on' : ''}" data-soq="${n}" ${n > mx ? 'disabled' : ''}>${n}</button>`).join('')}<small>${tx('soqMax')(mx, it.corrompido)}</small></div>`;
   }
-  const soqArte = it => it.soquetes ? `<span class="cf-soq-arte n${it.soquetes}">${Array.from({ length: it.soquetes }, (_, i) => { const rn = it.runas[i] && M.RUNAS[it.runas[i]]; return `<i>${rn && rn.icone ? `<img src="${ICONE(rn.icone)}" alt="">` : ''}</i>`; }).join('')}</span>` : '';
-  // soquetes no cartão: cada soquete numa linha com o que está engastado (runa ou núcleo de alma: ícone, nome e efeito);
-  // linha "(rune)" colada que não bate com nenhuma runa dos dados ocupa o soquete com o texto dela
-  function htmlSoqCartao(it, soltas) {
-    const n = Math.max(it.soquetes || 0, (it.runas || []).length + soltas.length); if (!n) return '';
-    const L = LG(), linhas = [];
+  // REGRA GLOBAL: o que está em cada soquete (runa, núcleo de alma, ídolo) é o mesmo no boneco, no inventário e no cartão:
+  // o ícone certo, o nome e o efeito com o número que veio do jogo. Linha que não bate com nenhuma runa dos dados fica com o
+  // texto dela e o mesmo ícone de soquete ocupado (◆) nos dois lugares. Passar o mouse no soquete mostra o que tem dentro.
+  // "Bound: ..." (efeito vinculado) traduz o prefixo e o resto da linha
+  const trSoq = l => { const m = /^(?:Bound|Bonded):\s*(.+)$/i.exec(l), tr = t => window.trLinha ? window.trLinha(t) : t; return m ? (LG() === 'pt' ? 'Vinculado: ' : 'Bound: ') + tr(m[1]) : tr(l); };
+  function soqInfo(it) {
+    const soltas = (it.fixas || []).filter(x => x.k === 'runa').map(x => x.t), runas = it.runas || [];
+    const n = Math.max(it.soquetes || 0, runas.length + soltas.length), L = LG(), out = [];
     for (let i = 0; i < n; i++) {
-      const rid = (it.runas || [])[i], rn = rid && M.RUNAS[rid], solta = !rn && i >= (it.runas || []).length ? soltas[i - (it.runas || []).length] : null;
-      if (rn) linhas.push(`<div class="cf-soq-it cheio"><i class="cf-soq-b cheio">${rn.icone ? `<img src="${ICONE(rn.icone)}" alt="">` : ''}</i><span><b>${esc(nmTxt(rn.nome))}</b><em>${M.runaTexto(rid, it, L).map(esc).join('<br>')}</em></span></div>`);
-      else if (solta) linhas.push(`<div class="cf-soq-it cheio"><i class="cf-soq-b cheio">◆</i><span><em>${esc(window.trLinha ? window.trLinha(solta) : solta)}</em></span></div>`);
-      else linhas.push(`<div class="cf-soq-it"><i class="cf-soq-b"></i><span class="vazio">${esc(tx('soqVazio'))}</span></div>`);
+      const rid = runas[i], rn = rid && M.RUNAS[rid], solta = !rn && i >= runas.length ? soltas[i - runas.length] : null;
+      const txOrig = (it.runasTxt || [])[i];
+      if (rn) out.push({ ic: rn.icone ? ICONE(rn.icone) : '', nome: nmTxt(rn.nome), txt: txOrig ? [trSoq(txOrig)] : M.runaTexto(rid, it, L) });
+      else if (solta) out.push({ ic: '', nome: '', txt: [trSoq(solta)] });
+      else out.push(null);
     }
+    return out;
+  }
+  const soqDica = s => s ? `${esc(s.txt.join('\n'))}" data-soq-nome="${esc(s.nome || '')}" data-soq-ic="${esc(s.ic || '')}` : esc(tx('soqVazio'));
+  const soqBola = s => !s ? '' : s.ic ? `<img src="${s.ic}" alt="">` : '<b class="cf-soq-desc">◆</b>';
+  const soqArte = it => { const ss = soqInfo(it); return ss.length ? `<span class="cf-soq-arte n${ss.length}">${ss.map(x => `<i class="${x ? 'cheio' : ''}" data-soq-dica="${soqDica(x)}">${soqBola(x)}</i>`).join('')}</span>` : ''; };
+  // soquetes no cartão: cada soquete numa linha com o que está engastado (ícone, nome e efeito), igual ao boneco
+  function htmlSoqCartao(it) {
+    const ss = soqInfo(it); if (!ss.length) return '';
+    const linhas = ss.map(x => x ? `<div class="cf-soq-it cheio" data-soq-dica="${soqDica(x)}"><i class="cf-soq-b cheio">${soqBola(x)}</i><span>${x.nome ? `<b>${esc(x.nome)}</b>` : ''}<em>${x.txt.map(esc).join('<br>')}</em></span></div>`
+      : `<div class="cf-soq-it"><i class="cf-soq-b"></i><span class="vazio">${esc(tx('soqVazio'))}</span></div>`);
     return `<div class="cf-soq"><div class="cf-soq-l"><span>${tx('soquetes')}</span></div>${linhas.join('')}</div>`;
   }
   // linha fixa (implícito, encantamento): "Allocates X" = a passiva que o item aloca, com o nome em PT-BR da árvore
   let nomesArv = null, pedindoArv = false;
   function trFixa(l) {
+    const cs = /^Has (\d+) Charm Slots?$/i.exec(l); if (cs && LG() === 'pt') return `Tem ${cs[1]} espaço${cs[1] === '1' ? '' : 's'} de patuá`;
     const m = /^Allocates (.+)$/i.exec(l);
     if (!m) return window.trLinha ? window.trLinha(l) : l;
     if (LG() === 'en') return l;
@@ -593,8 +608,8 @@
       ${it.reqTexto || b.req.level ? `<div class="cf-req">${tx('req')} ${it.reqTexto || b.req.level}</div>` : ''}
       ${ench.length ? `<div class="cf-ench">${ench.map(l => esc(trFixa(l))).join('<br>')}</div>` : ''}
       ${imp.length ? `<div class="cf-imp"><small>${tx('implicito')}</small>${imp.map(l => esc(trFixa(l))).join('<br>')}</div>` : ''}
-      ${htmlSoqCartao(it, deFx('runa'))}
-      ${uniDe(it) ? htmlUnico(it) : ''}<ul class="cf-mods">${ordemTudo.map(([m, i]) => m.texto ? linhaTexto(m) : linhaMod(it, m, i, op.editar, op.solta)).join('') || (uniDe(it) || (it.extras || []).length ? '' : '<li class="cf-mod vazio">—</li>')}${(it.extras || []).map(l => `<li class="cf-mod ${it.raridade === 'unique' ? 'cf-uni-l' : 'extra'}"><span>${esc(window.trLinha ? window.trLinha(l) : l)}</span></li>`).join('')}</ul>
+      ${htmlSoqCartao(it)}
+      ${it.raridade === 'unique' && (uniDe(it) || (it.extras || []).length) ? `<div class="cf-uni-rot"><span>${esc(tx('modsUnico'))}</span><small>${esc(tx('modsUnicoDica'))}</small></div>` : ''}${uniDe(it) ? htmlUnico(it) : ''}<ul class="cf-mods">${ordemTudo.map(([m, i]) => m.texto ? linhaTexto(m) : linhaMod(it, m, i, op.editar, op.solta)).join('') || (uniDe(it) || (it.extras || []).length ? '' : '<li class="cf-mod vazio">—</li>')}${(it.extras || []).map(l => `<li class="cf-mod ${it.raridade === 'unique' ? 'cf-uni-l' : 'extra'}"><span>${esc(window.trLinha ? window.trLinha(l) : l)}</span></li>`).join('')}</ul>
       ${op.vincular && it.raridade !== 'unique' && (it.extras || []).length ? `<div class="cf-vinc"><small>${esc(tx('vincularDica'))}</small><button class="btn" data-vincular="${esc(op.vincular)}">${esc(tx('vincular'))}</button></div>` : ''}
       ${it.corrompido ? `<div class="cf-flag">${tx('corrompido')}</div>` : ''}${it.espelhado ? `<div class="cf-flag esp">${tx('espelhado')}</div>` : ''}
       ${op.calculo !== false && !(it.propsTexto && it.propsTexto.length) ? htmlCalc(it, op.anterior) : ''}
@@ -983,20 +998,38 @@
     shift = ev.shiftKey; ultimo = [ev.clientX, ev.clientY];
     if (arr) {
       if (!arr.ativo && Math.hypot(ev.clientX - arr.x, ev.clientY - arr.y) > 6) {
-        arr.ativo = true; dicaEl.hidden = true;
+        arr.ativo = true; dicaEl.hidden = true; sDica.hidden = true;
         fantasma.innerHTML = arr.img ? `<img src="${arr.img}" alt="">` : '✦'; fantasma.hidden = false; document.body.classList.add('cf-arrastando');
       }
       if (arr.ativo) { fantasma.style.left = ev.clientX - 22 + 'px'; fantasma.style.top = ev.clientY - 22 + 'px'; acender(destino(arr, alvoDe(ev.clientX, ev.clientY))); rolarNaBorda(ev.clientY); }
       return;
     }
-    if (!raiz || !raiz.isConnected) return;
-    if (fixado) return;   // janela do item presa: fica onde está até clicar fora
+    if (!raiz || !raiz.isConnected) { sDica.hidden = true; return; }
+    if (fixado) { sDica.hidden = true; return; }   // janela do item presa: fica onde está até clicar fora
     const p = ev.target.closest && ev.target.closest('.cf-peca[data-uid]');
-    hoverUid = p ? p.dataset.uid : null;
+    // em cima de um soquete: a dica mostra o que está dentro dele (no lugar do cartão do item)
+    const sq = ev.target.closest && ev.target.closest('[data-soq-dica]'); dicaSoquete(sq, ev);
+    hoverUid = p && !sq ? p.dataset.uid : null;
     const mo = !p && ev.target.closest && ev.target.closest('.cf-moeda[data-id]');
     hoverMoeda = mo ? mo.dataset.id : null;
     desenharDica(ev.clientX, ev.clientY);
   });
+  // dica do soquete (regra global): nome da runa / núcleo de alma e o efeito, com o ícone; segue o mouse
+  const sDica = Object.assign(document.createElement('div'), { className: 'cf-sdica', hidden: true });
+  function dicaSoquete(el, ev) {
+    if (!el) { sDica.hidden = true; return; }
+    if (!sDica.isConnected) document.body.appendChild(sDica);
+    const d = el.dataset, txt = String(d.soqDica || '').split('\n').filter(Boolean);
+    const k = d.soqNome + '|' + d.soqDica;
+    if (sDica.dataset.k !== k) {
+      sDica.dataset.k = k;
+      sDica.innerHTML = `<div class="cf-sdica-topo">${d.soqIc ? `<i><img src="${esc(d.soqIc)}" alt=""></i>` : d.soqNome !== undefined ? '<i class="sem">◆</i>' : '<i class="vaz"></i>'}<div><small>${esc(tx('soquetes'))}</small><b>${esc(d.soqNome || (d.soqNome === undefined ? tx('soqVazio') : ''))}</b></div></div>`
+        + (d.soqNome !== undefined && txt.length ? `<div class="cf-sdica-txt">${txt.map(l => `<span>${esc(l).replace(/([+-]?\d+(?:[.,]\d+)?%?)/g, '<em>$1</em>')}</span>`).join('')}</div>` : '');
+    }
+    sDica.hidden = false;
+    const w = sDica.offsetWidth, h = sDica.offsetHeight, x = ev.clientX + 18 + w > innerWidth ? ev.clientX - w - 18 : ev.clientX + 18;
+    sDica.style.left = Math.max(6, x) + 'px'; sDica.style.top = Math.max(6, Math.min(innerHeight - h - 6, ev.clientY + 14)) + 'px';
+  }
   // arrastando perto da borda de cima/baixo da janela: a tela rola sozinha (para alcançar o item lá em cima)
   let rolando = null, rolarY = 0;
   function rolarNaBorda(y) {
@@ -1167,6 +1200,9 @@
   // e joia; o que estava no slot vai para o inventário; o item colado abre na bancada
   function colarTexto(txt) {
     if (!st || !X) return;
+    if (txt && window.imp.idiomaItem) window.imp.idiomaItem(txt).catch(() => {});   // o idioma do jogo, visto no item colado
+    // jogo em português: o texto volta para o inglês do jogo antes de ler (mesmo cartão, soquetes e afixos)
+    if (txt && /^(Classe d[eo] Item|Raridade)\s*:/m.test(txt)) txt = X.dePortugues(txt, { moldes: (window.ITENS_PT || {}).moldes, bases: (window.ITENS_PT || {}).bases, chave: window.ItensPt && window.ItensPt.chave });
     if (!txt || !/^Item Class:|^Rarity:/m.test(txt)) { st.msg = tx('clonarNada'); st.msgErro = true; return desenhar(); }
     const r = X.ler(txt);
     if (!r.ok) { st.msg = msgLer(r.msg); st.msgErro = true; return desenhar(); }
@@ -1237,8 +1273,17 @@
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && st && (st.guia || st.pick)) { st.guia = false; st.pick = null; desenhar(); } });
 
   // ao sair da aba Crafting o guia e a dica fecham juntos (e o inventário é gravado)
-  window.fecharGuiaCraft = () => { if (st) { st.guia = false; guardar(); } guiaEl.innerHTML = ''; dicaEl.hidden = true; hoverUid = null; };
+  window.fecharGuiaCraft = () => { if (st) { st.guia = false; guardar(); } guiaEl.innerHTML = ''; dicaEl.hidden = true; sDica.hidden = true; hoverUid = null; };
 
+  async function carregarDados() {
+    if (D) return;
+    const d = await window.imp.craft(); if (!d) throw new Error('os dados do Crafting não carregaram');
+    D = d; M = window.CraftMotor(D); C = window.CraftCalc(D, M); X = window.CraftTexto(D, M);
+    window.imp.dados().then(x => { ptG = (x && x.ptGemas) || {}; }).catch(() => {}); window.imp.gemasLista().then(l => { GEMAS = l || []; }).catch(() => {});
+  }
+  // regra global dos soquetes também fora do Crafting (Drop Builder): o texto do item no formato do jogo vira o mesmo
+  // bloco de soquetes do cartão (ícone, nome e efeito de cada um)
+  window.cfSoquetesHtml = async texto => { try { await carregarDados(); const r = X.ler(texto); return r && r.ok ? htmlSoqCartao(r.item) : ''; } catch { return ''; } };
   // monta a tela dentro de "el" (o painel chama uma vez por visita à aba)
   window.montarCraft = async el => {
     raiz = document.createElement('section'); raiz.id = 'craft'; raiz.className = 'craft'; raiz.dataset.l = window.L;
@@ -1257,12 +1302,7 @@
     for (const x of [guiaEl, dicaEl, fantasma]) if (!x.isConnected) document.body.appendChild(x);
     if (!guiaEl.dataset.ok) { guiaEl.dataset.ok = '1'; guiaEl.addEventListener('click', cliques); guiaEl.addEventListener('input', digitou); }
     try {
-      if (!D) {
-        raiz.innerHTML = `<h1>${tx('tit')}</h1><p class="sub">${tx('carregando')}</p>`;
-        const d = await window.imp.craft(); if (!d) throw new Error('os dados do Crafting não carregaram');
-        D = d; M = window.CraftMotor(D); C = window.CraftCalc(D, M); X = window.CraftTexto(D, M);
-        window.imp.dados().then(x => { ptG = (x && x.ptGemas) || {}; }).catch(() => {}); window.imp.gemasLista().then(l => { GEMAS = l || []; }).catch(() => {});
-      }
+      if (!D) { raiz.innerHTML = `<h1>${tx('tit')}</h1><p class="sub">${tx('carregando')}</p>`; await carregarDados(); }
       if (!st) estadoInicial(await window.imp.craftInv('ler'));
     } catch (e) {
       avisarErro(e); D = D && M ? D : null;

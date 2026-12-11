@@ -149,11 +149,30 @@ function criar(canvas) {
     lanterna.rotation.y = Math.sin(t * 0.8) * 0.05;
     montarChama(t); montarExtras(t);
     renderer.render(scene, camera);
+    // onde a chama aparece no canvas (0 a 1): o balão do Jarvimp nasce dali
+    const v = fogo.position.clone().project(camera); chamaTela = { x: (v.x + 1) / 2, y: (1 - v.y) / 2 };
   }
+  let chamaTela = null;
   requestAnimationFrame(quadro);
   // estado temporário (falar, comemorar): volta para `depois` (ou acesa) quando acaba
   function mudar(e, dur, volta) { if (e === estado && !dur) return; estado = e; t0 = performance.now() / 1000; if (dur) { ate = t0 + dur; depois = volta || null; } else { ate = 0; depois = null; } }
-  return { mudar, estado: () => estado, pausar: v => { pausado = !!v; } };
+  return { mudar, estado: () => estado, pausar: v => { pausado = !!v; }, chama: () => chamaTela };
 }
-window.LanterninhaAvatar = { criar };
+// prende o balão (.in-cb) na chama: o rabicho e as faíscas ficam logo acima do foguinho, seguindo ele a cada quadro
+function prenderBalao(cb, canvas, avatar, folga = 70) {
+  if (!cb || cb._preso) return; cb._preso = true;   // um laço por balão
+  const passo = () => {
+    if (!cb.isConnected) { cb._preso = false; return; }
+    requestAnimationFrame(passo);
+    const c = avatar && avatar.chama && avatar.chama(), pai = cb.offsetParent; if (!c || !pai || document.hidden) return;
+    const cr = canvas.getBoundingClientRect(), pr = pai.getBoundingClientRect(); if (!cr.width || !pr.width) return;
+    const z = pr.width / pai.offsetWidth || 1;   // a tela pode estar com zoom
+    const fx = (cr.left + c.x * cr.width - pr.left) / z, fy = (cr.top + c.y * cr.height - pr.top) / z;
+    const esq = Math.round(fx + 6), larg = Math.max(160, Math.min(290, pai.offsetWidth - esq - 4));
+    cb.style.right = 'auto'; cb.style.left = esq + 'px'; cb.style.width = larg + 'px';
+    cb.style.bottom = Math.round(pai.offsetHeight - fy + folga) + 'px';
+  };
+  requestAnimationFrame(passo);
+}
+window.LanterninhaAvatar = { criar, prenderBalao };
 window.dispatchEvent(new Event('lanterninha-pronta'));

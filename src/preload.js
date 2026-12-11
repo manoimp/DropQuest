@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('imp', {
   marcosVistos: () => ipcRenderer.invoke('marcosVistos'),
   jogo: j => ipcRenderer.invoke('jogo', j),
   idioma: l => ipcRenderer.invoke('idioma', l),
+  idiomaItem: t => ipcRenderer.invoke('idiomaItem', t),
   nivel: m => ipcRenderer.invoke('nivel', m),
   farm: m => ipcRenderer.invoke('farm', m),
   buildFase: (id, fase) => ipcRenderer.invoke('buildFase', id, fase),

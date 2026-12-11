@@ -44,7 +44,7 @@
   }
   function ligarAvatar() {
     if (avatar || !raiz.LanterninhaAvatar) return;
-    try { avatar = raiz.LanterninhaAvatar.criar(palco.querySelector('canvas')); avatar.mudar('acesa'); } catch { avatar = null; }
+    try { avatar = raiz.LanterninhaAvatar.criar(palco.querySelector('canvas')); avatar.mudar('acesa'); if (raiz.LanterninhaAvatar.prenderBalao) raiz.LanterninhaAvatar.prenderBalao(palco.querySelector('.in-cb'), palco.querySelector('canvas'), avatar); } catch { avatar = null; }
   }
   raiz.addEventListener && raiz.addEventListener('lanterninha-pronta', () => { if (col && col.isConnected) ligarAvatar(); });
   // balão: estoura do rabicho, o texto entra palavra por palavra, balança devagar e sai antes da próxima fala
@@ -83,6 +83,7 @@
     col.querySelector('.in-jv-top b').textContent = 'JARVIMP';
     palco.querySelector('.in-dica-jv').textContent = t('inConversar');
     ligarAvatar(); if (avatar) avatar.pausar(false);
+    if (avatar && raiz.LanterninhaAvatar.prenderBalao) raiz.LanterninhaAvatar.prenderBalao(palco.querySelector('.in-cb'), palco.querySelector('canvas'), avatar);   // o balão sai do foguinho
     chaveLista = ''; chaveFalas = ''; iFala = 0;
     m.querySelector('#inicio').addEventListener('click', ev => {
       const ab = ev.target.closest('[data-in-aba]');

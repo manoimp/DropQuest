@@ -196,7 +196,7 @@
         <textarea id="db-codigo" spellcheck="false" rows="3" placeholder="${esc(tx('campoImportar'))}">${esc(codigo)}</textarea>
         <div class="linha-btn"><button class="btn prim" data-db="calcular">${tx('calcular')}</button><button class="btn" data-db="exportar">⧉ ${tx('exportar')}</button><button class="btn prim" data-db="hud">➜ ${tx('hud')}</button><button class="btn" data-db="codigoDQ" title="${esc(tx('codigoDQDica'))}">◆ ${tx('codigoDQ')}</button></div></div>
       <div class="db-bloco"><div class="rot">${tx('itens')}</div><button class="btn" data-db="crafting" title="${esc(tx('doCraftingDica'))}">${tx('doCrafting')}</button>
-        <ul class="db-itens">${itens || `<li class="vazio">${tx('semItens')}</li>`}</ul></div>${htmlJoias()}`;
+        <ul class="db-itens">${itens || `<li class="vazio">${tx('semItens')}</li>`}</ul></div>`;
   }
   // nome da gema no idioma do app (PT-BR do POE2WAY; sem tradução, o inglês)
   let ptGemas = {};
@@ -316,7 +316,7 @@
     if (!chaves.length) return `<div class="cartao"><p class="desc">${tx('semPassivas')}</p></div>`;
     if (!chaves.includes(arvSel)) arvSel = chaves[chaves.length - 1];
     const rot = k => { const m = (arvB.mapa || []).find(x => x.para === k); return m && m.titulo ? m.titulo : tx('conjunto') + ' ' + (+k.slice(1) + 1); };
-    const b = { id: 'drop-builder', semNovos: true, ascendencia: arvB.ascendencia, atos: { [arvSel]: [] }, arvore: { [arvSel]: arvB.arvore[arvSel] } };
+    const b = { id: 'drop-builder', joias: (res && res.joias) || [], semNovos: true, ascendencia: arvB.ascendencia, atos: { [arvSel]: [] }, arvore: { [arvSel]: arvB.arvore[arvSel] } };
     return `${chaves.length > 1 ? `<div class="db-arv-sel"><span class="rot">${tx('conjunto')}</span>${chaves.map(k => `<button class="aba-b ${k === arvSel ? 'on' : ''}" data-arvsel="${esc(k)}">${esc(rot(k))}</button>`).join('')}</div>` : ''}
       <div class="db-arv">${window.htmlArvore({ cfg: { atalhos: {} }, cdn: true }, b, arvSel, { semJogo: true })}</div>`;
   }
@@ -429,6 +429,21 @@
     const li = (j, i) => `<li class="r-${esc(String(j.raridade || '').toLowerCase())}${semP.has('j:' + i) ? ' db-sem-preco' : ''}" data-item="j:${i}">${icoJoia(j)}<span><b>${esc(j.nome || j.base)}</b><small>${esc([j.base, j.raio ? tx('raioJ') + ' ' + j.raio : '', j.ativo ? '' : tx('joiaSemNo')].filter(Boolean).join(' · '))}</small></span></li>`;
     return `<div class="db-bloco db-joias ${faixa ? 'faixa' : ''}"><div class="rot">${tx('joiasTit')(js.length)}</div><ul>${js.map(li).join('')}</ul></div>`;
   }
+  // REGRA GLOBAL: todo encaixe de joia (Jewel Socket) com joia mostra a joia (ícone + cartão completo) em qualquer
+  // árvore do app. As outras telas (Builds Importadas) usam isto para montar o mesmo { nó: { rar, ic, nome, base, html } }
+  window.joiasNaArvore = async lista => {
+    await carregarIcones();
+    const m = {};
+    for (const j of lista || []) {
+      if (!j || !j.no) continue;
+      const rar = String(j.raridade || '').toLowerCase();
+      if (/unique|relic/.test(rar) && !(j.nome in unicos)) { try { unicos[j.nome] = await window.imp.iconeUnico(j.nome, j.base); } catch { unicos[j.nome] = null; } }
+      const ic = (/unique|relic/.test(rar) && unicos[j.nome]) || ((basesIco || {})[j.base] || {}).ic;
+      m[j.no] = { rar, ic: srcIco(ic), nome: j.nome || j.base, base: j.base, html: cartaoPob(j) };
+    }
+    return m;
+  };
+  const soqCache = {};
   function cartaoPob(it) {
     const rar = String(it.raridade || 'NORMAL').toUpperCase(), cls = rar === 'RELIC' ? 'unique' : rar.toLowerCase(), bi = (basesIco || {})[it.base] || {}, ic = (rar === 'UNIQUE' || rar === 'RELIC') && unicos[it.nome] || bi.ic;
     const ptB = bi.pt || (window.trBase && window.trBase(it.base)), baseTxt = window.L !== 'en' && ptB && window.duploTxt ? window.duploTxt(it.base, ptB) : it.base;
@@ -443,13 +458,19 @@
     }
     for (const [k, r] of [['bloqueio', 'dBloq'], ['armadura', 'dArm'], ['evasao', 'dEva'], ['es', 'dEs'], ['ward', 'dWard']]) if (d[k]) props.push(`<div>${tx(r)}: <b>${d[k]}${k === 'bloqueio' ? '%' : ''}</b></div>`);
     const L = it.linhas || [], grupo = ks => L.filter(l => ks.includes(l.k));
-    const enc = grupo(['encant', 'runa']), imp = grupo(['implicito']), exp = L.filter(l => !['encant', 'runa', 'implicito'].includes(l.k));
-    const lin = l => `${esc(window.trLinha ? window.trLinha(l.t) : l.t)}${l.sem ? ` <i>· ${tx('semSuporte')}</i>` : ''}`;
+    // soquetes com o que está dentro (ícone, nome e efeito), igual ao Crafting: montado uma vez por item e guardado
+    let soqHtml = '';
+    if (grupo(['runa']).length && window.cfSoquetesHtml) {
+      const k = textoDoJogo(it);
+      if (k in soqCache) soqHtml = soqCache[k]; else { soqCache[k] = ''; window.cfSoquetesHtml(k).then(h => { soqCache[k] = h || ''; const sl = dicaEl.dataset.slot, it2 = h && !dicaEl.hidden && sl ? itemDe(sl) : null; if (it2 && textoDoJogo(it2) === k) dicaEl.innerHTML = cartaoSlot(sl, it2); }); }   // só troca o cartão aberto (sem redesenhar a tela, que fecharia a dica)
+    }
+    const enc = grupo(soqHtml ? ['encant'] : ['encant', 'runa']), imp = grupo(['implicito']), exp = L.filter(l => !['encant', 'runa', 'implicito'].includes(l.k));
+    const lin = l => `${esc(window.trLinha ? window.trLinha(String(l.t).replace(/\s*\(Not supported in PoB yet\)/gi, '')) : l.t)}${l.sem ? ` <i>· ${tx('semSuporte')}</i>` : ''}`;
     return `<div class="cf-item r-${cls} ${it.corrompido ? 'corr' : ''}">
       <div class="cf-cab">${ic ? `<img src="${esc(srcIco(ic))}" alt="">` : ''}<div>${it.nome && it.nome !== it.base ? `<b>${esc(it.nome)}</b>` : ''}<b>${esc(baseTxt || '')}</b><small>${esc((tx('raridades') || {})[rar] || rar)}${it.ilvl ? ` · ${tx('ilvl')} ${it.ilvl}` : ''}</small></div></div>
       ${props.length || it.qualidade ? `<div class="cf-props">${it.qualidade ? `<div>${tx('qualidade')}: <b class="aum">+${it.qualidade}%</b></div>` : ''}${props.join('')}</div>` : ''}
       ${it.req ? `<div class="cf-req">${tx('req')} ${it.req}</div>` : ''}${it.limite || it.raio ? `<div class="cf-req">${[it.limite ? tx('limitado')(it.limite) : '', it.raio ? tx('raioJ') + ': ' + esc(it.raio) : ''].filter(Boolean).join(' · ')}</div>` : ''}
-      ${enc.length ? `<div class="cf-ench">${enc.map(lin).join('<br>')}</div>` : ''}
+      ${enc.length ? `<div class="cf-ench">${enc.map(lin).join('<br>')}</div>` : ''}${soqHtml}
       ${imp.length ? `<div class="cf-imp"><small>${tx('implicito')}</small>${imp.map(lin).join('<br>')}</div>` : ''}
       ${exp.length ? `<ul class="cf-mods">${exp.map(l => `<li class="cf-mod ${CLS_LINHA[l.k] || ''} ${l.sem ? 'extra' : ''}"><span>${lin(l)}</span></li>`).join('')}</ul>` : ''}
       ${it.corrompido ? `<div class="cf-flag">${tx('corrompido')}</div>` : ''}${it.espelhado ? `<div class="cf-flag esp">${tx('espelhado')}</div>` : ''}
