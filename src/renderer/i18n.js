@@ -269,6 +269,9 @@ window.duploTxt = (en, pt) => { const lj = LJ(); if (lj === 'en') return en; if 
 window.CLASSES_PT = { Warrior: 'Guerreiro', Sorceress: 'Feiticeira', Ranger: 'Caçadora', Huntress: 'Caçadora', Monk: 'Monge', Mercenary: 'Mercenário', Witch: 'Bruxa', Druid: 'Druida', Duelist: 'Duelista', Shadow: 'Sombra', Marauder: 'Bárbaro', Templar: 'Templário' };
 window.classeTxt = c => window.duploTxt(c, window.CLASSES_PT[c]);
 window.iconeGema = (E, ic) => ic ? E.pastaBuildsUrl + '/icones/' + ic.split('/').pop() + '.webp' : '';
+// ícone que não está na pasta da build (importada sem internet ou baixa que falhou) cai no poe2db, nunca fica vazio
+window.iconeGemaCdn = ic => ic ? 'https://cdn.poe2db.tw/image/' + String(ic).replace(/\.dds$/i, '') + '.webp' : '';
+if (!window.__icoCdnLigado) { window.__icoCdnLigado = true; document.addEventListener('error', ev => { const im = ev.target; if (im && im.tagName === 'IMG' && im.dataset && im.dataset.cdn) { const u = im.dataset.cdn; im.removeAttribute('data-cdn'); im.src = u; } }, true); }
 // gemas da build com o check de cada uma (clicar marca que você pegou). Habilidade com tudo pego = PRONTO:
 // o nome fica verde e as suportes se fecham (clicar na gema ainda abre).
 window.listaGemas = (E, grupos, aberta, chave, bid) => {
@@ -288,7 +291,7 @@ window.listaGemas = (E, grupos, aberta, chave, bid) => {
   const base = bid && ((E.cfg || {}).gemasBase || {})[bid], baseS = base ? new Set(base) : null;
   const falta = x => !!baseS && !!x.id && !baseS.has(x.id) && !tem(g, x);
   const enF = window.L === 'en', tFalta = enF ? 'New gem in this build: get it and check it' : 'Gema nova nesta build: pegue e marque';
-  const icone = (x, cls) => falta(x) ? `<span class="${cls} vazio" title="${tFalta}"></span>` : `<span class="${cls}">${x.icone ? `<img src="${esc2(window.iconeGema(E, x.icone))}" alt="">` : ''}</span>`;
+  const icone = (x, cls) => falta(x) ? `<span class="${cls} vazio" title="${tFalta}"></span>` : `<span class="${cls}">${x.icone ? `<img src="${esc2(window.iconeGema(E, x.icone))}" data-cdn="${esc2(window.iconeGemaCdn(x.icone))}" alt="">` : ''}</span>`;
   const xFalta = x => falta(x) ? `<span class="g-falta" title="${tFalta}">✕</span>` : '';
   const faltaNoGrupo = g.suportes.some(falta);
   const proxAqui = ehProx(g, g), proxNoGrupo = !proxAqui && !proxFeita && g.suportes.some(s => chaveDe(g, s) === prox);

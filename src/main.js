@@ -225,10 +225,14 @@ function carregarDados() {
   const baixados = lerDados(PASTA_DADOS());
   const embutida = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'campanha.json'), 'utf8'));
   dados = baixados || { campanha: embutida, areas: {}, chefes: {}, meta: null };
+  // campanha baixada numa versão anterior do app (ex.: ainda com os Interlúdios) não passa na frente da que vem com
+  // a versão nova: vale a embutida até o próximo Atualizar; áreas e chefes baixados continuam valendo
+  if (baixados && (baixados.meta || {}).app !== app.getVersion()) dados.campanha = embutida;
   if (!dados.campanha.cidades || !dados.campanha.cidades.length) dados.campanha.cidades = embutida.cidades;
   dados.porId = {};
   for (const [nome, a] of Object.entries(dados.areas)) dados.porId[a.id] = nome;
   buildsCache = lerBuilds(); dadosVer++;
+  setTimeout(() => baixarIconesBuilds(buildsCache), 8000);
 }
 const atual = { rodando: false, etapa: '', feito: 0, total: 0, nome: '', erro: '' };
 async function rodarAtualizacao(poe2db) {
@@ -236,7 +240,7 @@ async function rodarAtualizacao(poe2db) {
   Object.assign(atual, { rodando: true, etapa: 'poe2way', feito: 0, total: 1, nome: '', erro: '' });
   enviar();
   try {
-    await atualizar({ pasta: PASTA_DADOS(), poe2db, anterior: { ...dados, cidades: dados.campanha.cidades }, aviso: a => { Object.assign(atual, a); enviar(); } });
+    await atualizar({ pasta: PASTA_DADOS(), versaoApp: app.getVersion(), poe2db, anterior: { ...dados, cidades: dados.campanha.cidades }, aviso: a => { Object.assign(atual, a); enviar(); } });
     const prog = campanha.progresso();
     carregarDados();
     campanha = new Campanha(dados.campanha, { ...prog, cronometro: cronometroLigado() });
@@ -251,12 +255,25 @@ function variantesEndgame(b) {
   b.arvore = b.arvore || {}; b.rotulos = {};
   b.endgame.forEach((e, i) => { b.atos['eg' + i] = e.grupos || []; b.arvore['eg' + i] = e.passivas || []; b.rotulos['eg' + i] = e.titulo || 'Endgame'; });
 }
+// build importada antes do app conhecer uma gema (gema nova do patch, ou dados velhos) ficou sem ícone e com o nome
+// tirado do código: completa com o gemas.json de agora e baixa, em segundo plano, os ícones que faltam na pasta
+let gemasIco = null, icoBuildsFeito = false;
+function completarGemas(b) {
+  if (!gemasIco) { try { gemasIco = JSON.parse(fs.readFileSync(arqDado('gemas.json'), 'utf8')); } catch { gemasIco = {}; } }
+  const fix = g => { const x = g && gemasIco[g.id]; if (!x) return; if (!g.icone && x.i) g.icone = x.i; if (x.n && (!g.nome || g.nome === g.id.replace(/^(SkillGem|SupportGem)/, '').replace(/([a-z])([A-Z])/g, '$1 $2'))) g.nome = x.n; };
+  for (const gs of [...Object.values(b.atos || {}), ...(b.endgame || []).map(e => e.grupos || [])]) for (const g of gs || []) { fix(g); (g.suportes || []).forEach(fix); }
+}
+function baixarIconesBuilds(lista) {
+  if (icoBuildsFeito) return; icoBuildsFeito = true;
+  const imp = require('./importar-build');
+  (async () => { for (const b of lista) if (b._usuario && b.atos) await imp.baixarIcones({ atos: b.atos, endgame: b.endgame || [], arvore: b.arvore }, path.join(PASTA_BUILDS(), 'icones'), lerArvore()).catch(() => {}); })();
+}
 function lerBuilds() {
   const lista = [];
   for (const pasta of [path.join(RAIZ, 'data', 'builds'), PASTA_BUILDS()]) {
     if (!fs.existsSync(pasta)) continue;
     for (const f of fs.readdirSync(pasta).filter(f => f.endsWith('.json'))) {
-      try { const b = JSON.parse(fs.readFileSync(path.join(pasta, f), 'utf8')); b._arquivo = path.join(pasta, f); b._usuario = pasta === PASTA_BUILDS(); variantesEndgame(b); lista.push(b); }
+      try { const b = JSON.parse(fs.readFileSync(path.join(pasta, f), 'utf8')); b._arquivo = path.join(pasta, f); b._usuario = pasta === PASTA_BUILDS(); variantesEndgame(b); if (b._usuario) completarGemas(b); lista.push(b); }
       catch (e) { lista.push({ id: f, nome: f, erro: 'Arquivo com erro: ' + e.message, fases: [] }); }
     }
   }
@@ -1083,7 +1100,7 @@ function lerCodigoBuild(txt) {
   if (!j || typeof j.c !== 'string' || !j.c) throw new Error('codigo-invalido');
   return { nome: String(j.n || '').slice(0, 80), codigo: j.c };
 }
-const ACOES_BUILDER = new Set(['comparar', 'novaClasse', 'atual', 'equipar', 'nivel', 'classe', 'principal', 'tirar', 'classes', 'vazia', 'testar', 'daBuild']);
+const ACOES_BUILDER = new Set(['comparar', 'novaClasse', 'atual', 'equipar', 'joias', 'nivel', 'classe', 'principal', 'tirar', 'classes', 'vazia', 'testar', 'daBuild']);
 // Meu farm (Intermediário): o resumo da última build calculada no Drop Builder (DPS, vida, resistências)
 function guardarResumo(r, codigo) {
   try { if (r && r.saida && typeof r.saida === 'object' && codigo) { cfg.resumoBuild = { ...pegarStats(r.saida), hora: Date.now(), cod: Farm.hashCodigo(codigo) }; salvarCfg(); setTimeout(enviar, 0); } } catch {}
@@ -1203,6 +1220,8 @@ ipcMain.handle('dropBuilds', async (_, acao, d = {}) => {
       return { ...r, craft: !!b.craft };
     }
     if (acao === 'apagar') { apagarEspelho(d.id); limparHudDe('db-' + d.id); setTimeout(recarregarBuilds, 0); cfg.dropBuilds = L.filter(b => b.id !== d.id); if (cfg.dropBuildAtiva === d.id) cfg.dropBuildAtiva = null; salvarCfg(); return listaDropBuilds(); }
+    // trocar só o nome (Editar → Nome da build): vale também para build sem código do PoB; o HUD pega o nome novo
+    if (acao === 'renomear') { const b = ach(d.id), nome = String(d.nome || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60); if (!b || !nome) return { erro: 'nome vazio' }; b.nome = nome; salvarCfg(); espelharBuild(b); setTimeout(recarregarBuilds, 0); return { ok: true, lista: listaDropBuilds() }; }
     if (acao === 'nova') { cfg.dropBuildAtiva = null; salvarCfg(); return listaDropBuilds(); }
     // Crafting: liga o equipamento a uma build (só uma por vez; id vazio = nenhuma)
     if (acao === 'ligarCraft') { for (const b of L) b.craft = b.id === d.id; salvarCfg(); return listaDropBuilds(); }
@@ -1799,7 +1818,7 @@ function tarefasPesadas() {
   if (PRINT) return;
   if (vivo.jogo) return;   // com o jogo aberto espera: conferirJogo() chama de novo quando o jogo fechar
   const m = dados.meta, agora = Date.now();
-  if (cfg.atualizarSozinho && (!m || agora - m.quando > 24 * 3600e3)) rodarAtualizacao(!m || !m.poe2dbQuando || agora - m.poe2dbQuando > 7 * 24 * 3600e3);
+  if (cfg.atualizarSozinho && (!m || m.app !== app.getVersion() || agora - m.quando > 24 * 3600e3)) rodarAtualizacao(!m || !m.poe2dbQuando || agora - m.poe2dbQuando > 7 * 24 * 3600e3);
   // Drop Builder: só pergunta se há versão nova do Path of Building (1x por dia); quem atualiza é o jogador, pelo aviso
   if (builder) builder.verificar(false).catch(() => {});
 }

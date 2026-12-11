@@ -253,6 +253,44 @@ function dq_equipar(entrada)
 	runCallback("OnFrame")
 	return json.encode(resumo())
 end
+-- joias do Crafting → encaixes de joia da árvore: cada joia vai para um encaixe livre, primeiro os alocados (a joia
+-- vale) e depois os não alocados (fica no encaixe, sem efeito até alocar). A joia igual que já está encaixada não
+-- entra de novo (clicar duas vezes no botão não duplica); as joias que a build já tinha continuam onde estão
+function dq_joias(entrada)
+	local p = json.decode(entrada)
+	local tab = build.itemsTab
+	local function chave(it) local t = { it.name or "", it.baseName or "" } for _, l in ipairs(it.explicitModLines or { }) do t[#t + 1] = l.line end return table.concat(t, "|") end
+	local ja, livres, livresOff = { }, { }, { }
+	for _, slot in pairs(tab.slots) do
+		if slot.nodeId then
+			local it = slot.selItemId and slot.selItemId ~= 0 and tab.items[slot.selItemId]
+			if it then local k = chave(it); ja[k] = (ja[k] or 0) + 1
+			elseif build.spec and build.spec.allocNodes and build.spec.allocNodes[slot.nodeId] then livres[#livres + 1] = slot
+			else livresOff[#livresOff + 1] = slot end
+		end
+	end
+	local porNo = function(a, b) return a.nodeId < b.nodeId end
+	table.sort(livres, porNo); table.sort(livresOff, porNo)
+	local postas, semAlocar, semEncaixe, iguais = 0, 0, 0, 0
+	for _, texto in ipairs(p.textos or { }) do
+		local item = new("Item"):Item(texto)
+		if item.base then
+			local k = chave(item)
+			if ja[k] and ja[k] > 0 then ja[k] = ja[k] - 1; iguais = iguais + 1
+			else
+				local slot = table.remove(livres, 1)
+				if not slot then slot = table.remove(livresOff, 1); if slot then semAlocar = semAlocar + 1 end end
+				if slot then tab:AddItem(item, true); slot:SetSelItemId(item.id); postas = postas + 1 else semEncaixe = semEncaixe + 1 end
+			end
+		end
+	end
+	tab:PopulateSlots()
+	build.buildFlag = true
+	runCallback("OnFrame")
+	local r = resumo()
+	r.joiasPostas = postas; r.joiasSemAlocar = semAlocar; r.joiasSemEncaixe = semEncaixe; r.joiasIguais = iguais
+	return json.encode(r)
+end
 -- nível do personagem
 function dq_nivel(n)
 	build.characterLevel = tonumber(n) or 1

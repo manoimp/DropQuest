@@ -137,7 +137,7 @@ function lerChefe(html) {
 }
 
 // ---------------- atualização completa ----------------
-async function atualizar({ pasta, poe2db = true, anterior = {}, aviso = () => {}, processarMapa = null }) {
+async function atualizar({ pasta, poe2db = true, anterior = {}, aviso = () => {}, processarMapa = null, versaoApp = '' }) {
   const novo = pasta + '.novo';
   fs.rmSync(novo, { recursive: true, force: true });
   fs.mkdirSync(novo, { recursive: true });
@@ -205,7 +205,7 @@ async function atualizar({ pasta, poe2db = true, anterior = {}, aviso = () => {}
     }
   }
 
-  const meta = { quando: Date.now(), mapas: mapasFeitos, poe2wayRevisao: atos.map(a => a.atualizado).sort().pop(), poe2dbQuando: poe2db ? Date.now() : (anterior.meta || {}).poe2dbQuando || null, erros };
+  const meta = { quando: Date.now(), app: versaoApp, mapas: mapasFeitos, poe2wayRevisao: atos.map(a => a.atualizado).sort().pop(), poe2dbQuando: poe2db ? Date.now() : (anterior.meta || {}).poe2dbQuando || null, erros };
   fs.writeFileSync(path.join(novo, 'campanha.json'), JSON.stringify(campanha));
   fs.writeFileSync(path.join(novo, 'areas.json'), JSON.stringify(areas));
   fs.writeFileSync(path.join(novo, 'chefes.json'), JSON.stringify(chefes));

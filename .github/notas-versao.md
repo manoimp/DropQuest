@@ -1,13 +1,16 @@
-# DROP QUEST v1.6.3 · Beta · Impstudio
+# DROP QUEST v1.6.4 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.6.3
+## O que mudou na 1.6.4
 
-- **Voltar e Avançar com o mouse:** os botões laterais do mouse agora voltam e avançam entre as telas do DropQuest, igual numa janela do navegador. **Alt+←** e **Alt+→** fazem o mesmo. Se você voltar e abrir outra tela, o "avançar" de antes some, como no navegador.
-- Da 1.6.2: a arte do Lumerius no Filtro de itens aparece uma vez só, ampliada e no canto direito, em qualquer resolução. O que mudou em cada versão está no [CHANGELOG.md](https://github.com/manoimp/DropQuest/blob/main/CHANGELOG.md).
+- **Campanha sem atos antigos:** quem tinha baixado os dados numa versão anterior ainda via os Interlúdios e atos velhos. Agora os dados que vêm com a versão nova sempre passam na frente, e a atualização automática baixa de novo logo depois de atualizar o app. O mesmo vale para o banco de itens.
+- **Builds Importadas com todos os ícones:** gemas que ficaram sem imagem (importadas sem internet ou antes do app conhecer a gema) ganham o ícone e o nome certo; o que faltar vem direto do poe2db.
+- **Drop Builder · nome da build:** no **✎ Editar** aparece o campo **Nome da build**; o nome novo é gravado no **Salvar tudo**.
+- **Drop Builder · joias do Crafting:** o botão **Usar meu equipamento do Crafting** agora leva também as **joias** para os encaixes de joia da árvore (primeiro os alocados), sem duplicar se clicar de novo.
+- Da 1.6.3: os botões laterais do mouse (e **Alt+←/→**) voltam e avançam entre as telas. Da 1.6.2: o Lumerius do Filtro de itens aparece uma vez só, no canto direito. O que mudou em cada versão está no [CHANGELOG.md](https://github.com/manoimp/DropQuest/blob/main/CHANGELOG.md).
 
 ## Da 1.6.0
 
@@ -60,10 +63,10 @@ O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.6.3.exe` | **Versão principal** (Beta), completa |
-| Linux (64 bits) | `DropQuest-1.6.3-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.6.3-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.6.3-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.6.4.exe` | **Versão principal** (Beta), completa |
+| Linux (64 bits) | `DropQuest-1.6.4-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.6.4-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.6.4-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 

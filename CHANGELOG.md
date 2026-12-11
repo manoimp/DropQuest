@@ -2,6 +2,13 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.6.4
+
+- Dados baixados só valem na versão do app que os baixou: campanha (meta.app em dados/meta.json) e banco de itens (banco-meta.json app); versão nova usa os embutidos e o Atualizar automático roda de novo. Corrige atos antigos/Interlúdios.
+- Builds Importadas: completarGemas() preenche ícone/nome com o gemas.json atual; ícones que faltam baixados em segundo plano; img da gema com data-cdn (cai no poe2db).
+- Drop Builder: campo Nome da build no Editar + ação dropBuilds('renomear').
+- Drop Builder: Usar meu equipamento do Crafting leva as joias (dq_joias na ponte.lua: encaixes alocados primeiro, sem duplicar).
+
 ## 1.6.3
 
 - Voltar/Avançar entre telas (painel.js, HIST + andarHistorico): botões laterais do mouse (button 3/4) e Alt+←/→; pilha de até 60 telas, pula trancada/repetida, tela nova corta o avançar.
