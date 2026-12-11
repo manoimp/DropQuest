@@ -12,7 +12,8 @@
 - **POE2WAY** (https://www.poe2way.com): guia dos atos de Path of Exile 2 (passos, prêmios e dicas). O app lê o guia público quando o usuário clica em *Atualizar dados* e mostra o conteúdo com crédito. Os textos que vêm dentro do app (`data/campanha.json`) são um resumo feito a partir desse guia.
 - **poe2db** (https://poe2db.tw): áreas, monstros e chefes. Conteúdo do site sob CC BY-NC-SA 3.0, salvo indicação em contrário.
 
-- **Path of Building Community (PoE2)** (https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2): posições, nomes, bônus e ligações da árvore de passivas (`data/arvore.json`, gerado por `scripts/gerar-arvore.py`). Licença MIT, texto em `data/LICENCA-PathOfBuilding.txt`.
+- **Árvore de passivas 1.0** (`data/arvore.json`, gerado por `scripts/gerar-arvore-ggg.js`): o export oficial da **Grinding Gear Games**, **poe2-skilltree-export** (https://github.com/grindinggear/poe2-skilltree-export), com posições, nomes, bônus, ligações e ascendências; e os desenhos oficiais desse export (ícones, efeitos e molduras das passivas novas da 1.0, em `assets/arvore-jogo/*-ggg.webp`). Dados e arte © Grinding Gear Games, usados como o export indica para desenvolvedores.
+- **Path of Building Community (PoE2)** (https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2): a árvore das versões até a 0.5 (`scripts/gerar-arvore.py`) e a arte em alta resolução das passivas que já existiam. Licença MIT, texto em `data/LICENCA-PathOfBuilding.txt`.
 - **Arte da árvore no Drop Builder** (`assets/arvore-jogo/`: molduras, ícones e efeitos das passivas e a arte redonda de cada ascendência): arte do jogo © Grinding Gear Games, tirada das texturas que o **Path of Building Community (PoE2)** (MIT) guarda em `src/TreeData`, convertida por `scripts/gerar-arvore-jogo.py`.
 - **POE2WAY** (https://www.poe2way.com/db/pt-BR): nomes e bônus em português das gemas, passivas e ascendências (`data/traducoes-pt.json`, gerado por `scripts/gerar-traducoes.js`); os bônus das passivas pequenas são traduzidos pelas mesmas frases.
 - **POE2WAY** (https://www.poe2way.com/db): nomes das bases e linhas dos modificadores dos itens em português e inglês (`data/itens-pt.json`, gerado por `scripts/gerar-itens-pt.js`; o botão *Atualizar tradução* de Ajustes baixa de novo as mesmas páginas públicas).
@@ -36,6 +37,7 @@
 - Jarvimp (guia do app, uma lanterna com um espírito de chama): personagem original do DropQuest, desenhada em código (voxel).
 - Pesquisa do Jarvimp (sem chave, só quando a pessoa pergunta): resumos da wiki do PoE2 (poe2wiki.net, conteúdo CC BY-NC-SA 3.0, com link para a página), link do poe2db.tw e títulos das notícias oficiais da Grinding Gear Games (RSS do pathofexile.com, com link).
 - Descrições de gemas, currencies, presságios e runas: em PT-BR, o texto oficial do jogo em português obtido pelo poe2db.tw (`data/descricoes-pt.json`, gerado por `scripts/baixar-descricoes-pt.js`); em inglês, dos dados do Path of Building PoE2, MIT (`data/descricoes-en.json`). Textos do jogo © Grinding Gear Games.
+- Retratos das ascendências e classes do Drop Builder (`assets/arvore-jogo/retratos/`): ilustrações oficiais de Path of Exile 2 obtidas pelo poe2db, © Grinding Gear Games.
 - Retratos das ascendências e classes no centro da árvore de passivas: arquivos "<Nome> portrait.png" da wiki do PoE2 (poe2wiki.net), baixados uma vez por ascendência e guardados na pasta do usuário; arte de Path of Exile 2 © Grinding Gear Games.
 - Tags das gemas em PT-BR: nomes oficiais do jogo em português, pelo poe2db.tw (`data/tags-pt.json`, `scripts/baixar-tags-pt.js`).
 - Arte dos itens únicos no Drop Builder: arte de Path of Exile 2, © Grinding Gear Games, obtida pelo poe2db (uma vez por item) e guardada em `icones-unicos.json` na pasta do usuário.
@@ -52,6 +54,7 @@
 
 - **poe.ninja** (https://poe.ninja): preços de moedas e itens da Economia, do Top 5 mecânicas, do Price check e do Custo da build (Currency Exchange da GGG), lidos pelo servidor de preços do DropQuest.
 - **Trade oficial do Path of Exile 2** (https://www.pathofexile.com/trade2, © Grinding Gear Games): o Price check e o Custo da build pesquisam itens parecidos no trade, respeitando o limite de pedidos que o site informa.
+- **Conta do trade** (Ajustes, opcional): a pessoa entra na página **oficial** de login do pathofexile.com, numa janela do app com sessão própria. O app **nunca lê, guarda nem mostra a senha ou o cookie**; quem guarda a sessão é o próprio navegador interno, e "Sair da conta" apaga tudo. Serve só para os anúncios com "Ir ao hideout" (`src/conta-poe.js`).
 - **Waystones e Tábuas** (`data/waystones.json`): mods, tábuas, mapas e biomas do poe2db.tw; traduções em PT-BR que faltavam do POE2WAY; o set-up segue o formato do planner do Maxroll. O regex da busca do jogo é montado pelo próprio DropQuest a partir desses textos.
 - **Maxroll** (https://maxroll.gg): quando o usuário cola o link de um planner, o app lê a estratégia de Atlas ou o SET-UP de Waystones e Tábuas daquele link.
 - **Mobalytics** (https://mobalytics.gg): o app lê o arquivo de build que o usuário baixa no site (Download Build File).

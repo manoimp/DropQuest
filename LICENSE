@@ -5,9 +5,10 @@ Este programa é software livre: você pode redistribuí-lo e/ou modificá-lo so
 License, versão 3 ou (a seu critério) qualquer versão posterior, publicada pela Free Software Foundation.
 Ele é distribuído na esperança de ser útil, mas SEM NENHUMA GARANTIA. Veja o texto completo da licença abaixo.
 
-Desde a versão 0.14.5 o DropQuest usa o ooz-wasm (GPL-3.0-or-later) para ler os arquivos do jogo instalado, por isso
-o programa passou da licença MIT para a GPL-3.0-or-later. Versões anteriores continuam sob a licença MIT com que
-foram publicadas.
+Na versão 0.14.5 o DropQuest passou da licença MIT para a GPL-3.0-or-later, quando começou a usar o ooz-wasm
+(GPL-3.0-or-later) para ler os arquivos do jogo instalado. Desde a 1.1.8 o app não usa mais o ooz-wasm (as traduções
+vêm do banco de dados do POE2WAY), mas continua sob a GPL-3.0-or-later. Versões anteriores à 0.14.5 continuam sob a
+licença MIT com que foram publicadas.
 
 Conforme a seção 7(e) da GPL, esta licença não concede direito de uso do nome "DropQuest", da marca e do símbolo do
 Mano Imp nem da identidade visual do app (veja IDENTIDADE-VISUAL.md).
