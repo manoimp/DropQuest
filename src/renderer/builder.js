@@ -294,7 +294,7 @@
       <div class="rot" style="margin-top:14px">${tx('resist')}</div>${res4}
       <div class="rot" style="margin-top:14px">${tx('atributos')}</div>
       <div class="db-grade">${card('forca', n(s.Str), s.ReqStrString ? `<small>/ ${esc(String(s.ReqStrString))}</small>` : '')}${card('destreza', n(s.Dex), s.ReqDexString ? `<small>/ ${esc(String(s.ReqDexString))}</small>` : '')}${card('inteligencia', n(s.Int), s.ReqIntString ? `<small>/ ${esc(String(s.ReqIntString))}</small>` : '')}</div>
-      ${htmlHabilidades()}`;
+      ${htmlJoias(true)}${htmlHabilidades()}`;   // as joias da árvore numa faixa reta, entre os atributos e as habilidades
   }
   function desenhar() {
     dicaEl.hidden = true;
@@ -684,7 +684,8 @@
       if (a === 'hud') return abrirDialogo();
     }
     if ((e = q('[data-tirar]'))) return pedir('tirar', { slot: e.dataset.tirar });
-    if ((e = q('.db-joias.faixa li[data-item]'))) { const j = itemDe(e.dataset.item), pal = raiz.querySelector('.db-arv .av-palco, .db-arv .av'); const alvo = raiz.querySelector('.db-arv canvas'); const palco = alvo && alvo.parentElement; if (j && palco && palco.focarNo) { palco.focarNo(j.no); palco.scrollIntoView({ block: 'center', behavior: 'smooth' }); } void pal; return; }
+    if ((e = q('.db-joias.faixa li[data-item]')) && !e.closest('.db-calc')) {   // aba da árvore: leva até o encaixe (na aba Build o clique fixa o cartão)
+      const j = itemDe(e.dataset.item), pal = raiz.querySelector('.db-arv .av-palco, .db-arv .av'); const alvo = raiz.querySelector('.db-arv canvas'); const palco = alvo && alvo.parentElement; if (j && palco && palco.focarNo) { palco.focarNo(j.no); palco.scrollIntoView({ block: 'center', behavior: 'smooth' }); } void pal; return; }
     if ((e = q('[data-mb-apagar]'))) { const b = minhas.find(x => x.id === e.dataset.mbApagar); if (b && confirm(tx('mbConfirma')(b.nome))) {
       minhas = await window.imp.dropBuilds('apagar', { id: b.id });
       // a build aberta foi deletada: a tela zera (sem cálculos, equipamento, gemas e árvore) e o motor fica vazio
@@ -716,7 +717,7 @@
   window.montarBuilder = async el => {
     raiz = document.createElement('section'); raiz.id = 'builder'; raiz.className = 'builder'; raiz.dataset.l = window.L;
     el.innerHTML = ''; el.appendChild(raiz);
-    raiz.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('.db-itens li[data-item], .db-joias:not(.faixa) li[data-item]') && !ev.target.closest('[data-tirar]')) fixarDica(ev); });
+    raiz.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('.db-itens li[data-item], .db-joias:not(.faixa) li[data-item], .db-calc .db-joias li[data-item]') && !ev.target.closest('[data-tirar]')) fixarDica(ev); });
     raiz.addEventListener('click', cliques); raiz.addEventListener('change', mudancas); raiz.addEventListener('input', ev => { if (ev.target.id === 'db-mb-nome') nomeBuild = ev.target.value; });
     raiz.addEventListener('mousemove', moverDica); raiz.addEventListener('mouseleave', () => { dicaEl.hidden = true; });
     if (!dicaEl.isConnected) document.body.appendChild(dicaEl);

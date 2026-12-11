@@ -4,6 +4,7 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 ## 1.6.0
 
+- Drop Builder: joias da árvore numa faixa entre atributos e habilidades (grade auto-fill). Interlúdio removido (saiu do jogo): builds/HUD sem a aba, campanha só com atos, atualizador ignora Interlude do POE2WAY.
 - Árvore de passivas 1.0 (export oficial da GGG, poe2-skilltree-export): 4.987 passivas, ascendências novas; joias nos encaixes em toda árvore (regra global).
 - Ajustes → Atualizar Banco de Dados: RePoE, POE2WAY, poe2db, Wiki e vaal.tools com pausa e cache, grava em userData/banco, resumo das novidades.
 - Crafting: soquetes com ícone/nome/efeito iguais no boneco, inventário e cartão + dica no mouse; runas de distorção e vinculadas; bloco do único; leitura do Ctrl+C em PT-BR.

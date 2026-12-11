@@ -64,7 +64,8 @@ const chefesDe = s => [...String(s || '').matchAll(/\{(?:#[\w-]+|@red)\.([^}]*)\
   .filter(n => n && !n.startsWith('(') && n.split(/\s+/).length <= 6);
 
 function montarCampanha(atosWay) {
-  const atos = [...atosWay].sort((a, b) => a.act_number - b.act_number).map(a => {
+  // os interlúdios saíram do jogo: trecho "Interlude" que ainda venha do POE2WAY fica de fora
+  const atos = [...atosWay].filter(a => !/Interlude/i.test(a.title_en || '')).sort((a, b) => a.act_number - b.act_number).map((a, iAto) => {
     const n = a.act_number;
     const trA = (a.translations || {})['pt-BR'] || {};
     const inter = /Interlude:\s*([^)]+)/.exec(a.title_en || ''), interPt = /Interl[úu]dio:\s*([^)]+)/.exec(trA.title || '');
@@ -85,7 +86,7 @@ function montarCampanha(atosWay) {
       };
     });
     return {
-      id: n <= 4 ? 'a' + n : 'i' + (n - 4), num: n,
+      id: 'a' + (iAto + 1), num: n,   // só atos (sem interlúdio): Ato 1, 2, 3...
       rotulo: inter ? `Interlúdio · ${(interPt ? interPt[1] : inter[1]).trim()}` : (trA.title || a.title_en).replace('Act', 'Ato'),
       rotulo_en: inter ? `Interlude · ${inter[1].trim()}` : a.title_en,
       atualizado: a.updated_at, passos

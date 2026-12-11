@@ -1053,7 +1053,7 @@ ipcMain.handle('iconesGemas', () => {
 });
 // Builds Importadas → Drop Builder: a build do canal/Mobalytics vira build do PoB (com o código, se veio do Drop Builder;
 // senão a classe, a árvore e as gemas de cada fase), e o código vai para a tela do Drop Builder
-const NOME_FASE = { a1: 'Ato 1', a2: 'Ato 2', a3: 'Ato 3', a4: 'Ato 4', interludio: 'Interlúdio', a5: 'Ato 5', a6: 'Ato 6', endgame: 'Endgame' };
+const NOME_FASE = { a1: 'Ato 1', a2: 'Ato 2', a3: 'Ato 3', a4: 'Ato 4', a5: 'Ato 5', a6: 'Ato 6', endgame: 'Endgame' };
 async function buildParaPob(id) {
   const b = lerBuilds().find(x => x.id === id); if (!b) throw new Error('build não encontrada');
   if (b.pob) return { codigo: b.pob, nome: b.nome };
@@ -1747,10 +1747,10 @@ function acaoMapa(a, hora = Date.now()) {
 //   gemaProxima = marca a PRÓXIMA gema que falta, na ordem da build (habilidade, depois as suportes, grupo a grupo)
 //   gemaDesfazer = desmarca a última marcada (para um toque errado)
 // A ordem é a do ato (ou da fase) que o HUD mostra agora. O HUD avisa o que marcou e qual é a próxima.
-const ORDEM_ATOS = ['a1', 'a2', 'a3', 'a4', 'interludio', 'a5', 'a6'];
+const ORDEM_ATOS = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];   // sem Interlúdio: saiu do jogo
 function varianteAtual(b) {
   const f = (cfg.buildFase || {})[b.id]; if (f && b.atos[f]) return f;
-  const id = (campanha.atos[campanha.ato] || {}).id || 'a1', k = /^i/.test(id) ? 'interludio' : id;
+  const id = (campanha.atos[campanha.ato] || {}).id || 'a1', k = id;
   return b.atos[k] ? k : ORDEM_ATOS.find(x => b.atos[x]) || Object.keys(b.atos).find(x => /^eg\d+$/.test(x));
 }
 // cada suporte é marcada DENTRO da habilidade dela ("<habilidade>><suporte>"): marcar uma habilidade marca só as

@@ -1,16 +1,15 @@
 // Drop Builder → HUD: transforma a build do Path of Building (os conjuntos de árvore e de gemas, como o PoB guarda) no
 // formato das builds do HUD ("atos": gemas e passivas por ato, e as fases de endgame).
-// Título do conjunto no PoB → onde entra: "Act 1".."Act 6" = aba do ato (troca sozinha na campanha) · "Interlude" =
-// Interlúdio · qualquer outro título = uma fase (Early, Mid, Endgame...). Conjunto de árvore e de gemas com o mesmo
+// Título do conjunto no PoB → onde entra: "Act 1".."Act 6" = aba do ato (troca sozinha na campanha) ·
+// qualquer outro título = uma fase (Early, Mid, Endgame...). Conjunto de árvore e de gemas com o mesmo
 // título andam juntos. Build com um conjunto só vira uma fase única, já escolhida nas Configurações da build.
 // Puro (sem Electron): testado em scripts/check.js.
 
-// "Act 2", "Ato 2", "A2" → a2 · "Interlude" → interludio · resto → null (fase)
+// "Act 2", "Ato 2", "A2" → a2 · "resto → null (fase; o Interlúdio saiu do jogo)
 function atoDoTitulo(t) {
   const s = String(t || '').trim();
   const m = /^(?:act|ato)\s*(\d)\b/i.exec(s) || /^a(\d)$/i.exec(s);
   if (m && +m[1] >= 1 && +m[1] <= 6) return 'a' + m[1];
-  if (/^interl[uú]d/i.test(s)) return 'interludio';
   return null;
 }
 const chaveTitulo = t => String(t || '').trim().toLowerCase();

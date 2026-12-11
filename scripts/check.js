@@ -242,7 +242,7 @@ cr.resetar(); assert.ok(!cr.inicio && !cr.parado && !cr.pausa);
 // Drop Builder → HUD: título do conjunto no PoB decide o ato ou a fase; árvore e gemas andam juntas pelo título
 {
   const { converter, atoDoTitulo } = require('../src/builder/para-hud');
-  assert.strictEqual(atoDoTitulo('Act 2'), 'a2'); assert.strictEqual(atoDoTitulo('ato 6'), 'a6'); assert.strictEqual(atoDoTitulo('Interlude'), 'interludio');
+  assert.strictEqual(atoDoTitulo('Act 2'), 'a2'); assert.strictEqual(atoDoTitulo('ato 6'), 'a6'); assert.strictEqual(atoDoTitulo('Interlude'), null);
   assert.strictEqual(atoDoTitulo('Endgame'), null); assert.strictEqual(atoDoTitulo('Act 9'), null);
   const arvore = { ids: { no_a: 10, no_b: 20, no_c: 30 } }, gemas = { SkillGemX: { n: 'Lightning Arrow', i: 'Art/2DArt/SkillIcons/X' }, SupportY: { n: 'Lightning Penetration', i: 'Art/2DItems/Gems/Y' } };
   const g = (n, sup, fonte) => ({ fonte, ativo: true, gemas: [{ nome: n, suporte: false, ativa: true }, ...(sup ? [{ nome: sup, suporte: true, ativa: true }] : [])] });

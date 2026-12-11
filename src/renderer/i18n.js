@@ -243,12 +243,12 @@ window.marcar = s => String(s ?? '')
 // endereço do mapa: o processado pelo app (ícones do canal) ou, se ainda não houver, o original em tons neutros
 // mapa no estilo só contorno (linha neon) quando já foi feito; senão, o mapa normal
 // builds importadas por ato (campanha): ordem das abas, ato atual e lista de gemas com as suportes que abrem
-window.ATOS_BUILD = ['a1', 'a2', 'a3', 'a4', 'interludio', 'a5', 'a6'];
+window.ATOS_BUILD = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];   // sem Interlúdio: saiu do jogo
 // abas da build: os atos na ordem da campanha e depois as variantes de endgame do arquivo (eg0 = Early, eg1 = Mid...)
 window.variantesDe = b => [...window.ATOS_BUILD.filter(k => (b.atos || {})[k]), ...Object.keys(b.atos || {}).filter(k => /^eg\d+$/.test(k))];
-window.rotAtoBuild = (k, b) => /^eg\d+$/.test(k) ? ((b && b.rotulos && b.rotulos[k]) || 'Endgame') : k === 'interludio' ? (window.L === 'en' ? 'Interlude' : 'Interlúdio') : (window.L === 'en' ? 'Act ' : 'Ato ') + k.slice(1);
+window.rotAtoBuild = (k, b) => /^eg\d+$/.test(k) ? ((b && b.rotulos && b.rotulos[k]) || 'Endgame') : (window.L === 'en' ? 'Act ' : 'Ato ') + k.slice(1);
 // a fase escolhida nas Configurações da build vale primeiro; no automático, o ato em que você está
-window.atoBuildAtual = (E, b) => { const f = ((E.cfg || {}).buildFase || {})[b.id]; if (f && b.atos[f]) return f; const id = (E.atos[E.campanha.ato] || {}).id || 'a1', k = /^i/.test(id) ? 'interludio' : id; return b.atos[k] ? k : window.ATOS_BUILD.find(x => b.atos[x]) || window.variantesDe(b)[0]; };   // build só com fases: a primeira
+window.atoBuildAtual = (E, b) => { const f = ((E.cfg || {}).buildFase || {})[b.id]; if (f && b.atos[f]) return f; const id = (E.atos[E.campanha.ato] || {}).id || 'a1', k = id; return b.atos[k] ? k : window.ATOS_BUILD.find(x => b.atos[x]) || window.variantesDe(b)[0]; };   // build só com fases: a primeira
 // PT-BR: nome em português com o inglês entre parênteses ("Setas de Gelo Perpétuo (Permafrost Bolts)").
 // EN: tudo em inglês, sem parênteses. Sem tradução, fica só o nome em inglês.
 window.duplo = (en, pt, esc) => { const e = esc || (s => s), lj = LJ(); if (lj === 'en') return e(en); if (lj !== 'pt') pt = (window.ITENS_PT.bases || {})[en] || ''; if (!pt || pt === en) return e(en); return `${e(pt)} <span class="nome2">(${e(en)})</span>`; };
@@ -372,7 +372,7 @@ Object.assign(TEXTOS.pt, {
   glosNada: 'O Jarvimp ainda não conhece essa palavra.', glosIaTit: 'Guia (Jarvimp)', glosIaBt: 'Abrir Ajustes do Guia', glosErro: 'Não deu para carregar as palavras do Jarvimp agora.',
   glosIaTxt: 'O Jarvimp responde pelo próprio vocabulário, sem internet. Se quiser que ele responda qualquer pergunta, coloque a sua chave da API da OpenAI em Ajustes → Guia (Jarvimp). A chave fica guardada criptografada neste PC e só a pergunta vai para a OpenAI; o uso é cobrado na sua conta da OpenAI (à parte da assinatura do ChatGPT).',
   glosNome_campanha: 'Campanha', glosNome_builds: 'Builds Importadas', glosNome_mapas: 'Drop Atlas', glosNome_builder: 'Drop Builder', glosNome_craft: 'Crafting', glosNome_mecanicas: 'Top 5 mecânicas', glosNome_economia: 'Economia', glosNome_ajustes: 'Ajustes', glosNome_apoio: 'Vale um Café?', glosNome_topo: 'Topo do painel',
-  glosFaz_campanha: 'O roteiro dos atos e interlúdios, passo a passo, que avança sozinho pelo log, com o mapa de cada área, os chefes e o cronômetro.',
+  glosFaz_campanha: 'O roteiro dos atos, passo a passo, que avança sozinho pelo log, com o mapa de cada área, os chefes e o cronômetro.',
   glosFaz_builds: 'As builds importadas do Mobalytics ou do PoB: gemas por ato, árvore de passivas, fase da build e o botão Usar no HUD.',
   glosFaz_mapas: 'O endgame: tempo de cada mapa, estratégias e passivas do Atlas, Tábuas, Pedras-guia com regex, Mestres do Atlas e Genesis Tree.',
   glosFaz_builder: 'O planejador com o motor do Path of Building: DPS, vida, defesas, árvore, itens e a árvore do Atlas da build.',
@@ -449,7 +449,7 @@ Object.assign(TEXTOS.en, {
   glosNada: 'Jarvimp does not know that word yet.', glosIaTit: 'Guide (Jarvimp)', glosIaBt: 'Open Guide settings', glosErro: 'Could not load Jarvimp\'s words right now.',
   glosIaTxt: 'Jarvimp answers from his own vocabulary, offline. If you want him to answer anything, add your OpenAI API key in Settings → Guide (Jarvimp). The key is stored encrypted on this PC and only the question goes to OpenAI; usage is billed to your OpenAI account (separate from a ChatGPT subscription).',
   glosNome_campanha: 'Campaign', glosNome_builds: 'Imported builds', glosNome_mapas: 'Drop Atlas', glosNome_builder: 'Drop Builder', glosNome_craft: 'Crafting', glosNome_mecanicas: 'Top 5 mechanics', glosNome_economia: 'Economy', glosNome_ajustes: 'Settings', glosNome_apoio: 'Buy me a coffee', glosNome_topo: 'Top of the panel',
-  glosFaz_campanha: 'The step-by-step route of the acts and interludes, moving on its own from the log, with each area map, the bosses and the timer.',
+  glosFaz_campanha: 'The step-by-step route of the acts, moving on its own from the log, with each area map, the bosses and the timer.',
   glosFaz_builds: 'Builds imported from Mobalytics or PoB: gems per act, passive tree, build phase and the Use on HUD button.',
   glosFaz_mapas: 'The endgame: time of each map, Atlas strategies and passives, Tablets, Waystones with regex, Atlas masters and the Genesis Tree.',
   glosFaz_builder: 'The planner with the Path of Building engine: DPS, life, defences, tree, items and the build\'s Atlas tree.',

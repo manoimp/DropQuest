@@ -23,6 +23,10 @@ O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 - Jogo ou app em PT-BR: os itens aparecem em PT-BR. Jogo e app em inglês: em inglês.
 - Se o item copiado vier num idioma diferente do app, a **caixinha de idioma** mostra um aviso (!) e marca o idioma do jogo.
 
+### Drop Builder e Campanha
+- **Joias na árvore** numa faixa reta entre os atributos e as habilidades do Drop Builder, ocupando o campo inteiro (com muitas joias, viram uma grade alinhada).
+- **Sem Interlúdio:** ele saiu do jogo. A aba Interlúdio saiu das builds e do HUD, e a Campanha ficou só com os atos.
+
 ### Barra no jogo e Jarvimp
 - A barra não pisca mais ao segurar e arrastar.
 - Fechar o app pelo botão do Jarvimp na barra também fecha o chat dele (ele volta a dormir).

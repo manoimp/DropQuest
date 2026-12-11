@@ -17,11 +17,10 @@ function lerZip(buf) {
   return arquivos;
 }
 
-// "Act 1 - ..." → a1 ... "Interlude - ..." → interludio; o resto é endgame (guardado para depois)
-// "Act 1", "Ato 1", "Act1 - ..." → a1 · "Interlude"/"Interlúdio" → interludio · outro nome → variante com o nome dela
+// "Act 1 - ..." → a1 ...; o resto é endgame (guardado para depois). O Interlúdio saiu do jogo: vira uma variante com o nome dele
+// "Act 1", "Ato 1", "Act1 - ..." → a1 · outro nome → variante com o nome dela
 function variante(nome) {
   const m = /^\s*(act|ato)\s*(\d)/i.exec(nome); if (m) return 'a' + m[2];
-  if (/^\s*interl(u|ú)d(e|io)/i.test(nome)) return 'interludio';
   return null;
 }
 // o arquivo de cada variante tem o nome "<variante> - <nome da build>": o nome da build é o final que se repete em

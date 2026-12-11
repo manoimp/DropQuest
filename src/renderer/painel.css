@@ -1855,6 +1855,19 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .cf-uni-rot small{font-size:10px;color:#8f8782}
 .cf-mod.cf-uni-l{padding-left:8px;border-left:2px solid rgba(224,130,59,.55)}
 .cf-soq-arte i:has(.cf-soq-desc)::after,.cf-soq-b:has(.cf-soq-desc)::after{display:none}   /* ◆ sem o anel tracejado: igual no boneco e no cartão */
+/* lineage: a arte é a gema inteira (quadrada), não o ícone redondo da habilidade; no círculo ela era cortada nas pontas.
+   Fica inteira, sem recorte, dentro de um losango de luz dourada (regra das lineages em toda lista de gemas) */
+.db-g.lin .db-gi{border-radius:5px;background:radial-gradient(circle,rgba(242,193,78,.18),rgba(11,8,7,.9) 70%);object-fit:contain;padding:1px}
+.db-g.lin .db-gi.s{width:24px;height:24px}
+/* Drop Builder · aba Build: as joias da árvore numa faixa reta entre os atributos e as habilidades, ocupando a largura
+   toda (cartões do mesmo tamanho; com muitas joias passam para a linha de baixo, sempre alinhadas na grade) */
+.db-calc .db-joias.faixa{margin-top:18px;padding-top:14px;border-top:1px solid var(--linha)}
+.db-calc .db-joias.faixa ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.db-calc .db-joias.faixa li{margin:0;min-width:0;padding:9px 12px;gap:12px;box-shadow:inset 3px 0 0 var(--linha2)}
+.db-calc .db-joias.faixa li.r-unique,.db-calc .db-joias.faixa li.r-relic{box-shadow:inset 3px 0 0 #e6823c}
+.db-calc .db-joias.faixa li.r-rare{box-shadow:inset 3px 0 0 #ffd45a}.db-calc .db-joias.faixa li.r-magic{box-shadow:inset 3px 0 0 #8db4ff}
+.db-calc .db-joias.faixa li img{width:36px;height:36px}
+.db-calc .db-joias.faixa li span{min-width:0}.db-calc .db-joias.faixa li b,.db-calc .db-joias.faixa li small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* caixinha de idioma: o item copiado do jogo está em outro idioma → ponto vermelho pulsando e o idioma do jogo marcado no menu */
 #tradutor.aviso-idioma{position:relative;box-shadow:0 0 0 1px #FF0037,0 0 10px rgba(255,0,55,.45)}
 #tradutor.aviso-idioma::after{content:'!';position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;background:#FF0037;color:#0b0b0b;font:800 11px/16px Poppins,sans-serif;text-align:center;animation:idAviso 1.6s ease-in-out infinite}
