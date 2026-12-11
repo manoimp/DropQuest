@@ -171,7 +171,7 @@
     const novos = Object.keys(m).filter(h => !ant[h] && [1, 2, 6].includes(D.nos[h][2]));
     q('.ae-novos').innerHTML = novos.length ? novos.map(h => `<li data-ae-ir="${h}" title="${esc(D.nos[h][4].join(' · '))}"><b>${esc(nomeNo(h))}</b><small>${esc(D.nos[h][4].join(' · '))}</small></li>`).join('') : `<p class="desc">${tx('nenhumNovo')}</p>`;
     const sel = q('.ae-classe'); if (sel && sel.value !== st.classe) sel.value = st.classe;
-    const sa = q('.ae-asc'); if (sa) { sa.innerHTML = ascs.length ? ascs.map(a => `<option value="${esc(a)}" ${a === st.asc ? 'selected' : ''}>${esc(window.L !== 'en' && AP[a] ? `${a} (${AP[a]})` : a)}</option>`).join('') : `<option value="">—</option>`; sa.disabled = !ascs.length; }
+    const sa = q('.ae-asc'); if (sa) { sa.innerHTML = ascs.length ? (st.asc ? '' : `<option value="" selected>—</option>`) + ascs.map(a => `<option value="${esc(a)}" ${a === st.asc ? 'selected' : ''}>${esc(window.L !== 'en' && AP[a] ? `${a} (${AP[a]})` : a)}</option>`).join('') : `<option value="">—</option>`; sa.disabled = !ascs.length; }
     q('.ae-desfazer').disabled = !desfazer.length;
     // Salvar na build
     const b = window.DQB && DQB.ativa(), ed = window.DQB && DQB.editando, sujo = window.DQB && DQB.sujoLista().some(k => k === 'arvore' || k === 'geral');
@@ -185,15 +185,16 @@
   // ---------- a parte da build (window.DQB) ----------
   function carregar(b) {
     if (!b) { st.atos = {}; desfazer = []; if (raiz && D) tudo(); return; }
-    if (D) { st.classe = D.classes[b.classe] ? b.classe : (st.classe || 'Duelist'); const as = ascsDa(st.classe); st.asc = as.includes(b.ascendencia) ? b.ascendencia : (as[0] || ''); }
+    st.mexeuGeral = false;   // classe e ascendência só viram "mudança" quando o jogador escolhe
+    if (D) { st.classe = D.classes[b.classe] ? b.classe : (st.classe && D.classes[st.classe] ? st.classe : Object.keys(D.classes)[0]); const as = ascsDa(st.classe); st.asc = as.includes(b.ascendencia) ? b.ascendencia : ''; }
     else { st.classe = b.classe || st.classe; st.asc = b.ascendencia || ''; }
     st.atos = JSON.parse(JSON.stringify(b.arvore || {})); st.ato = fases().map(x => x[0]).find(k => st.atos[k] && Object.keys(st.atos[k]).length) || 'a1'; desfazer = [];
-    if (D) centrar(); if (raiz) tudo();
+    if (D) { centrar(); centroDe = (b.id || '') + '|' + st.classe; } if (raiz) tudo();
   }
   function registrar() {
     if (!window.DQB || registrar.feito) return; registrar.feito = true;
     DQB.registrar('arvore', { estado: () => limpo(st.atos), salvo: s => limpo(s.arvore), carregar });
-    DQB.registrar('geral', { estado: () => ({ classe: st.classe, ascendencia: st.asc }), salvo: s => ({ classe: s.classe || '', ascendencia: s.ascendencia || '' }) });
+    DQB.registrar('geral', { estado: () => st.mexeuGeral ? { classe: st.classe, ascendencia: st.asc } : null, salvo: s => st.mexeuGeral ? { classe: s.classe || '', ascendencia: s.ascendencia || '' } : null });
   }
 
   // ---------- a tela ----------
@@ -215,8 +216,10 @@
         <div class="cartao"><div class="rot"><span class="los"></span>${tx('salvarNa')}</div><div class="ae-reg"></div><div class="ae-ok" hidden></div></div>
       </aside>
     </div></div>`;
+  let centroDe = null;
   window.ligarEditorArvore = async el => {
-    raiz = el.querySelector('.ae'); if (!raiz) return;
+    const minha = el.querySelector('.ae'); if (!minha || minha.dataset.ligado) return; minha.dataset.ligado = '1';
+    raiz = minha;
     registrar();
     cv = raiz.querySelector('.ae-cv'); ctx = cv.getContext('2d'); acv = raiz.querySelector('.ae-asc-cv'); actx = acv.getContext('2d');
     if (ro) ro.disconnect();
@@ -230,10 +233,11 @@
       for (const l of D.ligAsc) { (vizA[l[0]] = vizA[l[0]] || []).push(String(l[1])); (vizA[l[1]] = vizA[l[1]] || []).push(String(l[0])); }
       if (window.DQB && DQB.salva) carregar(DQB.salva); else if (!D.classes[st.classe]) st.classe = Object.keys(D.classes)[0];
     }
-    if (!raiz.isConnected) return;
+    if (raiz !== minha || !minha.isConnected) return;   // a tela foi redesenhada enquanto carregava: a chamada nova cuida dela
     const c0 = raiz.querySelector('.ae-carregando'); if (c0) c0.remove();
     raiz.querySelector('.ae-classe').innerHTML = Object.keys(D.classes).map(c => `<option value="${esc(c)}">${esc(window.L !== 'en' && CLS[c] ? `${CLS[c]} (${c})` : c)}</option>`).join('');
-    centrar(); tudo(); eventos();
+    const chave = ((window.DQB && DQB.salva && DQB.salva.id) || '') + '|' + st.classe; if (chave !== centroDe) { centroDe = chave; centrar(); }
+    tudo(); eventos();
   };
   // ---------- mouse, teclado e botões ----------
   function dica(h, e, acao) {
@@ -275,11 +279,11 @@
       }
       if ((el = c('[data-bu-ir]'))) { const b = document.querySelector('[data-bu="editar"]'); if (b) b.click(); else if (window.DQB) { DQB.editando = true; tudo(); } }
     });
-    raiz.querySelector('.ae-classe').addEventListener('change', e => { if (!pode()) { e.target.value = st.classe; return; } guardar(); st.classe = e.target.value; st.asc = ascsDa(st.classe)[0] || ''; st.atos = {}; st.ato = 'a1'; centrar(); tudo(); });
+    raiz.querySelector('.ae-classe').addEventListener('change', e => { if (!pode()) { e.target.value = st.classe; return; } guardar(); st.mexeuGeral = true; st.classe = e.target.value; st.asc = ascsDa(st.classe)[0] || ''; st.atos = {}; st.ato = 'a1'; centrar(); tudo(); });
     raiz.querySelector('.ae-asc').addEventListener('change', e => trocarAsc(e.target.value));
     raiz.querySelector('.ae-busca-in').addEventListener('input', e => { busca = e.target.value.trim().toLowerCase(); pedir(); });
   }
-  function trocarAsc(a) { if (a === st.asc) return; if (!pode()) return tudo(); guardar(); st.asc = a; for (const m of Object.values(st.atos)) for (const k of Object.keys(m)) if (D.nos[k] && D.nos[k][6]) delete m[k]; tudo(); }
+  function trocarAsc(a) { if (a === st.asc) return; if (!pode()) return tudo(); guardar(); st.mexeuGeral = true; st.asc = a; for (const m of Object.values(st.atos)) for (const k of Object.keys(m)) if (D.nos[k] && D.nos[k][6]) delete m[k]; tudo(); }
   document.addEventListener('keydown', e => { if (raiz && raiz.isConnected && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); const b = raiz.querySelector('[data-ae="desfazer"]'); if (b) b.click(); } });
   window.addEventListener('dq-build', () => { if (raiz && raiz.isConnected && D) tudo(); });
 })();

@@ -649,6 +649,7 @@ ipcMain.handle('apagarBuild', async (_, id) => {
   if (b._usuario && b._arquivo) { try { await shell.trashItem(b._arquivo); } catch { try { fs.rmSync(b._arquivo, { force: true }); } catch (e) { return { ok: false, erro: e.message }; } } }
   else { cfg.buildsOcultas = [...new Set([...(cfg.buildsOcultas || []), id])]; }
   if (cfg.buildAtiva === id) cfg.buildAtiva = null;
+  if (/^db-/.test(id)) { const db = (cfg.dropBuilds || []).find(x => 'db-' + x.id === id); if (db) db.semEspelho = true; }   // não volta sozinho no próximo salvar
   // a fase escolhida e as gemas marcadas saem junto (uma build nova com o mesmo nome começa limpa)
   if (cfg.buildFase) delete cfg.buildFase[id];
   if (cfg.gemasPegas) delete cfg.gemasPegas[id];
@@ -997,6 +998,8 @@ async function acaoAtlas(acao, dados) {
   if (acao === 'genesisLista') return lerGenesisSalvas();
   if (acao === 'genesisGuardar') { const L = lerGenesisSalvas(), nos = resolverGenesis((dados || {}).nos); if (!nos.length) return { erro: 'genesis-vazia' }; L.unshift({ id: 'gn' + Date.now().toString(36), nome: String((dados || {}).nome || '').trim().slice(0, 60) || 'Genesis ' + (L.length + 1), nos, quando: Date.now() }); gravarJson(ARQ_GEN_SALVAS(), L.slice(0, 100)); return L; }
   if (acao === 'genesisApagar') { const L = lerGenesisSalvas().filter(x => x.id !== (dados || {}).id); gravarJson(ARQ_GEN_SALVAS(), L); return L; }
+  // só mostrar uma estratégia (aba ATLAS do Drop Builder): não muda a estratégia ativa do Drop Atlas e do HUD
+  if (acao === 'atlasVer') return lerAtlasLista().lista.find(a => a.id === dados.id) || null;
   if (acao === 'atlasAbrir') { const L = lerAtlasLista(); if (L.lista.some(a => a.id === dados.id)) { L.ativa = dados.id; guardarAtlasLista(L); } return lerAtlasDb(); }
   if (acao === 'atlasApagar') { const L = lerAtlasLista(); L.lista = L.lista.filter(a => a.id !== dados.id); if (L.ativa === dados.id) L.ativa = null; guardarAtlasLista(L); return lerAtlasDb(); }
   let r;
@@ -1150,6 +1153,7 @@ function migrarBuildsUnificadas() {
 }
 // a build também vira um arquivo em Builds Importadas (formato dos atos): o HUD e a tela de Builds leem dali
 function espelharBuild(b) {
+  if (b.semEspelho) return;   // o jogador apagou em Builds Importadas: só volta pelo "Usar no HUD"
   try {
     const A = lerArvore(), arq = path.join(PASTA_BUILDS(), 'db-' + b.id + '.json');
     const temArvore = Object.values(b.arvore || {}).some(m => m && Object.keys(m).length), temGemas = !!(b.equip && b.equip.gemas && b.equip.gemas.length);
@@ -1159,6 +1163,8 @@ function espelharBuild(b) {
     gravarJson(arq, BU.paraAtos(b, h => idDe[h], n => G[n] || {}), 1);
   } catch (e) { process.stderr.write('[builds] espelhar: ' + e.message + '\n'); }
 }
+// a build do HUD era essa: sai do HUD (fase e gemas marcadas também)
+function limparHudDe(id) { if (cfg.buildAtiva === id) cfg.buildAtiva = null; for (const k of ['buildFase', 'gemasPegas', 'gemasBase']) if (cfg[k]) delete cfg[k][id]; }
 function apagarEspelho(id) { try { fs.rmSync(path.join(PASTA_BUILDS(), 'db-' + id + '.json'), { force: true }); } catch {} }
 // id e ícone de cada gema pelo nome (para o HUD mostrar as gemas da build criada no Drop Builder)
 let gemasInfoCache = null;
@@ -1173,8 +1179,14 @@ ipcMain.handle('dropBuilds', async (_, acao, d = {}) => {
   if (!Array.isArray(cfg.dropBuilds)) cfg.dropBuilds = [];
   const L = cfg.dropBuilds, ach = id => L.find(b => b.id === id);
   try {
-    // builds repetidas (mesmo código do PoB, de importar de novo): fica só a mais nova
-    if (acao === 'listar') { const vistos = new Set(), antes = L.length; cfg.dropBuilds = L.slice().sort((x, y) => (y.data || 0) - (x.data || 0)).filter(b => { if (!b.codigo || !vistos.has(b.codigo)) { vistos.add(b.codigo); return true; } return false; }); if (cfg.dropBuilds.length !== antes) salvarCfg(); return listaDropBuilds(); }
+    // builds repetidas (mesmo código do PoB, de importar de novo): fica só a mais nova — MAS só some a que não tem
+    // nada próprio (árvore, Atlas ou equipamento): uma build unificada nunca é apagada por ter o mesmo código de outra
+    if (acao === 'listar') {
+      const propria = b => !!(b.atlas || b.equipDe === 'craft' || b.atualizada), vistos = new Set(), fora = [];
+      cfg.dropBuilds = L.slice().sort((x, y) => (y.data || 0) - (x.data || 0)).filter(b => { if (!b.codigo || propria(b) || !vistos.has(b.codigo)) { if (b.codigo) vistos.add(b.codigo); return true; } fora.push(b.id); return false; });
+      if (fora.length) { for (const id of fora) apagarEspelho(id); salvarCfg(); setTimeout(recarregarBuilds, 0); }
+      return listaDropBuilds();
+    }
     if (acao === 'salvar') {
       if (!builder) return { erro: 'indisponível' };
       const codigo = await builder.exportar(); if (typeof codigo !== 'string' || !codigo) return { erro: 'sem build' };
@@ -1190,7 +1202,7 @@ ipcMain.handle('dropBuilds', async (_, acao, d = {}) => {
       const r = await builder.calcular({ codigo: b.codigo }); if (r && !r.erro) { cfg.dropBuildAtiva = b.id; salvarCfg(); }
       return { ...r, craft: !!b.craft };
     }
-    if (acao === 'apagar') { apagarEspelho(d.id); setTimeout(recarregarBuilds, 0); cfg.dropBuilds = L.filter(b => b.id !== d.id); if (cfg.dropBuildAtiva === d.id) cfg.dropBuildAtiva = null; salvarCfg(); return listaDropBuilds(); }
+    if (acao === 'apagar') { apagarEspelho(d.id); limparHudDe('db-' + d.id); setTimeout(recarregarBuilds, 0); cfg.dropBuilds = L.filter(b => b.id !== d.id); if (cfg.dropBuildAtiva === d.id) cfg.dropBuildAtiva = null; salvarCfg(); return listaDropBuilds(); }
     if (acao === 'nova') { cfg.dropBuildAtiva = null; salvarCfg(); return listaDropBuilds(); }
     // Crafting: liga o equipamento a uma build (só uma por vez; id vazio = nenhuma)
     if (acao === 'ligarCraft') { for (const b of L) b.craft = b.id === d.id; salvarCfg(); return listaDropBuilds(); }
@@ -1208,17 +1220,18 @@ ipcMain.handle('dropBuilds', async (_, acao, d = {}) => {
       if (d.parte === 'geral') { if (v.nome) b.nome = String(v.nome).trim().slice(0, 60) || b.nome; if (v.classe !== undefined) b.classe = String(v.classe); if (v.ascendencia !== undefined) b.ascendencia = BU.semNone(v.ascendencia); }
       else if (d.parte === 'arvore') b.arvore = BU.normalizar({ arvore: v }).arvore;
       else if (d.parte === 'atlas') b.atlas = v && v.id ? { id: String(v.id), nome: String(v.nome || v.id).slice(0, 80) } : null;
-      else if (d.parte === 'equip') { b.equip = v && v.itens ? v : null; b.equipDe = d.de === 'craft' ? 'craft' : 'codigo'; }
+      else if (d.parte === 'equip') { b.equip = BU.normalizarEquip(v); b.equipDe = d.de === 'craft' ? 'craft' : 'codigo'; }
       else return { erro: 'parte desconhecida' };
       b.atualizada = Date.now(); salvarCfg(); espelharBuild(b); recarregarBuilds(); return { ok: true, lista: listaDropBuilds() };
     }
     // Usar no HUD: a build (com a árvore de cada fase e as gemas) vira a build do HUD
-    if (acao === 'usarNoHud') { const b = ach(d.id); if (!b) return { erro: 'não achei a build' }; espelharBuild(BU.normalizar(b)); buildsCache = lerBuilds(); if (!buildsCache.some(x => x.id === 'db-' + b.id)) return { erro: 'sem-arvore' }; ativarBuild('db-' + b.id); salvarCfg(); dadosVer++; enviar(); return { ok: true }; }
+    if (acao === 'usarNoHud') { const b = ach(d.id); if (!b) return { erro: 'não achei a build' }; delete b.semEspelho; espelharBuild(BU.normalizar(b)); buildsCache = lerBuilds(); if (!buildsCache.some(x => x.id === 'db-' + b.id)) return { erro: 'sem-arvore' }; ativarBuild('db-' + b.id); salvarCfg(); dadosVer++; enviar(); return { ok: true }; }
     if (acao === 'codigoDQB2') { const b = ach(d.id); if (!b) return { erro: 'não achei a build' }; return { codigo: BU.codigoDQB2(BU.normalizar(b)) }; }
     // Importar: código do PoB, DQB1 ou DQB2 → a build entra JÁ SALVA; o mesmo código de novo abre a que existe
     if (acao === 'importar') {
       const txt = String(d.texto || '').replace(/\s+/g, ''); if (txt.length < 40) return { erro: 'codigo-curto' };
-      const h = BU.hashTxt(txt), ja = L.find(b => b.codigoHash === h); if (ja) { cfg.dropBuildAtiva = ja.id; salvarCfg(); return { ok: true, id: ja.id, ja: true, nome: ja.nome, lista: listaDropBuilds() }; }
+      let pobDoTxt = ''; try { pobDoTxt = /^DQB2-/.test(txt) ? BU.lerDQB2(txt).codigo : /^DQB1-/.test(txt) ? BU.lerDQB1(txt).codigo : txt; } catch {}
+      const h = BU.hashTxt(txt), ja = L.find(b => b.codigoHash === h) || (pobDoTxt && !/^DQB2-/.test(txt) && L.find(b => b.codigo === pobDoTxt)); if (ja) { cfg.dropBuildAtiva = ja.id; salvarCfg(); return { ok: true, id: ja.id, ja: true, nome: ja.nome, lista: listaDropBuilds() }; }
       const A = lerArvore(), existe = A ? n => !!A.nos[n] : null;
       let nb;
       if (/^DQB2-/.test(txt)) nb = BU.lerDQB2(txt);

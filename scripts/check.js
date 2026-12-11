@@ -722,5 +722,9 @@ console.log('ok: escala da tela (1080p, 2K, 4K, ultrawide), leitor do log, cron�
   assert.strictEqual(at.formato, 'atos'); assert.strictEqual(at.id, 'db-b1'); assert.ok(at.arvore.eg1.length > 140 && at.arvore.eg1.every(x => typeof x[0] === 'string'));
   assert.strictEqual(at.atos.eg1.length, 17); assert.ok(at.atos.eg1.find(g => g.principal).suportes.length);
   assert.strictEqual(BU.hashTxt('a b'), BU.hashTxt('ab'), 'hash ignora espaços');
+  // dados ruins não derrubam (DQB2 de fora, IPC): gema sem sups, nó null
+  assert.deepStrictEqual(BU.normalizarEquip({ itens: null, gemas: [{ hab: 'Twister' }, { x: 1 }] }), { itens: {}, joias: [], gemas: [{ hab: 'Twister', sups: [], principal: false }] });
+  assert.ok(BU.codigoDQB2({ nome: 'x', arvore: { eg1: { 1: null } } }).startsWith('DQB2-'));
+  assert.strictEqual(BU.paraAtos(BU.normalizar({ id: 'q', codigo: 'abc', equip: { gemas: [{ hab: 'A' }] } }), h => h).pob, 'abc');
   console.log('ok: build unificada (PoB, DQB1, DQB2, migração, HUD)');
 }

@@ -66,28 +66,41 @@ function lerDQB1(txt) {
 
 // DQB2: a BUILD GERAL inteira (nome, classe, ascendência, nível, árvore de cada fase, Atlas, equipamento e o código do PoB)
 function codigoDQB2(b) {
-  const t = {}; for (const [k, m] of Object.entries(b.arvore || {})) { const l = Object.entries(m || {}).map(([h, v]) => [+h, v.ws || 0, v.e || 0]); if (l.length) t[k] = l; }
+  const t = {}; for (const [k, m] of Object.entries(b.arvore || {})) { const l = Object.entries(m || {}).map(([h, v]) => [+h, (v && v.ws) || 0, (v && v.e) || 0]); if (l.length) t[k] = l; }
   const j = { v: 2, n: b.nome, c: b.classe, a: b.ascendencia || '', l: b.nivel || 1, t, at: b.atlas || null, eq: b.equip || null, p: b.codigo || '' };
   return 'DQB2-' + b64url(zlib.deflateRawSync(Buffer.from(JSON.stringify(j))));
 }
 function lerDQB2(txt) {
   const c = String(txt || '').replace(/\s+/g, ''); if (!/^DQB2-/.test(c)) throw new Error('nao-dqb');
   let j; try { j = JSON.parse(zlib.inflateRawSync(b64(c.slice(5))).toString('utf8')); } catch { throw new Error('codigo-invalido'); }
-  const arvore = {}; for (const [k, l] of Object.entries(j.t || {})) if (FASES.includes(k)) arvore[k] = Object.fromEntries(l.map(x => [String(x[0]), { ws: x[1] || 0, e: x[2] || null }]));
+  const arvore = {}; for (const [k, l] of Object.entries(j.t || {})) if (FASES.includes(k) && Array.isArray(l)) arvore[k] = Object.fromEntries(l.filter(Array.isArray).map(x => [String(x[0]), { ws: x[1] || 0, e: x[2] || null }]));
   return normalizar({ nome: String(j.n || 'Build').slice(0, 80), classe: j.c || '', ascendencia: semNone(j.a), nivel: j.l || 1, arvore, atlas: j.at || null, equip: j.eq || null, equipDe: j.eq ? 'codigo' : undefined, codigo: j.p || '' });
 }
 
 // a árvore da fase Endgame a partir dos nós do PoB (só os que existem na árvore atual do jogo)
 function arvoreDosNos(nos, existe) { const m = {}; for (const h of nos || []) if (!existe || existe(String(h))) m[String(h)] = { ws: 0, e: null }; return { eg1: m }; }
 
+// equipamento sempre no formato certo (dados de fora: DQB2, Crafting, IPC)
+function normalizarEquip(e) {
+  if (!e || typeof e !== 'object') return null;
+  const itens = {}; if (e.itens && typeof e.itens === 'object' && !Array.isArray(e.itens)) for (const [k, v] of Object.entries(e.itens)) if (v && typeof v === 'object') itens[String(k)] = v;
+  const joias = Array.isArray(e.joias) ? e.joias.filter(j => j && typeof j === 'object') : [];
+  const gemas = (Array.isArray(e.gemas) ? e.gemas : []).filter(g => g && typeof g.hab === 'string' && g.hab).map(g => ({ hab: g.hab, sups: (Array.isArray(g.sups) ? g.sups : []).filter(x => typeof x === 'string' && x).slice(0, 5), principal: !!g.principal }));
+  return { itens, joias, gemas };
+}
+function normalizarArvore(a) {
+  const r = {}; if (!a || typeof a !== 'object') return r;
+  for (const [k, m] of Object.entries(a)) { if (!FASES.includes(k) || !m || typeof m !== 'object') continue; const f = {}; for (const [h, v] of Object.entries(m)) if (/^\d+$/.test(h)) f[h] = { ws: v && +v.ws || 0, e: (v && v.e) || null }; r[k] = f; }
+  return r;
+}
+
 // garante os campos novos numa build (as antigas, de antes da 2, ganham partes vazias)
 function normalizar(b) {
   const x = { ...b };
   x.ascendencia = semNone(x.ascendencia);
-  if (!x.arvore || typeof x.arvore !== 'object') x.arvore = {};
-  for (const k of Object.keys(x.arvore)) if (!FASES.includes(k)) delete x.arvore[k];
-  if (x.atlas === undefined) x.atlas = null;
-  if (x.equip === undefined) x.equip = null;
+  x.arvore = normalizarArvore(x.arvore);
+  x.atlas = x.atlas && x.atlas.id ? { id: String(x.atlas.id), nome: String(x.atlas.nome || x.atlas.id).slice(0, 80) } : null;
+  x.equip = normalizarEquip(x.equip);
   if (/^None · /.test(x.nome || '')) x.nome = x.nome.replace(/^None/, x.classe || 'Build');
   return x;
 }
@@ -108,17 +121,17 @@ function migrar(cfg, existe) {
 // (as mesmas gemas em todas as fases que têm árvore, até existir a etapa de gemas por ato)
 function paraAtos(b, idDeHash, gemaInfo = () => ({})) {
   const arvore = {}, atos = {};
-  const grupos = (b.equip && b.equip.gemas || []).map(g => ({ ...gemaInfo(g.hab), nome: g.hab, nivel: null, principal: !!g.principal, suportes: g.sups.map(s => ({ ...gemaInfo(s), nome: s })) }));
+  const grupos = (b.equip && b.equip.gemas || []).map(g => ({ ...gemaInfo(g.hab), nome: g.hab, nivel: null, principal: !!g.principal, suportes: (g.sups || []).map(s => ({ ...gemaInfo(s), nome: s })) }));
   for (const k of FASES) {
     const m = b.arvore && b.arvore[k]; if (!m || !Object.keys(m).length) continue;
-    arvore[k] = Object.entries(m).map(([h, v]) => [idDeHash(h), v.ws || 0, v.e || null]).filter(x => x[0]);
+    arvore[k] = Object.entries(m).map(([h, v]) => [idDeHash(h), (v && v.ws) || 0, (v && v.e) || null]).filter(x => x[0]);
     atos[k] = grupos;
   }
   if (!Object.keys(atos).length && grupos.length) atos.eg1 = grupos;
-  return { formato: 'atos', origem: 'dropbuilder', id: 'db-' + b.id, nome: b.nome, classe: b.classe, ascendencia: b.ascendencia || '', atos, arvore, endgame: [], atlas: b.atlas || null, fonte: 'Drop Builder' };
+  return { formato: 'atos', origem: 'dropbuilder', id: 'db-' + b.id, nome: b.nome, classe: b.classe, ascendencia: b.ascendencia || '', atos, arvore, endgame: [], atlas: b.atlas || null, fonte: 'Drop Builder', ...(b.codigo ? { pob: b.codigo } : {}) };
 }
 
 // hash curto de um texto (para não importar o mesmo código duas vezes)
 function hashTxt(t) { let h = 5381; const s = String(t).replace(/\s+/g, ''); for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
 
-module.exports = { VERSAO, FASES, SLOTS, lerItem, lerXmlPob, lerCodigoPob, lerDQB1, codigoDQB2, lerDQB2, arvoreDosNos, normalizar, migrar, paraAtos, hashTxt, semNone };
+module.exports = { VERSAO, FASES, SLOTS, lerItem, lerXmlPob, lerCodigoPob, lerDQB1, codigoDQB2, lerDQB2, arvoreDosNos, normalizar, normalizarEquip, migrar, paraAtos, hashTxt, semNone };

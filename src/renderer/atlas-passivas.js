@@ -302,6 +302,12 @@
       if (a === 'atualizar') return pedir('atlasLink', { link: link.trim(), id: L.ativa }, () => { link = ''; return tx('atualizada'); });
     }
   }
+  // aba ATLAS do Drop Builder: mostra a estratégia da build sem trocar a ativa do Drop Atlas (nem jogar fora um rascunho)
+  window.atlasVer = async id => {
+    if (rasc) return false;
+    const a = id ? await window.imp.builder('atlasVer', { id }).catch(() => null) : null;
+    atual = a && !a.erro ? a : null; sel = 0; passo = null; msg = ''; desenhar(); return true;
+  };
   window.montarAtlasPassivas = async el => {
     raiz = document.createElement('section'); raiz.id = 'atlas-passivas'; raiz.dataset.l = window.L;
     raiz.addEventListener('click', cliques);

@@ -1950,3 +1950,4 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 #builder .ae-ato{display:flex;flex-direction:column;align-items:flex-start;gap:0;height:auto;border-radius:6px;padding:6px 12px;line-height:1.35}
 #builder .ae-ato b{display:block;font-weight:700}#builder .ae-ato small{display:block}
 #builder .ae-asc-op{border-radius:8px}
+.cf-ligar [data-cf-ligar-atualizar]{margin-left:10px;align-self:flex-end}
