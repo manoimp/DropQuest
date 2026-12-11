@@ -447,7 +447,11 @@ async function listaLigas() {
 const ligaInfo = id => (ligasCache || []).find(l => l.id === id) || null;
 let tradeApi = null;
 const trade = () => tradeApi || (tradeApi = require('./trade').criarTrade({ pastaUsuario: app.getPath('userData'), versao: app.getVersion() }));
-const priceCheck = () => pcApi || (pcApi = require('./price-check').criarPriceCheck({ precos: precos(), trade: trade(), cfg: () => cfg, listaLigas, ligaInfo: id => ligaInfo(id), definirLiga: id => { cfg.liga = id; salvarCfg(); }, aoChecar: ev => { cfg.lootDia = Farm.registrarLoot(cfg.lootDia, ev); salvarCfg(); enviar(); }, pastaApp: RAIZ, preload: path.join(__dirname, 'preload.js'), abrirEconomia: (cat, id) => { criarPainel(); if (painel) { painel.show(); painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('economia'); setTimeout(() => window.economiaAbrirItem && window.economiaAbrirItem(${JSON.stringify(cat)}, ${JSON.stringify(id)}), 400)`); } } }));
+// Conta do trade (Ajustes → Conta do trade): login na página oficial numa sessão própria (src/conta-poe.js)
+let contaApi = null;
+const contaTrade = () => contaApi || (contaApi = require('./conta-poe').criarConta({ versao: app.getVersion(), screen, escalaPerto: Escala.escalaPerto, aoMudar: st => { if (painel && !painel.isDestroyed()) painel.webContents.send('contaTrade', st); if (pcApi) pcApi.contaMudou(st); } }));
+ipcMain.handle('contaTrade', (_, acao) => acao === 'entrar' ? contaTrade().entrar() : acao === 'sair' ? contaTrade().sair() : acao === 'conferir' || !contaTrade().estado().conferido ? contaTrade().conferir() : contaTrade().estado());
+const priceCheck = () => pcApi || (pcApi = require('./price-check').criarPriceCheck({ conta: contaTrade(), abrirConta: () => { criarPainel(); if (painel) { painel.show(); painel.focus(); painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('ajustes', 'sec-conta-trade')`); } }, precos: precos(), trade: trade(), cfg: () => cfg, listaLigas, ligaInfo: id => ligaInfo(id), definirLiga: id => { cfg.liga = id; salvarCfg(); }, aoChecar: ev => { cfg.lootDia = Farm.registrarLoot(cfg.lootDia, ev); salvarCfg(); enviar(); }, pastaApp: RAIZ, preload: path.join(__dirname, 'preload.js'), abrirEconomia: (cat, id) => { criarPainel(); if (painel) { painel.show(); painel.webContents.executeJavaScript(`window.irGuia && window.irGuia('economia'); setTimeout(() => window.economiaAbrirItem && window.economiaAbrirItem(${JSON.stringify(cat)}, ${JSON.stringify(id)}), 400)`); } } }));
 // Comparar item (atalho compararItem, só com o jogo na frente): ver src/comparar-item.js. A cópia do item é a mesma do
 // Price check (uma tecla = uma cópia); a conta é do motor do PoB com a build do Drop Builder, sem mudar a build.
 let cmpApi = null;
@@ -2167,7 +2171,8 @@ app.whenReady().then(async () => {
 // segurança: nenhuma janela navega para fora dos arquivos do app nem abre janelas novas (links vão para o navegador)
 app.on('web-contents-created', (_e, wc) => {
   wc.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
-  wc.on('will-navigate', (ev, url) => { if (!url.startsWith('file:')) ev.preventDefault(); });
+  // exceção: a janela de login da Conta do trade (src/conta-poe.js) navega pelas páginas https do login
+  wc.on('will-navigate', (ev, url) => { if (!url.startsWith('file:') && !(wc.__contaPoe && /^https:\/\//.test(url))) ev.preventDefault(); });
   wc.on('will-attach-webview', ev => ev.preventDefault());
 });
 app.on('before-quit', () => salvarCfgAgora());
@@ -2250,6 +2255,7 @@ async function tirarPrints() {
       process.stderr.write(`[barra-clique] zoom ${z.toFixed(2)} · ${res.length} botões · ${res.filter(x => x === 'ok').length} ok ${res.filter(x => x !== 'ok').join(' ')}\n`);
     } catch (e) { process.stderr.write('[barra-clique] erro ' + e.message + '\n'); }
   }
+  if (process.env.MIP_BARRA_JS && barraJan && !barraJan.isDestroyed()) { try { process.stderr.write('[barra-js] ' + await barraJan.webContents.executeJavaScript(process.env.MIP_BARRA_JS) + '\n'); } catch (e) { process.stderr.write('[barra-js] erro ' + e.message + '\n'); } }   // teste: roda JS na barra
   if (process.env.MIP_BARRA && barraJan && !barraJan.isDestroyed()) fs.writeFileSync(path.join(PRINT, `barra-${cfg.idioma}.png`), (await barraJan.webContents.capturePage()).toPNG());   // teste: a barra no jogo
   if (process.env.MIP_SEGURAR) await espera(+process.env.MIP_SEGURAR);   // testes por CDP: segura o app aberto (invisível)
   app.saindo = true; app.quit();

@@ -32,7 +32,7 @@ body{--op:1;font-family:var(--corpo,Poppins),sans-serif;color:#F2F2F2}
 /* o painelzinho do Drop Atlas desce de leve ao abrir */
 @keyframes desce{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 .painel{animation:desce .2s cubic-bezier(.2,.8,.2,1)}
-.dica{animation:desce .16s ease-out}
+.dica.entra{animation:desce .16s ease-out}.dica[hidden]{display:none}
 .sep{width:1px;height:16px;background:rgba(255,255,255,.14);margin:0 4px}
 .chip{position:absolute;top:-6px;right:-7px;font-size:8.5px;font-weight:700;background:#3DD68C;color:#0b0b0b;padding:0 4px;line-height:12px;border-radius:6px;font-variant-numeric:tabular-nums;pointer-events:none}
 .chip.verm{background:#FF0037;color:#0b0b0b}

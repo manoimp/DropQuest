@@ -70,6 +70,9 @@ contextBridge.exposeInMainWorld('imp', {
   aoComparar: fn => ipcRenderer.on('comparar', (_, d) => fn(d)),
   comparar: (acao, a) => ipcRenderer.invoke('comparar', acao, a),
   aoPcComando: fn => ipcRenderer.on('pcComando', (_, a) => fn(a)),
+  aoPcConta: fn => ipcRenderer.on('pcConta', (_, st) => fn(st)),
+  contaTrade: acao => ipcRenderer.invoke('contaTrade', acao),   // Ajustes → Conta do trade: 'estado' | 'entrar' | 'sair'
+  aoContaTrade: fn => ipcRenderer.on('contaTrade', (_, st) => fn(st)),
   mapeamento: m => ipcRenderer.invoke('mapeamento', m),
   iconeUnico: (nome, base) => ipcRenderer.invoke('iconeUnico', nome, base),
   builder: (acao, dados) => ipcRenderer.invoke('builder', acao, dados),

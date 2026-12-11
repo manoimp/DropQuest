@@ -506,6 +506,50 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
     ['prefixo', 3, '45% increased Physical Damage / +75 to Accuracy Rating'], ['sufixo', 2, '12% increased Attack Speed'], ['sufixo', 4, '+24 to Strength']]);
   assert.ok(it.mods[1].crafted && it.mods[2].desecrated && it.mods[3].fractured && it.mods.every(m => !/[{}]/.test(m.texto)), 'price check: marcas do avançado');
 }
+// Price check: leitor de filtros (src/pc-filtros.js) e a consulta do trade2 que sai deles
+{
+  const PF = require('../src/pc-filtros'), ler = require('../src/item-texto').ler;
+  const arma = ler(['Item Class: Two Hand Maces', 'Rarity: Rare', 'Doom Crusher', 'Temple Maul', '--------', 'Quality: +20% (augmented)', 'Physical Damage: 120-210 (augmented)',
+    'Cold Damage: 43-51 (cold)', 'Critical Hit Chance: 5.00%', 'Attacks per Second: 1.20', '--------', 'Requires: Level 65, 120 Str', '--------', 'Sockets: S S ', '--------', 'Item Level: 81', '--------', 'Corrupted'].join('\n'));
+  const la = PF.lerFiltros(arma);
+  assert.strictEqual(la.categoria, 'weapon.twomace'); assert.strictEqual(la.tipo, 'arma');
+  assert.deepStrictEqual(la.valores, { quality: 20, crit: 5, aps: 1.2, pdps: 198, edps: 56.4, dps: 254.4, rune_sockets: 2, ilvl: 81, lvl: 65 }, 'filtros da arma: ' + JSON.stringify(la.valores));
+  // armadura em português (vírgula decimal, milhar com ponto) e Pedra-guia (tier pela base quando a linha não veio)
+  const pt = ler(['Classe do Item: Escudos', 'Raridade: Raro', 'X', 'Y', '--------', 'Chance de Bloqueio: 26%', 'Armadura: 1.210 (aumentado)', 'Escudo de Energia: 40', '--------', 'Requer: Nível 45, 70 For', '--------', 'Nível do Item: 75'].join('\n'));
+  pt.classeEn = 'Shields';
+  assert.deepStrictEqual(PF.lerFiltros(pt).valores, { block: 26, ar: 1210, es: 40, ilvl: 75, lvl: 45 });
+  assert.strictEqual(PF.numero('1,20'), 1.2); assert.strictEqual(PF.mediaFaixas('13-16, 20-30 (cold)'), 39.5);
+  const way = ler(['Item Class: Waystones', 'Rarity: Rare', 'A', 'Waystone (Tier 15)', '--------', 'Item Level: 79'].join('\n')); way.baseEn = way.base;
+  assert.strictEqual(PF.lerFiltros(way).valores.map_tier, 15);
+  // escolha padrão: Pedra-guia no mesmo tier, nível requerido como máximo; "Igual" liga tudo com o valor do item
+  const ep = PF.escolhaPadrao(way); assert.deepStrictEqual(ep.f.map_tier, { on: true, min: 15, max: 15 });
+  const ea = PF.escolhaPadrao(arma); assert.strictEqual(ea.f.pdps.on, false); assert.strictEqual(ea.f.pdps.min, 178); assert.deepStrictEqual(ea.f.lvl, { on: false, min: null, max: 65 });
+  const ei = PF.escolhaPadrao(arma, null, 'igual'); assert.ok(ei.f.pdps.on && ei.f.pdps.min === 198 && ei.corrompido === 'true');
+  // consulta: base exata × qualquer do tipo, instantânea × qualquer, moeda, filtros marcados e afixos com mín./máx.
+  arma.baseEn = 'Temple Maul';
+  const esc = { ...ea, venda: 'instantanea', moeda: 'divine', corrompido: 'false', f: { ...ea.f, pdps: { on: true, min: 180, max: null }, quality: { on: true, min: 20, max: 20 } } };
+  const c1 = PF.montarConsulta(arma, esc, [{ id: 'explicit.stat_1', min: 40, max: 50 }, { id: 'explicit.stat_2' }]);
+  assert.strictEqual(c1.query.status.option, 'securable'); assert.strictEqual(c1.query.type, 'Temple Maul');
+  assert.deepStrictEqual(c1.query.stats[0].filters, [{ id: 'explicit.stat_1', value: { min: 40, max: 50 } }, { id: 'explicit.stat_2', value: {} }]);
+  assert.deepStrictEqual(c1.query.filters.equipment_filters.filters, { pdps: { min: 180 } });
+  assert.deepStrictEqual(c1.query.filters.type_filters.filters, { rarity: { option: 'nonunique' }, quality: { min: 20, max: 20 } });
+  assert.deepStrictEqual(c1.query.filters.misc_filters.filters.corrupted, { option: 'false' });
+  assert.deepStrictEqual(c1.query.filters.trade_filters.filters.price, { option: 'divine' });
+  assert.deepStrictEqual(c1.sort, { price: 'asc' });
+  const c2 = PF.montarConsulta(arma, { ...ea, base: 'tipo', online: false }, []);
+  assert.strictEqual(c2.query.status.option, 'any'); assert.strictEqual(c2.query.type, undefined);
+  assert.strictEqual(c2.query.filters.type_filters.filters.category.option, 'weapon.twomace');
+  assert.strictEqual(PF.montarConsulta(arma, ea, []).query.status.option, 'available');
+  const uni = { raridade: 'Unique', nome: 'Blackheart', nomeEn: 'Blackheart', base: 'Iron Ring', baseEn: 'Iron Ring', classe: 'Rings', props: [], mods: [] };
+  const c3 = PF.montarConsulta(uni, PF.escolhaPadrao(uni), []);
+  assert.strictEqual(c3.query.name, 'Blackheart'); assert.strictEqual(c3.query.type, 'Iron Ring'); assert.strictEqual(c3.query.filters.type_filters.filters.rarity.option, 'unique');
+  // anúncio do trade: marcação "[Tag|Texto]" sai do texto; o convite do hideout (JWT) vence pelo "exp"
+  assert.strictEqual(require('../src/price-check').semMarcas('13% increased [ItemRarity|Rarity of Items] found [Chaos]'), '13% increased Rarity of Items found Chaos');
+  const T = require('../src/trade').criarTrade({ pastaUsuario: require('os').tmpdir(), versao: '0' });
+  const jwt = exp => 'x.' + Buffer.from(JSON.stringify({ exp })).toString('base64url') + '.y';
+  assert.strictEqual(T.tokenVencido(jwt(Math.floor(Date.now() / 1000) + 240)), false);
+  assert.strictEqual(T.tokenVencido(jwt(Math.floor(Date.now() / 1000) + 5)), true);
+}
 // Waystones: regex da busca do jogo. Todo mod ganha um pedaço; o pedaço não pode estar em nenhuma linha de outro mod
 // (fora os iguais de outro tier) nem nas propriedades do item; os "aproximados" são poucos e conhecidos
 {

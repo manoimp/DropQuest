@@ -2,6 +2,14 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.5.0
+
+- Price Check: 👁 item do vendedor num painel ao lado; 🏠 ir ao hideout (compra instantânea, POST /api/trade2/whisper pela sessão da conta) com aba/coluna/linha do item; Ajustes → Conta do trade (login na página oficial, partição persist:poe-conta, confere /my-account, Sair apaga a sessão).
+- Filtros no estilo do PoE2 Overlay (src/pc-filtros.js): Parecido/Igual, instantânea/qualquer, só online, moeda, base/tipo, raridade, corrompido, DPS físico/elemental/total, APS, crítico, defesas, bloqueio, espírito, qualidade, nível do item/requerido, soquetes, tier da Pedra-guia, mín./máx. por afixo.
+- Atalho sempre responde: cópia com nova tentativa, prazos na rede, "Lendo o item…", aviso quando não lê; foco da janelinha protegido no 1º segundo.
+- Itens em PT acham os afixos e a base no trade; "(cold)" traduzido; caixinha em toda linha de afixo; ícone maior.
+- Barra no jogo: a descrição dos ícones é um elemento fixo (não redesenha a barra, não pula).
+
 ## 1.4.2
 
 - Crafting: Patuás dentro do boneco (embaixo do cinto, entre luvas e botas, 3 × 2); boneco mais compacto, na mesma altura de antes; legendas AMULETO/ANEL inteiras.

@@ -43,27 +43,35 @@
     const fs = (FUNCS[jogo] || []).filter(g => jogo !== 'poe2' || !window.Niveis || window.Niveis.podeVer(E.cfg.nivel, g, E.cfg.telasLiberadas));   // só as telas do nível do jogador
     document.body.style.setProperty('--op', b.opacidade ?? 1);
     const md = E.mapDevice || {}, a = md.atual;
-    const chave = JSON.stringify([window.L, jogo, fs.join(), aberto, hover, E.cfg.hud.visivel, (E.vivo || {}).telaApp, a && [a.nome, a.rodando, a.cor], md.feitos, aberto === 'mapas' && (md.sessao || []).length]);
+    const chave = JSON.stringify([window.L, jogo, fs.join(), aberto, E.cfg.hud.visivel, (E.vivo || {}).telaApp, a && [a.nome, a.rodando, a.cor], md.feitos, aberto === 'mapas' && (md.sessao || []).length]);
     if (chave !== chaveAnt) {
       chaveAnt = chave;
       raiz.innerHTML = `<div class="barra" id="barra"><div class="app neon" data-f="app" aria-label="DropQuest"><span class="dq-neon">DQ</span></div><span class="jogo-neon" title="${esc(jogo === 'd4' ? 'Diablo IV' : 'Path of Exile 2')}">${JOGO_TXT[jogo] || ''}</span>
         ${fs.length ? fs.map(id => botao(id)).join('') : `<span class="breve">${esc(tx('breve'))}</span>`}<i class="sep"></i>${botao('jarvimp')}${botao('hud', E.cfg.hud.visivel ? '' : 'apagado')}${botao('ajustes')}</div>
-        ${aberto === 'mapas' ? painelAtlas() : hover ? dica(hover) : ''}`;
+        ${aberto === 'mapas' ? painelAtlas() : ''}`;
       zonas();
     }
+    mostrarDica();
     // a cada segundo, só os números
     const c = document.getElementById('chip'); if (c && a) c.textContent = tempo(a.tempo);
     const pt = document.getElementById('p-t'); if (pt && a) pt.textContent = tempo(a.tempo);
   }
-  function dica(id) {
-    const [n, d] = tx(id);
-    return `<div class="dica" id="dica" data-para="${id}">${esc(n)}<small>${esc(d)}</small></div>`;
+  // a descrição do ícone é um elemento fixo: passar o mouse ou clicar só troca o texto e a posição (antes a barra inteira
+  // era redesenhada e a dica nascia à esquerda e depois pulava para baixo do ícone, piscando de um lado para o outro)
+  const dicaEl = document.createElement('div'); dicaEl.className = 'dica'; dicaEl.id = 'dica'; dicaEl.hidden = true; document.body.appendChild(dicaEl);
+  let dicaDe = '';
+  function mostrarDica() {
+    const id = aberto === 'mapas' ? '' : hover, el = id && document.querySelector(`.barra [data-f="${id}"]`);
+    if (!id || !el || !E) { dicaEl.hidden = true; dicaDe = ''; return; }
+    const nova = dicaEl.hidden;
+    if (id !== dicaDe) { const [n, d] = tx(id); dicaEl.innerHTML = `${esc(n)}<small>${esc(d)}</small>`; dicaDe = id; }
+    dicaEl.style.visibility = 'hidden'; dicaEl.hidden = false;
+    const r = el.getBoundingClientRect(), w = dicaEl.offsetWidth;
+    const x = Math.min(window.innerWidth - 8 - w / 2, Math.max(8 + w / 2, r.left + r.width / 2));
+    dicaEl.style.left = x + 'px'; dicaEl.style.visibility = '';
+    if (nova) { dicaEl.classList.remove('entra'); void dicaEl.offsetWidth; dicaEl.classList.add('entra'); }   // anima só quando aparece
   }
-  function posicionarDica() {
-    const d = document.getElementById('dica'); if (!d) return; const el = document.querySelector(`.barra [data-f="${d.dataset.para}"]`); if (!el) return;
-    const r = el.getBoundingClientRect(); let x = r.left + r.width / 2; const w = d.offsetWidth;
-    x = Math.min(window.innerWidth - 8 - w / 2, Math.max(8 + w / 2, x)); d.style.left = x + 'px';
-  }
+  function posicionarDica() { if (!dicaEl.hidden) mostrarDica(); }
   // onde o clique vale: a barra e o painel aberto
   function zonas() {
     posicionarDica();
@@ -71,11 +79,11 @@
       .map(r => [Math.floor(r.left) - 2, Math.floor(r.top) - 8, Math.ceil(r.width) + 4, Math.ceil(r.height) + 10]);
     const k = JSON.stringify(z); if (k === zonasAnt) return; zonasAnt = k; window.imp.janela('barra', 'zonas', z);
   }
-  raiz.addEventListener('mouseover', ev => { const b = ev.target.closest('[data-f]'); const id = b ? b.dataset.f : ''; if (id !== hover) { hover = id; desenhar(); } });
+  raiz.addEventListener('mouseover', ev => { const b = ev.target.closest('[data-f]'); const id = b ? b.dataset.f : ''; if (id !== hover) { hover = id; mostrarDica(); } });
   // segurar o ícone DQ e arrastar move a barra (um clique simples abre o app)
   raiz.addEventListener('mousedown', ev => { if (ev.button === 0 && ev.target.closest('.app')) { ev.preventDefault(); window.imp.barra('mover-inicio'); } });
-  raiz.addEventListener('mouseleave', () => { if (hover) { hover = ''; desenhar(); } });
-  document.addEventListener('mouseleave', () => { if (hover) { hover = ''; desenhar(); } });
+  raiz.addEventListener('mouseleave', () => { if (hover) { hover = ''; mostrarDica(); } });
+  document.addEventListener('mouseleave', () => { if (hover) { hover = ''; mostrarDica(); } });
   raiz.addEventListener('click', ev => {
     const ac = ev.target.closest('[data-acao]');
     if (ac) { const a = ac.dataset.acao; if (a === 'fechar') aberto = ''; else if (a === 'sessao') window.imp.barra('sessao'); else if (a === 'abrir-mapas') { aberto = ''; window.imp.barra('abrir', 'mapas'); } desenhar(); return; }

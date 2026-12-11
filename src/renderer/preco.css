@@ -1,23 +1,32 @@
 /* Janelinha do Price check · paleta 2027 do DropQuest (mesmo cartão com a barra vermelha do app) */
 html,body{background:transparent;overflow:hidden}
 body{padding:12px}
-.pc{width:396px;background:rgba(11,8,7,.97);border:1px solid var(--linha2);border-radius:var(--raio);position:relative;box-shadow:0 18px 44px rgba(0,0,0,.6);overflow:hidden}
+/* a janelinha e o painel do 👁 (item do vendedor) lado a lado; o painel abre à esquerda (ou à direita, sem espaço) */
+.pc-raiz{display:flex;align-items:flex-start;gap:12px}
+.pc-raiz.lado-esq .pc-vend{order:-1}
+.pc-raiz.lado-dir .pc-vend{order:2}
+.pc{width:436px;flex:none;background:rgba(11,8,7,.97);border:1px solid var(--linha2);border-radius:var(--raio);position:relative;box-shadow:0 18px 44px rgba(0,0,0,.6);overflow:hidden}
 .pc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--acento)}
+.pc.pc-vend{width:400px}
 .pc.entra{animation:pc-entra .26s var(--ease) both}
+.pc-vend:not([hidden]){animation:pc-vend-entra .24s var(--ease) both}
+.pc-raiz.lado-dir .pc-vend:not([hidden]){animation-name:pc-vend-entra-d}
 @keyframes pc-entra{from{opacity:0;transform:translateX(-10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pc-vend-entra{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes pc-vend-entra-d{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 .pc section,.pc header,.pc footer{padding:12px 16px 12px 20px}
 .pc section+section,.pc footer{border-top:1px solid var(--linha)}
 .pc-cab{display:flex;align-items:center;gap:12px;background:var(--sup)}
-.pc-ic{width:52px;height:52px;flex:none;display:grid;place-items:center;background:var(--bg);border:1px solid var(--linha2);border-radius:var(--raio)}
-.pc-ic img{width:42px;height:42px;object-fit:contain}
+.pc-ic{width:64px;height:64px;flex:none;display:grid;place-items:center;background:var(--bg);border:1px solid var(--linha2);border-radius:var(--raio)}
+.pc-ic img{width:54px;height:54px;object-fit:contain}
 .pc-nomes{flex:1;min-width:0}
-.pc-nomes h1{font-family:var(--titulo);font-weight:400;font-size:26px;line-height:1.05;text-transform:uppercase;color:var(--gelo);letter-spacing:.01em}
+.pc-nomes h1{font-family:var(--titulo);font-weight:400;font-size:26px;line-height:1.05;text-transform:uppercase;color:var(--gelo);letter-spacing:.01em;overflow-wrap:anywhere}
 .pc-nomes small{display:block;color:var(--texto3);font-size:11.5px}
 .pc-sub{color:var(--texto2);font-size:11.5px;margin-top:2px}
 .pc-cab.r-unique .pc-sub{color:var(--gelo)}
-.pc-x{align-self:flex-start;width:26px;height:26px;border-radius:3px;color:var(--texto3)}
+.pc-x{align-self:flex-start;width:26px;height:26px;flex:none;border-radius:3px;color:var(--texto3)}
 .pc-x:hover{background:var(--sup2);color:var(--gelo)}
-.pc-mi{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-left:3px}
+.pc-mi{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-left:3px;flex:none}
 .pc-mi.g{width:30px;height:30px;vertical-align:-7px;margin:0 2px 0 6px}
 .pc-valor{display:flex;align-items:center;margin-top:4px}
 .pc-valor b{font-family:var(--titulo);font-weight:400;font-size:46px;line-height:1;color:var(--gelo);font-variant-numeric:tabular-nums}
@@ -37,15 +46,8 @@ body{padding:12px}
 .pc-troca b{color:var(--gelo)} .pc-troca i{font-style:normal;color:var(--texto3);margin:0 4px}
 .pc-outros div{display:flex;align-items:center;gap:6px;color:var(--texto2);font-size:12px}
 .pc-sem p{color:var(--texto2);font-size:12.5px;margin-top:4px}
-.pc-mods{display:flex;flex-direction:column;gap:6px}
-.pc-mod{display:flex;gap:10px;align-items:flex-start}
-.pc-tier{flex:none;min-width:30px;text-align:center;font-size:11px;font-weight:700;border:1px solid var(--linha2);border-radius:3px;padding:1px 4px;color:var(--texto2)}
-.pc-tier.alto{border-color:var(--texto3);color:var(--gelo)}
-.pc-tier.t1{background:var(--acento);border-color:var(--acento);color:var(--tinta)}
-.pc-mtx{font-size:12.5px;color:var(--texto);line-height:1.35}
-.pc-mtx small{display:block;color:var(--texto3);font-size:10.5px}
 .pc-pe{display:flex;flex-direction:column;gap:8px;background:var(--sup)}
-.pc-bts{display:flex;gap:8px}
+.pc-bts{display:flex;gap:8px;flex-wrap:wrap}
 .pc-bts .btn{padding:7px 14px;font-size:12.5px;border-radius:var(--raio);border:1px solid var(--linha2);background:var(--sup2)}
 .pc-bts .btn.prim{background:var(--acento);border-color:var(--acento);color:var(--tinta);font-weight:600}
 .pc-pe small{color:var(--texto3);font-size:10.5px}
@@ -53,20 +55,23 @@ body{padding:12px}
 /* ---------- cartão do item no desenho do slot do Crafting (painel.css .cf-item) ---------- */
 .pc-barra{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 20px!important;background:var(--sup);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--texto3)}
 .pc-barra .pc-x{margin-left:auto;align-self:center}
-.pc{width:436px}
 .pc-slot{padding:12px 14px 14px 20px!important}
 .cf-item{background:#0b0908;border:1px solid #3d322f;padding:12px 14px;font-size:13px;position:relative}
 .cf-item.corr{border-color:#d20000}
-.cf-cab{display:flex;gap:10px;align-items:center;padding-bottom:8px;border-bottom:1px solid #3d322f}
-.cf-cab-ic{position:relative;display:inline-grid;place-items:center;flex:none}
-.cf-cab img{width:56px;height:56px;object-fit:contain;border-radius:50%}
-.cf-item.b-magic .cf-cab img{background:radial-gradient(circle,rgba(110,130,255,.4),transparent 68%)}
-.cf-item.b-rare .cf-cab img{background:radial-gradient(circle,rgba(255,215,90,.36),transparent 68%)}
-.cf-item.b-unique .cf-cab img{background:radial-gradient(circle,rgba(230,130,50,.42),transparent 68%)}
-.cf-item.corr .cf-cab img{background:radial-gradient(circle,rgba(255,0,55,.46),transparent 68%)}
-.cf-cab b{display:block;font-size:16px;line-height:1.3}.cf-cab b+b{font-size:13.5px}
+.cf-cab{display:flex;gap:12px;align-items:center;padding-bottom:8px;border-bottom:1px solid #3d322f}
+.cf-cab>div{min-width:0}
+/* ícone do item num tamanho bom (antes 56 px, pequeno): 76 px, proporcional, sem cortar */
+.cf-cab-ic{position:relative;display:inline-grid;place-items:center;flex:none;width:76px;height:76px}
+.cf-cab img{max-width:76px;max-height:76px;width:auto;height:auto;object-fit:contain;border-radius:50%}
+.pc-vend .cf-cab-ic{width:64px;height:76px}
+.pc-vend .cf-cab img{border-radius:0;max-width:64px;max-height:76px}
+.cf-item.b-magic .cf-cab-ic{background:radial-gradient(circle,rgba(110,130,255,.36),transparent 68%)}
+.cf-item.b-rare .cf-cab-ic{background:radial-gradient(circle,rgba(255,215,90,.32),transparent 68%)}
+.cf-item.b-unique .cf-cab-ic{background:radial-gradient(circle,rgba(230,130,50,.4),transparent 68%)}
+.cf-item.corr .cf-cab-ic{background:radial-gradient(circle,rgba(255,0,55,.42),transparent 68%)}
+.cf-cab b{display:block;font-size:16px;line-height:1.3;overflow-wrap:anywhere}.cf-cab b+b{font-size:13.5px}
 .cf-cab small{display:block;color:var(--texto3);font-size:11.5px}
-.cf-item.r-magic .cf-cab b{color:#8888ff}.cf-item.r-rare .cf-cab b{color:#ffff77}.cf-item.r-normal .cf-cab b{color:#c8c8c8}.cf-item.r-unique .cf-cab b{color:#d68a3c}
+.cf-item.r-magic .cf-cab b{color:#8888ff}.cf-item.r-rare .cf-cab b{color:#ffff77}.cf-item.r-normal .cf-cab b{color:#c8c8c8}.cf-item.r-unique .cf-cab b{color:#d68a3c}.cf-item.r-gem .cf-cab b{color:#1ba29b}
 .cf-props{padding:7px 0;border-bottom:1px solid #3d322f;color:var(--texto2);font-size:12.5px}
 .cf-props b{color:var(--gelo);font-weight:600}.cf-props b.aum{color:#8888ff}
 .cf-req{padding:6px 0;border-bottom:1px solid #3d322f;color:var(--texto2);font-size:12.5px}
@@ -74,35 +79,120 @@ body{padding:12px}
 .cf-imp>small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--texto3)}
 .cf-mods{list-style:none;display:flex;flex-direction:column;gap:3px;padding:4px 0}
 .cf-mod{display:flex;gap:7px;align-items:flex-start;color:#8888ff;line-height:1.4;padding:3px 6px 3px 4px;border:1px solid transparent;border-radius:3px;transition:background .12s var(--ease),border-color .12s var(--ease)}
+.cf-item.r-unique .cf-mod{color:#b9a0ff}
 .cf-mod.clicavel{cursor:pointer}
 .cf-mod.clicavel:hover{background:var(--sup2)}
 .cf-mod.sel{background:rgba(255,0,55,.08);border-color:rgba(255,0,55,.55)}
-.cf-mod.sem{opacity:.6}
+.cf-mod.sem{opacity:.62}
 .cf-mod.vazio{color:var(--texto3)}
-.cf-tx{flex:1}.cf-tx small{display:block;color:var(--texto3);font-size:10.5px}
 .cf-ps{flex:none;width:18px;height:18px;display:grid;place-items:center;font-size:10px;font-weight:700;border-radius:2px;border:1px solid var(--linha2)}
 .cf-ps.p{background:var(--vermelho);border-color:var(--vermelho);color:var(--tinta)}.cf-ps.s{background:none;border-color:var(--gelo);color:var(--gelo)}
-.cf-t{flex:none;font-style:normal;font-size:10.5px;color:var(--texto3);min-width:22px;margin-top:1px}
+.cf-ps.vz{border-color:transparent}
+.cf-t{flex:none;font-style:normal;font-size:10.5px;color:var(--texto3);min-width:22px;line-height:18px}
+/* caixinha de marcar: TODA linha tem uma (a que o trade não busca fica tracejada), assim nada fica desalinhado */
 .pc-ck{flex:none;width:16px;height:16px;margin-top:1px;border:1px solid var(--linha2);border-radius:3px;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--tinta)}
 .cf-mod.sel .pc-ck{background:var(--vermelho);border-color:var(--vermelho)}
 .cf-mod.sem .pc-ck{border-style:dashed}
-.pc-min{flex:none;display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--texto3)}
-.pc-min input{width:58px;background:var(--bg);border:1px solid var(--linha2);border-radius:3px;color:var(--gelo);font:inherit;font-size:12px;padding:1px 5px}
+.cf-tx{flex:1;min-width:0;line-height:18px;overflow-wrap:anywhere}
+.cf-tx small{display:block;color:var(--texto3);font-size:10.5px;line-height:1.35;margin-top:1px}
+.cf-tx .pc-en{color:var(--texto2);opacity:.85}
+.cf-tx .pc-nm{color:var(--texto3);font-style:italic}
+/* mín./máx. do afixo marcado */
+.pc-mm{flex:none;display:flex;gap:4px;align-self:flex-start}
+.pc-mm input,.pc-fn input{width:52px;background:var(--bg);border:1px solid var(--linha2);border-radius:3px;color:var(--gelo);font:inherit;font-size:12px;line-height:18px;padding:0 5px;height:20px}
+.pc-mm input::placeholder,.pc-fn input::placeholder{color:var(--texto3)}
 .pc-grupo{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #3d322f;font-size:12.5px;color:var(--texto2)}
 .pc-grupo span{display:inline-flex;align-items:center;gap:6px}.pc-grupo b:last-child{color:var(--gelo)}
 .cf-flag{margin-top:6px;color:#d20000;font-weight:600;font-size:12.5px}
+.pc-marca{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:2px;padding:0 4px;margin-right:6px;border:1px solid var(--linha2);color:var(--texto2)}
+.pc-marca.crafted{border-color:#b4a6ff;color:#b4a6ff}
+.pc-marca.desecrated{border-color:#3dd68c;color:#3dd68c}
+.pc-marca.fractured{border-color:#c9a86a;color:#c9a86a}
 .pc-dica{color:var(--texto3);font-size:11.5px;margin:10px 0 8px}
 .pc-slot .pc-bts{margin-top:10px}
 .pc-slot .pc-bts .btn[disabled]{opacity:.5;cursor:default}
+
+/* ---------- filtros (estilo PoE2 Overlay): rótulos ◆ alinhados numa coluna, tudo dentro da caixa ---------- */
+.pc-filtros{margin-top:10px;padding:10px 12px!important;background:var(--sup);border:1px solid var(--linha)!important;border-radius:var(--raio);display:flex;flex-direction:column;gap:7px}
+.pc-filtros .rot{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.12em;white-space:nowrap}
+.pc-filtros .rot .los{width:6px;height:6px}
+.pc-filtros-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:7px;border-bottom:1px solid var(--linha)}
+.pc-fl{display:grid;grid-template-columns:108px 1fr;align-items:center;gap:8px;min-width:0}
+.pc-fl>:last-child{min-width:0}
+.pc-fl:has(.pc-chip){grid-template-columns:108px auto 1fr}
+.pc-fl .pc-seg{justify-self:start}
+.pc-fl .pc-chip{justify-self:end}
+.pc-seg{display:inline-flex;border:1px solid var(--linha2);border-radius:3px;overflow:hidden;max-width:100%}
+.pc-seg button{padding:3px 9px;font:inherit;font-size:11.5px;color:var(--texto2);background:var(--bg);border:0;border-left:1px solid var(--linha2);cursor:pointer;white-space:nowrap}
+.pc-seg button:first-child{border-left:0}
+.pc-seg button.on{background:rgba(255,0,55,.12);color:var(--gelo);box-shadow:inset 0 -2px 0 var(--acento)}
+.pc-seg button:hover:not(.on){color:var(--gelo)}
+.pc-sel{width:100%;min-width:0;background:var(--bg);border:1px solid var(--linha2);border-radius:3px;color:var(--gelo);font:inherit;font-size:12px;padding:2px 6px;cursor:pointer}
+.pc-sel option{background:var(--sup)}
+.pc-chip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px 2px 4px;font:inherit;font-size:11.5px;color:var(--texto2);background:var(--bg);border:1px solid var(--linha2);border-radius:3px;cursor:pointer;white-space:nowrap}
+.pc-chip.on{color:var(--gelo)}
+.pc-chip.on .pc-ck{background:var(--vermelho);border-color:var(--vermelho)}
+.pc-chip[disabled]{opacity:.45;cursor:default}
+.pc-chip .pc-ck{width:14px;height:14px;margin:0;font-size:10px}
+/* filtros numéricos: caixinha · nome · valor do item · mín. · máx. */
+.pc-fn{display:grid;grid-template-columns:16px 1fr 58px 52px 52px;align-items:center;gap:6px;font-size:12px;color:var(--texto2);padding:2px 4px;border:1px solid transparent;border-radius:3px;cursor:pointer}
+.pc-fn:hover{background:var(--sup2)}
+.pc-fn.on{color:var(--gelo);background:rgba(255,0,55,.08);border-color:rgba(255,0,55,.45)}
+.pc-fn.on .pc-ck{background:var(--vermelho);border-color:var(--vermelho)}
+.pc-fn .pc-ck{margin:0}
+.pc-fn-rot{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-fn-v{font-weight:600;color:var(--gelo);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pc-fn:not(.on) input{opacity:.55}
+.pc-fn.pc-fn-cab{cursor:default;padding-top:4px;border-top:1px solid var(--linha);border-radius:0;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--texto3)}
+.pc-fn.pc-fn-cab:hover{background:none}
+.pc-fn.pc-fn-cab span:nth-child(3){text-align:right}
+
+/* ---------- resultado do trade ---------- */
 .pc-res{margin-top:10px;padding:10px 12px!important;background:var(--sup);border:1px solid var(--linha)!important;border-radius:var(--raio)}
 .pc-res-top{display:flex;gap:22px;margin:6px 0}
 .pc-res-top small{display:block;color:var(--texto3);font-size:10.5px}
 .pc-res-top b{font:400 34px/1 var(--titulo);color:var(--gelo)}
-.pc-lista{list-style:none;display:flex;flex-direction:column;gap:2px;font-size:12px;counter-reset:n}
-.pc-lista li{display:flex;align-items:center;gap:4px;color:var(--texto2)}
-.pc-lista li::before{counter-increment:n;content:counter(n)".";width:18px;color:var(--texto3)}
-.pc-lista li b{color:var(--gelo)}.pc-lista li span{margin-left:8px;color:var(--texto3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-lista{list-style:none;display:flex;flex-direction:column;gap:2px;font-size:12px}
+.pc-lista li{display:flex;align-items:center;gap:4px;color:var(--texto2);padding:2px 2px 2px 0;border-radius:3px}
+.pc-lista li.ver{background:rgba(255,0,55,.08)}
+.pc-li-n{width:20px;flex:none;color:var(--texto3)}
+.pc-lista li b{color:var(--gelo);font-variant-numeric:tabular-nums}
+.pc-li-v{flex:1;min-width:0;margin-left:8px;display:flex;flex-direction:column;line-height:1.25}
+.pc-li-v span{color:var(--texto2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-li-v small{color:var(--texto3);font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-inst{font-style:normal;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta);background:var(--gelo);border-radius:2px;padding:0 4px;margin-right:6px}
+/* 👁 e 🏠: botões quadrados com ícone de traço, nunca colados na borda */
+.pc-ib{flex:none;width:26px;height:24px;display:grid;place-items:center;border:1px solid var(--linha2);border-radius:3px;background:var(--bg);color:var(--texto2);cursor:pointer;padding:0}
+.pc-ib:hover:not([disabled]){color:var(--gelo);border-color:var(--texto3)}
+.pc-ib.on{color:var(--gelo);border-color:var(--acento);background:rgba(255,0,55,.14)}
+.pc-ib.casa{color:var(--gelo);border-color:rgba(255,0,55,.6)}
+.pc-ib.casa:hover:not([disabled]){background:var(--acento);color:var(--tinta);border-color:var(--acento)}
+.pc-ib.casa.sem-conta{color:var(--texto3);border-color:var(--linha2);border-style:dashed}
+.pc-ib[disabled]{opacity:.5;cursor:default}
+.pc-ib.vazio{border-color:transparent;background:none;cursor:default}
 .pc-carr,.pc-aviso{color:var(--texto2);font-size:12.5px}
+/* aviso da viagem: "Indo ao hideout de X…", o item e onde ele está no baú do vendedor (simulação, tela 5) */
+.pc-aviso-h{margin:8px 0 8px;padding:9px 10px 9px 12px!important;border:1px solid var(--linha2)!important;border-left:3px solid var(--acento)!important;background:var(--bg);border-radius:3px;display:flex;flex-direction:column;gap:6px}
+.pc-aviso-h.ok{background:rgba(255,0,55,.06)}
+.pc-aviso-t{display:flex;align-items:center;gap:8px;color:var(--gelo);font-size:12.5px}
+.pc-aviso-t b{font-weight:600;line-height:1.35}
+.pc-aviso-t svg{flex:none;color:var(--acento)}
+.pc-aviso-it{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.pc-aviso-nome{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--texto)}
+.pc-aviso-nome.r-rare{color:#ffff77}.pc-aviso-nome.r-magic{color:#8888ff}.pc-aviso-nome.r-unique{color:#d68a3c}
+.pc-aviso-preco{flex:none;display:flex;align-items:center;color:var(--gelo)}
+.pc-aviso-onde{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gelo);font-weight:600}
+.pc-aviso-onde .los{width:6px;height:6px}
+.pc-aviso-h small{color:var(--texto3);font-size:10.5px}
+.pc-aviso-h .pc-bts{margin-top:0}
+/* painel do 👁: rodapé com preço, vendedor e há quanto tempo foi listado */
+.pc-vend-pe{margin-top:10px;display:grid;grid-template-columns:1fr;gap:4px;padding:8px 10px;background:var(--sup);border:1px solid var(--linha);border-radius:3px;font-size:12px;color:var(--texto2)}
+.pc-vend-pe>div{display:flex;align-items:center;gap:8px;min-width:0}
+.pc-vend-pe small{flex:none;width:78px;font-size:9.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--texto3)}
+.pc-vend-pe b{font:400 26px/1 var(--titulo);color:var(--gelo)}
+.pc-vend-pe span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-vend-pe i{font-style:normal;color:var(--texto3)}
+.pc-vend-pe .pc-mi.g{width:24px;height:24px}
 .pc-fonte{display:block;margin-top:6px;color:var(--texto3);font-size:10.5px}
 .pc{max-height:calc(100vh - 24px);overflow-y:auto}
 /* nada da janelinha fica selecionado/realçado (o cabeçalho PRICE CHECK aparecia com o fundo vermelho da seleção) */
@@ -111,30 +201,18 @@ body{padding:12px}
 .pc ::selection{background:transparent}
 .pc input::selection{background:rgba(255,0,55,.35)}
 .pc *:focus{outline:none}
-.pc .btn:focus-visible,.pc select:focus-visible,.pc input:focus-visible{outline:1px solid var(--acento);outline-offset:1px}
-/* linha do afixo: caixinha, P/S e tier alinhados com a 1ª linha do texto (todos com 18 px de altura) */
-.cf-mod{align-items:flex-start}
-.cf-mod .pc-ck{margin-top:1px}
-.cf-mod .cf-t{line-height:18px;margin-top:0}
-.cf-tx{min-width:0;line-height:18px;overflow-wrap:anywhere}
-.cf-tx small{line-height:1.35;margin-top:1px}
-.cf-tx .pc-en{color:var(--texto2);opacity:.85}
-.cf-tx .pc-nm{color:var(--texto3);font-style:italic}
-.pc-marca{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:2px;padding:0 4px;margin-right:6px;border:1px solid var(--linha2);color:var(--texto2)}
-.pc-marca.crafted{border-color:#b4a6ff;color:#b4a6ff}
-.pc-marca.desecrated{border-color:#3dd68c;color:#3dd68c}
-.pc-marca.fractured{border-color:#c9a86a;color:#c9a86a}
-.cf-imp .cf-mod.sem{opacity:.85}
-.cf-mod.sem .pc-ck:empty{visibility:hidden}
-.pc-min{align-self:flex-start}
+.pc .btn:focus-visible,.pc select:focus-visible,.pc input:focus-visible,.pc button:focus-visible{outline:1px solid var(--acento);outline-offset:1px}
+.pc input[type=number]::-webkit-inner-spin-button{opacity:0;width:0;margin:0}
 
 /* liga em que o jogador joga (vale para o app todo) */
 .pc-liga{display:flex;align-items:center;gap:10px;padding:7px 16px 7px 20px;border-top:1px solid var(--linha);background:var(--bg)}
-.pc-liga .rot{font-size:10px}
-.pc-liga select{flex:1;background:var(--sup2);border:1px solid var(--linha2);border-radius:3px;color:var(--gelo);font:inherit;font-size:12.5px;padding:3px 6px;cursor:pointer}
+.pc-liga .rot{font-size:10px;display:inline-flex;align-items:center;gap:8px}
+.pc-liga .rot .los{width:6px;height:6px}
+.pc-liga select{flex:1;min-width:0;background:var(--sup2);border:1px solid var(--linha2);border-radius:3px;color:var(--gelo);font:inherit;font-size:12.5px;padding:3px 6px;cursor:pointer}
 .pc-liga select option{background:var(--sup)}
 .pc-liga-aviso{padding:6px 16px 8px 20px;font-size:11.5px;color:var(--texto2);border-left:3px solid var(--acento);background:var(--acento-suave)}
-
 .pc-liga select optgroup{color:var(--texto3);font-style:normal;font-weight:600}
 .pc-priv{gap:8px}.pc-priv input{flex:1;background:var(--sup2);border:1px solid var(--linha2);border-radius:3px;color:var(--gelo);font:inherit;font-size:12.5px;padding:4px 8px}
 .pc-priv .btn{padding:4px 12px;font-size:12px;border-radius:3px;background:var(--acento);color:var(--tinta);font-weight:600}
+/* sem linha dupla entre o requisito/propriedades e o primeiro grupo de afixos */
+.cf-req+.pc-grupo,.cf-props+.pc-grupo{border-top:0;margin-top:0}

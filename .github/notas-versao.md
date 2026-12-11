@@ -1,13 +1,23 @@
-# DROP QUEST v1.4.2 · Beta · Impstudio
+# DROP QUEST v1.5.0 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.4.2
+## O que mudou na 1.5.0
 
-- **Crafting:** os Patuás ficam dentro do quadro do equipamento, embaixo do cinto e entre as luvas e as botas, como no inventário do jogo. O quadro ficou mais compacto (cabe inteiro na coluna, sem o elmo encostar na borda) e as legendas AMULETO e ANEL aparecem inteiras.
-- Cartões do Intermediário e do Avançado com o Jarvimp centralizado (1.4.1).
+### Price Check com o trade completo
+- **👁 Ver o item do vendedor:** cada anúncio tem um olho que abre, ao lado, o item completo de quem vende (afixos, tier, runas, preço, vendedor e há quanto tempo está listado).
+- **🏠 Ir ao hideout:** nos anúncios de compra instantânea, a casinha leva você ao hideout do vendedor e mostra a aba, a coluna e a linha onde o item está. Para isso, entre uma vez na sua conta em **Ajustes → Conta do trade**, pela página oficial da GGG. O DropQuest nunca vê a sua senha, e "Sair da conta" apaga a sessão.
+- **Filtros completos:** Parecido ou Igual, compra instantânea ou qualquer anúncio, só online, moeda, esta base ou qualquer do tipo, raridade, corrompido, e mínimo/máximo de DPS físico, elemental e total, ataques por segundo, crítico, armadura, evasão, escudo de energia, bloqueio, qualidade, nível do item, nível requerido, soquetes, tier da Pedra-guia e cada afixo.
+- **O atalho sempre responde:** se o item não for lido, a janelinha tenta de novo e avisa, em vez de não mostrar nada.
+- Itens do jogo em português agora acham os afixos no trade; "(cold)" e o quadradinho dos únicos corrigidos; ícone do item maior.
+
+### Barra no jogo
+- A descrição dos ícones não pula mais de um lado para o outro.
+
+### Da 1.4.2
+- Crafting: os Patuás ficam dentro do quadro do equipamento, embaixo do cinto.
 
 ### Da 1.4.0
 
@@ -37,10 +47,10 @@ Uma varredura completa do app, tela por tela e botão por botão, com tudo testa
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.4.2.exe` | **Versão principal** (Beta), completa |
-| Linux (64 bits) | `DropQuest-1.4.2-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.4.2-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.4.2-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.5.0.exe` | **Versão principal** (Beta), completa |
+| Linux (64 bits) | `DropQuest-1.5.0-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.5.0-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.5.0-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 

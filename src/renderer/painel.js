@@ -585,6 +585,7 @@ function telaAjustes() {
       <div class="rot" style="margin-top:14px">${t('pcMouseTit')}</div>
       <div class="campo"><div>${t('pcMouse1')}</div><kbd>${t('mouseTit')}</kbd></div><div class="campo"><div>${t('pcMouse2')}</div><kbd>${t('mouseTit')}</kbd></div></div>
     </div>
+    ${window.htmlContaTrade ? window.htmlContaTrade() : ''}
     ${secaoNuvem()}
     ${secaoBackup()}
     <div class="secao cartao" id="sec-zerar"><h2>${t('zerarTit')}</h2>
