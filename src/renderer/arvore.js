@@ -25,7 +25,8 @@
   const JOGO = { pronto: false, folhas: [], cinza: null, pedido: null };
   const BASE_JOGO = '../../assets/arvore-jogo/';
   window.carregarArteJogo = () => JOGO.pedido || (JOGO.pedido = new Promise(res => {
-    const fim = ok => { if (ok) { try { const f = JOGO.folhas[1], c = document.createElement('canvas'); c.width = f.naturalWidth; c.height = f.naturalHeight; const g = c.getContext('2d'); g.filter = 'grayscale(1) brightness(.5)'; g.drawImage(f, 0, 0); JOGO.cinza = c; } catch {} JOGO.pronto = true; } res(ok); };
+    // versão cinza (passiva não pega) de cada folha de ícones: icones.webp e a dos ícones novos da GGG (icones-ggg.webp)
+    const fim = ok => { if (ok) { JOGO.cinza = {}; window.ARVORE_JOGO.folhas.forEach((nome, i) => { if (!/^icones/.test(nome)) return; try { const f = JOGO.folhas[i], c = document.createElement('canvas'); c.width = f.naturalWidth; c.height = f.naturalHeight; const g = c.getContext('2d'); g.filter = 'grayscale(1) brightness(.5)'; g.drawImage(f, 0, 0); JOGO.cinza[i] = c; } catch {} }); JOGO.pronto = true; } res(ok); };
     const sc = document.createElement('script'); sc.src = BASE_JOGO + 'mapa.js';
     sc.onload = () => { const M = window.ARVORE_JOGO; if (!M) return fim(false); let falta = M.folhas.length; JOGO.folhas = M.folhas.map(f => { const im = new Image(); im.onload = () => { if (--falta === 0) fim(true); }; im.onerror = () => fim(false); im.src = BASE_JOGO + f; return im; }); };
     sc.onerror = () => fim(false); document.head.appendChild(sc);
@@ -39,11 +40,14 @@
   // artAsc: outra arte para a mesma ascendência (ex.: Abyssal Lich usa as passivas da Lich com as molduras dela)
   window.desenharNoJogo = (ctx, x, y, esc, h, n, on, artAsc) => {
     const M = window.ARVORE_JOGO, t = TAM_JOGO[n[2]]; if (!JOGO.pronto || !M || !t) return false;
-    const sp = (nome, meia, folha) => { const p = M.s[nome]; if (!p) return false; ctx.drawImage(folha || JOGO.folhas[p[0]], p[1], p[2], p[3], p[4], x - meia * esc, y - meia * esc, meia * 2 * esc, meia * 2 * esc); return true; };
+    const sp = (nome, meia, cinza) => { const p = M.s[nome]; if (!p) return false; ctx.drawImage((cinza && JOGO.cinza && JOGO.cinza[p[0]]) || JOGO.folhas[p[0]], p[1], p[2], p[3], p[4], x - meia * esc, y - meia * esc, meia * 2 * esc, meia * 2 * esc); return true; };
     if (on && t[2] && M.efeito[h]) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= .85; sp(M.efeito[h], t[2]); ctx.restore(); }
     // ascendência ou passiva nova (patch novo) sem a arte gerada ainda: volta ao desenho comum em vez de sumir
-    const fr = MOLDURA_JOGO(n[2], (n[6] && artAsc) || n[6], on); if (!(fr && M.s[fr]) && !(t[0] && n[5] && M.s[n[5]])) return false;
-    if (t[0] && n[5]) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, t[0] * 1.3 * esc, 0, 2 * Math.PI); ctx.clip(); sp(n[5], t[0], on ? null : JOGO.cinza); ctx.restore(); }
+    let fr = MOLDURA_JOGO(n[2], (n[6] && artAsc) || n[6], on);
+    // ascendência sem moldura própria (as novas da 1.0): a moldura genérica de ascendência do jogo
+    if (fr && !M.s[fr] && (n[2] === 5 || n[2] === 6)) fr = 'AscendancyFrame' + (n[2] === 6 ? 'Notable' : 'Normal') + (on ? 'Allocated' : 'Unallocated');
+    if (!(fr && M.s[fr]) && !(t[0] && n[5] && M.s[n[5]])) return false;
+    if (t[0] && n[5]) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, t[0] * 1.3 * esc, 0, 2 * Math.PI); ctx.clip(); sp(n[5], t[0], !on); ctx.restore(); }
     if (fr) sp(fr, t[1]);
     return true;
   };

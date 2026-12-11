@@ -6,7 +6,7 @@
 #
 # Rodar no desenvolvimento, quando sair patch novo (o app não baixa nada disso):
 #   python -m pip install texture2ddecoder zstandard pillow
-#   python scripts/gerar-arvore-jogo.py [versão do PoB, ex. v0.14.0]   (sem versão = a última publicada)
+#   python scripts/gerar-arvore-jogo.py [versão do PoB, ex. v0.14.0 ou dev] [pasta da árvore, ex. 1_0]   (sem versão = a última publicada)
 import io, json, os, struct, sys, urllib.request
 from PIL import Image
 import texture2ddecoder, zstandard
@@ -16,7 +16,7 @@ SAIDA = os.path.join(RAIZ, 'assets', 'arvore-jogo')
 CACHE = os.path.join(RAIZ, '.cache-arvore-jogo')
 REPO = 'PathOfBuildingCommunity/PathOfBuilding-PoE2'
 UA = {'User-Agent': 'DropQuest (github.com/manoimp/DropQuest)'}
-ARVORE = '0_5'   # pasta da árvore do jogo atual dentro de src/TreeData
+ARVORE = sys.argv[2] if len(sys.argv) > 2 else '0_5'   # pasta da árvore dentro de src/TreeData (a 1_0 do PoB não tem os DDS em alta: os ícones novos vêm de gerar-arvore-jogo-ggg.py)
 
 def baixar(url):
     req = urllib.request.Request(url, headers=UA)
