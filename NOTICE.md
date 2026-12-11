@@ -80,10 +80,10 @@ Conteúdo do site sob CC BY-NC-SA 3.0, salvo indicação em contrário.
 
 - **RePoE** (https://github.com/repoe-fork/repoe-fork): dados extraídos do jogo para os nomes e ícones das gemas (`data/gemas.json`), a arte das joias únicas e os nomes internos das passivas que vêm nos arquivos .build.
 - **ExileData** (https://data.exiledata.dev): a árvore do Atlas (`data/atlas.json`, Path of Exile 2 0.5.5.10) e a **Genesis Tree** (`data/genesis.json`, árvore BrequelTree).
-- **Path of Exile 2 Wiki** (https://www.poe2wiki.net, conteúdo sob CC BY-NC-SA 3.0): a ficha de cada item no Atualizar Banco de Dados (API pública Cargo), os resumos da pesquisa do Jarvimp (com link para a página) e os retratos "<Nome> portrait.png" das ascendências no centro da árvore.
-- **vaal.tools** (https://vaal.tools): a versão do jogo e a lista do que é novo no patch.
+- **Path of Exile 2 Wiki** (https://www.poe2wiki.net, conteúdo sob CC BY-NC-SA 3.0): os resumos da pesquisa do Jarvimp (com link para a página) e os retratos "<Nome> portrait.png" das ascendências no centro da árvore.
+- **vaal.tools** (https://vaal.tools): a lista do que é novo no patch que veio com o app (`data/novidades-patch.json`).
 - **poe.ninja** (https://poe.ninja): preços de moedas e itens da Economia, do Top 5 mecânicas, do Price check e do Custo da build (Currency Exchange da GGG), lidos pelo servidor de preços do DropQuest.
-- **Atualizar Banco de Dados** (Ajustes): o próprio usuário baixa de novo, com calma (um pedido por vez, pausa entre eles, User-Agent "DropQuest" e cache), as fontes públicas acima (**RePoE**, **POE2WAY**, **poe2db**, **Path of Exile 2 Wiki** e **vaal.tools**). Tudo fica na pasta de dados do usuário (`banco/`), nunca dentro do app instalado. Código: `src/banco-dados.js`.
+- **Atualizar Banco de Dados** (Ajustes): o próprio usuário baixa de novo, com calma (um pedido por vez, pausa entre eles, User-Agent "DropQuest" e cache), só o banco de itens público do **POE2WAY** (https://www.poe2way.com/db/pt-BR), em PT-BR e em inglês: listas de cada tipo de item, a ficha das gemas novas (tags), os ícones novos, o simulador de crafting e a tradução. A tela mostra só uma barrinha, sem citar a fonte: o crédito fica aqui. Tudo fica na pasta de dados do usuário (`banco/`), nunca dentro do app instalado. Código: `src/banco-dados.js`.
 
 ### Serviços e importações
 

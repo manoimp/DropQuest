@@ -1,21 +1,22 @@
 // Ajustes → "Atualizar Banco de Dados": o próprio jogador atualiza os dados de itens do app quando sai patch novo
 // (ex.: a 1.0), sem esperar uma versão nova do DropQuest.
 //
-// Fontes (páginas e arquivos públicos, um pedido por vez, com pausa entre eles, User-Agent "DropQuest" e cache):
-//  - RePoE (dados extraídos do jogo): a arte de cada item e a lista de gemas (mesma rotina do scripts/gemas.js);
-//  - POE2WAY: o simulador de crafting (bases, modificadores, currencies, essences, omens, runas: src/craft-poe2way.js,
-//    a rotina do scripts/gerar-craft.js), o desenho dos únicos (scripts/gerar-icones-unicos.js) e os nomes em PT-BR
-//    (src/traducao-itens.js, a mesma do botão "Atualizar tradução");
-//  - poe2db (com permissão do autor): a descrição oficial em PT-BR (scripts/baixar-descricoes-pt.js) e as tags das
-//    gemas em PT-BR (scripts/baixar-tags-pt.js);
-//  - Path of Exile 2 Wiki (API pública Cargo): ficha completa de cada item (texto, implícitos, explícitos, frase do
-//    item, versão em que entrou), para únicos, gemas, runas, núcleos de alma, ídolos, currencies, essências e presságios;
-//  - vaal.tools: a versão do jogo e a lista do que é novo, mudou ou saiu no patch.
+// Fonte única: o banco de itens do POE2WAY (https://www.poe2way.com/db/pt-BR), páginas públicas, um pedido por vez,
+// com pausa, User-Agent "DropQuest" e cache:
+//  - as listas de cada tipo (armas, armaduras, acessórios, joias, frascos, gemas, currency, presságios, runas/núcleos/
+//    ídolos), em PT-BR e em inglês: nome nos dois idiomas, ícone, descrição, modificadores dos únicos e nível;
+//  - a ficha de cada gema nova (as tags dela, em PT-BR e inglês);
+//  - o simulador de crafting do mesmo site (bases, modificadores, currencies, essences, omens, runas: src/craft-poe2way.js,
+//    a rotina do scripts/gerar-craft.js) e os nomes em PT-BR (src/traducao-itens.js, a do botão "Atualizar tradução").
+// A tela mostra só uma barrinha ("Atualizando o Banco de Dados do DropQuest"), sem dizer de onde vêm os dados: os
+// créditos ficam no GitHub (NOTICE.md).
 //
 // O resultado vai para a pasta de dados do usuário (<userData>/banco), nunca para dentro do app instalado. Tudo é
-// montado numa pasta ".novo" e só troca de uma vez no fim. Se uma fonte falhar, os arquivos dela continuam os de
-// antes (os da última atualização ou os que vêm com o app). O app lê cada arquivo pelo arq(): o do banco do usuário,
-// se existir, senão o do app (data/).
+// montado numa pasta ".novo" e só troca de uma vez no fim. O que não vier (site fora do ar, página que mudou)
+// continua o de antes (o da última atualização ou o que vem com o app), e nada some do catálogo: o item novo entra,
+// o que já existia continua. O app lê cada arquivo pelo arq(): o do banco do usuário, se existir, senão o do app (data/).
+// Ícones novos (que o app ainda não tinha) são baixados uma vez para <userData>/banco/icones: a política de segurança
+// (CSP) das telas só aceita imagens do CDN do poe2db e arquivos locais.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -23,21 +24,21 @@ const { baixarCraft, montarCraft } = require('./craft-poe2way');
 const Molde = require('./renderer/itens-pt-molde');
 
 const espera = ms => new Promise(r => setTimeout(r, ms));
-const FONTES = ['repoe', 'poe2way', 'poe2db', 'wiki', 'vaal'];
+const FONTES = ['poe2way'];
 const CATEGORIAS = ['bases', 'unicos', 'gemas', 'runas', 'nucleos', 'idolos', 'currencies', 'essencias', 'pressagios'];
 // arquivos de data/ que o banco do usuário pode trocar
-const ARQUIVOS = ['craft.json', 'gemas.json', 'unicos-icones.json', 'itens-pt.json', 'descricoes-pt.json', 'tags-pt.json', 'catalogo.json', 'novidades-patch.json'];
+const ARQUIVOS = ['craft.json', 'gemas-tags.json', 'unicos-icones.json', 'itens-pt.json', 'descricoes-pt.json', 'descricoes-en.json', 'catalogo.json'];
 
 // ================================================================================================================
 // Rede: um pedido por vez em cada site, com pausa, cache em disco e pedido condicional (ETag / Last-Modified)
 // ================================================================================================================
-// pausas: pausa maior para sites mais sensíveis (a Wiki pede calma: com pressa ela responde 429).
+// pausas: pausa maior para sites mais sensíveis.
 // Um site que responde 429 (muitos pedidos) não recebe mais nenhum pedido nesta atualização: o app usa o cache dele.
 function criarRede({ pastaCache, versao = '', pausaMs = 1500, pausas = {}, validadeMs = 6 * 3600e3, cancelado = () => false, aoPedido = () => {} }) {
   const UA = 'DropQuest/' + versao + ' (+https://github.com/manoimp/DropQuest)';
   const ultimo = {}, bloqueado = {};
   const pausaDe = host => pausas[host] ?? pausaMs;
-  const esperarVez = async host => { const falta = (ultimo[host] || 0) + pausaDe(host) - Date.now(); if (falta > 0) await espera(falta); };
+  const esperarVez = async (host, p) => { const falta = (ultimo[host] || 0) + (p ?? pausaDe(host)) - Date.now(); if (falta > 0) await espera(falta); };
   fs.mkdirSync(pastaCache, { recursive: true });
   const chave = url => crypto.createHash('sha1').update(url).digest('hex');
   const lerCache = url => {
@@ -87,12 +88,12 @@ function criarRede({ pastaCache, versao = '', pausaMs = 1500, pausas = {}, valid
     throw erro;
   }
   const json = async (url, op) => JSON.parse(await texto(url, op));
-  // imagem (sem cache de texto): mesma pausa e identificação
-  async function bytes(url) {
+  // imagem (sem cache de texto): mesma identificação; pausa própria (ícones são arquivos pequenos)
+  async function bytes(url, { pausa } = {}) {
     if (cancelado()) throw new Error('cancelado');
     const host = new URL(url).host;
     if (bloqueado[host]) throw new Error(host + ' pediu para esperar (429)');
-    await esperarVez(host);
+    await esperarVez(host, pausa);
     const ctl = new AbortController(), tempo = setTimeout(() => ctl.abort(), 30000);
     try {
       ultimo[host] = Date.now(); stats.pedidos++; aoPedido(url);
@@ -104,6 +105,7 @@ function criarRede({ pastaCache, versao = '', pausaMs = 1500, pausas = {}, valid
   }
   return { texto, json, bytes, stats, UA };
 }
+
 
 // ================================================================================================================
 // Ajudantes de texto
@@ -143,272 +145,249 @@ const CLASSES_PT = { 'Currency Item': 'Currency', Omen: 'Presságio', Augment: '
 const classe = c => ({ en: ent(c), pt: CLASSES_PT[ent(c)] || ent(c) });
 
 // ================================================================================================================
-// Fontes
+// POE2WAY: leitura das páginas do banco de itens
 // ================================================================================================================
-const REPOE = 'https://repoe-fork.github.io/poe2/';
-async function fonteRepoe(rede, ctx, aviso) {
-  aviso({ feito: 0, total: 3, nome: 'base_items' });
-  const itens = await rede.json(REPOE + 'base_items.min.json');
-  aviso({ feito: 1, total: 3, nome: 'skill_gems' });
-  const gemasRepoe = await rede.json(REPOE + 'skill_gems.min.json');
-  aviso({ feito: 2, total: 3, nome: 'uniques' });
-  let uniques = {}; try { uniques = await rede.json(REPOE + 'uniques.min.json'); } catch {}
-  // gemas.json: mesma montagem do scripts/gemas.js
-  const gemas = {};
-  for (const [id, g] of Object.entries(gemasRepoe)) {
-    const nome = g.base_item && g.base_item.display_name; if (!nome) continue;
-    const sup = g.gem_type === 'support';
-    const dds = sup ? ((itens[id] || {}).visual_identity || {}).dds_file : g.icon_dds_file;
-    gemas[id.split('/').pop()] = { n: nome, i: semDds(dds), s: sup ? 1 : 0 };
-  }
-  if (Object.keys(gemas).length < 200) throw new Error('RePoE veio com poucas gemas');
-  ctx.repoeItens = itens;
-  ctx.arteUnicos = {};
-  for (const u of Object.values(uniques)) if (u && u.name && u.visual_identity && !u.is_alternate_art && !ctx.arteUnicos[u.name]) ctx.arteUnicos[u.name] = semDds(u.visual_identity.dds_file);
-  ctx.gemasArte = {};
-  for (const g of Object.values(gemas)) if (g.n && g.i && !ctx.gemasArte[g.n]) ctx.gemasArte[g.n] = g.i;
-  const ordenado = Object.fromEntries(Object.keys(gemas).sort().map(k => [k, gemas[k]]));
-  return { arquivos: { 'gemas.json': ordenado }, itens: Object.keys(gemas).length };
-}
-
-const P2W_DB = 'https://www.poe2way.com/db/';
-const TIPOS_UNICOS = ['amulets', 'belts', 'body-armours', 'boots', 'bows', 'bucklers', 'charms', 'crossbows', 'daggers', 'flails', 'foci', 'gloves', 'helmets',
+const P2W = 'https://www.poe2way.com';
+const P2W_DB = P2W + '/db/';
+// páginas de equipamento (bases e únicos), com o nome da classe de cada uma
+const TIPOS_EQUIP = ['amulets', 'belts', 'body-armours', 'boots', 'bows', 'bucklers', 'charms', 'crossbows', 'daggers', 'flails', 'foci', 'gloves', 'helmets',
   'jewels', 'life-flasks', 'mana-flasks', 'one-hand-axes', 'one-hand-maces', 'one-hand-swords', 'quarterstaves', 'quivers', 'rings', 'sceptres', 'shields',
   'spears', 'staves', 'talismans', 'two-hand-axes', 'two-hand-maces', 'two-hand-swords', 'wands', 'relics', 'waystones', 'tablets'];
-// desenho de cada único na lista do POE2WAY (mesma leitura do scripts/gerar-icones-unicos.js)
-function icones2way(html, icones) {
-  for (const m of html.matchAll(/<tr class="border-t[^"]*">([\s\S]*?)<\/tr>/g)) {
-    const row = m[1]; if (!/href="\/db\/unique\//.test(row)) continue;
-    const img = /<img src="(\/db\/icons\/[^"]+\.webp)"/.exec(row), nm = /font-bold text-fg">([\s\S]*?)<\/span><span class="block text-\[11px\] text-fg-3">([\s\S]*?)<\/span>/.exec(row);
-    if (!img || !nm) continue;
-    const nome = ent(nm[1].replace(/<[^>]+>/g, '')).trim(), base = ent(nm[2].replace(/<[^>]+>/g, '')).trim();
-    icones[nome + '|' + base] = img[1]; if (!icones[nome]) icones[nome] = img[1];
-  }
+// páginas de gema: 0 habilidade, 1 suporte, 2 meta
+const PAGINAS_GEMAS = { 'skill-gems': 0, 'support-gems': 1, 'meta-gems': 2 };
+const PAGINAS = [...TIPOS_EQUIP, ...Object.keys(PAGINAS_GEMAS), 'currency', 'omens', 'augments'];
+const IDIOMAS = ['pt-BR', 'en'];
+// "valores dos modificadores únicos serão adicionados após o lançamento": o site ainda não tem os modificadores
+const PENDENTE = /pending 1\.0|após o lançamento|valores dos modificadores/i;
+
+// o site é feito em Next.js: os dados de cada tabela vêm no "payload" das páginas (self.__next_f.push([1,"..."]))
+function rscDe(html) {
+  let s = '';
+  for (const m of String(html || '').matchAll(/self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)/g)) { try { s += JSON.parse('"' + m[1] + '"'); } catch {} }
+  return s;
 }
-async function fontePoe2way(rede, ctx, aviso, { anterior }) {
-  const arquivos = {}, erros = [];
-  const total = 2 + TIPOS_UNICOS.length + 1;
-  aviso({ feito: 0, total, nome: 'Crafting' });
-  // 1. Crafting
-  const brutos = await baixarCraft(u => rede.texto(u), u => rede.json(u));
-  const craft = montarCraft(brutos);
-  const antes = anterior('craft.json');
-  if (craft.bases.length < 500 || craft.acoes.length < 100 || (antes && craft.bases.length < antes.bases.length * 0.8)) throw new Error('o simulador do POE2WAY veio incompleto');
-  arquivos['craft.json'] = craft; ctx.craft = craft;
-  // 2. desenho dos únicos
-  const icones = { ...((anterior('unicos-icones.json') || {}).icones || {}) };
-  let lidas = 0;
-  for (let i = 0; i < TIPOS_UNICOS.length; i++) {
-    aviso({ feito: 1 + i, total, nome: TIPOS_UNICOS[i] });
-    try { icones2way(await rede.texto(P2W_DB + TIPOS_UNICOS[i] + '/en'), icones); lidas++; } catch (e) { if (e.message === 'cancelado') throw e; erros.push('únicos: ' + TIPOS_UNICOS[i]); }
+// cada linha de tabela é um objeto {"key":…,"href":"/db/item/…" ou "/db/unique/…",…}
+function objetosDb(s) {
+  const out = [];
+  let i = 0;
+  while ((i = s.indexOf('{"key":"', i)) >= 0) {
+    let d = 0, j = i, q = false;
+    for (; j < s.length; j++) {
+      const c = s[j];
+      if (q) { if (c === '\\') j++; else if (c === '"') q = false; continue; }
+      if (c === '"') q = true; else if (c === '{') d++; else if (c === '}') { d--; if (!d) break; }
+    }
+    const t = s.slice(i, j + 1);
+    if (/"href":"\/db\/(item|unique)\//.test(t)) { try { out.push(JSON.parse(t)); } catch {} }
+    i = j + 1;
   }
-  if (lidas >= TIPOS_UNICOS.length / 2) arquivos['unicos-icones.json'] = { fonte: 'POE2WAY (poe2way.com/db)', gerado: new Date().toISOString().slice(0, 10), icones };
+  return out;
+}
+const txt = v => (typeof v === 'string' && v !== '$undefined' ? ent(v).replace(/\s+/g, ' ').trim() : '');
+// linhas de uma página de lista: tipo (i item, u único), chave, ícone, nome, nome pequeno (item: o nome em inglês na
+// página PT-BR; único: a base, ou a classe quando o site ainda não tem a base), resumo e nível
+function linhasDb(html) {
+  return objetosDb(rscDe(html)).map(x => ({ tipo: /\/db\/unique\//.test(x.href) ? 'u' : 'i', key: txt(x.key), icone: /^\/db\/icons\/[\w/.-]+\.webp$/.test(x.icon || '') ? x.icon : '',
+    nome: txt(x.name), sub: txt(x.sub), resumo: txt(x.summary), nivel: +x.level || null })).filter(x => x.key && x.nome);
+}
+// tags de uma gema, na ficha dela (/db/item/<gema>/pt-BR): os links de palavra-chave logo abaixo do nome, antes do "Nível"
+function tagsDaGema(html) {
+  const s = rscDe(html), ini = s.indexOf('"/db/keyword/');
+  if (ini < 0) return [];
+  let fim = s.indexOf('"Nível"', ini); if (fim < 0) fim = s.indexOf('Nível', ini); if (fim < 0 || fim - ini > 6000) fim = ini + 6000;
+  const out = [];
+  for (const m of s.slice(ini - 10, fim).matchAll(/"\/db\/keyword\/([a-z0-9-]+)\/pt-BR"[^{}]*?"children":"([^"]+)"/g)) if (!out.some(t => t.slug === m[1])) out.push({ slug: m[1], pt: ent(m[2]).trim() });
+  return out;
+}
+const tituloSlug = s => String(s).split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+
+// junta a página PT-BR e a inglesa de cada tipo: um registro por item, com os dois idiomas
+function juntarPaginas(porPagina) {
+  const db = [];
+  for (const [pagina, l] of Object.entries(porPagina)) {
+    const en = new Map((l.en || []).map(x => [x.tipo + x.key, x]));
+    for (const x of l['pt-BR'] || []) {
+      const e = en.get(x.tipo + x.key) || {};
+      const nomeEn = e.nome || (x.tipo === 'i' ? x.sub : '');
+      if (!nomeEn) continue;
+      db.push({ pagina, tipo: x.tipo, key: x.key, icone: x.icone || e.icone || '', en: nomeEn, pt: x.nome, resumoPt: x.resumo, resumoEn: e.resumo || '', subPt: x.sub, subEn: e.sub || '', nivel: x.nivel || e.nivel || null });
+    }
+  }
+  return db;
+}
+
+async function fontePoe2way(rede, ctx, aviso, { anterior, baixarIcone = async () => '', traducao = true }) {
+  const arquivos = {}, erros = [];
+  const total = 1 + PAGINAS.length * IDIOMAS.length + 1 + 1 + 1;
+  let passo = 0;
+  const av = (fracao = 0) => aviso({ feito: Math.min(total, passo + fracao), total });
+  av();
+  // 1. versão do jogo (o selo "jogo 1.0.0" do topo)
+  try { const h = await rede.texto(P2W_DB + 'pt-BR'); const v = /jogo\s*([0-9]+(?:\.[0-9]+)+)/.exec(h.replace(/<[^>]+>/g, ' ')); if (v) ctx.versaoJogo = v[1]; } catch (e) { if (e.message === 'cancelado') throw e; }
+  passo++; av();
+  // 2. as listas, em PT-BR e em inglês
+  const porPagina = {};
+  for (const p of PAGINAS) for (const lg of IDIOMAS) {
+    try { (porPagina[p] = porPagina[p] || {})[lg] = linhasDb(await rede.texto(P2W_DB + p + '/' + lg)); } catch (e) { if (e.message === 'cancelado') throw e; erros.push(p + '/' + lg); }
+    passo++; av();
+  }
+  const lidas = PAGINAS.filter(p => porPagina[p] && (porPagina[p]['pt-BR'] || []).length).length;
+  if (lidas < PAGINAS.length / 2) throw new Error('o banco de itens veio incompleto');
+  const db = juntarPaginas(porPagina);
+  ctx.db = db;
+  const iconeDe = new Map(); for (const r of db) if (r.tipo === 'i' && r.icone && !iconeDe.has(r.en)) iconeDe.set(r.en, r.icone);
+  // 3. Crafting (simulador do mesmo site). Ícone: o que o app já tinha para o mesmo item; item novo: o da lista
+  try {
+    const craft = montarCraft(await baixarCraft(u => rede.texto(u), u => rede.json(u), { repoe: false }));
+    const antes = anterior('craft.json') || {};
+    if (craft.bases.length < 500 || craft.acoes.length < 100 || (antes.bases && craft.bases.length < antes.bases.length * 0.8)) throw new Error('o crafting veio incompleto');
+    const lista = o => (Array.isArray(o) ? o : Object.values(o || {}));
+    const icAntes = new Map();
+    for (const k of ['bases', 'acoes', 'omens', 'runas']) for (const x of lista(antes[k])) if (x && x.id && x.icone) icAntes.set(k + '|' + x.id, x.icone);
+    for (const k of ['bases', 'acoes', 'omens', 'runas']) for (const x of lista(craft[k])) {
+      if (x.icone) continue;
+      x.icone = icAntes.get(k + '|' + x.id) || (await baixarIcone(iconeDe.get(x.nome && x.nome.en))) || (k === 'acoes' ? null : '');
+    }
+    arquivos['craft.json'] = craft; ctx.craft = craft;
+    if (!ctx.versaoJogo && craft.versaoJogo) ctx.versaoJogo = craft.versaoJogo;
+  } catch (e) { if (e.message === 'cancelado') throw e; erros.push('crafting: ' + String(e.message || e).slice(0, 80)); }
+  if (!ctx.craft) ctx.craft = anterior('craft.json');
+  passo++; av();
+  // 4. desenho dos únicos (o app baixa cada um quando precisa: main.js icoPoe2way)
+  const icones = { ...((anterior('unicos-icones.json') || {}).icones || {}) };
+  for (const r of db) if (r.tipo === 'u' && r.icone) { icones[r.en] = r.icone; if (r.subEn) icones[r.en + '|' + r.subEn] = r.icone; }
+  arquivos['unicos-icones.json'] = { gerado: new Date().toISOString().slice(0, 10), icones };
   ctx.icones2way = icones;
-  // 3. nomes em PT-BR (só se o site mudou de versão ou a tradução tem mais de 30 dias)
-  aviso({ feito: 1 + TIPOS_UNICOS.length, total, nome: 'PT-BR' });
+  // 5. descrições em PT-BR e inglês: gemas, currencies, presságios, runas
+  const dPt = { ...(anterior('descricoes-pt.json') || {}) }, dEn = { ...(anterior('descricoes-en.json') || {}) };
+  let nd = 0;
+  for (const r of db) {
+    if (r.tipo !== 'i' || TIPOS_EQUIP.includes(r.pagina) || PENDENTE.test(r.resumoPt)) continue;
+    // o texto do site vale sempre (PT-BR e inglês): a tradução do app segue o POE2WAY
+    if (r.resumoPt && dPt[r.en] !== r.resumoPt) { dPt[r.en] = r.resumoPt; nd++; }
+    if (r.resumoEn && dEn[r.en] !== r.resumoEn) { dEn[r.en] = r.resumoEn; nd++; }
+  }
+  if (nd) { arquivos['descricoes-pt.json'] = dPt; arquivos['descricoes-en.json'] = dEn; }
+  ctx.descPt = dPt;
+  // 6. gemas novas: a ficha de cada uma (tags), o ícone e o nome em PT-BR, para a janela de escolher gema do Crafting,
+  // o Drop Builder e o Glossário
+  const tagsAntes = anterior('gemas-tags.json') || {};
+  const ptParaEn = {};
+  for (const g of Object.values(tagsAntes)) (g.tp || []).forEach((t, i) => { if (g.tg && g.tg[i] && !ptParaEn[t]) ptParaEn[t] = g.tg[i]; });
+  const novas = db.filter(r => r.tipo === 'i' && r.pagina in PAGINAS_GEMAS && !tagsAntes[r.en] && !/^Coming Soon/i.test(r.en)).slice(0, 250);
+  const tags = { ...tagsAntes };
+  for (let i = 0; i < novas.length; i++) {
+    const r = novas[i], tipo = PAGINAS_GEMAS[r.pagina];
+    av(i / novas.length);
+    let lt = [];
+    try { lt = tagsDaGema(await rede.texto(P2W_DB + 'item/' + r.key + '/pt-BR', { validade: 30 * 86400e3 })); } catch (e) { if (e.message === 'cancelado') throw e; }
+    const g = { i: (await baixarIcone(r.icone)) || '', s: tipo === 1 ? 1 : 0, tg: lt.map(t => ptParaEn[t.pt] || tituloSlug(t.slug)), tp: lt.map(t => t.pt) };
+    if (tipo === 1 && !g.tg.includes('Support')) { g.tg.unshift('Support'); g.tp.unshift('Suporte'); }
+    if (tipo === 2 && !g.tg.includes('Meta')) { g.tg.unshift('Meta'); g.tp.unshift('Meta'); }
+    if (r.pt && r.pt !== r.en) g.np = r.pt;
+    tags[r.en] = g;
+  }
+  if (novas.length) arquivos['gemas-tags.json'] = tags;
+  ctx.gemasTags = tags;
+  passo++; av();
+  // 7. nomes em PT-BR (só se o site mudou de versão ou a tradução tem mais de 30 dias)
   const { gerarTraducaoItens, versaoDoSite } = require('./traducao-itens');
   const trAntes = anterior('itens-pt.json') || {};
   const versao = await versaoDoSite(u => rede.texto(u)).catch(() => '');
-  if (!(versao && trAntes.versao === versao && trAntes.arvores && Date.now() - Date.parse(trAntes.gerado || 0) < 30 * 86400e3)) {
+  if (traducao && ctx.craft && !(versao && trAntes.versao === versao && trAntes.arvores && Date.now() - Date.parse(trAntes.gerado || 0) < 30 * 86400e3)) {
     try {
-      const r = await gerarTraducaoItens({ craft, pausa: 0, pegar: u => rede.texto(u), aviso: a => { if (a.feito) aviso({ feito: 1 + TIPOS_UNICOS.length, total, nome: 'PT-BR ' + a.feito + '/' + a.total }); } });
+      const r = await gerarTraducaoItens({ craft: ctx.craft, pausa: 0, pegar: u => rede.texto(u), aviso: a => { if (a.feito && a.total) av(a.feito / a.total); } });
       r.versao = versao; arquivos['itens-pt.json'] = r; ctx.itensPt = r;
     } catch (e) { if (e.message === 'cancelado') throw e; erros.push('tradução: ' + e.message); }
   }
   if (!ctx.itensPt) ctx.itensPt = trAntes;
-  aviso({ feito: total, total });
-  return { arquivos, erros, itens: craft.bases.length + craft.acoes.length + craft.omens.length + craft.runas.length, versaoJogo: craft.versaoJogo };
-}
-
-const P2DB = 'https://poe2db.tw/';
-const desfaz = s => ent(s).replace(/\s+/g, ' ').trim();
-async function fontePoe2db(rede, ctx, aviso, { anterior, limiteDescricoes = 300 }) {
-  const arquivos = {}, erros = [];
-  // tags das gemas em PT-BR (mesma comparação do scripts/baixar-tags-pt.js)
-  const gemasDaLista = html => { const out = new Map(); for (const m of html.matchAll(/href="\/\w\w\/([^"]+)">[^<]+<\/a>[^<]*<div class="gem_tags small">([\s\S]*?)<\/div>/g)) out.set(m[1], [...m[2].matchAll(/<span[^>]*>([^<]+)<\/span>/g)].map(x => x[1].trim())); return out; };
-  const LISTAS = ['Skill_Gems', 'Support_Gems', 'Spirit_Gems'];
-  const tags = { ...(anterior('tags-pt.json') || {}) };
-  let tagsOk = 0;
-  for (let i = 0; i < LISTAS.length; i++) {
-    aviso({ feito: i, total: LISTAS.length + 1, nome: 'tags: ' + LISTAS[i] });
-    try {
-      const en = gemasDaLista(await rede.texto(P2DB + 'us/' + LISTAS[i])), pt = gemasDaLista(await rede.texto(P2DB + 'pt/' + LISTAS[i]));
-      for (const [k, tEn] of en) { const tPt = pt.get(k); if (tPt && tPt.length === tEn.length) tEn.forEach((t, j) => { if (!tags[t]) tags[t] = tPt[j]; }); }
-      tagsOk++;
-    } catch (e) { if (e.message === 'cancelado') throw e; erros.push('tags: ' + LISTAS[i]); }
-  }
-  if (tagsOk) arquivos['tags-pt.json'] = Object.fromEntries(Object.entries(tags).sort());
-  // descrição oficial em PT-BR: só o que ainda falta (itens novos), no máximo limiteDescricoes por vez
-  const desc = { ...(anterior('descricoes-pt.json') || {}) };
-  const nomes = new Set();
-  const gemas = ctx.gemasLista || [];
-  for (const n of gemas) if (n && !/^Coming Soon/.test(n)) nomes.add(n);
-  const C = ctx.craft || anterior('craft.json') || {};
-  for (const a of [...(C.acoes || []), ...(C.omens || []), ...(C.runas || [])]) if (a.nome && a.nome.en) nomes.add(a.nome.en);
-  const fila = [...nomes].filter(n => !(n in desc));
-  const vez = fila.slice(0, limiteDescricoes);
-  const nomeUrl = n => encodeURIComponent(n.replace(/'/g, '').replace(/ /g, '_'));
-  let novas = 0;
-  for (let i = 0; i < vez.length; i++) {
-    aviso({ feito: LISTAS.length + i / Math.max(1, vez.length), total: LISTAS.length + 1, nome: vez[i] });
-    try {
-      const html = await rede.texto(P2DB + 'pt/' + nomeUrl(vez[i]), { validade: 30 * 86400e3 });
-      const m = /<meta property="og:description" content="([^"]*)"/.exec(html);
-      desc[vez[i]] = m && m[1].trim() ? desfaz(m[1]) : null; novas++;
-    } catch (e) { if (e.message === 'cancelado') throw e; if (/HTTP 404/.test(e.message)) desc[vez[i]] = null; }
-  }
-  if (novas) arquivos['descricoes-pt.json'] = desc;
-  ctx.descPt = desc;
-  aviso({ feito: LISTAS.length + 1, total: LISTAS.length + 1 });
-  return { arquivos, erros, itens: novas, faltam: Math.max(0, fila.length - vez.length) };
-}
-
-// ---------- Path of Exile 2 Wiki (Cargo) ----------
-const WIKI = 'https://www.poe2wiki.net/w/api.php';
-const CAMPOS = ['name', 'class', 'class_id', 'base_item', 'inventory_icon', 'description', 'flavour_text', 'explicit_stat_text', 'implicit_stat_text', 'help_text', 'metadata_id', 'release_version', 'drop_level', 'required_level', 'rarity'];
-const CONSULTAS = [
-  { id: 'unicos', where: 'items.rarity="Unique" AND items.is_in_game=1' },
-  { id: 'currency', where: 'items.class IN ("Currency Item","Omen","Augment") AND items.is_in_game=1' },
-  { id: 'gemas', where: 'items.class IN ("Skill Gem","Support Gem","Meta Skill Gem") AND items.is_in_game=1', gemas: true }
-];
-function urlWiki(c, offset) {
-  const p = new URLSearchParams({ action: 'cargoquery', format: 'json', limit: '500', offset: String(offset), where: c.where, order_by: 'items.name' });
-  if (c.gemas) {
-    p.set('tables', 'items,skill_gems'); p.set('join_on', 'items._pageID=skill_gems._pageID');
-    p.set('fields', [...CAMPOS.map(f => 'items.' + f + '=' + f), 'skill_gems.gem_tags=gem_tags', 'skill_gems.gem_description=gem_description'].join(','));
-  } else { p.set('tables', 'items'); p.set('fields', CAMPOS.map(f => 'items.' + f + '=' + f).join(',')); }
-  return WIKI + '?' + p.toString();
-}
-async function fonteWiki(rede, ctx, aviso) {
-  const linhasWiki = {}, erros = [];
-  let passo = 0;
-  for (const c of CONSULTAS) {
-    const lista = [];
-    for (let off = 0; off < 5000; off += 500) {
-      aviso({ feito: passo, total: CONSULTAS.length, nome: c.id + (off ? ' ' + off : '') });
-      const r = await rede.json(urlWiki(c, off));
-      if (r.error) throw new Error('Wiki: ' + (r.error.info || r.error.code));
-      const pg = (r.cargoquery || []).map(x => x.title);
-      lista.push(...pg);
-      if (pg.length < 500) break;
-    }
-    linhasWiki[c.id] = lista; passo++;
-  }
-  if ((linhasWiki.unicos || []).length < 200 || (linhasWiki.currency || []).length < 200) throw new Error('a Wiki respondeu poucos itens');
-  ctx.wiki = linhasWiki;
-  aviso({ feito: CONSULTAS.length, total: CONSULTAS.length });
-  return { arquivos: {}, erros, itens: Object.values(linhasWiki).reduce((s, l) => s + l.length, 0) };
-}
-
-// ---------- vaal.tools ----------
-const VAAL = 'https://vaal.tools/';
-function lerNovidades(lista) {
-  const out = { novo: [], alterado: [], removido: [] };
-  for (const x of lista || []) {
-    const ctxTxt = String(x.context || '');
-    const m = /^(New|Changed|Removed)\s*·\s*(.+)$/.exec(ctxTxt);
-    if (!m || !x.title) continue;
-    const k = m[1] === 'New' ? 'novo' : m[1] === 'Changed' ? 'alterado' : 'removido';
-    out[k].push({ nome: ent(x.title), tipo: m[2].trim(), url: x.nav_url ? VAAL.replace(/\/$/, '') + x.nav_url : '' });
-  }
-  return out;
-}
-async function fonteVaal(rede, ctx, aviso) {
-  aviso({ feito: 0, total: 3, nome: 'version' });
-  let jogo = '';
-  try { jogo = String((await rede.json(VAAL + 'version.json', { validade: 3600e3 })).game_version || ''); } catch (e) { if (e.message === 'cancelado') throw e; }
-  aviso({ feito: 1, total: 3, nome: 'índice' });
-  const home = await rede.texto(VAAL, { validade: 3600e3 });
-  const arq = (/"(\/release-[\w-]+\/search\/[\w]+\.json)"/.exec(home) || [])[1];
-  let nov = { novo: [], alterado: [], removido: [] }, release = '';
-  if (arq) {
-    release = arq.split('/')[1];
-    aviso({ feito: 2, total: 3, nome: release });
-    nov = lerNovidades(await rede.json(VAAL.replace(/\/$/, '') + arq));
-  }
-  ctx.versaoJogo = jogo || ctx.versaoJogo;
-  aviso({ feito: 3, total: 3 });
-  return { arquivos: { 'novidades-patch.json': { fonte: 'vaal.tools', release, versaoJogo: jogo, gerado: new Date().toISOString(), ...nov } }, itens: nov.novo.length + nov.alterado.length + nov.removido.length, versaoJogo: jogo };
+  passo = total; av();
+  const itens = db.length + (ctx.craft ? (ctx.craft.acoes || []).length + (ctx.craft.omens || []).length : 0);
+  return { arquivos, erros, itens, versaoJogo: ctx.versaoJogo || '' };
 }
 
 // ================================================================================================================
-// Catálogo: cada item com ícone, descrição completa e tudo o que ele tem, por categoria
+// Catálogo: cada item com ícone, descrição completa e tudo o que ele tem, por categoria. Começa com o catálogo que o
+// app já tinha (nada some) e cada item do site entra por cima (o campo que veio vazio não apaga o que havia)
 // ================================================================================================================
+const CLASSE_GEMA = [{ en: 'Skill Gem', pt: 'Gema de habilidade' }, { en: 'Support Gem', pt: 'Gema de suporte' }, { en: 'Meta Skill Gem', pt: 'Gema meta' }];
+const vazio = v => v == null || v === '' || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && 'en' in v && (!v.en || (Array.isArray(v.en) && !v.en.length)));
+const cheio = o => Object.fromEntries(Object.entries(o).filter(([, v]) => !vazio(v)));
+const semFontes = x => { if (x && 'fontes' in x) { const { fontes, ...resto } = x; return resto; } return x; };
 function montarCatalogo(ctx) {
-  const craft = ctx.craft || {}, wiki = ctx.wiki || {}, tr = (ctx.itensPt || {}).bases || {}, dPt = ctx.descPt || {}, gPt = ctx.gemasPt || {};
-  const cat = Object.fromEntries(CATEGORIAS.map(k => [k, []]));
-  const arteMeta = id => { const v = (((ctx.repoeItens || {})[id] || {}).visual_identity || {}).dds_file; return v ? semDds(v) : ''; };
-  const iconeWiki = f => f ? 'https://www.poe2wiki.net/wiki/Special:FilePath/' + encodeURIComponent(ent(f).replace(/^File:/, '').replace(/ /g, '_')) : '';
+  const craft = ctx.craft || {}, tr = (ctx.itensPt || {}).bases || {}, dPt = ctx.descPt || {}, tags = ctx.gemasTags || {};
+  const antes = (ctx.catalogoAntes || {}).categorias || {};
+  const cat = Object.fromEntries(CATEGORIAS.map(k => [k, new Map()]));
+  for (const k of CATEGORIAS) for (const x of antes[k] || []) if (x && x.nome && x.nome.en) cat[k].set(x.nome.en, semFontes(x));
+  const por = (k, item) => { if (!item.nome || !item.nome.en) return; const v = cat[k].get(item.nome.en); cat[k].set(item.nome.en, v ? { ...v, ...cheio(item) } : cheio(item)); };
+  const tem = (k, n) => cat[k].has(n);
   const nomePt = en => tr[en] || en;
   const moldes = (ctx.itensPt || {}).moldes || {};
   const emPt = ls => ls.map(l => Molde.traduzir(l, moldes));
-  const porNome = (lista, chave = x => x.nome && x.nome.en) => { const m = new Map(); for (const x of lista || []) { const k = chave(x); if (k && !m.has(k)) m.set(k, x); } return m; };
-  const acoes = porNome(craft.acoes), omens = porNome(craft.omens), runas = porNome(craft.runas);
-  const vistos = Object.fromEntries(CATEGORIAS.map(k => [k, new Set()]));
-  const por = (k, item) => { if (!item.nome.en || vistos[k].has(item.nome.en)) return; vistos[k].add(item.nome.en); cat[k].push(item); };
+  const porNome = lista => { const m = new Map(); for (const x of lista || []) { const k = x.nome && x.nome.en; if (k && !m.has(k)) m.set(k, x); } return m; };
+  const acoes = porNome(craft.acoes), omens = porNome(craft.omens), runas = porNome(Array.isArray(craft.runas) ? craft.runas : Object.values(craft.runas || {}));
+  const basesCraft = new Map((craft.bases || []).map(b => [b.nome && b.nome.en, b]));
+  const arte = (velho, ...outros) => [velho && velho.icone, ...outros].find(ic => /^Art\//.test(ic || '')) || outros.find(Boolean) || (velho && velho.icone) || '';
+  const site = rel => (rel ? P2W + rel : '');
+  const efeitosDe = cr => (cr && cr.efeitos ? cr.efeitos.map(ef => ({ grupo: { en: grupoClasses(ef.classes || [], 'en'), pt: grupoClasses(ef.classes || [], 'pt') }, en: linhasEfeito(ef, 'en'), pt: linhasEfeito(ef, 'pt') })).filter(ef => ef.en.length) : null);
 
-  // bases (simulador do POE2WAY)
+  // bases (simulador de crafting)
   for (const b of craft.bases || []) {
     if (b.soUnico) continue;
-    por('bases', { id: slug(b.nome.en), nome: b.nome, classe: b.classe, icone: b.icone || '', desc: null,
-      linhas: { en: (b.implicitos || {}).en || [], pt: (b.implicitos || {}).pt || [] }, stats: b.stats || {}, req: b.req || {}, tags: b.tags || [], fontes: ['POE2WAY'] });
+    por('bases', { id: slug(b.nome.en), nome: b.nome, classe: b.classe, icone: b.icone || '', linhas: { en: (b.implicitos || {}).en || [], pt: (b.implicitos || {}).pt || [] }, stats: b.stats || {}, req: b.req || {}, tags: b.tags || [] });
   }
-  // únicos (Wiki + desenho do POE2WAY ou do RePoE)
-  for (const w of wiki.unicos || []) {
-    const nome = ent(w.name), base = ent(w.base_item || '');
-    const rel = (ctx.icones2way || {})[nome + '|' + base] || (ctx.icones2way || {})[nome];
-    const icone = (ctx.arteUnicos || {})[nome] || (rel ? 'https://www.poe2way.com' + rel : '') || iconeWiki(w.inventory_icon);
-    por('unicos', { id: slug(nome + '-' + base), nome: { en: nome, pt: nome }, base: { en: base, pt: nomePt(base) }, classe: classe(w.class), icone,
-      desc: w.description ? { en: limparWiki(w.description), pt: limparWiki(w.description) } : null,
-      implicitos: { en: linhas(w.implicit_stat_text), pt: emPt(linhas(w.implicit_stat_text)) }, linhas: { en: linhas(w.explicit_stat_text), pt: emPt(linhas(w.explicit_stat_text)) }, sabor: limparWiki(w.flavour_text),
-      nivel: +w.required_level || null, versao: w.release_version || '', fontes: ['Wiki', (ctx.arteUnicos || {})[nome] ? 'RePoE' : rel ? 'POE2WAY' : 'Wiki'] });
-  }
-  // gemas (Wiki + ícone do RePoE + nome e descrição em PT-BR)
-  for (const w of wiki.gemas || []) {
-    const nome = ent(w.name);
-    const descEn = limparWiki(w.gem_description || w.description);
-    por('gemas', { id: slug(nome), nome: { en: nome, pt: gPt[nome] || nomePt(nome) }, classe: classe(w.class),
-      icone: (ctx.gemasArte || {})[nome] || arteMeta(w.metadata_id) || iconeWiki(w.inventory_icon),
-      desc: { en: descEn, pt: dPt[nome] || descEn }, tags: String(w.gem_tags || '').split(',').map(s => s.trim()).filter(Boolean),
-      nivel: +w.required_level || null, versao: w.release_version || '', fontes: ['Wiki', 'RePoE'].concat(dPt[nome] ? ['poe2db'] : []) });
-  }
-  // currencies, essências, presságios, runas, núcleos de alma e ídolos (Wiki + Crafting do POE2WAY)
-  for (const w of wiki.currency || []) {
-    const nome = ent(w.name), cls = ent(w.class), meta = w.metadata_id || '';
+  for (const r of ctx.db || []) {
+    const velhoDe = k => cat[k].get(r.en);
+    if (r.tipo === 'u') {
+      // únicos: base (quando o site já tem), modificadores (" · " entre eles) e o desenho
+      const pend = PENDENTE.test(r.resumoEn) || PENDENTE.test(r.resumoPt);
+      const base = basesCraft.get(r.subEn);
+      const v = velhoDe('unicos');
+      por('unicos', { id: slug(r.en + '-' + (base ? r.subEn : (v && v.base && v.base.en) || '')), nome: { en: r.en, pt: r.pt }, base: base ? { en: r.subEn, pt: r.subPt || nomePt(r.subEn) } : null,
+        classe: v ? null : { en: r.subEn, pt: r.subPt }, icone: arte(v, site(r.icone)),
+        linhas: pend ? null : { en: r.resumoEn ? r.resumoEn.split(' · ') : [], pt: r.resumoPt ? r.resumoPt.split(' · ') : [] }, nivel: r.nivel });
+      continue;
+    }
+    if (r.pagina in PAGINAS_GEMAS) {
+      const tipo = PAGINAS_GEMAS[r.pagina], v = velhoDe('gemas'), t = tags[r.en] || {};
+      por('gemas', { id: slug(r.en), nome: { en: r.en, pt: r.pt || nomePt(r.en) }, classe: CLASSE_GEMA[tipo], icone: arte(v, t.i, site(r.icone)),
+        desc: { en: r.resumoEn || r.resumoPt, pt: dPt[r.en] || r.resumoPt || r.resumoEn }, tags: t.tg || null });
+      continue;
+    }
+    if (TIPOS_EQUIP.includes(r.pagina)) continue;   // bases de equipamento: vêm do crafting (com implícitos e atributos)
     let k;
-    if (cls === 'Omen') k = 'pressagios';
-    else if (cls === 'Augment') k = /Idol/.test(nome) ? 'idolos' : (/Soul Core|Thesis|Gaze/.test(nome) || /SoulCores\/(SoulCore|Thesis|\w+Gaze)/.test(meta)) ? 'nucleos' : 'runas';
-    else k = /\bEssence\b/.test(nome) ? 'essencias' : 'currencies';
-    const cr = k === 'pressagios' ? omens.get(nome) : /runas|nucleos|idolos/.test(k) ? runas.get(nome) : acoes.get(nome);
-    const icone = (cr && cr.icone) || arteMeta(meta) || iconeWiki(w.inventory_icon);
-    const descEn = limparWiki(w.description) || (cr && cr.desc && cr.desc.en) || '';
-    const descPt = dPt[nome] || (cr && cr.desc && cr.desc.pt !== cr.desc.en ? cr.desc.pt : '') || descEn;
-    const item = { id: slug(nome), nome: { en: nome, pt: (cr && cr.nome && cr.nome.pt) || nomePt(nome) }, classe: classe(w.class), icone,
-      desc: descEn || descPt ? { en: descEn, pt: descPt } : null, ajuda: limparWiki(w.help_text), sabor: limparWiki(w.flavour_text),
-      nivel: +w.required_level || null, versao: w.release_version || '', fontes: ['Wiki'].concat(cr ? ['POE2WAY'] : []).concat(dPt[nome] ? ['poe2db'] : []) };
-    if (cr && cr.efeitos) item.efeitos = cr.efeitos.map(ef => ({ grupo: { en: grupoClasses(ef.classes || [], 'en'), pt: grupoClasses(ef.classes || [], 'pt') }, en: linhasEfeito(ef, 'en'), pt: linhasEfeito(ef, 'pt') })).filter(ef => ef.en.length);
+    if (r.pagina === 'omens') k = 'pressagios';
+    else if (r.pagina === 'augments') k = /\bIdol\b/.test(r.en) ? 'idolos' : /Soul Core|Thesis|Gaze/.test(r.en) ? 'nucleos' : 'runas';
+    else k = /\bEssence\b/.test(r.en) ? 'essencias' : 'currencies';
+    const cr = k === 'pressagios' ? omens.get(r.en) : /runas|nucleos|idolos/.test(k) ? runas.get(r.en) : acoes.get(r.en);
+    const v = velhoDe(k);
+    const item = { id: slug(r.en), nome: { en: r.en, pt: r.pt || (cr && cr.nome && cr.nome.pt) || nomePt(r.en) }, icone: arte(v, cr && cr.icone, site(r.icone)),
+      desc: { en: r.resumoEn || (cr && cr.desc && cr.desc.en) || '', pt: dPt[r.en] || r.resumoPt || (cr && cr.desc && cr.desc.pt) || '' }, efeitos: efeitosDe(cr), nivel: (cr && cr.nivel) || r.nivel || null };
     if (cr && cr.garantidos) item.garantidos = true;
     por(k, item);
   }
-  // o que o Crafting tem e a Wiki ainda não (itens bem novos): entra com os dados do POE2WAY
-  for (const o of craft.omens || []) if (!vistos.pressagios.has(o.nome.en)) por('pressagios', { id: slug(o.nome.en), nome: o.nome, icone: o.icone || '', desc: o.desc, fontes: ['POE2WAY'] });
-  for (const r of craft.runas || []) {
-    if (vistos.runas.has(r.nome.en) || vistos.nucleos.has(r.nome.en) || vistos.idolos.has(r.nome.en)) continue;
-    const k = /Idol/.test(r.nome.en) ? 'idolos' : /Soul Core|Thesis|Gaze/.test(r.nome.en) ? 'nucleos' : 'runas';
-    por(k, { id: slug(r.nome.en), nome: r.nome, icone: r.icone || '', desc: null, nivel: r.nivel || null,
-      efeitos: (r.efeitos || []).map(ef => ({ grupo: { en: grupoClasses(ef.classes || [], 'en'), pt: grupoClasses(ef.classes || [], 'pt') }, en: linhasEfeito(ef, 'en'), pt: linhasEfeito(ef, 'pt') })).filter(ef => ef.en.length), fontes: ['POE2WAY'] });
+  // o que o Crafting tem e o site ainda não lista (itens bem novos): entra com os dados do Crafting
+  for (const o of craft.omens || []) if (!tem('pressagios', o.nome.en)) por('pressagios', { id: slug(o.nome.en), nome: o.nome, icone: o.icone || '', desc: o.desc });
+  for (const a of craft.acoes || []) {
+    const n = a.nome && a.nome.en; if (!n || !a.icone || tem('currencies', n) || tem('essencias', n)) continue;
+    if (/\bEssence\b/.test(n) || a.cat === 'essence') por('essencias', { id: slug(n), nome: a.nome, icone: a.icone, desc: a.desc || null });
   }
-  for (const k of CATEGORIAS) cat[k].sort((a, b) => a.nome.en.localeCompare(b.nome.en));
-  return { fonte: 'RePoE · POE2WAY · poe2db · Path of Exile 2 Wiki · vaal.tools', versaoJogo: ctx.versaoJogo || '', gerado: new Date().toISOString(), categorias: cat };
+  for (const r of Array.isArray(craft.runas) ? craft.runas : Object.values(craft.runas || {})) {
+    if (tem('runas', r.nome.en) || tem('nucleos', r.nome.en) || tem('idolos', r.nome.en)) continue;
+    const k = /Idol/.test(r.nome.en) ? 'idolos' : /Soul Core|Thesis|Gaze/.test(r.nome.en) ? 'nucleos' : 'runas';
+    por(k, { id: slug(r.nome.en), nome: r.nome, icone: r.icone || '', nivel: r.nivel || null, efeitos: efeitosDe(r) });
+  }
+  const categorias = Object.fromEntries(CATEGORIAS.map(k => [k, [...cat[k].values()].sort((a, b) => a.nome.en.localeCompare(b.nome.en))]));
+  return { versaoJogo: ctx.versaoJogo || '', gerado: new Date().toISOString(), categorias };
 }
 
 // nomes que o app já conhecia (catálogo anterior ou, na primeira vez, os dados que vêm com o app), por categoria
 function nomesConhecidos(anterior) {
   const cat = anterior('catalogo.json');
   if (cat && cat.categorias) return { porCat: Object.fromEntries(CATEGORIAS.map(k => [k, new Map((cat.categorias[k] || []).map(x => [x.nome.en, JSON.stringify(x)]))])), primeira: false };
-  const c = anterior('craft.json') || {}, g = anterior('gemas.json') || {}, u = (anterior('unicos-icones.json') || {}).icones || {};
+  const c = anterior('craft.json') || {}, g = anterior('gemas-tags.json') || {}, u = (anterior('unicos-icones.json') || {}).icones || {};
   const todos = new Set([...(c.bases || []), ...(c.acoes || []), ...(c.omens || []), ...(c.runas || [])].map(x => x.nome && x.nome.en).filter(Boolean));
-  for (const x of Object.values(g)) if (x.n) todos.add(x.n);
+  for (const n of Object.keys(g)) todos.add(n);
   for (const k of Object.keys(u)) if (!k.includes('|')) todos.add(k);
   return { todos, primeira: true };
 }
@@ -424,6 +403,7 @@ function compararCatalogo(conhecidos, catalogo) {
   }
   return { novos, contagem, alterados };
 }
+
 
 // ================================================================================================================
 // Atualização completa
@@ -450,61 +430,54 @@ function criarBancoDados({ pastaApp, pastaUsuario, versao = '', pausaMs = 1500 }
   let cancelar = false;
   const estado = { rodando: false, fonte: '', feito: 0, total: 0, nome: '', fontes: {}, erro: '', resumo: null };
 
-  async function atualizar({ aviso = () => {}, limiteDescricoes = 300, fontes = FONTES } = {}) {
+  async function atualizar({ aviso = () => {}, fontes = FONTES, traducao = true } = {}) {
     if (estado.rodando) return estado;
     cancelar = false;
     Object.assign(estado, { rodando: true, fonte: '', feito: 0, total: 0, nome: '', erro: '', resumo: null, fontes: Object.fromEntries(FONTES.map(f => [f, { estado: fontes.includes(f) ? 'espera' : 'pulou', feito: 0, total: 0, itens: 0, msg: '' }])) });
     aviso({ ...estado });
-    const rede = criarRede({ pastaCache: CACHE, versao, pausaMs, pausas: { 'www.poe2wiki.net': pausaMs * 3 }, cancelado: () => cancelar });
+    const rede = criarRede({ pastaCache: CACHE, versao, pausaMs, cancelado: () => cancelar });
     const memo = {};
     const anterior = nome => (nome in memo ? memo[nome] : (memo[nome] = lerJson(arq(nome))));
-    const ctx = { gemasPt: (lerJson(path.join(pastaApp, 'data', 'traducoes-pt.json')) || {}).gemas || {} };
+    const ctx = { catalogoAntes: anterior('catalogo.json') };
     const novos = {};
     const conhecidos = nomesConhecidos(anterior);
-    const FN = { repoe: fonteRepoe, poe2way: fontePoe2way, poe2db: fontePoe2db, wiki: fonteWiki, vaal: fonteVaal };
+    const FN = { poe2way: fontePoe2way };
     const NOVO = PASTA + '.novo', VELHO = PASTA + '.velho';
     fs.rmSync(NOVO, { recursive: true, force: true });
-    // ícones dos itens novos que só existem na Wiki/POE2WAY: baixados uma vez para a pasta do banco (as telas só
-    // carregam imagens do CDN do poe2db ou de arquivos locais). Os que já estavam baixados são reaproveitados.
-    async function baixarIcones(rede, resumoCat, aviso) {
-      const fila = [];
-      let daWiki = 0;
-      for (const k of CATEGORIAS) for (const x of resumoCat.novos[k]) if (/^https?:/.test(x.icone)) { if (/poe2wiki/.test(x.icone) && ++daWiki > 30) { x.icone = ''; continue; } fila.push(x); }
-      if (!fila.length) return 0;
-      fs.mkdirSync(path.join(NOVO, 'icones'), { recursive: true });
-      let n = 0;
-      for (let i = 0; i < fila.length; i++) {
-        const x = fila[i], base = crypto.createHash('sha1').update(x.icone).digest('hex').slice(0, 16);
-        estado.nome = x.nome.en; aviso({ ...estado });
-        try {
-          const velho = fs.existsSync(path.join(PASTA, 'icones')) ? fs.readdirSync(path.join(PASTA, 'icones')).find(f => f.startsWith(base + '.')) : null;
-          let arqIco;
-          if (velho) { arqIco = velho; fs.copyFileSync(path.join(PASTA, 'icones', velho), path.join(NOVO, 'icones', velho)); }
-          else {
-            const r = await rede.bytes(x.icone);
-            if (!/^image\//.test(r.tipo) || r.dados.length > 2e6) throw new Error('não é imagem');
-            arqIco = base + (/webp/.test(r.tipo) ? '.webp' : /jpe?g/.test(r.tipo) ? '.jpg' : '.png');
-            fs.writeFileSync(path.join(NOVO, 'icones', arqIco), r.dados);
-          }
-          x.icone = require('url').pathToFileURL(path.join(PASTA, 'icones', arqIco)).href; n++;
-        } catch (e) { if (e.message === 'cancelado') throw e; x.icone = ''; }
-      }
-      return n;
+    // ícones: os já baixados antes continuam; um ícone novo é baixado uma vez (pausa curta: são arquivos pequenos)
+    const ICO_NOVO = path.join(NOVO, 'icones');
+    fs.mkdirSync(ICO_NOVO, { recursive: true });
+    try { if (fs.existsSync(path.join(PASTA, 'icones'))) fs.cpSync(path.join(PASTA, 'icones'), ICO_NOVO, { recursive: true }); } catch {}
+    const icoFeitos = new Map();
+    let nIcones = 0;
+    async function baixarIcone(rel) {
+      if (!rel || !/^\/db\/icons\/[\w/.-]+\.webp$/.test(rel)) return '';
+      if (icoFeitos.has(rel)) return icoFeitos.get(rel);
+      const nome = crypto.createHash('sha1').update(rel).digest('hex').slice(0, 16) + '.webp';
+      const destino = path.join(ICO_NOVO, nome);
+      let url = '';
+      try {
+        if (!fs.existsSync(destino)) {
+          const r = await rede.bytes(P2W + rel, { pausa: Math.min(pausaMs, 250) });
+          if (!/^image\//.test(r.tipo) || r.dados.length > 2e6) throw new Error('não é imagem');
+          fs.writeFileSync(destino, r.dados); nIcones++;
+        }
+        url = require('url').pathToFileURL(path.join(PASTA, 'icones', nome)).href;
+      } catch (e) { if (e.message === 'cancelado') throw e; }
+      icoFeitos.set(rel, url);
+      return url;
     }
     try {
       for (const f of FONTES) {
         if (!fontes.includes(f)) continue;
         const st = estado.fontes[f];
         st.estado = 'rodando'; estado.fonte = f;
-        const av = a => { Object.assign(st, { feito: a.feito ?? st.feito, total: a.total ?? st.total }); estado.feito = st.feito; estado.total = st.total; estado.nome = a.nome || ''; aviso({ ...estado }); };
+        const av = a => { Object.assign(st, { feito: a.feito ?? st.feito, total: a.total ?? st.total }); estado.feito = st.feito; estado.total = st.total; estado.nome = ''; aviso({ ...estado }); };
         av({ feito: 0, total: 1 });
-        if (f === 'poe2db') ctx.gemasLista = Object.values(novos['gemas.json'] || anterior('gemas.json') || {}).map(g => g.n);
         try {
-          const r = await FN[f](rede, ctx, av, { anterior, limiteDescricoes });
+          const r = await FN[f](rede, ctx, av, { anterior, baixarIcone, traducao });
           Object.assign(novos, r.arquivos || {});
           st.estado = (r.erros || []).length ? 'parcial' : 'ok'; st.itens = r.itens || 0; st.msg = (r.erros || []).slice(0, 4).join(' · ');
-          if (r.faltam) st.faltam = r.faltam;
-          if (r.versaoJogo) ctx.versaoJogo = ctx.versaoJogo || r.versaoJogo;
         } catch (e) {
           if (e.message === 'cancelado') throw e;
           st.estado = 'falhou'; st.msg = String(e.message || e).slice(0, 200);
@@ -515,28 +488,30 @@ function criarBancoDados({ pastaApp, pastaUsuario, versao = '', pausaMs = 1500 }
       if (!ctx.craft) ctx.craft = anterior('craft.json');
       if (!ctx.itensPt) ctx.itensPt = anterior('itens-pt.json');
       if (!ctx.descPt) ctx.descPt = anterior('descricoes-pt.json');
-      if (!ctx.icones2way) ctx.icones2way = (anterior('unicos-icones.json') || {}).icones || {};
-      if (!ctx.gemasArte) { ctx.gemasArte = {}; for (const g of Object.values(anterior('gemas.json') || {})) if (g.n && g.i && !ctx.gemasArte[g.n]) ctx.gemasArte[g.n] = g.i; }
+      if (!ctx.gemasTags) ctx.gemasTags = anterior('gemas-tags.json') || {};
       let resumoCat = null;
-      if (ctx.wiki) {
+      if (ctx.db) {
         const catalogo = montarCatalogo(ctx);
+        // ícone de item novo que só existe no site: baixado para a pasta do banco
+        for (const k of CATEGORIAS) for (const x of catalogo.categorias[k]) {
+          if (!/^https?:/.test(x.icone || '')) continue;
+          const conhecido = conhecidos.porCat ? conhecidos.porCat[k].has(x.nome.en) : conhecidos.todos.has(x.nome.en);
+          x.icone = x.icone.startsWith(P2W + '/db/icons/') && !conhecido ? await baixarIcone(x.icone.slice(P2W.length)) : conhecido ? x.icone : '';
+        }
         novos['catalogo.json'] = catalogo;
         resumoCat = compararCatalogo(conhecidos, catalogo);
         resumoCat.totais = Object.fromEntries(CATEGORIAS.map(k => [k, catalogo.categorias[k].length]));
-        resumoCat.icones = await baixarIcones(rede, resumoCat, aviso);
+        resumoCat.icones = nIcones;
       }
-      if (!Object.keys(novos).length) throw new Error('nenhuma fonte respondeu; os dados de antes continuam valendo');
+      if (!Object.keys(novos).length) throw new Error('sem conexão com o banco de itens; os dados de antes continuam valendo');
       // grava numa pasta nova (com o que já havia e não mudou) e troca de uma vez
       fs.mkdirSync(NOVO, { recursive: true });
-      if (fs.existsSync(PASTA)) for (const f of fs.readdirSync(PASTA)) if (!(f in novos) && fs.statSync(path.join(PASTA, f)).isFile() && vale(f)) fs.copyFileSync(path.join(PASTA, f), path.join(NOVO, f));
+      if (fs.existsSync(PASTA)) for (const f of fs.readdirSync(PASTA)) if (!(f in novos) && fs.statSync(path.join(PASTA, f)).isFile() && f !== 'banco-meta.json' && vale(f)) fs.copyFileSync(path.join(PASTA, f), path.join(NOVO, f));
       for (const [f, obj] of Object.entries(novos)) fs.writeFileSync(path.join(NOVO, f), JSON.stringify(obj));
-      const pat = novos['novidades-patch.json'] || anterior('novidades-patch.json');
       const resumo = {
         quando: Date.now(), app: versao, versaoJogo: ctx.versaoJogo || '', arquivos: Object.keys(novos),
-        fontes: Object.fromEntries(Object.entries(estado.fontes).map(([k, v]) => [k, { estado: v.estado, itens: v.itens, msg: v.msg, faltam: v.faltam || 0 }])),
-        catalogo: resumoCat, primeira: !!conhecidos.primeira,
-        patch: pat ? { release: pat.release, novo: pat.novo.length, alterado: pat.alterado.length, removido: pat.removido.length, exemplos: pat.novo.slice(0, 12) } : null,
-        rede: { ...rede.stats }
+        fontes: Object.fromEntries(Object.entries(estado.fontes).map(([k, v]) => [k, { estado: v.estado, itens: v.itens, msg: v.msg }])),
+        catalogo: resumoCat, primeira: !!conhecidos.primeira, rede: { ...rede.stats }
       };
       fs.writeFileSync(path.join(NOVO, 'banco-meta.json'), JSON.stringify(resumo, null, 1));
       fs.rmSync(VELHO, { recursive: true, force: true });
@@ -547,7 +522,7 @@ function criarBancoDados({ pastaApp, pastaUsuario, versao = '', pausaMs = 1500 }
       estado.resumo = resumo;
     } catch (e) {
       estado.erro = e.message === 'cancelado' ? 'cancelado' : String(e.message || e).slice(0, 300);
-      try { fs.rmSync(PASTA + '.novo', { recursive: true, force: true }); } catch {}
+      try { fs.rmSync(NOVO, { recursive: true, force: true }); } catch {}
     }
     estado.rodando = false; estado.fonte = ''; estado.nome = '';
     aviso({ ...estado });
@@ -558,4 +533,4 @@ function criarBancoDados({ pastaApp, pastaUsuario, versao = '', pausaMs = 1500 }
   return { atualizar, cancelar: () => { cancelar = true; }, estado: () => ({ ...estado, meta: meta() }), arq, meta, restaurar, catalogo: () => lerJson(arq('catalogo.json')), PASTA };
 }
 
-module.exports = { criarBancoDados, criarRede, montarCatalogo, compararCatalogo, nomesConhecidos, lerNovidades, limparWiki, icones2way, linhasEfeito, FONTES, CATEGORIAS, ARQUIVOS };
+module.exports = { criarBancoDados, criarRede, montarCatalogo, compararCatalogo, nomesConhecidos, linhasDb, tagsDaGema, juntarPaginas, rscDe, linhasEfeito, FONTES, CATEGORIAS, ARQUIVOS, PAGINAS };

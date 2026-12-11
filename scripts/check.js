@@ -617,39 +617,42 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
 }
 console.log('ok: escala da tela (1080p, 2K, 4K, ultrawide), leitor do log, cronômetro do mapa, Drop Atlas, crafting (regras, cálculo e clonar), Drop Builder → HUD, guia (vocabulário e glossário), campanha (' + dados.atos.reduce((s, a) => s + a.passos.length, 0) + ' passos), builds, Top 5 mecânicas, Modo nuvem e Waystones (com regex)');
 
-// Banco de Dados (Ajustes → Atualizar Banco de Dados): leitura das fontes, catálogo, resumo do que é novo, rede com
-// pausa/cache/User-Agent DropQuest e "se a fonte falhar, fica o de antes" — tudo sem internet (fetch de mentira)
+// Banco de Dados (Ajustes → Atualizar Banco de Dados): leitura do banco de itens do POE2WAY (PT-BR e inglês), catálogo,
+// resumo do que é novo, rede com pausa/cache/User-Agent DropQuest e "se não vier, fica o de antes" — sem internet (fetch de mentira)
 (async () => {
   const BD = require('../src/banco-dados');
   const os = require('os');
-  assert.strictEqual(BD.limparWiki("+(10-20) to [[Strength]]&lt;br&gt;[[Rare|Raro]] item"), '+(10-20) to Strength\nRaro item');
-  const nov = BD.lerNovidades([{ title: 'Kalguuran Rune', context: 'New · Currency', nav_url: '/x' }, { title: 'Chaos Orb', context: 'Changed · Currency' }, { title: 'Old', context: 'Removed · Support' }, { title: 'Slam', context: 'Attack' }]);
-  assert.deepStrictEqual([nov.novo.length, nov.alterado.length, nov.removido.length], [1, 1, 1]);
-  const ic = {}; BD.icones2way('<tr class="border-t x"><a href="/db/unique/a/"></a><img src="/db/icons/a.webp"><span class="block font-bold text-fg">Headhunter</span><span class="block text-[11px] text-fg-3">Heavy Belt</span></tr>', ic);
-  assert.strictEqual(ic['Headhunter|Heavy Belt'], '/db/icons/a.webp');
-  // catálogo: cada categoria no lugar certo, com ícone, descrição e efeitos
+  assert.deepStrictEqual(BD.FONTES, ['poe2way']);
+  // página de mentira no formato do site (Next.js: self.__next_f.push([1,"..."]) com as linhas da tabela)
+  const pagina = linhas => '<script>self.__next_f.push([1,' + JSON.stringify('x:' + JSON.stringify({ rows: linhas })) + '])</script>';
+  const linha = (key, name, sub, extra = {}) => ({ key, href: '/db/item/' + key + '/pt-BR', icon: '/db/icons/gems/new/' + key + '.webp', name, sub, summary: 'Resumo de ' + name, level: null, ...extra });
+  const lidas = BD.linhasDb(pagina([linha('cobra-lash', 'Bote da Naja', 'Cobra Lash'), { key: 'hh', href: '/db/unique/hh/pt-BR', icon: '/db/icons/uniques-ggpk/hh.webp', name: 'Caçador', sub: 'Cinto Pesado', summary: '+(40–60) de vida máxima · Rouba modificadores' }]));
+  assert.deepStrictEqual(lidas.map(x => [x.tipo, x.key, x.nome, x.sub]), [['i', 'cobra-lash', 'Bote da Naja', 'Cobra Lash'], ['u', 'hh', 'Caçador', 'Cinto Pesado']]);
+  const ficha = '<script>self.__next_f.push([1,' + JSON.stringify('["$","a",null,{"href":"/db/keyword/attacks/pt-BR","className":"u","children":"Ataque"}],["$","a",null,{"href":"/db/keyword/chaos-damage/pt-BR","className":"u","children":"Caos"}],["Nível"],["$","a",null,{"href":"/db/keyword/poison/pt-BR","className":"u","children":"veneno"}]') + '])</script>';
+  assert.deepStrictEqual(BD.tagsDaGema(ficha).map(t => t.pt), ['Ataque', 'Caos']);
+  // catálogo: o item novo entra, o que já havia continua (nada some), o campo vazio não apaga o antigo
+  const db = BD.juntarPaginas({
+    'skill-gems': { 'pt-BR': [{ tipo: 'i', key: 'cobra-lash', icone: '/db/icons/g.webp', nome: 'Bote da Naja', sub: 'Cobra Lash', resumo: 'Dispara uma serpente' }], en: [{ tipo: 'i', key: 'cobra-lash', icone: '/db/icons/g.webp', nome: 'Cobra Lash', sub: '', resumo: 'Fires a snake' }] },
+    belts: { 'pt-BR': [{ tipo: 'u', key: 'hh', icone: '/db/icons/uniques-ggpk/hh.webp', nome: 'Caçador', sub: 'Cintos', resumo: 'Valores dos modificadores únicos serão adicionados após o lançamento da 1.0' }], en: [{ tipo: 'u', key: 'hh', icone: '', nome: 'Headhunter', sub: 'Belts', resumo: 'Unique modifier values pending 1.0 release' }] },
+    omens: { 'pt-BR': [{ tipo: 'i', key: 'omen-of-light', icone: '', nome: 'Presságio da Luz', sub: 'Omen of Light', resumo: 'Luz' }] }
+  });
+  assert.strictEqual(db.length, 3);
   const efeito = { classes: ['one-hand-swords'], stats: [['x', 10, 15]], mostra: { en: [{ text: '+{0}% to Fire Resistance', stats: [0] }], pt: [{ text: '+{0}% de Resistência a Fogo', stats: [0] }] } };
-  const ctx = {
-    craft: { bases: [{ nome: { en: 'Heavy Belt', pt: 'Cinto Pesado' }, classe: { en: 'Belts', pt: 'Cintos' }, icone: 'Art/Belt', implicitos: { en: ['+1 Charm'], pt: ['+1 Amuleto'] } }],
-      acoes: [{ nome: { en: 'Chaos Orb', pt: 'Orbe do Caos' }, icone: 'Art/Chaos', desc: { en: 'x', pt: 'x' } }], omens: [{ nome: { en: 'Omen of Light', pt: 'Presságio da Luz' }, icone: 'Art/Omen', desc: { en: 'o', pt: 'o' } }],
-      runas: [{ nome: { en: 'Desert Rune', pt: 'Runa do Deserto' }, icone: 'Art/Rune', efeitos: [efeito] }] },
-    wiki: {
-      unicos: [{ name: 'Headhunter', base_item: 'Heavy Belt', class: 'Belt', explicit_stat_text: '+(40-60) to maximum Life&lt;br&gt;Steals mods', implicit_stat_text: 'Has 1 [[Charm]] Slot', flavour_text: 'A hunter.' }],
-      gemas: [{ name: 'Fireball', class: 'Skill Gem', gem_description: 'Launch a ball of [[Fire]]', gem_tags: 'Spell,Fire' }],
-      currency: [{ name: 'Chaos Orb', class: 'Currency Item', description: 'Rerolls' }, { name: 'Essence of the Body', class: 'Currency Item', description: 'Adds life', inventory_icon: 'File:Essence of the Body inventory icon.png' },
-        { name: 'Omen of Light', class: 'Omen' }, { name: 'Desert Rune', class: 'Augment', metadata_id: 'Metadata/Items/SoulCores/RuneFire' }, { name: 'Fox Idol', class: 'Augment' }, { name: "Atziri's Soul Core of Vitality", class: 'Augment', metadata_id: 'Metadata/Items/SoulCores/SoulCoreSpecial30' }]
-    },
-    gemasArte: { Fireball: 'Art/Fireball' }, descPt: { Fireball: 'Lança uma bola de fogo' }, icones2way: { 'Headhunter|Heavy Belt': '/db/icons/hh.webp' }
-  };
-  const cat = BD.montarCatalogo(ctx).categorias;
-  for (const k of BD.CATEGORIAS) assert.strictEqual(cat[k].length, 1, 'categoria ' + k);
-  assert.strictEqual(cat.unicos[0].icone, 'https://www.poe2way.com/db/icons/hh.webp'); assert.strictEqual(cat.unicos[0].classe.pt, 'Cinto'); assert.deepStrictEqual(cat.unicos[0].linhas.en, ['+(40-60) to maximum Life', 'Steals mods']);
-  assert.strictEqual(cat.gemas[0].desc.pt, 'Lança uma bola de fogo'); assert.strictEqual(cat.gemas[0].icone, 'Art/Fireball');
-  assert.strictEqual(cat.currencies[0].nome.pt, 'Orbe do Caos'); assert.ok(/Special:FilePath\/Essence_of_the_Body/.test(cat.essencias[0].icone));
+  const cat = BD.montarCatalogo({ db, versaoJogo: '1.0.0',
+    craft: { bases: [{ nome: { en: 'Heavy Belt', pt: 'Cinto Pesado' }, classe: { en: 'Belts', pt: 'Cintos' }, icone: 'Art/Belt', implicitos: { en: ['+1 Charm'], pt: ['+1 Amuleto'] } }], acoes: [], omens: [], runas: [{ nome: { en: 'Desert Rune', pt: 'Runa do Deserto' }, icone: 'Art/Rune', efeitos: [efeito] }] },
+    gemasTags: { 'Cobra Lash': { i: 'file:///x.webp', tg: ['Attack'] } }, descPt: {},
+    catalogoAntes: { categorias: { unicos: [{ id: 'hh', nome: { en: 'Headhunter', pt: 'Headhunter' }, base: { en: 'Heavy Belt', pt: 'Cinto Pesado' }, icone: 'Art/HH', linhas: { en: ['+(40-60) to maximum Life'], pt: ['+(40-60) de vida máxima'] }, fontes: ['Wiki'] }],
+      gemas: [{ id: 'fireball', nome: { en: 'Fireball', pt: 'Bola de Fogo' }, icone: 'Art/Fireball' }] } } }).categorias;
+  const cobra = cat.gemas.find(g => g.nome.en === 'Cobra Lash');
+  assert.ok(cobra && cobra.nome.pt === 'Bote da Naja' && cobra.desc.pt === 'Dispara uma serpente' && cobra.desc.en === 'Fires a snake' && cobra.icone === 'file:///x.webp', 'gema nova fora do catálogo');
+  assert.ok(cat.gemas.some(g => g.nome.en === 'Fireball'), 'item antigo sumiu do catálogo');
+  const hh = cat.unicos[0];
+  assert.strictEqual(hh.nome.pt, 'Caçador'); assert.strictEqual(hh.base.en, 'Heavy Belt'); assert.strictEqual(hh.icone, 'Art/HH'); assert.deepStrictEqual(hh.linhas.en, ['+(40-60) to maximum Life']); assert.ok(!('fontes' in hh));
+  assert.strictEqual(cat.pressagios[0].nome.pt, 'Presságio da Luz'); assert.strictEqual(cat.bases[0].icone, 'Art/Belt');
   assert.deepStrictEqual(cat.runas[0].efeitos[0].pt, ['+(10–15)% de Resistência a Fogo']); assert.strictEqual(cat.runas[0].efeitos[0].grupo.pt, 'Armas');
   // resumo: na primeira vez compara com os dados do app; depois, com o catálogo anterior
-  const cmp = BD.compararCatalogo({ todos: new Set(['Heavy Belt', 'Chaos Orb', 'Fireball']) }, { categorias: cat });
-  assert.strictEqual(cmp.contagem.bases, 0); assert.strictEqual(cmp.contagem.unicos, 1); assert.strictEqual(cmp.novos.unicos[0].nome.en, 'Headhunter');
+  const cmp = BD.compararCatalogo({ todos: new Set(['Heavy Belt', 'Fireball', 'Headhunter', 'Omen of Light', 'Desert Rune']) }, { categorias: cat });
+  assert.strictEqual(cmp.contagem.gemas, 1); assert.strictEqual(cmp.novos.gemas[0].nome.en, 'Cobra Lash'); assert.strictEqual(cmp.contagem.unicos, 0);
   // rede: User-Agent DropQuest, cache (sem pedir de novo), pedido condicional 304 e, sem internet, o que estava no cache
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'dq-banco-'));
   const fetchReal = global.fetch, pedidos = [];
@@ -676,23 +679,39 @@ console.log('ok: escala da tela (1080p, 2K, 4K, ultrawide), leitor do log, cron�
     assert.deepStrictEqual(await rede2.json('https://exemplo.test/a.json'), { a: 1 });
     global.fetch = async (url, op) => { pedidos.push({ url, h: op.headers }); if (modo === 'off') throw new Error('sem internet'); return { status: 200, ok: true, headers: new Map([['etag', 'v1']]), text: async () => '{"a":1}' }; };
     // sem internet nenhuma: nada é trocado e os dados do app continuam valendo
-    const banco = BD.criarBancoDados({ pastaApp: path.join(__dirname, '..'), pastaUsuario: pasta, versao: '9.9', pausaMs: 5 });
+    const banco = BD.criarBancoDados({ pastaApp: path.join(__dirname, '..'), pastaUsuario: pasta, versao: '9.9', pausaMs: 1 });
     fs.rmSync(path.join(pasta, 'banco-cache'), { recursive: true, force: true });
-    const r = await banco.atualizar({ fontes: ['vaal'] });
-    assert.ok(r.erro && !r.resumo, 'devia falhar sem internet'); assert.strictEqual(r.fontes.vaal.estado, 'falhou');
+    const r = await banco.atualizar({ traducao: false });
+    assert.ok(r.erro && !r.resumo, 'devia falhar sem internet'); assert.strictEqual(r.fontes.poe2way.estado, 'falhou');
     assert.ok(!fs.existsSync(banco.PASTA)); assert.strictEqual(banco.arq('craft.json'), path.join(__dirname, '..', 'data', 'craft.json'));
-    // com a fonte respondendo: grava na pasta do usuário e o arq() passa a apontar para lá
-    modo = 'vaal';
-    global.fetch = async url => ({ status: 200, ok: true, headers: new Map(), text: async () => /version/.test(url) ? '{"game_version":"1.0.0"}' : /search/.test(url) ? JSON.stringify([{ title: 'Kalguuran Rune', context: 'New · Currency' }]) : '<a href="x">"/release-1-0/search/abc123.json"</a>' });
-    const r2 = await banco.atualizar({ fontes: ['vaal'] });
-    assert.ok(!r2.erro, r2.erro); assert.strictEqual(r2.resumo.versaoJogo, '1.0.0'); assert.strictEqual(r2.resumo.patch.novo, 1);
-    assert.strictEqual(banco.arq('novidades-patch.json'), path.join(pasta, 'banco', 'novidades-patch.json'));
+    // com o site respondendo: as gemas novas entram (com tags e ícone baixado) e o arq() passa a apontar para o banco
+    const pedidosSite = [];
+    global.fetch = async url => {
+      pedidosSite.push(url);
+      if (/\/db\/icons\//.test(url)) return { status: 200, ok: true, headers: new Map([['content-type', 'image/webp']]), arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer };
+      if (/\/db\/item\/cobra-lash\//.test(url)) return { status: 200, ok: true, headers: new Map(), text: async () => ficha };
+      const m = /\/db\/([a-z-]+)\/(pt-BR|en)$/.exec(url);
+      if (!m) return { status: 404, ok: false, headers: new Map() };
+      const pt = m[2] === 'pt-BR';
+      const rows = m[1] === 'skill-gems' ? [linha('cobra-lash', pt ? 'Bote da Naja' : 'Cobra Lash', pt ? 'Cobra Lash' : 'Skill Gems')] : [linha(m[1] + '-x', pt ? 'Item ' + m[1] : 'Item EN ' + m[1], 'Item EN ' + m[1])];
+      return { status: 200, ok: true, headers: new Map(), text: async () => pagina(rows) };
+    };
+    const r2 = await banco.atualizar({ traducao: false });
+    assert.ok(!r2.erro, r2.erro); assert.strictEqual(r2.fontes.poe2way.estado, 'parcial');   // o crafting de mentira não veio: fica o de antes
+    assert.ok(pedidosSite.every(u => u.startsWith('https://www.poe2way.com/')), 'pediu fora do POE2WAY');
+    const tags = JSON.parse(fs.readFileSync(banco.arq('gemas-tags.json'), 'utf8'));
+    assert.deepStrictEqual(tags['Cobra Lash'].tg, ['Attack', 'Chaos']); assert.strictEqual(tags['Cobra Lash'].np, 'Bote da Naja'); assert.ok(/^file:/.test(tags['Cobra Lash'].i));
+    assert.ok(fs.existsSync(require('url').fileURLToPath(tags['Cobra Lash'].i)), 'ícone da gema nova não foi baixado');
+    const catB = JSON.parse(fs.readFileSync(banco.arq('catalogo.json'), 'utf8'));
+    assert.ok(catB.categorias.gemas.some(g => g.nome.en === 'Cobra Lash') && catB.categorias.gemas.length > 900, 'catálogo perdeu gemas ou não ganhou a nova');
+    assert.strictEqual(JSON.parse(fs.readFileSync(banco.arq('descricoes-pt.json'), 'utf8'))['Cobra Lash'], 'Resumo de Bote da Naja');
+    assert.strictEqual(banco.arq('catalogo.json'), path.join(pasta, 'banco', 'catalogo.json'));
     assert.strictEqual(banco.arq('craft.json'), path.join(__dirname, '..', 'data', 'craft.json'));   // o que não veio continua o do app
   } finally { global.fetch = fetchReal; fs.rmSync(pasta, { recursive: true, force: true }); }
   // as telas leem pelo arqDado (o banco do usuário vale mais que o do app)
   const mj = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
   assert.ok(!/path\.join\(RAIZ, 'data', '(craft|gemas|unicos-icones|descricoes-pt|tags-pt)\.json'\)/.test(mj), 'tela lendo direto de data/ sem passar pelo banco');
-  console.log('ok: banco de dados (fontes, catálogo, novidades, rede com pausa e cache, fonte que falha mantém os dados)');
+  console.log('ok: banco de dados (POE2WAY em PT-BR e inglês, gemas novas com tags e ícone, catálogo sem perder itens, rede com pausa e cache, o que não vem mantém os dados)');
 })().catch(e => { console.error('ERRO no banco de dados:', e); process.exit(1); });
 
 // Drop Builder · BUILD UNIFICADA (src/build-unificada.js): código do PoB, DQB1, DQB2, migração e o formato do HUD

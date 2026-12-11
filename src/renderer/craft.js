@@ -749,7 +749,7 @@
   // ---------- gemas: até 15 linhas, cada uma com a habilidade e os 5 suportes ligados; o (criar) libera mais uma ----------
   let GEMAS = null, ptG = {};
   const gemaDe = n => (GEMAS || []).find(g => g.n === n);
-  const icoGema = g => g && g.i ? 'https://cdn.poe2db.tw/image/' + g.i + '.webp' : '';
+  const icoGema = g => g && g.i ? (/^(file|https?):/.test(g.i) ? g.i : 'https://cdn.poe2db.tw/image/' + g.i + '.webp') : '';   // gema nova do banco: ícone baixado (file:)
   const nomeGema = n => { if (window.L === 'en') return n; const g = gemaDe(n); return ptG[n] || (g && g.np) || n; };
   const linhagem = n => /'s /.test(n || '');   // suportes de linhagem (Uruk's Smelting…) ficam dourados
   function htmlGemas() {
@@ -768,7 +768,7 @@
   const tagsGema = g => (window.L === 'en' ? g.tg : g.tp) || [];
   const OCULTAS = /^(Support|Lineage|Gem)$/;
   function htmlPickGema(p) {
-    const T = tx('gpk'), todas = (GEMAS || []).filter(g => g.tg);
+    const T = tx('gpk'), todas = GEMAS || [];   // toda gema entra, também as novas do banco que ainda não têm tags
     const f = semAc(p.busca || ''), cat = p.cat || (p.sup ? 'sup' : 'hab');
     const daCat = todas.filter(g => catGema(g) === cat), daCor = daCat.filter(g => !p.cor || g.c === p.cor);
     const conta = {}; daCor.forEach(g => (g.tg || []).forEach((t, k) => { if (!OCULTAS.test(t)) { conta[t] = conta[t] || { n: 0, nome: tagsGema(g)[k] || t }; conta[t].n++; } }));
@@ -803,7 +803,7 @@
   // a lista para escolher (patuá ou gema), por cima da tela
   function htmlPick() {
     const p = st.pick; if (!p) return '';
-    if (p.tipo === 'gema' && GEMAS && GEMAS.some(g => g.tg)) return htmlPickGema(p);
+    if (p.tipo === 'gema' && GEMAS && GEMAS.length) return htmlPickGema(p);
     const f = semAc(p.busca || '');
     let corpo;
     if (p.tipo === 'patua') {

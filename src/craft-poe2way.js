@@ -20,12 +20,13 @@ function arquivosDaPagina(html) {
 }
 
 // pegarJson(url) → objeto; quem chama cuida da pausa, do cache e da identificação
-async function baixarCraft(pegarTexto, pegarJson) {
+// opcoes.repoe === false: sem a arte do RePoE (o botão Atualizar Banco de Dados lê só o POE2WAY e completa os ícones)
+async function baixarCraft(pegarTexto, pegarJson, opcoes = {}) {
   const a = arquivosDaPagina(await pegarTexto(PAGINA));
   const cat = await pegarJson(SITE + a.cat);
   const pes = await pegarJson(SITE + a.pes);
   const bst = await pegarJson(SITE + a.bst);
-  const repoe = await pegarJson(REPOE);
+  const repoe = opcoes.repoe === false ? {} : await pegarJson(REPOE);
   return { cat, pes, bst, repoe };
 }
 
