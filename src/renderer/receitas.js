@@ -12,7 +12,7 @@
   const gravarFeitos = (id, s) => { try { localStorage.setItem('receita:' + id, JSON.stringify([...s])); } catch {} };
   const custo = n => '◆'.repeat(n) + '<span class="rc-apag">' + '◆'.repeat(3 - n) + '</span>';
   function abas() {
-    return (raiz.RECEITAS_FAIXAS || []).map(f => `<button class="rc-aba${f === faixa ? ' on' : ''}" data-rc-faixa="${f}" aria-pressed="${f === faixa}">${esc(t('rcFaixa_' + f))}<small>${raiz.RECEITAS.filter(r => r.nivel === f).length}</small></button>`).join('');
+    return (raiz.RECEITAS_FAIXAS || []).map(f => `<button class="rc-aba${f === faixa ? ' on' : ''}" data-rc-faixa="${f}" aria-pressed="${f === faixa}">${esc(t('rcFaixa_' + f))}<small>${raiz.RECEITAS.filter(r => r.nivel === f).length}</small></button>`).join('') + (raiz.ReceitasCriadas ? `<button class="rc-aba rc-aba-criadas${faixa === 'criadas' ? ' on' : ''}" data-rc-faixa="criadas" aria-pressed="${faixa === 'criadas'}">${esc(raiz.ReceitasCriadas.aba())}<small>${raiz.ReceitasCriadas.total()}</small></button>` : '');
   }
   function lista() {
     return raiz.RECEITAS.filter(r => r.nivel === faixa).map(r => { const f = lerFeitos(r.id), tot = r.passos.length, n = r.passos.filter((_, i) => f.has(i)).length;
@@ -29,7 +29,7 @@
       <div class="rc-dir"><div class="cartao"><div class="rot">${esc(t('rcQuando'))}</div><p>${esc(r.quando[l])}</p></div>
         <div class="cartao"><div class="rot">${esc(t('rcDica'))}</div><p>${esc(r.dica[l])}</p></div></div>`;
   }
-  function desenhar(el) { el.querySelector('.rc-abas').innerHTML = abas(); el.querySelector('.rc-lista').innerHTML = lista(); el.querySelector('.rc-det').innerHTML = detalhe(); }
+  function desenhar(el) { el.querySelector('.rc-abas').innerHTML = abas(); el.classList.toggle('rc-criadas', faixa === 'criadas'); if (faixa === 'criadas' && raiz.ReceitasCriadas) return raiz.ReceitasCriadas.desenhar(el); el.querySelector('.rc-lista').innerHTML = lista(); el.querySelector('.rc-det').innerHTML = detalhe(); }
   raiz.montarReceitas = m => {
     if (!faixa) { const E = raiz.__E, n = E && raiz.Niveis ? raiz.Niveis.normalizar(E.cfg.nivel) : 'avancado'; faixa = FAIXA_DO_NIVEL[n] || 'basico'; }
     if (!atual || !raiz.RECEITAS.some(r => r.id === atual && r.nivel === faixa)) atual = (raiz.RECEITAS.find(r => r.nivel === faixa) || {}).id;
@@ -37,9 +37,14 @@
       <div class="rc-abas" role="tablist"></div>
       <div class="rc-corpo"><nav class="rc-lista cartao" aria-label="${esc(t('navReceitas'))}"></nav><div class="rc-det"></div></div></section>`;
     const el = m.querySelector('#receitas'); desenhar(el);
+    // aba Criadas: a busca do seletor de itens redesenha enquanto digita
+    el.addEventListener('input', ev => { if (faixa === 'criadas' && raiz.ReceitasCriadas) raiz.ReceitasCriadas.digitou(el, ev); });
+    el.addEventListener('paste', ev => { if (faixa === 'criadas' && raiz.ReceitasCriadas) raiz.ReceitasCriadas.colou(el, ev); });
+    el.addEventListener('keydown', ev => { if (faixa === 'criadas' && raiz.ReceitasCriadas) raiz.ReceitasCriadas.tecla(el, ev); });
     el.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return;
       if (b.dataset.rcFaixa) { faixa = b.dataset.rcFaixa; atual = (raiz.RECEITAS.find(r => r.nivel === faixa) || {}).id; return desenhar(el); }
+      if (faixa === 'criadas' && raiz.ReceitasCriadas && !b.dataset.rcIr) { raiz.ReceitasCriadas.clique(el, b); return; }
       if (b.dataset.rc) { atual = b.dataset.rc; return desenhar(el); }
       if (b.dataset.rcPasso) { const f = lerFeitos(atual), i = +b.dataset.rcPasso; f.has(i) ? f.delete(i) : f.add(i); gravarFeitos(atual, f); return desenhar(el); }
       if (b.hasAttribute('data-rc-zerar')) { gravarFeitos(atual, new Set()); return desenhar(el); }

@@ -316,3 +316,92 @@ body:has(.nv-cartao-fundo) #lanterninha,body:has(.nv-cartao-fundo) #jarvimp-bala
 @media (max-width:900px){.fj-grade{grid-template-columns:1fr;grid-template-rows:none}.fj-parte{grid-column:auto}}
 @media (prefers-reduced-motion:no-preference){.in-aba,.fj-cx{transition:border-color .2s,box-shadow .2s,background .2s}}
 .in-corpo>[hidden]{display:none!important}   /* a aba escondida não ocupa a coluna */
+
+/* ---------- Receitas de craft › Criadas (as colinhas do jogador) ---------- */
+.rc-aba-criadas{border-style:dashed}
+.rc-criadas .rc-det{grid-template-columns:minmax(0,1fr)}
+.rcc-nova,.rcc-imp{width:100%;margin-bottom:6px}
+.rcc-impbox{display:grid;gap:6px;margin:0 0 8px}
+.rcc-impbox textarea{width:100%;min-height:64px;resize:vertical;background:var(--bg);border:1px solid var(--linha2);color:var(--texto);font:12px/1.4 ui-monospace,Consolas,monospace;padding:8px;border-radius:4px}
+.rcc-mini{display:flex;gap:3px;margin-top:6px}.rcc-mi{width:20px;height:20px;object-fit:contain}
+.rcc-ic{width:34px;height:34px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.rcc-ic-sem{display:grid;place-items:center;font-style:normal;color:var(--acento);font-size:14px}
+.rcc-passos{list-style:none;margin:8px 0 14px;padding:0}
+.rcc-passos li{display:grid;grid-template-columns:24px 36px minmax(160px,260px) minmax(0,1fr);align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--linha)}
+.rcc-passos li:last-child{border:0}
+.rcc-passos li>b{color:var(--gelo);font-size:13.5px;font-weight:600}
+.rcc-passos li>p{margin:0;color:var(--texto2);font-size:13px;white-space:pre-wrap}
+.rcc-n{width:22px;height:22px;border-radius:50%;background:var(--acento);color:var(--tinta);font:700 11px/22px Poppins,sans-serif;text-align:center}
+.rcc-ed li{grid-template-columns:24px minmax(200px,280px) minmax(0,1fr) auto}
+.rcc-it{display:flex;align-items:center;gap:10px;text-align:left;padding:4px 8px 4px 4px;border:1px solid var(--linha2);border-radius:6px;background:var(--bg);color:var(--gelo);font-size:13px;min-width:0}
+.rcc-it b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rcc-it:hover,.rcc-it:focus-visible{border-color:var(--acento);outline:none}
+.rcc-ed textarea,.rcc-campos input,.rcc-lab textarea,.rcc-lab input{width:100%;background:var(--bg);border:1px solid var(--linha2);border-radius:4px;color:var(--texto);font:13px/1.4 Poppins,sans-serif;padding:7px 9px;resize:vertical}
+.rcc-ed textarea:focus,.rcc-campos input:focus,.rcc-lab textarea:focus,.rcc-lab input:focus{border-color:var(--acento);outline:none}
+.rcc-ord{display:flex;gap:4px}.rcc-ord button{width:26px;height:26px;border:1px solid var(--linha2);border-radius:4px;color:var(--texto2);font-size:10px}
+.rcc-ord button:hover:not([disabled]){border-color:var(--acento);color:var(--gelo)}.rcc-ord button[disabled]{opacity:.3}
+.rcc-campos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.rcc-campos label,.rcc-lab{display:grid;gap:5px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--texto3)}
+.rcc-lab{margin:12px 0 0}.rcc-autor{max-width:360px}
+.rcc-add{margin-top:2px}
+.rcc-ng{margin:4px 0 14px}.rcc-ng p{margin:4px 0 0;color:var(--texto2);font-size:13px;white-space:pre-wrap}
+.rcc-de{margin:-2px 0 6px;color:var(--texto3);font-size:12px}
+.rcc-del{margin-left:auto}
+.rcc-aviso{margin:0 0 10px;padding:8px 12px;border-radius:4px;background:rgba(87,201,120,.1);border:1px solid rgba(87,201,120,.4);color:var(--gelo);font-size:13px}
+.rcc-aviso.erro{background:var(--acento-suave);border-color:var(--acento)}
+.rcc-pick-fundo{position:fixed;inset:0;z-index:70;background:rgba(5,4,3,.7);display:grid;place-items:center;padding:20px}
+.rcc-pick{width:min(560px,100%);max-height:min(640px,calc(100vh - 80px));display:flex;flex-direction:column;gap:10px;padding:16px 18px}
+.rcc-pick-topo{display:flex;justify-content:space-between;align-items:center}.rcc-pick-topo b{font-family:var(--titulo);font-weight:400;font-size:24px;color:var(--gelo)}
+.rcc-pick input{width:100%;background:var(--bg);border:1px solid var(--linha2);border-radius:4px;color:var(--texto);font:13px Poppins,sans-serif;padding:8px 10px}
+.rcc-pick ul{list-style:none;margin:0;padding:0;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.rcc-pick li button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:1px solid transparent;border-radius:4px;text-align:left;color:var(--gelo)}
+.rcc-pick li button:hover,.rcc-pick li button:focus-visible{border-color:var(--acento);background:var(--sup2);outline:none}
+.rcc-pick li b{display:block;font-size:12.5px;font-weight:600}.rcc-pick li small{display:block;color:var(--texto3);font-size:11px}
+.rcc-pick li.vazio{grid-column:1/-1;color:var(--texto3);font-size:12.5px;padding:8px}
+@media (max-width:1100px){.rcc-passos li{grid-template-columns:24px 36px minmax(0,1fr)}.rcc-passos li>p{grid-column:2/-1}.rcc-ed li{grid-template-columns:24px minmax(0,1fr) auto}.rcc-ed li textarea{grid-column:2/-1}.rcc-campos{grid-template-columns:1fr}}
+.rcc-mais{width:100%;margin-top:6px;padding:8px;border:1px dashed var(--linha2);border-radius:6px;color:var(--texto2);font-size:12.5px;font-weight:600}
+.rcc-mais:hover,.rcc-mais:focus-visible{border-color:var(--acento);color:var(--gelo);outline:none}
+/* lista das Criadas mais enxuta: nome em cima, passos e ícones na mesma linha */
+.rc-criadas .rc-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;padding:8px 10px}
+.rc-criadas .rc-item b{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-criadas .rc-item .rcc-mini{margin:0;justify-content:flex-end}.rc-criadas .rcc-mi{width:18px;height:18px}
+/* Criadas · o item craftado (um por receita): o slot de colar e o cartão no jeito do jogo */
+.rcc-colar{display:grid;justify-items:center;gap:4px;text-align:center;padding:18px;border:1.5px dashed var(--linha2);border-radius:8px;background:var(--bg);cursor:pointer;color:var(--texto2);transition:border-color .15s}
+.rcc-colar:hover,.rcc-colar:focus{border-color:var(--acento);outline:none;box-shadow:0 0 0 1px rgba(255,0,55,.35),0 0 12px rgba(255,0,55,.25)}
+.rcc-colar b{color:var(--gelo);font-size:14px}.rcc-colar small{font-size:12px;color:var(--texto3);max-width:520px}
+.rcc-colar-ic{font-size:22px;color:var(--acento)}
+.rcc-colar.cheio{justify-items:start;text-align:left;padding:12px}
+.rcc-feito{margin:4px 0 14px;display:grid;justify-items:start;gap:8px}
+.rcc-cartao{min-width:300px;max-width:440px;background:#0b0807;border:1px solid #3a2a28;border-radius:4px;padding:0 0 8px;font-size:12.5px;line-height:1.45;color:#8c8cff}
+.rcc-cartao:focus{outline:1px solid var(--acento)}
+.rcc-cart-cab{display:grid;text-align:center;padding:8px 12px;border-bottom:1px solid #3a2a28;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,0))}
+.rcc-cart-cab b{font-size:14px;color:var(--gelo)}.rcc-cart-cab small{color:var(--texto3);font-size:11px}
+.rcc-cartao.r-magic .rcc-cart-cab b{color:#8c8cff}.rcc-cartao.r-rare .rcc-cart-cab b{color:#f5d86a}.rcc-cartao.r-unique .rcc-cart-cab b{color:#e0823b}
+.rcc-bl{display:grid;gap:1px;padding:6px 12px;border-bottom:1px solid #221c1a;text-align:center}.rcc-bl:last-child{border:0}
+.rcc-bl span{color:#9c9cff}.rcc-bl span.imp{color:#c9c2bd}.rcc-bl span.run{color:#7fb6ff}
+.rcc-bl:first-of-type span{color:#c9c2bd}
+.rcc-cab{color:var(--texto3);font-size:10.5px}
+/* Criadas · duas colunas: os itens do craft (orbes) à esquerda e o item craftado à direita; as notas embaixo dos dois */
+.rcc-duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,440px);gap:24px;align-items:start;margin-top:6px}
+.rcc-duas.so{grid-template-columns:minmax(0,1fr)}
+.rcc-col{min-width:0;display:grid;align-content:start;justify-items:stretch}
+.rcc-col.rcc-feito{justify-items:start;margin:0}
+.rcc-duas .rcc-passos li{grid-template-columns:24px 36px minmax(140px,220px) minmax(0,1fr)}
+.rcc-duas .rcc-ed li{grid-template-columns:24px minmax(170px,230px) minmax(0,1fr) auto}
+.rcc-duas .rcc-add{justify-self:start}
+.rcc-duas .rcc-colar{min-height:220px;align-content:center}
+.rcc-duas .rcc-colar.cheio{min-height:0}
+.rcc-duas .rcc-cartao{min-width:0;width:100%}
+.rcc-tirar{justify-self:start;margin-top:8px}
+.rcc-ver>.rcc-ng,.rcc-edit>.rcc-lab{border-top:1px solid var(--linha);padding-top:12px;margin-top:14px}
+@media (max-width:1250px){.rcc-duas{grid-template-columns:minmax(0,1fr)}}
+/* edição em duas colunas: a nota de cada passo fica embaixo do item, na largura toda da coluna */
+.rcc-duas .rcc-ed li{grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"n it ord" ". nota nota";row-gap:6px}
+.rcc-duas .rcc-ed li>.rcc-n{grid-area:n}.rcc-duas .rcc-ed li>.rcc-it{grid-area:it}.rcc-duas .rcc-ed li>.rcc-ord{grid-area:ord}
+.rcc-duas .rcc-ed li>textarea{grid-area:nota}
+/* o cartão do Crafting dentro da receita: mesmo visual e regras, só ajustado ao tamanho da coluna */
+.rcc-craft{display:block;width:100%;max-width:460px;outline:none}
+.rcc-craft:focus-visible{outline:1px solid var(--acento);outline-offset:2px}
+.rcc-craft .cf-item{margin:0;font-size:12.5px}
+.rcc-craft .cf-x,.rcc-craft .cf-cad,.rcc-craft .cf-estrela,.rcc-craft [data-tirar],.rcc-craft [data-fraturar],.rcc-craft .cf-vinc{display:none!important}
+.rcc-colar .rcc-craft{max-width:none}

@@ -1284,6 +1284,9 @@
   // regra global dos soquetes também fora do Crafting (Drop Builder): o texto do item no formato do jogo vira o mesmo
   // bloco de soquetes do cartão (ícone, nome e efeito de cada um)
   window.cfSoquetesHtml = async texto => { try { await carregarDados(); const r = X.ler(texto); return r && r.ok ? htmlSoqCartao(r.item) : ''; } catch { return ''; } };
+  // REGRA: item colado fora do Crafting (Receitas › Criadas) usa o MESMO cartão daqui (P/S, tier, soquetes com ícone,
+  // bloco do único, idioma do app), só sem o cálculo e sem os botões de edição
+  window.cfCartaoHtml = async texto => { try { await carregarDados(); const r = X.ler(texto); return r && r.ok && !r.patua ? cartao(r.item, { calculo: false }) : ''; } catch { return ''; } };
   // monta a tela dentro de "el" (o painel chama uma vez por visita à aba)
   window.montarCraft = async el => {
     raiz = document.createElement('section'); raiz.id = 'craft'; raiz.className = 'craft'; raiz.dataset.l = window.L;
