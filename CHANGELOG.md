@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.7.0
+
+- painel: botão ↻ (#btn-app-ref) ao lado do Atualizar → ipc 'procurarAtualizacaoApp' (checkForUpdates na hora; gira enquanto verifica; travado ao baixar/instalar).
+
 ## 1.6.9
 
 - main: repintar() (invalidate do HUD e da barra) ao mostrar o HUD e ao voltar o foco para o jogo; app 'child-process-gone' do GPU recarrega HUD e barra (no máximo 1 vez por 10 s); Ctrl+F1 duas vezes em menos de 1,2 s recarrega o HUD.

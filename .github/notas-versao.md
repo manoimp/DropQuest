@@ -1,10 +1,14 @@
-# DROP QUEST v1.6.9 · Beta · Impstudio
+# DROP QUEST v1.7.0 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.6.9
+## O que mudou na 1.7.0
+
+- **Botão ↻ ao lado do Atualizar:** procura versão nova na hora, sem esperar a conferência automática de 30 em 30 minutos. Se tiver, o **Atualizar** acende em vermelho; se não, aparece "Você está na versão mais nova".
+
+## Da 1.6.9
 
 - **HUD e barra não ficam mais congelados por cima do jogo:** depois de tela cheia, Alt+Tab ou troca do driver de vídeo, o HUD e a barra às vezes paravam com a última imagem. Agora eles se redesenham sozinhos ao voltar para o jogo e se recarregam se a placa de vídeo reiniciar. Se ainda travar, aperte **Ctrl+F1 duas vezes rápido**: o HUD recarrega na hora, sem fechar o app.
 
