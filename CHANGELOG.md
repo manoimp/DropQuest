@@ -2,6 +2,11 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.7.1
+
+- data/ regerado pelo Atualizar Banco de Dados (POE2WAY): catálogo, gemas-tags (1.207), descrições PT/EN, itens-pt, unicos-icones; 329 ícones em data/icones-banco.
+- Ícones baixados como "dq-ico:<arquivo>", resolvidos por banco.lerDado (banco do usuário ou data/icones-banco); link da Wiki nunca vira ícone. Crafting/Receitas aceitam ícone de arquivo.
+
 ## 1.7.0
 
 - painel: botão ↻ (#btn-app-ref) ao lado do Atualizar → ipc 'procurarAtualizacaoApp' (checkForUpdates na hora; gira enquanto verifica; travado ao baixar/instalar).
