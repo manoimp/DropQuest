@@ -80,8 +80,16 @@ async function main() {
     }
   }
 
+  // classes: onde cada uma começa na árvore e as ascendências dela (para o editor de árvore do Drop Builder)
+  const classes = {};
+  (d.classes || []).forEach((c, i) => { classes[c.name] = { inicio: null, asc: [] }; });
+  for (const [k, n] of Object.entries(d.nodes)) if (n.classStartIndex) for (const i of n.classStartIndex) { const c = d.classes[i]; if (c) classes[c.name].inicio = +k; }
+  for (const c of d.classes || []) for (const a of c.ascendancies || []) if (nomeAsc[a.id]) classes[c.name].asc.push(nomeAsc[a.id]);
+  for (const [id, nome] of Object.entries(nomeAsc)) { const c = (d.classes || []).find(x => id.startsWith(x.name)); if (c && !classes[c.name].asc.includes(nome)) classes[c.name].asc.push(nome); }
+  const comNos = new Set(Object.values(nos).map(n => n[6]).filter(Boolean));
+  for (const c of Object.values(classes)) c.asc = c.asc.filter(a => comNos.has(a));   // variante sem passivas próprias (Abyssal Lich) fica de fora
   const fonte = 'Grinding Gear Games (poe2-skilltree-export)';
-  fs.writeFileSync(SAIDA, JSON.stringify({ v: ver, fonte, nos, lig: [...lig.values()], ligAsc: [...ligAsc.values()], ids }));
+  fs.writeFileSync(SAIDA, JSON.stringify({ v: ver, fonte, nos, lig: [...lig.values()], ligAsc: [...ligAsc.values()], ids, classes }));
   const cont = {}; for (const n of Object.values(nos)) cont[n[2]] = (cont[n[2]] || 0) + 1;
   console.log(`árvore ${ver}: ${Object.keys(nos).length} nós ${JSON.stringify(cont)}, ${lig.size} ligações (+${ligAsc.size} nas ascendências), ${Object.keys(ids).length} nomes internos -> ${path.normalize(SAIDA)} (${Math.round(fs.statSync(SAIDA).size / 1024)} KB)`);
   console.log('ascendências:', [...new Set(Object.values(nos).map(n => n[6]).filter(Boolean))].join(', '));

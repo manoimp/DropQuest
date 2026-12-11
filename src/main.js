@@ -1185,6 +1185,8 @@ ipcMain.handle('dropBuilds', async (_, acao, d = {}) => {
     }
     if (acao === 'abrir') {
       const b = ach(d.id); if (!b || !builder) return { erro: 'não achei a build' };
+      // build criada no DropQuest e ainda sem código do PoB: o motor começa vazio (a classe dela, se tiver)
+      if (!b.codigo) { let r0 = await builder.acao('vazia', {}).catch(() => null); if (b.classe) r0 = await builder.acao('novaClasse', { classe: b.classe }).catch(() => r0); cfg.dropBuildAtiva = b.id; salvarCfg(); return { ...(r0 || {}), craft: !!b.craft, semPob: true }; }
       const r = await builder.calcular({ codigo: b.codigo }); if (r && !r.erro) { cfg.dropBuildAtiva = b.id; salvarCfg(); }
       return { ...r, craft: !!b.craft };
     }
@@ -1210,6 +1212,8 @@ ipcMain.handle('dropBuilds', async (_, acao, d = {}) => {
       else return { erro: 'parte desconhecida' };
       b.atualizada = Date.now(); salvarCfg(); espelharBuild(b); recarregarBuilds(); return { ok: true, lista: listaDropBuilds() };
     }
+    // Usar no HUD: a build (com a árvore de cada fase e as gemas) vira a build do HUD
+    if (acao === 'usarNoHud') { const b = ach(d.id); if (!b) return { erro: 'não achei a build' }; espelharBuild(BU.normalizar(b)); buildsCache = lerBuilds(); if (!buildsCache.some(x => x.id === 'db-' + b.id)) return { erro: 'sem-arvore' }; ativarBuild('db-' + b.id); salvarCfg(); dadosVer++; enviar(); return { ok: true }; }
     if (acao === 'codigoDQB2') { const b = ach(d.id); if (!b) return { erro: 'não achei a build' }; return { codigo: BU.codigoDQB2(BU.normalizar(b)) }; }
     // Importar: código do PoB, DQB1 ou DQB2 → a build entra JÁ SALVA; o mesmo código de novo abre a que existe
     if (acao === 'importar') {

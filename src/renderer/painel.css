@@ -1877,3 +1877,76 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .idiomas-menu .im-aviso b{color:#FF0037}
 .idiomas-menu button.jogo{box-shadow:inset 0 0 0 1px #FF0037}
 .idiomas-menu button.jogo .im-cod{color:#FF0037;font-weight:700}
+
+/* ---------- Drop Builder · BUILD UNIFICADA: selo da build aberta, grupos de botões e formulário (prévia aprovada 11/12/2026) ---------- */
+.db-topo-abas{display:flex;align-items:center;gap:12px;margin:2px 0 6px}
+.db-selo{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border:1px solid var(--linha2);border-radius:20px;background:#120d0c;font-size:12.5px;color:var(--texto2);min-width:0;max-width:100%}
+.db-selo i{width:28px;height:28px;border-radius:50%;background-size:cover;background-position:center 30%;flex:none}
+.db-selo span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.db-selo b{color:var(--gelo)}
+.db-selo em{font-style:normal;font-size:10.5px;font-weight:700;background:var(--vermelho);color:var(--tinta);padding:1px 6px;border-radius:3px;flex:none}
+.db-nao{color:#E9C46A;font-size:11.5px;white-space:nowrap;flex:none}
+.db-grupo{flex-wrap:wrap;gap:6px;margin-top:8px}.db-grupo .btn{height:32px;padding:0 11px;font-size:12.5px}
+.btn.db-perigo{color:#ff6b86}.btn.db-perigo:hover{border-color:var(--vermelho)}
+.db-mb-form{margin-top:8px;padding:10px;border:1px solid var(--linha2);background:#0d0a09;font-size:12.5px}
+.db-mb-form b{color:var(--gelo)}.db-mb-form p{margin:0 0 8px;color:var(--texto2)}
+.db-mb-form input{width:100%;margin:6px 0 8px;background:var(--sup);border:1px solid var(--linha2);color:var(--texto);padding:7px 10px;font:inherit;font-size:13px}
+/* nome nunca vaza da coluna: até 2 linhas, o nome inteiro na dica */
+.db-mb-lista li b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;line-height:1.25}
+.db-itens li b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+
+/* ---------- Drop Builder › Árvore de passivas (CRIAR): o editor da build aberta (prévia aprovada 11/12/2026) ---------- */
+.db-criar{font-style:normal;font-size:9.5px;background:var(--vermelho);color:var(--tinta);padding:1px 5px;border-radius:3px;margin-left:6px;letter-spacing:.05em;vertical-align:1px}
+.ae{display:flex;flex-direction:column;gap:10px}
+.ae-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.ae-ctl select{height:36px;min-width:200px;background:var(--sup);border:1px solid var(--linha2);color:var(--texto);padding:0 10px;font:inherit;font-size:13.5px}
+.ae-ctl .btn{height:36px}
+.ae-atos{display:flex;gap:6px;overflow-x:auto;align-items:center;padding-bottom:2px}
+.ae-ato{flex:none;display:flex;flex-direction:column;align-items:flex-start;padding:6px 12px;border:1px solid var(--linha2);background:var(--sup);min-width:92px;text-align:left;cursor:pointer;color:var(--texto)}
+.ae-ato b{font-size:13px;color:var(--gelo)}.ae-ato small{font-size:11.5px;color:var(--texto3)}.ae-ato.vazio b{color:var(--texto2)}
+.ae-ato.on{box-shadow:0 0 0 1px rgba(255,0,55,.9),0 0 10px rgba(255,0,55,.35);border-color:transparent}
+.ae-dica{font-size:12px;color:var(--texto3);margin-left:8px;flex:none;max-width:340px;line-height:1.35}
+.ae-corpo{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;height:calc(100vh - 290px);min-height:560px}
+.ae-palco{position:relative;border:1px solid var(--linha);overflow:hidden;background:radial-gradient(ellipse at center,#1a1311 0%,#0b0807 70%)}
+.ae-cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.ae-carregando{position:absolute;inset:0;display:grid;place-items:center;color:var(--texto3)}
+.ae-modo{position:absolute;left:12px;top:10px;display:flex;background:rgba(11,8,7,.85);border:1px solid var(--linha2);overflow:hidden}
+.ae-modo button{border:0;background:none;padding:7px 12px;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--texto3);text-transform:uppercase;cursor:pointer}
+.ae-modo button.on{background:var(--sup2);color:var(--gelo);box-shadow:inset 0 -2px 0 var(--vermelho)}
+.ae-busca{position:absolute;right:12px;top:10px;width:230px}.ae-busca input{width:100%;height:34px;background:rgba(11,8,7,.9);border:1px solid var(--linha2);color:var(--texto);padding:0 10px;font:inherit;font-size:13px}
+.ae-leg{position:absolute;left:12px;bottom:10px;display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--texto2);pointer-events:none}
+.ae-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.ae-ajuda{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:var(--texto3);pointer-events:none;text-align:right}
+.ae-lado{display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:0}
+.ae-lado .cartao{margin:0;padding:12px 14px}
+.ae-lado .rot{display:flex;align-items:center;gap:8px}
+.ae-num{display:flex;align-items:baseline;gap:8px;margin-top:4px}.ae-num b{font-family:var(--titulo);font-weight:400;font-size:38px;line-height:1;color:var(--gelo)}.ae-num span{color:var(--texto2);font-size:13px}.ae-num em{font-style:normal;color:#E9C46A;font-weight:600;font-size:13px}
+.ae-atr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.ae-atr div{background:var(--bg);border-left:3px solid;padding:5px 8px;font-size:11.5px;color:var(--texto3)}.ae-atr b{display:block;font-size:16px;color:var(--gelo)}
+.ae-asc-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
+.ae-asc-op{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1px solid var(--linha2);background:var(--bg);text-align:center;cursor:pointer;color:var(--texto);min-width:0}
+.ae-asc-op img{width:64px;height:64px;border-radius:50%;filter:grayscale(.7) brightness(.6);transition:filter .2s}
+.ae-asc-op b{font-size:12px;color:var(--texto2);line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.ae-asc-op small{font-size:10.5px;color:var(--texto3);line-height:1.2}
+.ae-asc-op:hover img{filter:none}.ae-asc-op.on{border-color:transparent;box-shadow:0 0 0 1px rgba(255,0,55,.9),0 0 10px rgba(255,0,55,.35)}.ae-asc-op.on img{filter:none;box-shadow:0 0 0 2px #FF0037}.ae-asc-op.on b{color:var(--gelo)}
+.ae-asc-sem{display:flex;gap:10px;align-items:center;margin-top:8px}.ae-asc-sem img{width:56px;height:56px;border-radius:50%;opacity:.7}
+.ae-asc-tit{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.ae-asc-pts{margin-left:auto;flex:none}
+.ae-asc-cv{width:100%;height:320px;display:block;margin-top:8px;background:radial-gradient(circle,#211715 0%,#0e0a09 75%);cursor:pointer}
+.ae-novos{list-style:none;margin:6px 0 0;padding:0;max-height:220px;overflow-y:auto}
+.ae-novos li{padding:6px 0;border-bottom:1px solid var(--linha);font-size:13px;cursor:pointer}.ae-novos li:last-child{border:0}
+.ae-novos li b{color:var(--gelo);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.ae-novos li small{display:block;color:var(--texto3);font-size:11.5px}
+.ae-reg .linha-btn{margin-top:8px}
+.ae-ok{margin-top:10px;font-size:12.5px;color:var(--texto2);border-left:3px solid var(--vermelho);padding:6px 10px;background:var(--bg)}
+.ae-tip{position:fixed;z-index:90;max-width:340px;background:#120d0c;border:1px solid var(--linha2);border-top:3px solid var(--vermelho);padding:9px 12px;font-size:12.5px;pointer-events:none;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.ae-tip b{display:block;font-size:14px;color:var(--gelo)}.ae-tip .pt{color:var(--texto3);font-size:12px}.ae-tip ul{margin:6px 0 0;padding-left:16px;color:var(--texto2)}.ae-tip .acao{margin-top:6px;color:#E9C46A;font-size:11.5px}
+
+/* ---------- Drop Builder › ATLAS: o seletor da build em cima da tela de estratégia do Drop Atlas ---------- */
+.db-at-sel{margin-bottom:12px}.db-at-l{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:8px}
+.db-at-sel label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--texto3)}
+.db-at-sel select,.db-at-sel input{height:36px;min-width:300px;background:var(--sup);border:1px solid var(--linha2);color:var(--texto);padding:0 10px;font:inherit;font-size:13.5px}
+.db-at-cola{flex:1;min-width:260px}.db-at-cola input{width:100%;min-width:0}
+.db-at-salvar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:10px;font-size:12.5px;color:var(--texto2)}
+.db-atlas-tela #atlas-passivas>h1,.db-atlas-tela #atlas-passivas>.sub,.db-atlas-tela #atlas-passivas>.da-abas,.db-atlas-tela .da-corpo>.db-col:first-child{display:none}
+.db-atlas-tela .da-corpo{grid-template-columns:1fr!important}
+.cf-ligar-ok{color:var(--gelo);border-left:3px solid var(--vermelho);padding:4px 8px;margin-top:6px}
+#builder .ae-ato{display:flex;flex-direction:column;align-items:flex-start;gap:0;height:auto;border-radius:6px;padding:6px 12px;line-height:1.35}
+#builder .ae-ato b{display:block;font-weight:700}#builder .ae-ato small{display:block}
+#builder .ae-asc-op{border-radius:8px}

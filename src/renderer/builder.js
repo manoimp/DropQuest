@@ -9,7 +9,12 @@
       motor: 'Motor', instalar: 'Instalar o motor', instalarDica: 'Baixa o Path of Building PoE2 (código aberto, licença MIT) direto do GitHub oficial: cerca de 36 MB, uma vez só. Depois funciona sem internet.',
       baixando: p => `Baixando o motor… ${Math.round(p * 100)}%`, testando: 'Conferindo o motor com os testes do próprio Path of Building…', abrindo: 'Abrindo o motor…',
       validado: (v, n) => `Path of Building PoE2 ${v} · validado com ${n} testes do próprio PoB`, nova: v => `Nova versão do Path of Building: ${v}`, atualizar: 'Atualizar o Drop Builder', procurar: 'Procurar atualização',
-      mbImportada: n => `Build importada e guardada em Minhas builds: ${n}. Troque o nome e clique em Salvar alterações se quiser.`, mbJaExiste: n => `Essa build já está em Minhas builds: ${n}. Abri ela aqui (sem duplicar).`, colarSemSlot: 'Este item não tem encaixe no Drop Builder: joia entra pela árvore de passivas do Path of Building.', mbTit: 'Minhas builds', mbNova: 'Criar nova build', mbNome: 'Nome da build', mbSalvar: 'Salvar build', mbAtualizar: 'Salvar alterações', mbVazio: 'Nenhuma build salva ainda. Crie do zero ou importe um código do PoB e clique em Salvar build.', mbApagar: 'Apagar esta build', mbConfirma: n => `Apagar a build "${n}"? Não dá para desfazer.`, mbSalva: n => `Build "${n}" salva.`, mbPadrao: c => `Minha build de ${c}`, mbCraft: 'ligada ao Crafting', mbNovaDica: 'Build nova: escolha a classe, o nível, equipe itens (do Crafting ou Ctrl+V) e clique em Salvar build.',
+      mbImportada: n => `Build importada e guardada em Minhas builds: ${n}. Troque o nome e clique em Salvar alterações se quiser.`, mbJaExiste: n => `Essa build já está em Minhas builds: ${n}. Abri ela aqui (sem duplicar).`, colarSemSlot: 'Este item não tem encaixe no Drop Builder: joia entra pela árvore de passivas do Path of Building.', criar: 'CRIAR', abaAtlasB: 'Atlas', atSelTit: 'Estratégia do Atlas desta build', atMinhas: 'Minhas estratégias', atNenhuma: '— Nenhuma —', atCriar: '＋ Criar estratégia', atCole: 'Ou cole', atColePh: 'Código DQA1-… ou link do planner do Maxroll', atImportar: 'Importar', atSalvar: 'Salvar Atlas na build', atStatus: (n, a) => `Build ${n} · ${a ? 'Atlas salvo: ' + a : 'sem Atlas ainda'}`, atNaoSalvo: '● Atlas não salvo', atParaTrocar: ' · clique em ✎ Editar para trocar', atSalvo: (n, a) => `Atlas salvo na build ${n}: ${a || 'sem estratégia'}.`, atSemBuild: 'Abra ou crie uma build em Minhas builds para ligar uma estratégia a ela.', atLista: (n, f) => `${n} · ${f ? 'Feita no DropQuest' : 'Importada'}`, bNova: '＋ Nova build', bEditar: '✎ Editar', bCancelarEd: '✕ Cancelar edição', bSalvarTudo: 'Salvar tudo', bDeletar: '🗑 Deletar', bCalcular: 'Calcular PoB', bGerarDQ: '◆ Gerar código DQ',
+      bNovaTit: 'Nova build', bNovaPh: 'Nome da build (ex.: Duelista Crítico)', bNovaDica: 'A build nasce vazia e já em edição: monte a árvore em Árvore de passivas, o Atlas na aba Atlas e o equipamento no Crafting. Depois, Salvar tudo.', bCriar: 'Criar e editar', bCancelar: 'Cancelar',
+      bApagarTxt: n => `Apagar "${n}"? Isso apaga a build inteira: a árvore de passivas, o Atlas e o equipamento dela também.`, bApagarBtn: 'Apagar build', bTrocarTxt: (n, p) => `A build "${n}" tem mudanças não salvas (${p}).`, bSalvarAbrir: 'Salvar e abrir a outra', bDescartar: 'Descartar', bVoltar: 'Voltar',
+      bSelo: 'Build', bEditando: 'EDITANDO', bNaoSalvo: '● não salvo', bSemAberta: 'Nenhuma build aberta', bEditarDica: 'Editando: as abas Build, Árvore de passivas e Atlas ficam liberadas. Cada aba tem o seu Salvar; Salvar tudo grava tudo.', bSalvoTudo: n => `Build "${n}" salva inteira.`, bCancelado: 'Edição cancelada: a build voltou a como estava.',
+      bImportou: (n, a, i, j, g) => `Build importada e salva: ${n} · ${a} passivas na árvore, ${i} itens, ${j} joias e ${g} habilidades.`, bJaSalvo: n => `Esse código já estava salvo: ${n} foi aberta (sem duplicar).`, bFora: n => ` ${n} passivas não existem mais na árvore atual.`, bDqOk: n => `Código DQ da build inteira copiado (${n} caracteres): leva Build, Árvore de passivas, Atlas e equipamento.`, bSemBuild: 'Abra ou crie uma build primeiro.', partesNomes: { arvore: 'árvore', atlas: 'Atlas', equip: 'equipamento' },
+      mbTit: 'Minhas builds', mbNova: 'Criar nova build', mbNome: 'Nome da build', mbSalvar: 'Salvar build', mbAtualizar: 'Salvar alterações', mbVazio: 'Nenhuma build salva ainda. Crie do zero ou importe um código do PoB e clique em Salvar build.', mbApagar: 'Apagar esta build', mbConfirma: n => `Apagar a build "${n}"? Não dá para desfazer.`, mbSalva: n => `Build "${n}" salva.`, mbPadrao: c => `Minha build de ${c}`, mbCraft: 'ligada ao Crafting', mbNovaDica: 'Build nova: escolha a classe, o nível, equipe itens (do Crafting ou Ctrl+V) e clique em Salvar build.',
       joiasTit: n => `Joias na árvore (${n})`, raioJ: 'Raio', limitado: n => `Limitado a: ${n}`, joiaSemNo: 'encaixe não alocado',
       suportes: 'Suportes', campoImportar: 'Código DQ ou PoB', codigoDQ: 'Gerar código DropQuest', codigoDQDica: 'Copia um código com a build inteira (itens, árvore, gemas e o nome): em outro PC, cole em Importar build e clique em Calcular.', codigoDQOk: 'Código copiado! Em outro DropQuest, cole em Importar build e clique em Calcular: a build abre igualzinha e entra em Minhas builds.', codigoDQSem: 'Abra ou monte uma build antes de gerar o código.', codigoDQRuim: 'Esse código do DropQuest está incompleto ou foi copiado errado. Copie de novo.', nenhumaCarregada: 'Nenhuma build carregada.', mbDeletada: n => `Build deletada: ${n}. Nenhuma build carregada: escolha uma em Minhas builds, importe um código do PoB ou crie uma nova.`, gEfeitos: 'Efeitos neste nível (verde ganha · vermelho perde)', slotVazio: 'vazio · clique e Ctrl+V', slotNadaCurto: 'nada copiado: Ctrl+C num item antes', slotColarAgora: 'aperte Ctrl+V para colar o item', slotVazioDica: 'Copie um item no jogo ou no Crafting (mouse em cima + Ctrl+C), clique aqui e aperte Ctrl+V: ele entra na build e os cálculos mostram como fica. Num item já equipado, mouse em cima + Ctrl+V troca o item.', slotColou: s => `Item colado em ${s}: os cálculos já são com ele.`, slotSemItem: 'Nada copiado: copie um item no jogo ou no Crafting (Ctrl+C) e aperte Ctrl+V de novo.', compCraft: 'No Crafting', compPob: 'Na build (Drop Builder)', compDica: 'ALT: comparando com o item do mesmo encaixe no Crafting · em vermelho o que só um dos dois tem', compSem: 'ALT: nenhum item equipado neste encaixe no Crafting',
       importadaDe: c => `Build importada · ${c}`, personagem: 'Personagem', classe: 'Classe', ascendencia: 'Ascendência', semAsc: 'Sem ascendência', semBuild: '— Nenhuma build aberta —', nivel: 'Nível',
@@ -38,7 +43,12 @@
       motor: 'Engine', instalar: 'Install the engine', instalarDica: 'Downloads Path of Building PoE2 (open source, MIT licence) straight from the official GitHub: about 36 MB, once. It works offline afterwards.',
       baixando: p => `Downloading the engine… ${Math.round(p * 100)}%`, testando: 'Checking the engine against Path of Building’s own tests…', abrindo: 'Opening the engine…',
       validado: (v, n) => `Path of Building PoE2 ${v} · validated with ${n} of PoB’s own tests`, nova: v => `New Path of Building version: ${v}`, atualizar: 'Update Drop Builder', procurar: 'Check for updates',
-      mbImportada: n => `Build imported and saved to My builds: ${n}. Rename it and click Save changes if you want.`, mbJaExiste: n => `That build is already in My builds: ${n}. Opened it here (no duplicate).`, colarSemSlot: 'This item has no slot in Drop Builder: jewels go in through the Path of Building passive tree.', mbTit: 'My builds', mbNova: 'Create new build', mbNome: 'Build name', mbSalvar: 'Save build', mbAtualizar: 'Save changes', mbVazio: 'No saved builds yet. Start from scratch or import a PoB code and click Save build.', mbApagar: 'Delete this build', mbConfirma: n => `Delete the build "${n}"? This cannot be undone.`, mbSalva: n => `Build "${n}" saved.`, mbPadrao: c => `My ${c} build`, mbCraft: 'linked to Crafting', mbNovaDica: 'New build: pick the class and level, equip items (from Crafting or Ctrl+V) and click Save build.',
+      mbImportada: n => `Build imported and saved to My builds: ${n}. Rename it and click Save changes if you want.`, mbJaExiste: n => `That build is already in My builds: ${n}. Opened it here (no duplicate).`, colarSemSlot: 'This item has no slot in Drop Builder: jewels go in through the Path of Building passive tree.', criar: 'CREATE', abaAtlasB: 'Atlas', atSelTit: 'Atlas strategy of this build', atMinhas: 'My strategies', atNenhuma: '— None —', atCriar: '＋ Create strategy', atCole: 'Or paste', atColePh: 'DQA1-… code or Maxroll planner link', atImportar: 'Import', atSalvar: 'Save Atlas to the build', atStatus: (n, a) => `Build ${n} · ${a ? 'saved Atlas: ' + a : 'no Atlas yet'}`, atNaoSalvo: '● Atlas not saved', atParaTrocar: ' · click ✎ Edit to change', atSalvo: (n, a) => `Atlas saved to the build ${n}: ${a || 'no strategy'}.`, atSemBuild: 'Open or create a build in My builds to link a strategy to it.', atLista: (n, f) => `${n} · ${f ? 'Made in DropQuest' : 'Imported'}`, bNova: '＋ New build', bEditar: '✎ Edit', bCancelarEd: '✕ Cancel editing', bSalvarTudo: 'Save all', bDeletar: '🗑 Delete', bCalcular: 'Calculate PoB', bGerarDQ: '◆ Generate DQ code',
+      bNovaTit: 'New build', bNovaPh: 'Build name (e.g. Crit Duelist)', bNovaDica: 'The build starts empty and already in edit mode: set up the tree in Passive tree, the Atlas in the Atlas tab and the gear in Crafting. Then, Save all.', bCriar: 'Create and edit', bCancelar: 'Cancel',
+      bApagarTxt: n => `Delete "${n}"? This deletes the whole build: its passive tree, Atlas and gear too.`, bApagarBtn: 'Delete build', bTrocarTxt: (n, p) => `The build "${n}" has unsaved changes (${p}).`, bSalvarAbrir: 'Save and open the other', bDescartar: 'Discard', bVoltar: 'Back',
+      bSelo: 'Build', bEditando: 'EDITING', bNaoSalvo: '● unsaved', bSemAberta: 'No build open', bEditarDica: 'Editing: the Build, Passive tree and Atlas tabs are unlocked. Each tab has its own Save; Save all saves everything.', bSalvoTudo: n => `Build "${n}" saved.`, bCancelado: 'Editing cancelled: the build is back as it was.',
+      bImportou: (n, a, i, j, g) => `Build imported and saved: ${n} · ${a} passives in the tree, ${i} items, ${j} jewels and ${g} skills.`, bJaSalvo: n => `That code was already saved: ${n} was opened (no duplicate).`, bFora: n => ` ${n} passives no longer exist in the current tree.`, bDqOk: n => `DQ code of the whole build copied (${n} characters): carries Build, Passive tree, Atlas and gear.`, bSemBuild: 'Open or create a build first.', partesNomes: { arvore: 'tree', atlas: 'Atlas', equip: 'gear' },
+      mbTit: 'My builds', mbNova: 'Create new build', mbNome: 'Build name', mbSalvar: 'Save build', mbAtualizar: 'Save changes', mbVazio: 'No saved builds yet. Start from scratch or import a PoB code and click Save build.', mbApagar: 'Delete this build', mbConfirma: n => `Delete the build "${n}"? This cannot be undone.`, mbSalva: n => `Build "${n}" saved.`, mbPadrao: c => `My ${c} build`, mbCraft: 'linked to Crafting', mbNovaDica: 'New build: pick the class and level, equip items (from Crafting or Ctrl+V) and click Save build.',
       joiasTit: n => `Jewels in the tree (${n})`, raioJ: 'Radius', limitado: n => `Limited to: ${n}`, joiaSemNo: 'socket not allocated',
       suportes: 'Supports', campoImportar: 'DQ or PoB code', codigoDQ: 'Generate DropQuest code', codigoDQDica: 'Copies a code with the whole build (items, tree, gems and name): on another PC, paste it in Import build and click Calculate.', codigoDQOk: 'Code copied! In another DropQuest, paste it in Import build and click Calculate: the build opens exactly the same and goes into My builds.', codigoDQSem: 'Open or build something before generating the code.', codigoDQRuim: 'That DropQuest code is incomplete or was copied wrong. Copy it again.', nenhumaCarregada: 'No build loaded.', mbDeletada: n => `Build deleted: ${n}. No build loaded: pick one in My builds, import a PoB code or create a new one.`, gEfeitos: 'Effects at this level (green gains · red loses)', slotVazio: 'empty · click and Ctrl+V', slotNadaCurto: 'nothing copied: Ctrl+C an item first', slotColarAgora: 'press Ctrl+V to paste the item', slotVazioDica: 'Copy an item in game or in Crafting (Ctrl+C), click here and press Ctrl+V: it goes into the build and the calculations show the result', slotColou: s => `Item pasted in ${s}: the calculations now use it.`, slotSemItem: 'Nothing copied: copy an item in game or in Crafting (Ctrl+C) and press Ctrl+V again.', compCraft: 'In Crafting', compPob: 'In the build (Drop Builder)', compDica: 'ALT: comparing with the item in the same slot in Crafting · red = only one of the two has it', compSem: 'ALT: no item equipped in this slot in Crafting',
       importadaDe: c => `Imported build · ${c}`, personagem: 'Character', classe: 'Class', ascendencia: 'Ascendancy', semAsc: 'No ascendancy', semBuild: '— No build open —', nivel: 'Level',
@@ -185,16 +195,21 @@
     const semP = slotsSemPreco(), itens = !r.saida ? '' : ORDEM_SLOTS.map(s => { const it = (r.itens || {})[s]; if (!it) return `<li class="db-slot-vazio ${slotColar === s ? 'on' : ''}" data-colar-slot="${esc(s)}" tabindex="0" title="${esc(tx('slotVazioDica'))}">${rotSlot(s)}<em>${esc(slotSemCopia === s ? tx('slotNadaCurto') : slotColar === s ? tx('slotColarAgora') : tx('slotVazio'))}</em></li>`; return `<li class="r-${esc(String(it.raridade || '').toLowerCase())}${semP.has(s) ? ' db-sem-preco' : ''}" data-item="${esc(s)}"><span>${icoSlot(s)}${esc(SLOT_NOME[s] ? SLOT_NOME[s][window.L === 'en' ? 1 : 0] : s)}</span><b>${esc(it.nome || it.base)}</b><button class="cf-mini" data-tirar="${esc(s)}" title="${tx('tirar')}">✕</button></li>`; }).join('');
     const ativa = minhas.find(b => b.ativa);
     // cada build com a arte redonda oficial da ascendência (ou da classe) no canto direito, esfumada para a esquerda
-    const arteMb = b => { const A = (window.ARVORE_JOGO || {}).arteAsc || {}, k = A[b.ascendencia] || A[String(b.classe || '').replace(/d+$/, '')]; return k ? `<i class="db-mb-arte" style="background-image:url('../../assets/arvore-jogo/${esc(k)}')"></i>` : ''; };
+    const arteMb = b => { const k = window.retratoDe ? window.retratoDe(b.ascendencia, b.classe) : ''; return k ? `<i class="db-mb-arte" style="background-image:url('${esc(k)}')"></i>` : ''; };
     if (!window.ARVORE_JOGO && window.carregarArteJogo && !arteMbPedida) { arteMbPedida = true; window.carregarArteJogo().then(ok => ok && desenhar()); }
-    const lista = minhas.map(b => `<li class="${b.ativa ? 'on' : ''}${piscarMb === b.id ? ' db-mb-pisca' : ''}" data-mb="${esc(b.id)}">${arteMb(b)}<div><b>${esc(b.nome)}</b><small>${esc([b.classe ? classeTxt(b.classe) : '', b.ascendencia && b.ascendencia !== 'None' ? b.ascendencia : '', tx('nivel') + ' ' + (b.nivel || 1)].filter(Boolean).join(' · '))}${b.craft ? ` · <i>${esc(tx('mbCraft'))}</i>` : ''}</small></div>
+    const lista = minhas.map(b => `<li class="${b.ativa ? 'on' : ''}${piscarMb === b.id ? ' db-mb-pisca' : ''}" data-mb="${esc(b.id)}">${arteMb(b)}<div><b>${esc(b.nome)}${b.ativa && DQB.sujoLista().length ? ' <span class="db-nao">●</span>' : ''}</b><small>${esc([b.classe ? classeTxt(b.classe) : '', b.ascendencia && b.ascendencia !== 'None' ? b.ascendencia : '', tx('nivel') + ' ' + (b.nivel || 1)].filter(Boolean).join(' · '))}${b.craft ? ` · <i>${esc(tx('mbCraft'))}</i>` : ''}</small></div>
       <button class="db-lixo" data-mb-apagar="${esc(b.id)}" title="${esc(tx('mbApagar'))}" aria-label="${esc(tx('mbApagar'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button></li>`).join('');
-    const minhasHtml = `<div class="db-bloco db-minhas"><div class="rot">${tx('mbTit')}</div>
-        <div class="linha-btn db-mb-salvar"><input id="db-mb-nome" type="text" spellcheck="false" maxlength="60" placeholder="${esc(tx('mbNome'))}" value="${esc(nomeBuild || (ativa ? ativa.nome : ''))}"><button class="btn" data-mb-salvar="1">${ativa ? tx('mbAtualizar') : tx('mbSalvar')}</button></div>
+    // grupo 1: cuidar da build (Nova, Editar, Salvar tudo, Deletar); as três abas e o Crafting usam a build aberta
+    const grupo1 = `<div class="linha-btn db-grupo"><button class="btn" data-bu="nova">${tx('bNova')}</button>${ativa ? (DQB.editando ? `<button class="btn" data-bu="cancelar">${tx('bCancelarEd')}</button>` : `<button class="btn" data-bu="editar">${tx('bEditar')}</button>`) : ''}<button class="btn prim" data-bu="salvarTudo" ${ativa && DQB.editando ? '' : 'disabled'}>${tx('bSalvarTudo')}</button>${ativa ? `<button class="btn db-perigo" data-bu="deletar">${tx('bDeletar')}</button>` : ''}</div>`;
+    const sj = DQB.sujoLista();
+    const formB = !formMb ? '' : formMb.tipo === 'nova' ? `<div class="db-mb-form"><b>${tx('bNovaTit')}</b><input id="db-bu-nome" type="text" spellcheck="false" maxlength="60" placeholder="${esc(tx('bNovaPh'))}"><p class="desc">${tx('bNovaDica')}</p><div class="linha-btn"><button class="btn prim" data-bu="criar">${tx('bCriar')}</button><button class="btn" data-bu="fechar">${tx('bCancelar')}</button></div></div>`
+      : formMb.tipo === 'deletar' && ativa ? `<div class="db-mb-form"><p>${esc(tx('bApagarTxt')(ativa.nome))}</p><div class="linha-btn"><button class="btn db-perigo" data-bu="apagar">${tx('bApagarBtn')}</button><button class="btn" data-bu="fechar">${tx('bCancelar')}</button></div></div>`
+      : formMb.tipo === 'trocar' && ativa ? `<div class="db-mb-form"><p>${esc(tx('bTrocarTxt')(ativa.nome, sj.map(k => tx('partesNomes')[k] || k).join(', ')))}</p><div class="linha-btn"><button class="btn prim" data-bu="trocarSalvar">${tx('bSalvarAbrir')}</button><button class="btn" data-bu="trocarDescartar">${tx('bDescartar')}</button><button class="btn" data-bu="fechar">${tx('bVoltar')}</button></div></div>` : '';
+    const minhasHtml = `<div class="db-bloco db-minhas"><div class="rot">${tx('mbTit')}</div>${grupo1}${formB}
         ${minhas.length ? `<ul class="db-mb-lista">${lista}</ul>` : `<p class="desc">${tx('mbVazio')}</p>`}</div>`;
     return `${minhasHtml}<div class="db-bloco"><div class="rot">${tx('importar')}</div><p class="desc">${tx('importarDica')}</p>
         <textarea id="db-codigo" spellcheck="false" rows="3" placeholder="${esc(tx('campoImportar'))}">${esc(codigo)}</textarea>
-        <div class="linha-btn"><button class="btn prim" data-db="calcular">${tx('calcular')}</button><button class="btn" data-db="exportar">⧉ ${tx('exportar')}</button><button class="btn prim" data-db="hud">➜ ${tx('hud')}</button><button class="btn" data-db="codigoDQ" title="${esc(tx('codigoDQDica'))}">◆ ${tx('codigoDQ')}</button></div></div>
+        <div class="linha-btn db-grupo"><button class="btn prim" data-db="calcular">${tx('bCalcular')}</button><button class="btn prim" data-db="hud">➜ ${tx('hud')}</button><button class="btn" data-db="codigoDQ" title="${esc(tx('codigoDQDica'))}">${tx('bGerarDQ')}</button></div></div>
       <div class="db-bloco"><div class="rot">${tx('itens')}</div><button class="btn" data-db="crafting" title="${esc(tx('doCraftingDica'))}">${tx('doCrafting')}</button>
         <ul class="db-itens">${itens || `<li class="vazio">${tx('semItens')}</li>`}</ul></div>`;
   }
@@ -203,7 +218,8 @@
   const nomeG = nm => window.L === 'en' ? nm : (ptGemas[nm] || nm);
   // habilidades: uma linha por habilidade, a principal com as suportes na frente; passar o mouse mostra a gema
   function htmlHabilidades() {
-    const gs = (res || {}).grupos || [];
+    let gs = (res || {}).grupos || [];
+    if (!gs.length && DQB.salva && DQB.salva.equip && DQB.salva.equip.gemas) gs = DQB.salva.equip.gemas.map(g => ({ principal: g.principal, gemas: [{ nome: g.hab }, ...g.sups.map(n => ({ nome: n, suporte: true }))] }));
     const linhas = gs.map((g, i) => {
       const ativaI = Math.max(0, g.gemas.findIndex(x => !x.suporte)), ativa = g.gemas[ativaI] || {};
       const chip = (x, j, grande) => `<span class="db-g ${grande ? 'ativa' : ''} ${x.lineage ? 'lin' : ''} ${x.ativa === false ? 'off' : ''}" data-gema="${i}:${j}">${icoHtml(x.nome, grande ? 'db-gi' : 'db-gi s')}<b>${esc(nomeG(x.nome))}</b></span>`;
@@ -302,11 +318,12 @@
     const pronto = est && est.ativa && est.baixando == null && !est.testando;
     raiz.innerHTML = `<div class="db-topo"><div><div class="rot db-rot"><span class="los"></span>${tx('jogo')}</div><h1>${tx('tit')}</h1></div></div>
       <p class="sub">${tx('sub')}</p><div id="db-motor-c">${htmlMotor()}</div>
-      ${pronto ? `<div class="db-abas">${[['build', 'abaBuild'], ['passivas', 'abaPassivas']].map(([k, r]) => `<button data-aba="${k}" class="${aba === k ? 'on' : ''}">${tx(r)}</button>`).join('')}</div>
-      ${aba === 'build' ? `<div class="db-corpo ${ocupado ? 'ocupado' : ''}"><div class="db-col">${htmlLado()}</div><div class="db-col db-calc"><div class="rot">${tx('calculos')}</div>${htmlCalculos()}</div></div>` : htmlJoias(true) + htmlPassivas()}
+      ${pronto ? `<div class="db-topo-abas">${htmlSelo()}</div><div class="db-abas">${[['build', 'abaBuild'], ['passivas', 'abaPassivas'], ['atlas', 'abaAtlasB']].map(([k, r]) => `<button data-aba="${k}" class="${aba === k ? 'on' : ''}">${tx(r)}${k === 'passivas' ? `<em class="db-criar">${tx('criar')}</em>` : ''}</button>`).join('')}</div>
+      ${aba === 'build' ? `<div class="db-corpo ${ocupado ? 'ocupado' : ''}"><div class="db-col">${htmlLado()}</div><div class="db-col db-calc"><div class="rot">${tx('calculos')}</div>${htmlCalculos()}</div></div>` : aba === 'atlas' ? htmlAtlasAba() : window.htmlEditorArvore ? window.htmlEditorArvore() : htmlPassivas()}
       <div class="cf-msg ${msgErro ? 'erro' : ''}">${esc(msg)}</div>` : ''}`;
     linksPob(raiz);
-    if (pronto && aba === 'passivas') ligarPassivas();
+    if (pronto && aba === 'atlas') ligarAtlasAba();
+    if (pronto && aba === 'passivas') { if (window.ligarEditorArvore) window.ligarEditorArvore(raiz); else ligarPassivas(); }
   }
   // ---------- aba Árvore de passivas: a mesma tela de árvore das Builds, com as passivas da build aberta ----------
   let aba = 'build', arvB = null, arvSel = '', arvPedida = false;
@@ -378,22 +395,119 @@
   // itens equipados no Inventário do Crafting → texto do jogo → equipados no PoB
   // minhas builds (lista do Drop Builder)
   let minhas = [], nomeBuild = '', jaAbriuAtiva = false, piscarMb = null;   // piscarMb: build que já existia (pisca na lista)
+  // ---------- a BUILD ABERTA (uma só para Build, Árvore de passivas, Atlas e Crafting) ----------
+  // Cada aba registra a sua parte (DQB.registrar): estado() = o que está na tela, carregar(build) = mostra a build.
+  // Sem Editar, nada muda por clique; "Salvar tudo" grava o PoB e todas as partes; cada aba também tem o seu Salvar.
+  let formMb = null, tCodigo = 0;   // formulário dentro de Minhas builds: nova, deletar, trocar (com mudança não salva)
+  const DQB = window.DQB = {
+    editando: false, salva: null, partes: {},
+    ativa: () => minhas.find(b => b.ativa) || null,
+    registrar(nome, prov) { this.partes[nome] = prov; if (this.salva && prov.carregar) prov.carregar(this.salva); },
+    sujoLista() { if (!this.salva) return []; return Object.entries(this.partes).filter(([k, p]) => p.estado && JSON.stringify(p.estado() ?? null) !== JSON.stringify((p.salvo ? p.salvo(this.salva) : this.salva[k]) ?? null)).map(([k]) => k); },
+    async recarregar() { const b = this.ativa(); this.salva = b ? await window.imp.dropBuilds('ler', { id: b.id }) : null; if (this.salva && this.salva.erro) this.salva = null; for (const p of Object.values(this.partes)) if (p.carregar) p.carregar(this.salva); avisarTelas(); },
+    podeEditar() { if (this.editando && this.ativa()) return true; this.aviso(this.ativa() ? tx('bEditarDica') : tx('bSemBuild')); return false; },
+    // grava uma ou mais partes de uma vez e só depois recarrega (recarregar antes desfaria o que ainda não foi gravado)
+    async salvarParte(partes) { const b = this.ativa(); if (!b) return; const ks = [].concat(partes).filter(k => this.partes[k]); const estados = ks.map(k => [k, this.partes[k].estado()]); for (const [k, v] of estados) await window.imp.dropBuilds('salvarParte', { id: b.id, parte: k, dados: v }); await carregarMinhas(); await this.recarregar(); },
+    aviso(t) { msg = t; msgErro = false; if (raiz && raiz.isConnected) desenhar(); }
+  };
+  // as outras telas (Crafting, árvore por cima do jogo) ouvem quando a build aberta muda
+  const avisarTelas = () => { try { window.dispatchEvent(new CustomEvent('dq-build')); } catch {} if (raiz && raiz.isConnected) desenhar(); };
+  // retrato oficial da ascendência (poe2db), senão o da classe
+  const RETRATOS = new Set('abyssal-lich acolyte-of-chayula amazon assassin blood-mage chronomancer deadeye disciple-of-varashta duelist gemling-legionnaire infernalist infiltrator invoker knight lich marauder martial-artist master-at-arms oracle pathfinder ritualist shadow shaman smith-of-kitava spirit-walker stormweaver tactician templar titan warbringer witchhunter'.split(' '));
+  const slugR = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  window.retratoDe = (asc, classe) => { for (const k of [slugR(asc), slugR(String(classe || '').replace(/\d+$/, ''))]) if (k && RETRATOS.has(k)) return '../../assets/arvore-jogo/retratos/' + k + '.webp'; const A = (window.ARVORE_JOGO || {}).arteAsc || {}, a = A[asc] || A[String(classe || '').replace(/\d+$/, '')]; return a ? '../../assets/arvore-jogo/' + a : ''; };
+  window.atualizarSeloBuilder = () => { const el = raiz && raiz.querySelector('.db-topo-abas'); if (el) el.innerHTML = htmlSelo(); const g = raiz && raiz.querySelector('.db-grupo'); void g; };
+  function htmlSelo() {
+    const b = DQB.ativa(); if (!b) return `<div class="db-selo"><span>${tx('bSemAberta')}</span></div>`;
+    const r = window.retratoDe(b.ascendencia, b.classe);
+    return `<div class="db-selo">${r ? `<i style="background-image:url('${esc(r)}')"></i>` : ''}<span>${tx('bSelo')}: <b>${esc(b.nome)}</b></span>${DQB.editando ? `<em>${tx('bEditando')}</em>` : ''}${DQB.sujoLista().length ? `<span class="db-nao">${tx('bNaoSalvo')}</span>` : ''}</div>`;
+  }
+  // ---------- aba ATLAS: a tela de estratégia do Drop Atlas, ligada à build aberta ----------
+  // A tela é a mesma do Drop Atlas (montarAtlasPassivas) com a coluna da lista escondida; em cima, o seletor da build.
+  let atlasBox = null, atlasL = { lista: [], ativa: null }, atlasSel = null, atlasMsg = '';
+  const atlasEstado = () => atlasSel ? { id: atlasSel.id, nome: atlasSel.nome } : null;
+  function htmlAtlasAba() {
+    const b = DQB.ativa(), sj = DQB.sujoLista().includes('atlas');
+    return `<div class="cartao db-at-sel"><div class="rot"><span class="los"></span>${tx('atSelTit')}</div>
+      <div class="db-at-l"><label>${tx('atMinhas')}<select id="db-at-escolha"><option value="">${tx('atNenhuma')}</option>${atlasL.lista.map(a => `<option value="${esc(a.id)}" ${atlasSel && atlasSel.id === a.id ? 'selected' : ''}>${esc(tx('atLista')(a.nome, a.propria))}</option>`).join('')}</select></label>
+        <button class="btn" data-dat="criar">${tx('atCriar')}</button>
+        <label class="db-at-cola">${tx('atCole')}<input id="db-at-cod" type="text" spellcheck="false" placeholder="${esc(tx('atColePh'))}"></label><button class="btn" data-dat="importar">${tx('atImportar')}</button></div>
+      <div class="db-at-salvar"><span>${b ? esc(tx('atStatus')(b.nome, DQB.salva && DQB.salva.atlas ? DQB.salva.atlas.nome : '')) + (sj ? ` <span class="db-nao">${tx('atNaoSalvo')}</span>` : '') + (DQB.editando ? '' : tx('atParaTrocar')) : tx('atSemBuild')}</span><button class="btn prim" data-dat="salvar" ${b && DQB.editando && sj ? '' : 'disabled'}>${tx('atSalvar')}</button></div>
+      ${atlasMsg ? `<div class="cf-msg">${esc(atlasMsg)}</div>` : ''}</div><div class="db-atlas-host"></div>`;
+  }
+  async function ligarAtlasAba() {
+    if (!atlasBox) { atlasBox = document.createElement('div'); atlasBox.className = 'db-atlas-tela'; }
+    const host = raiz.querySelector('.db-atlas-host'); if (!host) return; host.appendChild(atlasBox);
+    if (!atlasBox.querySelector('#atlas-passivas') && window.montarAtlasPassivas) await window.montarAtlasPassivas(atlasBox);
+    const l = await window.imp.builder('atlasLista').catch(() => null); if (l && !l.erro) { const mudou = JSON.stringify(l.lista.map(x => x.id)) !== JSON.stringify(atlasL.lista.map(x => x.id)); atlasL = l; if (mudou && aba === 'atlas') { const sel = raiz.querySelector('#db-at-escolha'); if (sel) sel.innerHTML = `<option value="">${tx('atNenhuma')}</option>` + atlasL.lista.map(a => `<option value="${esc(a.id)}" ${atlasSel && atlasSel.id === a.id ? 'selected' : ''}>${esc(tx('atLista')(a.nome, a.propria))}</option>`).join(''); } }
+    if (atlasSel && atlasL.ativa !== atlasSel.id) abrirEstrategia(atlasSel.id);
+  }
+  function abrirEstrategia(id) { const li = atlasBox && atlasBox.querySelector(`[data-at-abrir="${CSS.escape(id)}"]`); if (li) li.click(); }
+  DQB.registrar('atlas', { estado: atlasEstado, salvo: s => s && s.atlas ? { id: s.atlas.id, nome: s.atlas.nome } : null, carregar: b => { atlasSel = b && b.atlas ? { id: b.atlas.id, nome: b.atlas.nome } : null; atlasMsg = ''; } });
+  // colar um código (PoB, DQB1, DQB2 ou link de site do PoB): a build entra JÁ SALVA em Minhas builds; o mesmo código abre a que já existe
+  let ultimoCodigo = '';
+  async function importarCodigo(txt, clicou) {
+    const t = String(txt || '').trim(); if (t.replace(/\s+/g, '').length < 40 && !/^https?:\/\//i.test(t)) { if (clicou && res && DQB.ativa()) return pedir('atual'); return; }
+    if (!clicou && t === ultimoCodigo) return; ultimoCodigo = t;
+    if (/maxroll\.gg\/poe2\/[a-z0-9-]*planner\//i.test(t)) { const r = await window.imp.builder('atlasLink', { link: t }); if (r && !r.erro) { msg = tx('atlasDoPlanner'); msgErro = false; return desenhar(); } }
+    let texto = t;
+    if (/^https?:\/\//i.test(t)) { const r = await pedir('calcular', { codigo: t }); if (!r || r.erro) return; texto = await window.imp.builder('exportar'); if (typeof texto !== 'string') return; }
+    const r = await window.imp.dropBuilds('importar', { texto });
+    if (!r || r.erro) { msg = { ...(tx('erros') || {}), ...(tx('erros2') || {}) }[r && r.erro] || tx('codigoDQRuim'); msgErro = true; return desenhar(); }
+    minhas = r.lista; codigo = ''; DQB.editando = false;
+    if (r.temPob !== false) await abrirMinha(r.id, true); else { await DQB.recarregar(); }
+    msg = r.ja ? tx('bJaSalvo')(r.nome) : tx('bImportou')(r.nome, Object.keys((DQB.salva && DQB.salva.arvore && DQB.salva.arvore.eg1) || {}).length, r.itens || 0, r.joias || 0, r.gemas || 0) + (r.fora ? tx('bFora')(r.fora) : '');
+    msgErro = false; desenhar();
+  }
   async function carregarMinhas() { const l = await window.imp.dropBuilds('listar'); if (Array.isArray(l)) minhas = l; }
-  async function salvarMinha() {
+  async function salvarMinha(quieto) {
     const r0 = res || {}, at = minhas.find(b => b.ativa);
+    if (quieto && (!at || !res)) return;
     const nome = ((raiz.querySelector('#db-mb-nome') || {}).value || '').trim() || (at && at.nome) || tx('mbPadrao')(r0.classe ? (CLASSES_PT[r0.classe] && window.L !== 'en' ? CLASSES_PT[r0.classe] : r0.classe) : 'Build');
     const r = await window.imp.dropBuilds('salvar', { id: at && at.id, nome, classe: r0.classe, ascendencia: r0.ascendencia, nivel: r0.nivel });
-    if (r && r.erro) { msg = tx('erro') + ': ' + r.erro; msgErro = true; } else { minhas = r.lista; nomeBuild = ''; msg = tx('mbSalva')(nome); msgErro = false; }
-    desenhar();
+    if (r && r.erro) { msg = tx('erro') + ': ' + r.erro; msgErro = true; } else { minhas = r.lista; nomeBuild = ''; if (!quieto) { msg = tx('mbSalva')(nome); msgErro = false; } }
+    if (!quieto) desenhar();
   }
-  async function abrirMinha(id) {
+  async function abrirMinha(id, direto) {
+    const at = DQB.ativa();
+    if (!direto && at && at.id !== id && DQB.editando && DQB.sujoLista().length) { formMb = { tipo: 'trocar', para: id }; return desenhar(); }
+    formMb = null; DQB.editando = false;
     ocupado = 'calcular'; msg = ''; desenhar();
     const r = await window.imp.dropBuilds('abrir', { id }); ocupado = '';
     if (r && r.erro) { msg = tx('erro') + ': ' + r.erro; msgErro = true; }
     else if (r && r.saida) { res = r; arvB = null; arvPedida = false; codigo = ''; nomeBuild = ''; }
-    await carregarMinhas(); desenhar();
+    await carregarMinhas(); await DQB.recarregar(); desenhar();
     if (r && r.craft) await usarCrafting();   // build ligada ao Crafting: o equipamento de lá entra nela
   }
+  // ---------- Crafting › "Ligar este equipamento a uma build": o equipamento, as joias e as gemas do Crafting viram a
+  // parte "equip" da build (o mesmo formato do código do PoB: itens por slot, joias, grupos de gemas) ----------
+  function itemDoTextoJogo(texto) {
+    const ls = String(texto || '').split('\n').map(l => l.trim()).filter(l => l && l !== '--------'); let i = 0;
+    while (i < ls.length && /^Item Class:/i.test(ls[i])) i++;
+    const rar = ((ls[i] || '').match(/^Rarity:\s*(\w+)/i) || [])[1]; if (rar) i++;
+    const nome = ls[i++] || '', base = /rare|unique|relic/i.test(rar || '') ? (ls[i++] || nome) : nome, linhas = [];
+    for (; i < ls.length; i++) { const l = ls[i]; if (/^(Item Level|Requires|Quality|Sockets|Corrupted|Level|Stack Size|Requirements|Str|Dex|Int)\b.*:/i.test(l) || /^Corrupted$/i.test(l)) continue; linhas.push({ t: l.replace(/\s*\((implicit|enchant|rune|crafted)\)\s*$/i, ''), imp: /\(implicit\)$/i.test(l) }); }
+    return { nome, base, rar: String(rar || 'normal').toLowerCase(), linhas };
+  }
+  window.equipDoCrafting = async () => {
+    const [D, inv] = await Promise.all([window.imp.craft(), window.imp.craftInv('ler')]); if (!D || !inv) return null;
+    const M = window.CraftMotor(D), X = window.CraftTexto(D, M), idx = new Map(D.bases.map((b, i) => [b.id, i])), eq = { itens: {}, joias: [], gemas: [] };
+    const texto = uid => { const reg = uid && inv.itens && inv.itens[uid]; if (!reg) return null; const base = idx.get(reg.item.base); if (base == null) return null; try { return X.escrever({ ...reg.item, base }); } catch { return null; } };
+    for (const [k, uid] of Object.entries(inv.equip || {})) { const t = texto(uid); if (!t) continue; if (/^joia\d+$/.test(k)) eq.joias.push(itemDoTextoJogo(t)); else if (SLOT_POB[k]) eq.itens[SLOT_POB[k]] = itemDoTextoJogo(t); }
+    (inv.patuas || []).forEach((uid, i) => { const t = i < 3 && texto(uid); if (t) eq.itens['Charm ' + (i + 1)] = itemDoTextoJogo(t); });
+    const linhas = ((inv.gemas || {}).linhas || []).filter(l => l && l.h);
+    linhas.forEach((l, i) => eq.gemas.push({ hab: l.h, sups: (l.s || []).filter(Boolean).slice(0, 5), principal: i === 0 }));
+    return eq;
+  };
+  // chamado pelo Crafting ao escolher a build: grava o equipamento nela e, se for a aberta aqui, já mostra e recalcula
+  window.ligarCraftNaBuild = async id => {
+    if (!id) return null;
+    const eq = await window.equipDoCrafting(); if (!eq) return null;
+    const r = await window.imp.dropBuilds('salvarParte', { id, parte: 'equip', dados: eq, de: 'craft' });
+    if (r && r.lista) minhas = r.lista;
+    if (DQB.ativa() && DQB.ativa().id === id) { await DQB.recarregar(); if (res) await usarCrafting(); }
+    return { itens: Object.keys(eq.itens).length, joias: eq.joias.length, gemas: eq.gemas.length };
+  };
   async function usarCrafting() {
     const [D, inv] = await Promise.all([window.imp.craft(), window.imp.craftInv('ler')]);
     if (!D || !inv) { msg = tx('semItens'); msgErro = true; return desenhar(); }
@@ -660,33 +774,53 @@
       if (a === 'custo') return calcularCusto();
       if (a === 'instalar') { await window.imp.builder('instalar'); classes = null; res = null; return preparar(); }
       if (a === 'verificar') { est = await window.imp.builder('verificar'); return desenhar(); }
-      if (a === 'calcular') {
-        codigo = (raiz.querySelector('#db-codigo') || {}).value || '';
-        if (/^\s*DQB1-/.test(codigo)) {
-          const d = await window.imp.builder('lerCodigoDQ', { codigo });
-          if (!d || d.erro) { msg = tx('codigoDQRuim'); msgErro = true; return desenhar(); }
-          const r = await pedir('calcular', { codigo: d.codigo });
-          if (r && !r.erro) { await window.imp.dropBuilds('nova'); const nm = d.nome || r.classe || 'Build'; const sv = await window.imp.dropBuilds('salvar', { nome: nm, classe: r.classe, ascendencia: r.ascendencia, nivel: r.nivel }); if (sv && sv.lista) minhas = sv.lista; codigo = ''; nomeBuild = ''; msg = tx('mbImportada')(nm); msgErro = false; desenhar(); }
-          return;
-        }
-        // link do planner do Maxroll: não traz o código do PoB, mas traz a árvore do Atlas
-        if (/maxroll\.gg\/poe2\/[a-z0-9-]*planner\//i.test(codigo)) { const r = await window.imp.builder('atlasLink', { link: codigo.trim() }); if (r && !r.erro) { msg = tx('atlasDoPlanner'); msgErro = false; return desenhar(); } }
-        if (codigo.trim()) { const r = await pedir('calcular', { codigo }); if (r && !r.erro) { await window.imp.dropBuilds('nova'); const nm = [r.ascendencia && r.ascendencia !== 'None' ? r.ascendencia : (CLASSES_PT[r.classe] && window.L !== 'en' ? CLASSES_PT[r.classe] : r.classe), tx('nivel') + ' ' + (r.nivel || 1)].filter(Boolean).join(' · '); const sv = await window.imp.dropBuilds('salvar', { nome: nm, classe: r.classe, ascendencia: r.ascendencia, nivel: r.nivel }); if (sv && sv.lista) minhas = sv.lista; codigo = ''; msg = tx('mbImportada')(nm); msgErro = false; desenhar(); } } return;
-      }
+      if (a === 'calcular') { codigo = (raiz.querySelector('#db-codigo') || {}).value || ''; return importarCodigo(codigo, true); }
       if (a === 'codigoDQ') {
-        if (!res) { msg = tx('codigoDQSem'); msgErro = true; return desenhar(); }
-        const ativa = minhas.find(b => b.ativa), r = await window.imp.builder('codigoDQ', { nome: nomeBuild || (ativa ? ativa.nome : '') });
-        if (r && r.codigo) { window.imp.copiarTexto(r.codigo); msg = tx('codigoDQOk'); msgErro = false; } else { msg = tx('codigoDQSem'); msgErro = true; }
+        const b = DQB.ativa(); if (!b) { msg = tx('bSemBuild'); msgErro = true; return desenhar(); }
+        if (res && DQB.editando) await salvarMinha(true);   // o código leva o PoB como está agora
+        const r = await window.imp.dropBuilds('codigoDQB2', { id: b.id });
+        if (r && r.codigo) { window.imp.copiarTexto(r.codigo); msg = tx('bDqOk')(r.codigo.length); msgErro = false; } else { msg = tx('codigoDQSem'); msgErro = true; }
         return desenhar();
       }
       if (a === 'exportar') { const c = await window.imp.builder('exportar'); if (typeof c === 'string') { await navigator.clipboard.writeText(c).catch(() => {}); msg = tx('copiado'); msgErro = false; desenhar(); } return; }
       if (a === 'crafting') return usarCrafting();
-      if (a === 'hud') return abrirDialogo();
+      if (a === 'hud') {   // a build aberta (árvore de cada fase + gemas) vai para o HUD
+        const b = DQB.ativa(); if (!b) { msg = tx('bSemBuild'); msgErro = true; return desenhar(); }
+        if (res && DQB.editando) await salvarMinha(true);
+        const r = await window.imp.dropBuilds('usarNoHud', { id: b.id });
+        msg = r && r.ok ? tx('bNoHud')(b.nome) : tx('bSemHud'); msgErro = !(r && r.ok); return desenhar();
+      }
     }
     if ((e = q('[data-tirar]'))) return pedir('tirar', { slot: e.dataset.tirar });
     if ((e = q('.db-joias.faixa li[data-item]')) && !e.closest('.db-calc')) {   // aba da árvore: leva até o encaixe (na aba Build o clique fixa o cartão)
       const j = itemDe(e.dataset.item), pal = raiz.querySelector('.db-arv .av-palco, .db-arv .av'); const alvo = raiz.querySelector('.db-arv canvas'); const palco = alvo && alvo.parentElement; if (j && palco && palco.focarNo) { palco.focarNo(j.no); palco.scrollIntoView({ block: 'center', behavior: 'smooth' }); } void pal; return; }
-    if ((e = q('[data-mb-apagar]'))) { const b = minhas.find(x => x.id === e.dataset.mbApagar); if (b && confirm(tx('mbConfirma')(b.nome))) {
+    if ((e = q('[data-dat]'))) {
+      const a = e.dataset.dat, b = DQB.ativa();
+      if (a === 'salvar' && b) { await DQB.salvarParte('atlas'); atlasMsg = tx('atSalvo')(b.nome, atlasSel && atlasSel.nome); return desenhar(); }
+      if (a === 'criar') { const n = atlasBox && atlasBox.querySelector('[data-da="nova"]'); if (n) n.click(); return; }
+      if (a === 'importar') { const v = (raiz.querySelector('#db-at-cod') || {}).value || '', inp = atlasBox && atlasBox.querySelector('#da-link'); if (inp && v.trim()) { inp.value = v.trim(); inp.dispatchEvent(new Event('input', { bubbles: true })); const bt = atlasBox.querySelector('[data-da="importar"]'); if (bt) bt.click(); } return; }
+    }
+    if ((e = q('[data-bu]'))) {
+      const a = e.dataset.bu, b = DQB.ativa();
+      if (a === 'nova') { formMb = { tipo: 'nova' }; desenhar(); const i = raiz.querySelector('#db-bu-nome'); if (i) i.focus(); return; }
+      if (a === 'fechar') { formMb = null; return desenhar(); }
+      if (a === 'criar') {
+        const nome = ((raiz.querySelector('#db-bu-nome') || {}).value || '').trim() || tx('mbPadrao')(res && res.classe ? (CLASSES_PT[res.classe] && window.L !== 'en' ? CLASSES_PT[res.classe] : res.classe) : 'Build');
+        const r = await window.imp.dropBuilds('criar', { nome, classe: (res && res.classe) || '', ascendencia: (res && res.ascendencia) || '' });
+        if (r && r.lista) { minhas = r.lista; formMb = null; await pedir('vazia'); DQB.editando = true; await DQB.recarregar(); msg = tx('bNovaDica'); msgErro = false; }
+        return desenhar();
+      }
+      if (a === 'editar' && b) { DQB.editando = true; msg = tx('bEditarDica'); msgErro = false; return avisarTelas(); }
+      if (a === 'cancelar' && b) { DQB.editando = false; await abrirMinha(b.id, true); msg = tx('bCancelado'); msgErro = false; return desenhar(); }
+      if (a === 'salvarTudo' && b) { await salvarMinha(true); for (const k of Object.keys(DQB.partes)) await window.imp.dropBuilds('salvarParte', { id: b.id, parte: k, dados: DQB.partes[k].estado() }); DQB.editando = false; await carregarMinhas(); await DQB.recarregar(); msg = tx('bSalvoTudo')(b.nome); msgErro = false; return desenhar(); }
+      if (a === 'deletar' && b) { formMb = { tipo: 'deletar' }; return desenhar(); }
+      if (a === 'apagar' && b) { formMb = null; DQB.editando = false; minhas = await window.imp.dropBuilds('apagar', { id: b.id }); semBuild = true; res = null; codigo = ''; nomeBuild = ''; arvB = null; arvPedida = false; slotColar = null; aba = 'build'; await window.imp.builder('vazia').catch(() => {}); await DQB.recarregar(); msg = tx('mbDeletada')(b.nome); msgErro = false; return desenhar(); }
+      if (a === 'trocarSalvar' && formMb) { const para = formMb.para; for (const k of DQB.sujoLista()) await DQB.salvarParte(k); if (res) await salvarMinha(true); return abrirMinha(para, true); }
+      if (a === 'trocarDescartar' && formMb) return abrirMinha(formMb.para, true);
+      return;
+    }
+    if ((e = q('[data-mb-apagar]'))) { ev.stopPropagation(); const id = e.dataset.mbApagar; if (!DQB.ativa() || DQB.ativa().id !== id) await abrirMinha(id, true); formMb = { tipo: 'deletar' }; return desenhar(); }
+    if ((e = q('[data-mb-apagar-velho]'))) { const b = minhas.find(x => x.id === e.dataset.mbApagar); if (b && confirm(tx('mbConfirma')(b.nome))) {
       minhas = await window.imp.dropBuilds('apagar', { id: b.id });
       // a build aberta foi deletada: a tela zera (sem cálculos, equipamento, gemas e árvore) e o motor fica vazio
       if (!minhas.some(x => x.ativa)) { semBuild = true; res = null; codigo = ''; nomeBuild = ''; arvB = null; arvPedida = false; slotColar = null; aba = 'build'; await window.imp.builder('vazia').catch(() => {}); msg = tx('mbDeletada')(b.nome); msgErro = false; }
@@ -703,6 +837,11 @@
     const t = ev.target;
     // outra classe: começa uma build NOVA e limpa daquela classe (nada da build importada fica: itens, gemas, árvore)
     if (t.id === 'db-classe') { if (!t.value) return; window.imp.dropBuilds('nova').then(l => { if (Array.isArray(l)) minhas = l; }); codigo = ''; return pedir('novaClasse', { classe: t.value }); }
+    if (t.id === 'db-at-escolha') {
+      if (!DQB.podeEditar()) { t.value = atlasSel ? atlasSel.id : ''; return; }
+      const a = atlasL.lista.find(x => x.id === t.value); atlasSel = a ? { id: a.id, nome: a.nome } : null; if (a) abrirEstrategia(a.id);
+      const st = raiz.querySelector('.db-at-salvar'); if (st) { const tmp = document.createElement('div'); tmp.innerHTML = htmlAtlasAba(); st.replaceWith(tmp.querySelector('.db-at-salvar')); } window.atualizarSeloBuilder(); return;
+    }
     if (t.id === 'db-asc') return pedir('classe', { classe: (res || {}).classe, ascendencia: t.value || undefined });
     if (t.id === 'db-nivel') return pedir('nivel', { nivel: Math.max(1, Math.min(100, +t.value || 1)) });
   }
@@ -718,7 +857,7 @@
     raiz = document.createElement('section'); raiz.id = 'builder'; raiz.className = 'builder'; raiz.dataset.l = window.L;
     el.innerHTML = ''; el.appendChild(raiz);
     raiz.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('.db-itens li[data-item], .db-joias:not(.faixa) li[data-item], .db-calc .db-joias li[data-item]') && !ev.target.closest('[data-tirar]')) fixarDica(ev); });
-    raiz.addEventListener('click', cliques); raiz.addEventListener('change', mudancas); raiz.addEventListener('input', ev => { if (ev.target.id === 'db-mb-nome') nomeBuild = ev.target.value; });
+    raiz.addEventListener('click', cliques); raiz.addEventListener('change', mudancas); raiz.addEventListener('input', ev => { if (ev.target.id === 'db-mb-nome') nomeBuild = ev.target.value; if (ev.target.id === 'db-codigo') { codigo = ev.target.value; clearTimeout(tCodigo); tCodigo = setTimeout(() => importarCodigo(codigo, false), 500); } });
     raiz.addEventListener('mousemove', moverDica); raiz.addEventListener('mouseleave', () => { dicaEl.hidden = true; });
     if (!dicaEl.isConnected) document.body.appendChild(dicaEl);
     carregarIcones();

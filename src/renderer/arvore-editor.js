@@ -1,0 +1,285 @@
+// Drop Builder › ÁRVORE DE PASSIVAS (CRIAR): o editor de árvore da build aberta, no estilo do Path of Building
+// (prévia aprovada pelo Imp em 11/12/2026: previas/editor-arvore). Árvore 1.0 da GGG (data/arvore.json) com a arte do jogo.
+//   · fichas de fase: Ato 1 a 6 e Endgame; cada ato começa com a árvore do anterior
+//   · clique pega o menor caminho até a passiva; clique numa pega tira ela e o que depender dela; botão direito no
+//     "+5 a qualquer atributo" escolhe Força › Destreza › Inteligência; Arma I / Arma II marcam o conjunto de arma
+//   · ascendência: lista com o retrato de cada uma e o quadro no layout do jogo (arte redonda + ícones)
+//   · só muda com a build em Editar (window.DQB); "Salvar árvore" grava só esta parte; "Salvar tudo" grava tudo
+(function () {
+  const esc = window.esc;
+  const T = {
+    pt: { fases: [['a1', 'Ato 1'], ['a2', 'Ato 2'], ['a3', 'Ato 3'], ['a4', 'Ato 4'], ['a5', 'Ato 5'], ['a6', 'Ato 6'], ['eg1', 'Endgame']], pontos: 'pontos', vazio: 'vazio', dicaFase: 'Cada ato começa com a árvore do ato anterior: é só continuar clicando.',
+      pontosArv: 'pontos na árvore', maisAto: n => `+${n} neste ato`, forca: 'Força', destreza: 'Destreza', intel: 'Inteligência', livre: n => `+${n} em "qualquer atributo" sem escolha: botão direito no nó para escolher.`,
+      escolhaAsc: 'Escolha a ascendência', semAsc: c => `${c} ainda não tem ascendência lançada na 1.0.`, asc: 'Ascendência', novos: 'Notáveis novos neste ato', nenhumNovo: 'Nenhum notável novo neste ato ainda.',
+      salvarNa: 'Salvar na build', daBuild: n => `Esta árvore é da build ${n}.`, paraMudar: ' Para mudar, clique em ✎ Editar em Minhas builds.', salvarArv: 'Salvar árvore', editarBuild: '✎ Editar build', naoSalva: '● árvore não salva', semBuild: 'Nenhuma build aberta. Crie ou abra uma em Build › Minhas builds.',
+      desfazer: '↶ Desfazer', limpar: 'Limpar este ato', todas: 'Todas', arma: n => `Arma ${n === 1 ? 'I' : 'II'}`, busca: 'Buscar passiva (ex.: Crítico, Life)', pega: 'pega', novaAto: 'nova neste ato',
+      ajuda: 'Clique: pega o caminho até a passiva · clique numa pega: tira<br>Botão direito no "+5 atributo": Força › Destreza › Inteligência · roda: zoom · arraste: mover',
+      pegar: n => `Clique para pegar · ${n} ponto${n > 1 ? 's' : ''}`, tirar: 'Clique para tirar (e o que depender dela)', tirarAsc: 'Clique para tirar', pegarAsc: 'Clique para pegar', limiteAsc: 'A ascendência tem 8 pontos (4 Provações).',
+      salva: n => `Árvore salva na build ${n}.`, encaixe: 'no encaixe de joia', carregando: 'Carregando a árvore…' },
+    en: { fases: [['a1', 'Act 1'], ['a2', 'Act 2'], ['a3', 'Act 3'], ['a4', 'Act 4'], ['a5', 'Act 5'], ['a6', 'Act 6'], ['eg1', 'Endgame']], pontos: 'points', vazio: 'empty', dicaFase: 'Each act starts with the previous act’s tree: just keep clicking.',
+      pontosArv: 'points in the tree', maisAto: n => `+${n} this act`, forca: 'Strength', destreza: 'Dexterity', intel: 'Intelligence', livre: n => `+${n} in "any attribute" not chosen: right-click the node to choose.`,
+      escolhaAsc: 'Pick the ascendancy', semAsc: c => `${c} has no ascendancy released in 1.0 yet.`, asc: 'Ascendancy', novos: 'New notables this act', nenhumNovo: 'No new notable this act yet.',
+      salvarNa: 'Save to the build', daBuild: n => `This tree belongs to the build ${n}.`, paraMudar: ' To change it, click ✎ Edit in My builds.', salvarArv: 'Save tree', editarBuild: '✎ Edit build', naoSalva: '● tree not saved', semBuild: 'No build open. Create or open one in Build › My builds.',
+      desfazer: '↶ Undo', limpar: 'Clear this act', todas: 'All', arma: n => `Weapon ${n === 1 ? 'I' : 'II'}`, busca: 'Search passive (e.g. Critical, Life)', pega: 'taken', novaAto: 'new this act',
+      ajuda: 'Click: takes the path to the passive · click a taken one: removes it<br>Right-click "+5 attribute": Str › Dex › Int · wheel: zoom · drag: move',
+      pegar: n => `Click to take · ${n} point${n > 1 ? 's' : ''}`, tirar: 'Click to remove (and what depends on it)', tirarAsc: 'Click to remove', pegarAsc: 'Click to take', limiteAsc: 'The ascendancy has 8 points (4 Trials).',
+      salva: n => `Tree saved to the build ${n}.`, encaixe: 'in the jewel socket', carregando: 'Loading the tree…' }
+  };
+  const tx = (k, ...a) => { const v = (T[window.L] || T.pt)[k]; return typeof v === 'function' ? v(...a) : v; };
+  const CLS = window.CLASSES_PT || {};
+  const TAM = { 0: [37, 54], 1: [54, 80, 380], 2: [82, 120, 380], 3: [0, 76], 4: [0, 0], 5: [37, 80], 6: [54, 100], 7: [0, 50] };
+  const RAIO = { 0: 30, 1: 46, 2: 70, 3: 42, 4: 80, 5: 30, 6: 46, 7: 30 };
+  const COR_WS = ['#E9C46A', '#FF0037', '#2ecc71'];
+  let D = null, viz = {}, vizA = {}, idDe = {};
+  let st = { classe: 'Duelist', asc: '', ato: 'a1', ws: 0, atos: {} };
+  let cam = { x: 0, y: 0, s: 0.11 }, hover = null, caminho = [], desfazer = [], busca = '', raiz = null, aviso = '';
+  const fases = () => tx('fases');
+  const mapaAto = k => st.atos[k] || (st.atos[k] = {});
+  const atual = () => mapaAto(st.ato);
+  const anterior = () => { const F = fases(), i = F.findIndex(a => a[0] === st.ato); for (let j = i - 1; j >= 0; j--) { const m = st.atos[F[j][0]]; if (m && Object.keys(m).length) return m; } return {}; };
+  const inicio = () => (D.classes[st.classe] || {}).inicio;
+  const ascsDa = c => ((D.classes || {})[c] || {}).asc || [];
+  const nomeNo = h => { const n = D.nos[h], pt = window.L !== 'en' && D.pt && D.pt[h] && D.pt[h][0]; return pt && pt !== n[3] ? `${n[3]} (${pt})` : n[3]; };
+  const limpo = t => Object.fromEntries(Object.entries(t || {}).filter(([, m]) => m && Object.keys(m).length).sort());
+  const joiaNo = h => { const s = window.DQB && DQB.salva; return s && s.equip && (s.equip.joias || []).find(j => String(j.no) === String(h)) || null; };
+
+  // ---------- caminho (o menor, a partir do que já está pego) e soltar ----------
+  function menorCaminho(alvo, mapa, vz, raizNo, bloqueio) {
+    const pegos = new Set(Object.keys(mapa).concat(String(raizNo))); if (pegos.has(alvo)) return [];
+    const pai = {}, fila = [...pegos]; for (const p of pegos) pai[p] = null;
+    while (fila.length) { const x = fila.shift(); if (x === alvo) break; for (const y of vz[x] || []) if (!(y in pai) && !(bloqueio && bloqueio(y))) { pai[y] = x; fila.push(y); } }
+    if (!(alvo in pai)) return null; const c = []; let x = alvo; while (x != null && !pegos.has(x)) { c.push(x); x = pai[x]; } return c;
+  }
+  function semSoltos(mapa, vz, raizNo) {
+    const vis = new Set([String(raizNo)]), fila = [String(raizNo)];
+    while (fila.length) { const x = fila.shift(); for (const y of vz[x] || []) if (mapa[y] && !vis.has(y)) { vis.add(y); fila.push(y); } }
+    for (const h of Object.keys(mapa)) if (!vis.has(h) && !(vz === viz && D.nos[h] && D.nos[h][6])) delete mapa[h];
+  }
+  const outroInicio = h => D.nos[h] && D.nos[h][2] === 4 && +h !== inicio();
+  const pode = () => !window.DQB || DQB.podeEditar();
+  const guardar = () => { desfazer.push(JSON.stringify(st.atos)); if (desfazer.length > 60) desfazer.shift(); };
+  function clicar(h, direito) {
+    const m = atual(), n = D.nos[h]; if (!n || n[2] === 4 || !pode()) return;
+    if (n[6]) return clicarAsc(h);
+    if (direito) { if (m[h] && /any Attribute/.test(n[4].join(' '))) { guardar(); const ord = [null, 's', 'd', 'i']; m[h].e = ord[(ord.indexOf(m[h].e || null) + 1) % 4]; tudo(); } return; }
+    guardar();
+    if (m[h]) { delete m[h]; semSoltos(m, viz, inicio()); }
+    else { const c = menorCaminho(h, m, viz, inicio(), outroInicio); if (!c) { desfazer.pop(); return; } for (const x of c) m[x] = { ws: st.ws }; }
+    caminho = []; tudo();
+  }
+  const inicioAsc = () => Object.keys(D.nos).find(h => D.nos[h][6] === st.asc && D.nos[h][2] === 7);
+  const pontosAsc = m => Object.keys(m).filter(h => D.nos[h] && D.nos[h][6] === st.asc && D.nos[h][2] !== 7).length;
+  function clicarAsc(h) {
+    if (!pode()) return; const m = atual(), r = inicioAsc(); if (!r || D.nos[h][6] !== st.asc || D.nos[h][2] === 7) return;
+    guardar();
+    const so = Object.fromEntries(Object.entries(m).filter(([k]) => D.nos[k] && D.nos[k][6] === st.asc));
+    if (m[h]) { delete so[h]; semSoltos(so, vizA, r); for (const k of Object.keys(m)) if (D.nos[k][6] && !so[k]) delete m[k]; }
+    else { const c = menorCaminho(h, so, vizA, r); if (!c || pontosAsc(m) + c.length > 8) { desfazer.pop(); if (c) avisar(tx('limiteAsc')); return; } for (const x of c) m[x] = { ws: 0 }; }
+    tudo();
+  }
+  function avisar(t) { aviso = t; const o = raiz && raiz.querySelector('.ae-ok'); if (o) { o.hidden = !t; o.textContent = t; } }
+  window.avisoArvore = avisar;
+
+  // ---------- desenho ----------
+  let cv = null, ctx = null, W = 0, H = 0, dpr = 1, pedido = false, acv = null, actx = null, ascT = null, ro = null;
+  const tela = (x, y) => [(x - cam.x) * cam.s + W / 2, (y - cam.y) * cam.s + H / 2];
+  function pedir() { if (!pedido) { pedido = true; requestAnimationFrame(() => { pedido = false; desenhar(); desenharAsc(); }); } }
+  function traco(g, a, b, l, T2) {
+    g.beginPath();
+    if (l.length > 2) { const [cx, cy, r] = [l[2], l[3], l[4]]; const a1 = Math.atan2(a[1] - cy, a[0] - cx); let d = Math.atan2(b[1] - cy, b[0] - cx) - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; const [sx, sy] = T2(cx, cy); g.arc(sx, sy, r * T2.s, a1, a1 + d, d < 0); }
+    else { const p = T2(a[0], a[1]), q = T2(b[0], b[1]); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); }
+    g.stroke();
+  }
+  function desenhar() {
+    if (!D || !W || !ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const m = atual(), ant = anterior(), nos = D.nos, ini = String(inicio()), T2 = tela; T2.s = cam.s;
+    const pego = h => h === ini || !!m[h], cam1 = new Set(caminho);
+    const achou = busca.length > 1 ? new Set(Object.keys(nos).filter(h => !nos[h][6] && (nos[h][3] + ' ' + ((D.pt && D.pt[h] && D.pt[h][0]) || '') + ' ' + nos[h][4].join(' ')).toLowerCase().includes(busca))) : null;
+    const fora = (x, y) => x < -60 || y < -60 || x > W + 60 || y > H + 60;
+    ctx.lineCap = 'round';
+    for (const l of D.lig) {
+      const a = nos[l[0]], b = nos[l[1]]; if (!a || !b) continue; const pa = T2(a[0], a[1]), pb = T2(b[0], b[1]); if (fora(pa[0], pa[1]) && fora(pb[0], pb[1])) continue;
+      const s0 = String(l[0]), s1 = String(l[1]), on = pego(s0) && pego(s1), pr = (cam1.has(s0) || pego(s0)) && (cam1.has(s1) || pego(s1)) && (cam1.has(s0) || cam1.has(s1));
+      if (on) { const ws = (m[s0] && m[s0].ws) || (m[s1] && m[s1].ws) || 0; ctx.strokeStyle = COR_WS[ws]; ctx.lineWidth = Math.max(2, 9 * cam.s); }
+      else if (pr) { ctx.strokeStyle = 'rgba(242,242,242,.85)'; ctx.lineWidth = Math.max(1.5, 7 * cam.s); ctx.setLineDash([6, 5]); }
+      else { ctx.strokeStyle = 'rgba(120,104,98,.35)'; ctx.lineWidth = Math.max(1, 5 * cam.s); }
+      traco(ctx, a, b, l, T2); ctx.setLineDash([]);
+    }
+    const arte = cam.s > 0.07 && window.desenharNoJogo;
+    for (const h in nos) {
+      const n = nos[h]; if (n[6]) continue; const [x, y] = T2(n[0], n[1]); if (fora(x, y)) continue;
+      const on = pego(h);
+      if (n[2] === 4) { ctx.beginPath(); ctx.arc(x, y, Math.max(6, 70 * cam.s), 0, 7); ctx.lineWidth = Math.max(2, 8 * cam.s); ctx.strokeStyle = h === ini ? '#E9C46A' : 'rgba(160,140,130,.4)'; ctx.stroke(); if (h === ini && cam.s > 0.05) { ctx.fillStyle = '#F2F2F2'; ctx.font = `600 ${Math.max(11, 26 * cam.s)}px Poppins`; ctx.textAlign = 'center'; ctx.fillText((window.L !== 'en' && CLS[st.classe]) || st.classe, x, y + 4); } continue; }
+      if (!(arte && window.desenharNoJogo(ctx, x, y, cam.s, h, n, on))) { ctx.beginPath(); ctx.arc(x, y, Math.max(1.6, RAIO[n[2]] * cam.s), 0, 7); ctx.fillStyle = on ? '#E9C46A' : n[2] === 2 ? 'rgba(170,150,140,.6)' : n[2] === 1 ? 'rgba(150,132,124,.5)' : 'rgba(120,104,98,.45)'; ctx.fill(); }
+      if (on && m[h] && m[h].ws) { ctx.beginPath(); ctx.arc(x, y, Math.max(4, (RAIO[n[2]] + 10) * cam.s), 0, 7); ctx.lineWidth = 2.5; ctx.strokeStyle = COR_WS[m[h].ws]; ctx.stroke(); }
+      if (on && m[h] && !ant[h]) { ctx.beginPath(); ctx.arc(x, y, Math.max(5, (RAIO[n[2]] + 18) * cam.s), 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(242,242,242,.9)'; ctx.stroke(); }
+      if (on && m[h] && m[h].e && cam.s > 0.05) { ctx.fillStyle = '#050403'; ctx.font = `700 ${Math.max(10, 30 * cam.s)}px Poppins`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText({ s: 'F', d: 'D', i: 'I' }[m[h].e], x, y); ctx.textBaseline = 'alphabetic'; }
+      const jo = n[2] === 3 && joiaNo(h);
+      if (jo) { const r = Math.max(5, 30 * cam.s); ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillStyle = { rare: '#ffd45a', unique: '#e6823c', magic: '#8db4ff' }[jo.rar] || '#F2F2F2'; ctx.fillRect(-r / 2, -r / 2, r, r); ctx.restore(); }
+      if (achou && achou.has(h)) { ctx.beginPath(); ctx.arc(x, y, Math.max(7, (RAIO[n[2]] + 26) * cam.s), 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = '#FF0037'; ctx.stroke(); }
+      if (h === hover) { ctx.beginPath(); ctx.arc(x, y, Math.max(6, (RAIO[n[2]] + 14) * cam.s), 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = '#F2F2F2'; ctx.stroke(); }
+    }
+  }
+  // o quadro da ascendência no layout do jogo: a arte redonda ao fundo e as passivas com os ícones e molduras
+  const RET = {};
+  const retrato = src => { if (!src) return null; if (!RET[src]) { const im = new Image(); im.onload = () => pedir(); im.src = src; RET[src] = im; } return RET[src]; };
+  function desenharAsc() {
+    if (!D || !acv || !actx) return; const d = devicePixelRatio || 1, w = acv.clientWidth, h = acv.clientHeight; actx.setTransform(d, 0, 0, d, 0, 0); actx.clearRect(0, 0, w, h);
+    const hs = Object.keys(D.nos).filter(k => D.nos[k][6] === st.asc); if (!hs.length) { ascT = null; return; }
+    const xs = hs.map(k => D.nos[k][0]), ys = hs.map(k => D.nos[k][1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const R = Math.max(...hs.map(k => Math.hypot(D.nos[k][0] - cx, D.nos[k][1] - cy))) + 130, s = Math.min(w, h) / (2 * R);
+    const T2 = (x, y) => [(x - cx) * s + w / 2, (y - cy) * s + h / 2]; T2.s = s; ascT = { T: T2, hs };
+    const im = retrato(window.retratoDe ? window.retratoDe(st.asc, st.classe) : ''), rp = R * s;
+    actx.save(); actx.beginPath(); actx.arc(w / 2, h / 2, rp, 0, 7); actx.clip();
+    if (im && im.complete && im.naturalWidth) { actx.globalAlpha = .62; actx.drawImage(im, w / 2 - rp, h / 2 - rp, rp * 2, rp * 2); actx.globalAlpha = 1; }
+    const vg = actx.createRadialGradient(w / 2, h / 2, rp * .35, w / 2, h / 2, rp); vg.addColorStop(0, 'rgba(11,8,7,.15)'); vg.addColorStop(1, 'rgba(11,8,7,.85)'); actx.fillStyle = vg; actx.fillRect(0, 0, w, h); actx.restore();
+    const m = atual(), pego = k => D.nos[k][2] === 7 || !!m[k];
+    actx.lineCap = 'round';
+    for (const l of D.ligAsc) { if (!D.nos[l[0]] || D.nos[l[0]][6] !== st.asc) continue; const on = pego(String(l[0])) && pego(String(l[1])); actx.strokeStyle = on ? '#E9C46A' : 'rgba(150,132,124,.55)'; actx.lineWidth = on ? 3 : 2; traco(actx, D.nos[l[0]], D.nos[l[1]], l, T2); }
+    const e = s * 1.5;
+    for (const k of hs) {
+      const n = D.nos[k], [x, y] = T2(n[0], n[1]), on = pego(k);
+      if (!(window.desenharNoJogo && window.desenharNoJogo(actx, x, y, e, k, n, on))) { actx.beginPath(); actx.arc(x, y, n[2] === 6 ? 10 : 6, 0, 7); actx.fillStyle = on ? '#E9C46A' : '#2a201e'; actx.fill(); }
+      if (k === acv.dataset.h) { actx.beginPath(); actx.arc(x, y, (TAM[n[2]][1] || 50) * e + 4, 0, 7); actx.strokeStyle = '#FF0037'; actx.lineWidth = 2; actx.stroke(); }
+    }
+  }
+
+  // ---------- painel ao lado ----------
+  function somar(m) {
+    const t = { s: 0, d: 0, i: 0, livre: 0 }, A3 = { Strength: 's', Dexterity: 'd', Intelligence: 'i' };
+    for (const h of Object.keys(m)) { const n = D.nos[h]; if (!n) continue; for (const l of n[4]) { let r;
+      if ((r = /^\+(\d+) to (Strength|Dexterity|Intelligence)$/.exec(l))) t[A3[r[2]]] += +r[1];
+      else if ((r = /^\+(\d+) to (Strength|Dexterity|Intelligence) and (Strength|Dexterity|Intelligence)$/.exec(l))) { t[A3[r[2]]] += +r[1]; t[A3[r[3]]] += +r[1]; }
+      else if ((r = /^\+(\d+) to all Attributes$/.exec(l))) { t.s += +r[1]; t.d += +r[1]; t.i += +r[1]; }
+      else if ((r = /^\+(\d+) to any Attributes?$/.exec(l))) { if (m[h].e) t[m[h].e] += +r[1]; else t.livre += +r[1]; } } }
+    return t;
+  }
+  const q = s => raiz && raiz.querySelector(s);
+  function tudo() {
+    if (!raiz || !raiz.isConnected || !D) return;
+    const m = atual(), ant = anterior(), arv = k => Object.keys(k).filter(h => D.nos[h] && !D.nos[h][6]).length;
+    q('.ae-atos').innerHTML = fases().map(([k, r]) => { const mm = st.atos[k] || {}, n = arv(mm); return `<button class="ae-ato ${k === st.ato ? 'on' : ''} ${n ? '' : 'vazio'}" data-ae-ato="${k}"><b>${r}</b><small>${n ? n + ' ' + tx('pontos') : tx('vazio')}</small></button>`; }).join('') + `<span class="ae-dica">${tx('dicaFase')}</span>`;
+    q('.ae-rot-ato').textContent = (fases().find(a => a[0] === st.ato) || [])[1];
+    const n = arv(m), na = arv(ant); q('.ae-pontos').textContent = n; q('.ae-mais').textContent = st.ato !== 'a1' && n > na ? tx('maisAto', n - na) : '';
+    const t = somar(m); q('.ae-f').textContent = '+' + t.s; q('.ae-d').textContent = '+' + t.d; q('.ae-i').textContent = '+' + t.i;
+    const lv = q('.ae-livre'); lv.hidden = !t.livre; lv.textContent = tx('livre', t.livre);
+    const ascs = ascsDa(st.classe), AP = D.ascPt || {};
+    q('.ae-asc-lista').innerHTML = ascs.length ? ascs.map(a => `<button class="ae-asc-op ${a === st.asc ? 'on' : ''}" data-ae-asc="${esc(a)}" title="${esc(a)}"><img src="${esc(window.retratoDe ? window.retratoDe(a, st.classe) : '')}" alt=""><b>${esc(a)}</b>${window.L !== 'en' && AP[a] ? `<small>${esc(AP[a])}</small>` : ''}</button>`).join('')
+      : `<div class="ae-asc-sem"><img src="${esc(window.retratoDe ? window.retratoDe('', st.classe) : '')}" alt=""><p class="desc">${esc(tx('semAsc', (window.L !== 'en' && CLS[st.classe]) || st.classe))}</p></div>`;
+    q('.ae-asc-nome').textContent = st.asc ? (window.L !== 'en' && AP[st.asc] ? `${st.asc} (${AP[st.asc]})` : st.asc) : '—'; q('.ae-asc-pts').textContent = pontosAsc(m) + '/8';
+    const novos = Object.keys(m).filter(h => !ant[h] && [1, 2, 6].includes(D.nos[h][2]));
+    q('.ae-novos').innerHTML = novos.length ? novos.map(h => `<li data-ae-ir="${h}" title="${esc(D.nos[h][4].join(' · '))}"><b>${esc(nomeNo(h))}</b><small>${esc(D.nos[h][4].join(' · '))}</small></li>`).join('') : `<p class="desc">${tx('nenhumNovo')}</p>`;
+    const sel = q('.ae-classe'); if (sel && sel.value !== st.classe) sel.value = st.classe;
+    const sa = q('.ae-asc'); if (sa) { sa.innerHTML = ascs.length ? ascs.map(a => `<option value="${esc(a)}" ${a === st.asc ? 'selected' : ''}>${esc(window.L !== 'en' && AP[a] ? `${a} (${AP[a]})` : a)}</option>`).join('') : `<option value="">—</option>`; sa.disabled = !ascs.length; }
+    q('.ae-desfazer').disabled = !desfazer.length;
+    // Salvar na build
+    const b = window.DQB && DQB.ativa(), ed = window.DQB && DQB.editando, sujo = window.DQB && DQB.sujoLista().some(k => k === 'arvore' || k === 'geral');
+    q('.ae-reg').innerHTML = !b ? `<p class="desc">${tx('semBuild')}</p>`
+      : `<p class="desc">${esc(tx('daBuild', b.nome))}${ed ? '' : tx('paraMudar')}</p><div class="linha-btn"><button class="btn prim" data-ae="salvar" ${ed && sujo ? '' : 'disabled'}>${tx('salvarArv')}</button>${ed ? '' : `<button class="btn" data-bu-ir="editar">${tx('editarBuild')}</button>`}${sujo ? `<span class="db-nao" style="align-self:center">${tx('naoSalva')}</span>` : ''}</div>`;
+    pedir();
+    if (window.atualizarSeloBuilder) window.atualizarSeloBuilder();
+  }
+  function centrar() { const n = D.nos[inicio()]; if (n) cam = { x: n[0], y: n[1], s: 0.11 }; }
+
+  // ---------- a parte da build (window.DQB) ----------
+  function carregar(b) {
+    if (!b) { st.atos = {}; desfazer = []; if (raiz && D) tudo(); return; }
+    if (D) { st.classe = D.classes[b.classe] ? b.classe : (st.classe || 'Duelist'); const as = ascsDa(st.classe); st.asc = as.includes(b.ascendencia) ? b.ascendencia : (as[0] || ''); }
+    else { st.classe = b.classe || st.classe; st.asc = b.ascendencia || ''; }
+    st.atos = JSON.parse(JSON.stringify(b.arvore || {})); st.ato = fases().map(x => x[0]).find(k => st.atos[k] && Object.keys(st.atos[k]).length) || 'a1'; desfazer = [];
+    if (D) centrar(); if (raiz) tudo();
+  }
+  function registrar() {
+    if (!window.DQB || registrar.feito) return; registrar.feito = true;
+    DQB.registrar('arvore', { estado: () => limpo(st.atos), salvo: s => limpo(s.arvore), carregar });
+    DQB.registrar('geral', { estado: () => ({ classe: st.classe, ascendencia: st.asc }), salvo: s => ({ classe: s.classe || '', ascendencia: s.ascendencia || '' }) });
+  }
+
+  // ---------- a tela ----------
+  window.htmlEditorArvore = () => `<div class="ae">
+    <div class="ae-ctl"><select class="ae-classe" aria-label="Classe">${Object.keys(CLS).length ? '' : ''}</select><select class="ae-asc" aria-label="${tx('asc')}"></select><button class="btn ae-desfazer" data-ae="desfazer" title="Ctrl+Z">${tx('desfazer')}</button><button class="btn" data-ae="limpar">${tx('limpar')}</button></div>
+    <div class="ae-atos"></div>
+    <div class="ae-corpo">
+      <div class="ae-palco"><canvas class="ae-cv" aria-label="Árvore de passivas"></canvas><div class="ae-carregando">${tx('carregando')}</div>
+        <div class="ae-modo">${[0, 1, 2].map(k => `<button data-ae-ws="${k}" class="${k === st.ws ? 'on' : ''}">${k ? tx('arma', k) : tx('todas')}</button>`).join('')}</div>
+        <div class="ae-busca"><input type="text" class="ae-busca-in" placeholder="${esc(tx('busca'))}" aria-label="${esc(tx('busca'))}"></div>
+        <div class="ae-leg"><span><i style="background:#E9C46A"></i>${tx('pega')}</span><span><i style="border:2px solid #F2F2F2"></i>${tx('novaAto')}</span><span><i style="background:#FF0037"></i>${tx('arma', 1)}</span><span><i style="background:#2ecc71"></i>${tx('arma', 2)}</span></div>
+        <div class="ae-ajuda">${tx('ajuda')}</div></div>
+      <aside class="ae-lado">
+        <div class="cartao"><div class="rot"><span class="los"></span><span class="ae-rot-ato"></span></div><div class="ae-num"><b class="ae-pontos">0</b><span>${tx('pontosArv')}</span><em class="ae-mais"></em></div>
+          <div class="ae-atr"><div style="border-color:#e0524f">${tx('forca')}<b class="ae-f">0</b></div><div style="border-color:#4fbf6f">${tx('destreza')}<b class="ae-d">0</b></div><div style="border-color:#4f8de0">${tx('intel')}<b class="ae-i">0</b></div></div><p class="desc ae-livre" hidden></p></div>
+        <div class="cartao"><div class="rot"><span class="los"></span>${tx('escolhaAsc')}</div><div class="ae-asc-lista"></div></div>
+        <div class="cartao"><div class="rot"><span class="los"></span><span class="ae-asc-tit">${tx('asc')} · <span class="ae-asc-nome"></span></span><span class="ae-asc-pts">0/8</span></div><canvas class="ae-asc-cv" aria-label="${tx('asc')}"></canvas></div>
+        <div class="cartao"><div class="rot"><span class="los"></span>${tx('novos')}</div><ul class="ae-novos"></ul></div>
+        <div class="cartao"><div class="rot"><span class="los"></span>${tx('salvarNa')}</div><div class="ae-reg"></div><div class="ae-ok" hidden></div></div>
+      </aside>
+    </div></div>`;
+  window.ligarEditorArvore = async el => {
+    raiz = el.querySelector('.ae'); if (!raiz) return;
+    registrar();
+    cv = raiz.querySelector('.ae-cv'); ctx = cv.getContext('2d'); acv = raiz.querySelector('.ae-asc-cv'); actx = acv.getContext('2d');
+    if (ro) ro.disconnect();
+    ro = new ResizeObserver(() => { dpr = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; acv.width = acv.clientWidth * dpr; acv.height = acv.clientHeight * dpr; pedir(); });
+    ro.observe(cv); ro.observe(acv);
+    if (!D) {
+      const [A] = await Promise.all([window.carregarArvore(), window.carregarArteJogo ? window.carregarArteJogo() : null]);
+      D = A; viz = {}; vizA = {}; idDe = {};
+      for (const [id, h] of Object.entries(D.ids || {})) idDe[h] = id;
+      for (const l of D.lig) { (viz[l[0]] = viz[l[0]] || []).push(String(l[1])); (viz[l[1]] = viz[l[1]] || []).push(String(l[0])); }
+      for (const l of D.ligAsc) { (vizA[l[0]] = vizA[l[0]] || []).push(String(l[1])); (vizA[l[1]] = vizA[l[1]] || []).push(String(l[0])); }
+      if (window.DQB && DQB.salva) carregar(DQB.salva); else if (!D.classes[st.classe]) st.classe = Object.keys(D.classes)[0];
+    }
+    if (!raiz.isConnected) return;
+    const c0 = raiz.querySelector('.ae-carregando'); if (c0) c0.remove();
+    raiz.querySelector('.ae-classe').innerHTML = Object.keys(D.classes).map(c => `<option value="${esc(c)}">${esc(window.L !== 'en' && CLS[c] ? `${CLS[c]} (${c})` : c)}</option>`).join('');
+    centrar(); tudo(); eventos();
+  };
+  // ---------- mouse, teclado e botões ----------
+  function dica(h, e, acao) {
+    const t = document.getElementById('ae-tip') || Object.assign(document.body.appendChild(document.createElement('div')), { id: 'ae-tip', className: 'ae-tip' });
+    if (!h) { t.hidden = true; return; }
+    const n = D.nos[h], pt = window.L !== 'en' && D.pt && D.pt[h] && D.pt[h][0], jo = n[2] === 3 && joiaNo(h);
+    t.innerHTML = jo ? `<b>${esc(jo.nome)}</b><div class="pt">${esc(jo.base)} · ${tx('encaixe')}</div><ul>${(jo.linhas || []).map(l => `<li>${esc(l.t)}</li>`).join('')}</ul>`
+      : `<b>${esc(n[3])}</b>${pt && pt !== n[3] ? `<div class="pt">${esc(pt)}</div>` : ''}${n[4].length ? `<ul>${n[4].map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${acao ? `<div class="acao">${esc(acao)}</div>` : ''}`;
+    t.hidden = false; t.style.left = Math.min(e.clientX + 16, innerWidth - t.offsetWidth - 8) + 'px'; t.style.top = Math.min(e.clientY + 16, innerHeight - t.offsetHeight - 8) + 'px';
+  }
+  function eventos() {
+    let arr = null;
+    cv.addEventListener('pointerdown', e => { arr = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moveu: false }; try { cv.setPointerCapture(e.pointerId); } catch {} });
+    cv.addEventListener('pointermove', e => {
+      if (arr) { const dx = e.clientX - arr.x, dy = e.clientY - arr.y; if (Math.abs(dx) + Math.abs(dy) > 4) arr.moveu = true; if (arr.moveu) { cam.x = arr.cx - dx / cam.s; cam.y = arr.cy - dy / cam.s; pedir(); return; } }
+      const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let melhor = null, md = Infinity;
+      for (const h in D.nos) { const n = D.nos[h]; if (n[6]) continue; const [x, y] = tela(n[0], n[1]); const d = Math.hypot(x - mx, y - my), lim = Math.max(8, (RAIO[n[2]] + 8) * cam.s); if (d < lim && d < md) { md = d; melhor = h; } }
+      if (melhor !== hover) { hover = melhor; caminho = hover && !atual()[hover] ? menorCaminho(hover, atual(), viz, inicio(), outroInicio) || [] : []; pedir(); }
+      dica(hover, e, hover ? (atual()[hover] ? tx('tirar') : caminho.length ? tx('pegar', caminho.length) : '') : '');
+    });
+    cv.addEventListener('pointerup', e => { if (arr && !arr.moveu && hover && e.button === 0) clicar(hover); arr = null; });
+    cv.addEventListener('pointerleave', () => { hover = null; caminho = []; dica(null); pedir(); });
+    cv.addEventListener('contextmenu', e => { e.preventDefault(); if (hover) clicar(hover, true); });
+    cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(), mx = e.clientX - r.left - W / 2, my = e.clientY - r.top - H / 2, wx = cam.x + mx / cam.s, wy = cam.y + my / cam.s; cam.s = Math.min(0.6, Math.max(0.02, cam.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); cam.x = wx - mx / cam.s; cam.y = wy - my / cam.s; pedir(); }, { passive: false });
+    acv.addEventListener('mousemove', e => { if (!ascT) return; const r = acv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = ascT.hs.find(k => { const [x, y] = ascT.T(D.nos[k][0], D.nos[k][1]); return Math.hypot(x - mx, y - my) < 16; }); if ((k || '') !== acv.dataset.h) { acv.dataset.h = k || ''; pedir(); } dica(k, e, k && D.nos[k][2] !== 7 ? (atual()[k] ? tx('tirarAsc') : tx('pegarAsc')) : ''); });
+    acv.addEventListener('mouseleave', () => { dica(null); acv.dataset.h = ''; pedir(); });
+    acv.addEventListener('click', () => { if (acv.dataset.h) clicarAsc(acv.dataset.h); });
+    raiz.addEventListener('click', async ev => {
+      const c = s => ev.target.closest(s); let el;
+      if ((el = c('[data-ae-ato]'))) { const k = el.dataset.aeAto; if (k !== st.ato) { const vz = !st.atos[k] || !Object.keys(st.atos[k]).length; st.ato = k; if (vz && window.DQB && DQB.editando) { const a = anterior(); if (Object.keys(a).length) st.atos[k] = JSON.parse(JSON.stringify(a)); } } return tudo(); }
+      if ((el = c('[data-ae-ws]'))) { st.ws = +el.dataset.aeWs; raiz.querySelectorAll('[data-ae-ws]').forEach(b => b.classList.toggle('on', b === el)); return; }
+      if ((el = c('[data-ae-ir]'))) { const n = D.nos[el.dataset.aeIr]; if (n && !n[6]) { cam.x = n[0]; cam.y = n[1]; cam.s = Math.max(cam.s, 0.2); pedir(); } return; }
+      if ((el = c('[data-ae-asc]'))) return trocarAsc(el.dataset.aeAsc);
+      if ((el = c('[data-ae]'))) {
+        const a = el.dataset.ae;
+        if (a === 'desfazer') { if (!pode()) return; const s = desfazer.pop(); if (s) { st.atos = JSON.parse(s); tudo(); } return; }
+        if (a === 'limpar') { if (!pode()) return; guardar(); st.atos[st.ato] = {}; return tudo(); }
+        if (a === 'salvar' && window.DQB) { await DQB.salvarParte(['geral', 'arvore']); avisar(tx('salva', (DQB.ativa() || {}).nome || '')); return tudo(); }
+      }
+      if ((el = c('[data-bu-ir]'))) { const b = document.querySelector('[data-bu="editar"]'); if (b) b.click(); else if (window.DQB) { DQB.editando = true; tudo(); } }
+    });
+    raiz.querySelector('.ae-classe').addEventListener('change', e => { if (!pode()) { e.target.value = st.classe; return; } guardar(); st.classe = e.target.value; st.asc = ascsDa(st.classe)[0] || ''; st.atos = {}; st.ato = 'a1'; centrar(); tudo(); });
+    raiz.querySelector('.ae-asc').addEventListener('change', e => trocarAsc(e.target.value));
+    raiz.querySelector('.ae-busca-in').addEventListener('input', e => { busca = e.target.value.trim().toLowerCase(); pedir(); });
+  }
+  function trocarAsc(a) { if (a === st.asc) return; if (!pode()) return tudo(); guardar(); st.asc = a; for (const m of Object.values(st.atos)) for (const k of Object.keys(m)) if (D.nos[k] && D.nos[k][6]) delete m[k]; tudo(); }
+  document.addEventListener('keydown', e => { if (raiz && raiz.isConnected && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); const b = raiz.querySelector('[data-ae="desfazer"]'); if (b) b.click(); } });
+  window.addEventListener('dq-build', () => { if (raiz && raiz.isConnected && D) tudo(); });
+})();
