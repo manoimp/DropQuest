@@ -2,6 +2,14 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.6.1
+
+- Árvore de passivas em PT-BR por completo (scripts/baixar-arvore-pt.js → data/traducoes-pt.json): nome e bônus oficiais do poe2db (árvore 1.0) para as 4.987 passivas; editor mostra "Nome PT (English)"; 4 ascendências novas traduzidas.
+- Atlas em PT-BR por completo (scripts/completar-atlas-pt.js → data/atlas.json): nomes casados pelo nome em inglês (alguns estavam trocados), bônus das árvores 1.0/0.5 e tradução das passivas novas; 0 sem nome, 0 sem bônus.
+- Aba ATLAS do Builder: atlasUsar(seção) — o Editar desenhava na tela do Drop Atlas depois de abri-la.
+- Usar no HUD: mensagem logo abaixo dos botões na aba Build.
+- Selo AO VIVO/OFFLINE: margem medida pela área da barra de título (env(titlebar-area-*)), sem ficar embaixo dos botões da janela.
+
 ## 1.6.0
 
 - Filtro de itens (src/renderer/filtro.js): guia do FilterBlade/NeverSink; o app só ensina e abre o site no clique.

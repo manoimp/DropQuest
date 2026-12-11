@@ -1,10 +1,18 @@
-# DROP QUEST v1.6.0 · Beta · Impstudio
+# DROP QUEST v1.6.1 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.6.0
+## O que mudou na 1.6.1
+
+- **Árvore de passivas toda em português:** as 4.987 passivas, as pequenas e as de ascendência também, com o nome e os bônus oficiais do jogo em PT-BR. O nome aparece em português com o inglês entre parênteses, por exemplo **Nascente (Wellspring)**. As ascendências novas também estão traduzidas: Mestre de Armas, Cavaleiro, Assassino e Infiltrador. A busca da árvore acha também pelo texto em português.
+- **Árvore do Atlas toda em português:** nenhuma passiva ficou sem nome ou sem bônus em PT-BR, e alguns nomes que estavam trocados foram corrigidos.
+- **Drop Builder › ATLAS:** o botão **Editar** voltou a funcionar depois de abrir o Drop Atlas.
+- **Usar no HUD:** a mensagem aparece logo abaixo do botão. Se a build ainda não tem árvore nem gemas, o aviso diz isso.
+- O selo **AO VIVO/OFFLINE** no alto do app não fica mais escondido embaixo dos botões da janela.
+
+## Da 1.6.0
 
 ### Novidades no menu
 - **Filtro de itens:** um guia passo a passo para montar o seu filtro no **FilterBlade** (o site do filtro NeverSink). O app só ensina; criar, baixar e atualizar o filtro é sempre feito no site, que abre no seu clique.
