@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.6.2
+
+- Filtro de itens: o fundo do Lumerius não se repete mais em telas largas; quadro 16:9 preso no canto direito (aspect-ratio, no-repeat), arte ampliada (auto 150%) e no mesmo lugar em qualquer resolução.
+
 ## 1.6.1
 
 - Árvore de passivas em PT-BR por completo (scripts/baixar-arvore-pt.js → data/traducoes-pt.json): nome e bônus oficiais do poe2db (árvore 1.0) para as 4.987 passivas; editor mostra "Nome PT (English)"; 4 ascendências novas traduzidas.

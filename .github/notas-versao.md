@@ -1,16 +1,13 @@
-# DROP QUEST v1.6.1 · Beta · Impstudio
+# DROP QUEST v1.6.2 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.6.1
+## O que mudou na 1.6.2
 
-- **Árvore de passivas toda em português:** as 4.987 passivas, as pequenas e as de ascendência também, com o nome e os bônus oficiais do jogo em PT-BR. O nome aparece em português com o inglês entre parênteses, por exemplo **Nascente (Wellspring)**. As ascendências novas também estão traduzidas: Mestre de Armas, Cavaleiro, Assassino e Infiltrador. A busca da árvore acha também pelo texto em português.
-- **Árvore do Atlas toda em português:** nenhuma passiva ficou sem nome ou sem bônus em PT-BR, e alguns nomes que estavam trocados foram corrigidos.
-- **Drop Builder › ATLAS:** o botão **Editar** voltou a funcionar depois de abrir o Drop Atlas.
-- **Usar no HUD:** a mensagem aparece logo abaixo do botão. Se a build ainda não tem árvore nem gemas, o aviso diz isso.
-- O selo **AO VIVO/OFFLINE** no alto do app não fica mais escondido embaixo dos botões da janela.
+- **Filtro de itens:** a arte do Lumerius no topo da tela aparecia duplicada em telas largas. Agora ela aparece uma vez só, ampliada e sempre no canto direito, em qualquer resolução (1080p, 2K, 4K e ultrawide).
+- A 1.6.1 trouxe as árvores de passivas e do Atlas todas em português; o que mudou em cada versão está no [CHANGELOG.md](https://github.com/manoimp/DropQuest/blob/main/CHANGELOG.md).
 
 ## Da 1.6.0
 
@@ -63,10 +60,10 @@ O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.6.0.exe` | **Versão principal** (Beta), completa |
-| Linux (64 bits) | `DropQuest-1.6.0-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.6.0-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.6.0-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.6.2.exe` | **Versão principal** (Beta), completa |
+| Linux (64 bits) | `DropQuest-1.6.2-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.6.2-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.6.2-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 
