@@ -650,6 +650,13 @@ console.log('ok: escala da tela (1080p, 2K, 4K, ultrawide), leitor do log, cron�
   assert.strictEqual(hh.nome.pt, 'Caçador'); assert.strictEqual(hh.base.en, 'Heavy Belt'); assert.strictEqual(hh.icone, 'Art/HH'); assert.deepStrictEqual(hh.linhas.en, ['+(40-60) to maximum Life']); assert.ok(!('fontes' in hh));
   assert.strictEqual(cat.pressagios[0].nome.pt, 'Presságio da Luz'); assert.strictEqual(cat.bases[0].icone, 'Art/Belt');
   assert.deepStrictEqual(cat.runas[0].efeitos[0].pt, ['+(10–15)% de Resistência a Fogo']); assert.strictEqual(cat.runas[0].efeitos[0].grupo.pt, 'Armas');
+  // PT-BR: ficha do item (og:description) e linhas em inglês pelos moldes; nome/descrição da ficha valem por cima
+  assert.deepStrictEqual(BD.fichaPt('<meta property="og:description" content="Desespero — Path of Exile 2: Gemas de Habilidade. Você amaldiçoa os alvos..">'), { nome: 'Desespero', desc: 'Você amaldiçoa os alvos.' });
+  assert.strictEqual(BD.fichaPt('<meta property="og:description" content="Essência — Path of Exile 2: Moedas. Texto cortado…">').desc, '');
+  assert.ok(BD.pareceIngles('+10 to Strength') && !BD.pareceIngles('+10 à Força'));
+  const catPt = BD.montarCatalogo({ db: [], nomesPt: { Despair: 'Desespero' }, descPt: { Despair: 'Você amaldiçoa os alvos.' },
+    catalogoAntes: { categorias: { gemas: [{ nome: { en: 'Despair', pt: 'Despair' }, desc: { en: 'You curse', pt: 'You curse' } }] } } }).categorias;
+  assert.deepStrictEqual([catPt.gemas[0].nome.pt, catPt.gemas[0].desc.pt], ['Desespero', 'Você amaldiçoa os alvos.']);
   // resumo: na primeira vez compara com os dados do app; depois, com o catálogo anterior
   const cmp = BD.compararCatalogo({ todos: new Set(['Heavy Belt', 'Fireball', 'Headhunter', 'Omen of Light', 'Desert Rune']) }, { categorias: cat });
   assert.strictEqual(cmp.contagem.gemas, 1); assert.strictEqual(cmp.novos.gemas[0].nome.en, 'Cobra Lash'); assert.strictEqual(cmp.contagem.unicos, 0);

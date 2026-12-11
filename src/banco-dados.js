@@ -200,6 +200,22 @@ function tagsDaGema(html) {
   return out;
 }
 const tituloSlug = s => String(s).split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+// texto que ficou em inglês no lugar do PT-BR (palavras que não existem em português)
+const pareceIngles = s => /\b(to|of|the|increased|reduced|Gain|Adds|with|your|per|while|has|have|you|are|is|when|which)\b/.test(s || '');
+// ficha de um item (/db/item/<item>/pt-BR): o meta og:description traz "Nome — Path of Exile 2: Tipo. Descrição"
+function fichaPt(html) {
+  const m = /<meta property="og:description" content="([^"]*)"/.exec(html || ''); if (!m) return null;
+  const t = ent(m[1]).trim(), r = /^(.+?) — Path of Exile 2: [^.]*\.\s*([\s\S]*)$/.exec(t);
+  if (!r) return null;
+  const desc = r[2].replace(/\.\.$/, '.').trim();
+  return { nome: r[1].trim(), desc: /…$/.test(desc) ? '' : desc };   // descrição cortada (…) não serve
+}
+// linha de modificador em inglês → PT-BR pelos moldes da tradução (os mesmos do app); "(250)" e "2-3" no jeito do site
+function linhaPt(l, moldes) {
+  if (!l || !moldes) return '';
+  for (const v of [l, l.replace(/\((\d+(?:\.\d+)?)\)/g, '$1').replace(/(\d)-(\d)/g, '$1–$2')]) { const t = Molde.traduzir(v, moldes); if (t && t !== v && !pareceIngles(t)) return t; }
+  return '';
+}
 
 // junta a página PT-BR e a inglesa de cada tipo: um registro por item, com os dois idiomas
 function juntarPaginas(porPagina) {
@@ -289,6 +305,22 @@ async function fontePoe2way(rede, ctx, aviso, { anterior, baixarIcone = async ()
   }
   if (novas.length) arquivos['gemas-tags.json'] = tags;
   ctx.gemasTags = tags;
+  // 6b. nome ou descrição que ainda ficou em inglês: a ficha PT-BR do item no site (também dos itens que não aparecem
+  // nas listas, como gemas antigas). Página que não existe (item que saiu do jogo) fica como está.
+  ctx.nomesPt = {};
+  try {
+    const pre = montarCatalogo(ctx), falta = [];
+    for (const k of ['gemas', 'currencies', 'essencias', 'pressagios', 'runas', 'nucleos', 'idolos']) for (const x of pre.categorias[k]) {
+      if ((x.nome.pt || x.nome.en) === x.nome.en || (x.desc && x.desc.en && (x.desc.pt === x.desc.en || pareceIngles(x.desc.pt)))) falta.push(x.nome.en);
+    }
+    for (let i = 0; i < falta.length && i < 300; i++) {
+      av(0.5 + i / Math.max(1, Math.min(falta.length, 300)) / 2);
+      const html = await rede.texto(P2W_DB + 'item/' + slug(falta[i]) + '/pt-BR', { validade: 30 * 86400e3 }).catch(e => { if (e.message === 'cancelado') throw e; return ''; });
+      const f = fichaPt(html); if (!f) continue;
+      if (f.nome && f.nome !== falta[i]) { ctx.nomesPt[falta[i]] = f.nome; if (tags[falta[i]] && !tags[falta[i]].np) { tags[falta[i]].np = f.nome; arquivos['gemas-tags.json'] = tags; } }
+      if (f.desc && !pareceIngles(f.desc)) { dPt[falta[i]] = f.desc; arquivos['descricoes-pt.json'] = dPt; arquivos['descricoes-en.json'] = dEn; }
+    }
+  } catch (e) { if (e.message === 'cancelado') throw e; erros.push('fichas: ' + String(e.message || e).slice(0, 80)); }
   passo++; av();
   // 7. nomes em PT-BR (só se o site mudou de versão ou a tradução tem mais de 30 dias)
   const { gerarTraducaoItens, versaoDoSite } = require('./traducao-itens');
@@ -376,6 +408,19 @@ function montarCatalogo(ctx) {
     if (tem('runas', r.nome.en) || tem('nucleos', r.nome.en) || tem('idolos', r.nome.en)) continue;
     const k = /Idol/.test(r.nome.en) ? 'idolos' : /Soul Core|Thesis|Gaze/.test(r.nome.en) ? 'nucleos' : 'runas';
     por(k, { id: slug(r.nome.en), nome: r.nome, icone: r.icone || '', nivel: r.nivel || null, efeitos: efeitosDe(r) });
+  }
+  // PT-BR por cima de tudo (também dos itens que vieram do catálogo antigo): nome e descrição das fichas do site, e cada
+  // linha de modificador que ficou em inglês traduzida pelos moldes
+  const nomesPt = ctx.nomesPt || {};
+  const linhasPt = o => { if (!o || !Array.isArray(o.en)) return o; const pt = o.en.map((l, i) => { const a = (o.pt || [])[i]; return a && a !== l && !pareceIngles(a) ? a : linhaPt(l, moldes) || a || l; }); return { ...o, pt }; };
+  for (const k of CATEGORIAS) for (const [n, x] of cat[k]) {
+    const y = { ...x };
+    if (nomesPt[n] && (!y.nome.pt || y.nome.pt === n)) y.nome = { ...y.nome, pt: nomesPt[n] };
+    if (y.desc && dPt[n] && !pareceIngles(dPt[n]) && (!y.desc.pt || y.desc.pt === y.desc.en || pareceIngles(y.desc.pt))) y.desc = { ...y.desc, pt: dPt[n] };
+    if (y.linhas) y.linhas = linhasPt(y.linhas);
+    if (y.implicitos) y.implicitos = linhasPt(y.implicitos);
+    if (Array.isArray(y.efeitos)) y.efeitos = y.efeitos.map(linhasPt);
+    cat[k].set(n, y);
   }
   const categorias = Object.fromEntries(CATEGORIAS.map(k => [k, [...cat[k].values()].sort((a, b) => a.nome.en.localeCompare(b.nome.en))]));
   return { versaoJogo: ctx.versaoJogo || '', gerado: new Date().toISOString(), categorias };
@@ -533,4 +578,4 @@ function criarBancoDados({ pastaApp, pastaUsuario, versao = '', pausaMs = 1500 }
   return { atualizar, cancelar: () => { cancelar = true; }, estado: () => ({ ...estado, meta: meta() }), arq, meta, restaurar, catalogo: () => lerJson(arq('catalogo.json')), PASTA };
 }
 
-module.exports = { criarBancoDados, criarRede, montarCatalogo, compararCatalogo, nomesConhecidos, linhasDb, tagsDaGema, juntarPaginas, rscDe, linhasEfeito, FONTES, CATEGORIAS, ARQUIVOS, PAGINAS };
+module.exports = { criarBancoDados, criarRede, montarCatalogo, fichaPt, linhaPt, pareceIngles, compararCatalogo, nomesConhecidos, linhasDb, tagsDaGema, juntarPaginas, rscDe, linhasEfeito, FONTES, CATEGORIAS, ARQUIVOS, PAGINAS };
