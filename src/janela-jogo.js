@@ -75,6 +75,41 @@ function caminhoDoPid(pid) {
 // tecla apertada agora? (vk = código virtual do Windows, ex.: 0x1B = ESC)
 function teclaApertada(vk) { const a = carregar(); return !!a && (a.GetAsyncKeyState(vk) & 0x8000) !== 0; }
 
+// ---------- foco para a barra e o HUD (só Windows) ----------
+// O jogo na frente recebe o botão do mouse direto do Windows (entrada "crua"), mesmo com o cursor em cima de outra janela.
+// Por isso, com o cursor num botão da barra ou do HUD, o app passa o foco para a janelinha ANTES do clique (o jogo deixa de
+// ser a janela da frente e não vê o clique) e devolve ao jogo quando o cursor sai. Só a janela da frente; nada do jogo.
+let foco = null;
+function apiFoco() {
+  if (foco !== null) return foco;
+  try {
+    const koffi = require('koffi'), user32 = koffi.load('user32.dll'), kernel32 = koffi.load('kernel32.dll');
+    foco = {
+      GetForegroundWindow: user32.func('intptr_t __stdcall GetForegroundWindow()'),
+      SetForegroundWindow: user32.func('bool __stdcall SetForegroundWindow(intptr_t hWnd)'),
+      IsWindow: user32.func('bool __stdcall IsWindow(intptr_t hWnd)'),
+      GetWindowThreadProcessId: user32.func('uint32 __stdcall GetWindowThreadProcessId(intptr_t hWnd, intptr_t pid)'),
+      AttachThreadInput: user32.func('bool __stdcall AttachThreadInput(uint32 de, uint32 para, bool ligar)'),
+      GetCurrentThreadId: kernel32.func('uint32 __stdcall GetCurrentThreadId()')
+    };
+  } catch { foco = false; }
+  return foco;
+}
+// HWND de uma janela do Electron (getNativeWindowHandle) como número
+const hwndDe = buf => { try { return Number(buf.length >= 8 ? buf.readBigUInt64LE(0) : buf.readUInt32LE(0)); } catch { return 0; } };
+function hwndNaFrente() { if (process.platform !== 'win32') return 0; const a = apiFoco(); return a ? Number(a.GetForegroundWindow()) || 0 : 0; }
+// põe a janela na frente; se o Windows recusar (outro programa na frente), liga a fila de entrada à da janela da frente
+function focarHwnd(h) {
+  if (process.platform !== 'win32' || !h) return false;
+  const a = apiFoco(); if (!a || !a.IsWindow(h)) return false;
+  if (a.SetForegroundWindow(h)) return true;
+  const fg = Number(a.GetForegroundWindow()) || 0, eu = a.GetCurrentThreadId(), dele = fg ? a.GetWindowThreadProcessId(fg, 0) : 0;
+  if (!dele || dele === eu) return false;
+  let ok = false;
+  try { a.AttachThreadInput(eu, dele, true); ok = a.SetForegroundWindow(h); } finally { a.AttachThreadInput(eu, dele, false); }
+  return ok;
+}
+
 // jogos abertos agora (pelo nome do executável), ex.: Set { 'poe2' }
 function jogosAbertos() {
   if (process.platform !== 'win32') return abertosOutros();
@@ -140,4 +175,4 @@ function abertosOutros() {
   return abertos.valor;
 }
 
-module.exports = { janelaNaFrente, jogoDoExe, ehPoe1Caminho, JOGOS_EXE, teclaApertada, jogosAbertos, definirNuvem, ehNuvem };
+module.exports = { janelaNaFrente, jogoDoExe, ehPoe1Caminho, JOGOS_EXE, teclaApertada, jogosAbertos, definirNuvem, ehNuvem, hwndDe, hwndNaFrente, focarHwnd };

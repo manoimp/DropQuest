@@ -86,10 +86,11 @@
     chaveLista = ''; chaveFalas = ''; iFala = 0;
     m.querySelector('#inicio').addEventListener('click', ev => {
       const ab = ev.target.closest('[data-in-aba]');
-      if (ab) { abaEscolhida = ab.dataset.inAba; guardado('inicio:aba', abaEscolhida); chaveFalas = ''; raiz.atualizarInicio(raiz.__E, true); (document.getElementById('conteudo') || {}).scrollTop = 0; return; }
+      if (ab) { abaEscolhida = ab.dataset.inAba; guardado('inicio:aba', abaEscolhida); raiz.atualizarInicio(raiz.__E, true); (document.getElementById('conteudo') || {}).scrollTop = 0; return; }   // a chave das falas já muda com a aba: o Jarvimp troca de assunto na hora
       if (fjClique(ev)) return;
       const o = ev.target.closest('[data-in-oferta]');
       if (o) { if (o.dataset.inOferta === 'sim') raiz.mudarNivel && raiz.mudarNivel('intermediario'); else { ofertaFechada = true; raiz.atualizarInicio(raiz.__E, true); } return; }
+      if (ev.target.closest('[data-in-terminei]')) return raiz.mudarNivel && raiz.mudarNivel('intermediario', true);   // clique da pessoa: sobe de nível e mostra o cartão
       const b = ev.target.closest('[data-in-ir], [data-in-feito]'); if (!b) return;
       if (b.dataset.inIr) return raiz.irGuia(b.dataset.inIr);
       raiz.imp.avancar();
@@ -199,7 +200,7 @@
         ${p.chefe ? `<p class="in-linha"><span>${esc(t('inChefe'))}</span>${esc(p.chefe)}</p>` : ''}
         ${(ingl ? p.premio_en : p.premio) ? `<p class="in-linha"><span>${esc(t('inPremio'))}</span>${esc(ingl ? p.premio_en : p.premio)}</p>` : ''}
         <p class="in-dica">${esc(t('inMudaSozinho'))}</p>
-        <div class="linha-btn"><button class="btn prim" data-in-feito>${esc(t('inJaFiz'))}</button><button class="btn" data-in-ir="campanha">${esc(t('inVerCampanha'))}</button></div>`;
+        <div class="linha-btn"><button class="btn prim" data-in-feito>${esc(t('inJaFiz'))}</button><button class="btn" data-in-ir="campanha">${esc(t('inVerCampanha'))}</button><button class="btn" data-in-terminei title="${esc(t('inTermineiDica'))}">${esc(t('inTerminei'))}</button></div>`;
     }
     // chegou aos mapas (o Drop Atlas já contou um mapa, ou a área é de endgame): o Jarvimp oferece o Intermediário.
     // Só oferece; nada muda sem o clique da pessoa.

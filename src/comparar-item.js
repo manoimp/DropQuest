@@ -62,8 +62,8 @@ function criarConversor(ctx) {
 function criarComparador({ builder, cfg, preload, copiar, dados, buildAtiva }) {
   const { BrowserWindow, screen } = require('electron');
   const { escalaPerto } = require('./escala');
-  let jan = null, conv = null;
-  const conversor = () => conv || (conv = criarConversor(dados()));
+  let jan = null, conv = null, ctx = null;
+  const conversor = () => conv || (conv = criarConversor(ctx = dados()));
   function janela() {
     if (jan && !jan.isDestroyed()) return jan;
     jan = new BrowserWindow({
@@ -80,7 +80,7 @@ function criarComparador({ builder, cfg, preload, copiar, dados, buildAtiva }) {
   function mostrar(d) {
     const w = janela();
     const c = screen.getCursorScreenPoint(), a = screen.getDisplayNearestPoint(c).workArea, k = escalaPerto(c);
-    if (w.getSize()[0] !== Math.round(440 * k)) { w.setSize(Math.round(440 * k), Math.round(w.getSize()[1] * k / (w.webContents.getZoomFactor() || 1))); w.webContents.setZoomFactor(k); }   // monitor de outra escala
+    if (w.getSize()[0] !== Math.round(440 * k)) { w.setBounds({ ...w.getBounds(), width: Math.round(440 * k), height: Math.round(w.getSize()[1] * k / (w.webContents.getZoomFactor() || 1)) }); w.webContents.setZoomFactor(k); }   // monitor de outra escala
     const [lw, lh] = w.getSize();
     let x = c.x + 28, y = c.y - 60;
     if (x + lw > a.x + a.width) x = c.x - lw - 28;
@@ -100,6 +100,7 @@ function criarComparador({ builder, cfg, preload, copiar, dados, buildAtiva }) {
   async function calcular(texto) {
     const conv = conversor()(texto);
     if (!conv) return { erro: 'naoItem' };
+    const bpt = ctx && ctx.bases && ctx.bases[conv.item.base]; if (bpt && bpt !== conv.item.base) conv.item.basePt = bpt;   // base em PT-BR (jogo em inglês)
     if (conv.erro) return { erro: conv.erro, item: conv.item };
     let atual; try { atual = await garantirBuild(); } catch (e) { return { erro: 'semMotor', msg: String(e.message || e), item: conv.item }; }
     if (!atual) return { erro: 'semBuild', item: conv.item };
@@ -107,10 +108,15 @@ function criarComparador({ builder, cfg, preload, copiar, dados, buildAtiva }) {
     const b = buildAtiva();
     return { ...r, lido: conv.item, build: { nome: (b && b.nome) || '', habilidade: atual.habilidade || '', classe: atual.ascendencia || atual.classe || '' } };
   }
+  // PRIMEIRO copia, DEPOIS abre a janelinha (como o Price check). Antes ela abria o "Comparando…" com foco ANTES da
+  // cópia: o Ctrl+Alt+C ia para a própria janelinha, não para o jogo, e sempre dava "Nenhum item embaixo do mouse".
+  // Se ela ficou aberta com foco de uma comparação anterior, some antes da cópia para o foco voltar ao jogo.
   async function verificar() {
-    mostrar({ carregando: true });
+    if (jan && !jan.isDestroyed() && jan.isVisible()) { jan.hide(); await new Promise(r => setTimeout(r, 60)); }
     const texto = await copiar();
+    if (texto === null) { mostrar({ erro: 'semTeclado' }); return; }
     if (!texto) { mostrar({ erro: 'naoItem' }); return; }
+    mostrar({ carregando: true });
     mostrar(await calcular(texto));
   }
   // testes e prévia: abre a janelinha com um texto de item pronto (sem mexer no jogo)
@@ -121,7 +127,8 @@ function criarComparador({ builder, cfg, preload, copiar, dados, buildAtiva }) {
       const [x, y] = jan.getPosition(), area = screen.getDisplayNearestPoint({ x, y }).workArea;
       const k = escalaPerto({ x, y }), h = Math.round(Math.max(160 * k, Math.min(Math.round((+dado || 0) * k), area.height - 16)));   // altura em px da janelinha (× zoom)
       jan.webContents.setZoomFactor(k);
-      jan.setSize(Math.round(440 * k), h); if (y + h > area.y + area.height - 8) jan.setPosition(x, Math.max(area.y + 8, area.y + area.height - h - 8));
+      // setBounds (como o Price check): o setSize numa janela transparente sem redimensionar era ignorado no Windows
+      jan.setBounds({ x, y: Math.max(area.y + 8, Math.min(y, area.y + area.height - h - 8)), width: Math.round(440 * k), height: h });
       return true;
     }
     return false;

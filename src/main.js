@@ -30,7 +30,7 @@ const { criarBuilder } = require('./builder/builder');
 const { Campanha, norm } = require('./campanha');
 const { atualizar, lerDados } = require('./atualizador');
 const { pathToFileURL } = require('url');
-const { janelaNaFrente, jogoDoExe, teclaApertada, jogosAbertos, definirNuvem } = require('./janela-jogo');
+const { janelaNaFrente, jogoDoExe, teclaApertada, jogosAbertos, definirNuvem, hwndDe, hwndNaFrente, focarHwnd } = require('./janela-jogo');
 const RAIZ = path.join(__dirname, '..');
 // todo download do app tem tempo limite: um site que não responde não deixa botão nem tela presos em "carregando".
 // Os arquivos grandes do Path of Building (GitHub) têm 10 min; o resto, 90 s. Quem já passa o próprio signal fica com ele.
@@ -41,6 +41,8 @@ const RAIZ = path.join(__dirname, '..');
 }
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 const PRINT = process.env.MIP_PRINT || '';
+// modo de teste: nada abre programa, pasta ou site de verdade (Steam, navegador, explorador); só anota no registro
+if (PRINT) for (const f of ['openExternal', 'openPath']) { try { Object.defineProperty(shell, f, { value: async u => { process.stderr.write(`[abrir] ${f} ${u}\n`); return ''; }, configurable: true, writable: true }); } catch (e) { process.stderr.write('[abrir] não deu para bloquear ' + f + ': ' + e.message + '\n'); } }
 function registrarErro(tipo, e) {
   const linha = new Date().toISOString() + ' [' + tipo + '] ' + String(e && (e.stack || e.message) || e).slice(0, 2000) + String.fromCharCode(10);
   try { const arq = path.join(app.getPath('userData'), 'erros.log'); if (fs.existsSync(arq) && fs.statSync(arq).size > 512 * 1024) fs.renameSync(arq, arq + '.1'); fs.appendFileSync(arq, linha); } catch {}
@@ -135,9 +137,9 @@ const ARQ_CFG = () => path.join(app.getPath('userData'), 'config.json');
 const ARQ_CFG_RESERVA = () => path.join(app.getPath('userData'), 'config.bak.json');
 const PASTA_BUILDS = () => path.join(app.getPath('userData'), 'builds');
 const PADRAO = {
-  logPath: '', idioma: 'pt', jogo: 'poe2', atualizarSozinho: true, controle: { ativo: true, estilo: 'auto' }, speedrun: { ativo: false, ref: null }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', par: 'iniciante', tela: 'campanha' },
+  logPath: '', idioma: 'pt', jogo: 'poe2', atualizarSozinho: true, tamanhoApp: 'auto', controle: { ativo: true, estilo: 'auto' }, speedrun: { ativo: false, ref: null }, hud: { visivel: true, travado: false, opacidade: 0.92, x: null, y: null, manual: false, soJogo: true, posicao: 'esquerda', par: 'iniciante', tela: 'campanha' },
   buildAtiva: '', progresso: {}, atalhos: {
-    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', arvore: 'Ctrl+F9', corridaIniciar: 'Ctrl+F10', corridaPausar: 'Ctrl+F11', corridaParar: 'Ctrl+Shift+F10', corridaResetar: 'Ctrl+Shift+F11', mapaIniciar: 'Ctrl+Alt+F10', mapaPausar: 'Ctrl+Alt+F11', mapaParar: 'Ctrl+Alt+Shift+F10', mapaZerar: 'Ctrl+Alt+Shift+F11', gemaProxima: 'Ctrl+F8', gemaDesfazer: 'Ctrl+Shift+F8', precoItem: 'Ctrl+D', compararItem: 'Ctrl+Shift+D',
+    hud: 'Ctrl+F1', painel: 'Ctrl+F2', avancar: 'Ctrl+F3', voltar: 'Ctrl+Shift+F3', modo: 'Ctrl+F4', posicao: 'Ctrl+F6', marcar: 'Ctrl+F7', corridaIniciar: 'Ctrl+F10', corridaPausar: 'Ctrl+F11', corridaParar: 'Ctrl+Shift+F10', corridaResetar: 'Ctrl+Shift+F11', mapaIniciar: 'Ctrl+Alt+F10', mapaPausar: 'Ctrl+Alt+F11', mapaParar: 'Ctrl+Alt+Shift+F10', mapaZerar: 'Ctrl+Alt+Shift+F11', gemaProxima: 'Ctrl+F8', gemaDesfazer: 'Ctrl+Shift+F8', precoItem: 'Ctrl+D', compararItem: 'Ctrl+Shift+D',
     // price check com a janelinha aberta (não são atalhos globais: só valem dentro dela)
     pcBuscar: 'Ctrl+Enter', pcTrade: 'Ctrl+T', pcEconomia: 'Ctrl+E'
   }
@@ -149,7 +151,7 @@ function lerJsonCfg() {
   return null;
 }
 function lerCfg() {
-  try { const c = lerJsonCfg(); if (!c) throw new Error('sem config'); cfg = { ...PADRAO, ...c, hud: { ...PADRAO.hud, ...c.hud }, atalhos: { ...PADRAO.atalhos, ...c.atalhos }, controle: { ...PADRAO.controle, ...c.controle }, speedrun: { ...PADRAO.speedrun, ...c.speedrun } }; migrarControle(); migrarHud();
+  try { const c = lerJsonCfg(); if (!c) throw new Error('sem config'); cfg = { ...PADRAO, ...c, hud: { ...PADRAO.hud, ...c.hud }, atalhos: { ...PADRAO.atalhos, ...c.atalhos }, controle: { ...PADRAO.controle, ...c.controle }, speedrun: { ...PADRAO.speedrun, ...c.speedrun } }; migrarControle(); migrarHud(); migrarSemArvoreJogo();
     if (!cfg.speedrun.regraRegistro) { cfg.speedrun.regraRegistro = true; if (cfg.progresso) { cfg.progresso.inicio = null; cfg.progresso.temposAto = {}; cfg.progresso.marcas = {}; } } }
   catch { cfg = JSON.parse(JSON.stringify(PADRAO)); cfg.boasVindasPendente = true; }   // instalação nova: a tela de boas-vindas aparece
 }
@@ -163,6 +165,21 @@ function migrarHud() {
   else if (m === 'build') Object.assign(h, { par: 'iniciante', tela: 'build' });
   else if (m === 'buildtimer') Object.assign(h, { par: 'correr', tela: 'build' });
   else if (m === 'timer') Object.assign(h, { par: 'correr', tela: 'corrida' });
+}
+// a árvore da build por cima do jogo saiu do app (1.3.2): o atalho e o botão do controle dela ficam livres
+function migrarSemArvoreJogo() {
+  delete cfg.atalhos.arvore; delete cfg.arvoreJogo;
+  const bt = cfg.controle.botoes; if (bt) for (const k of Object.keys(bt)) if (bt[k] === 'arvore') delete bt[k];
+}
+// Tamanho do app ('auto' ou 0,8 a 2) e tamanho do HUD. O HUD guardava a largura em px da tela (cfg.hud.largura);
+// agora guarda o fator de tamanho (cfg.hud.tamanho, 1 = padrão): a janela e o zoom do conteúdo crescem juntos.
+// Chamada depois que a tela está pronta (precisa da escala do monitor para converter a largura antiga).
+function migrarEscala() {
+  cfg.tamanhoApp = Escala.definirTamanho(cfg.tamanhoApp);
+  const h = cfg.hud;
+  if (h.largura && !h.tamanho) h.tamanho = limitarTamanhoHud(h.largura / (larguraBaseHud() * escalaJogo()));
+  delete h.largura;
+  if (h.tamanho != null) h.tamanho = limitarTamanhoHud(h.tamanho);
 }
 function migrarControle() {
   const c = cfg.controle, m = c.mapa;
@@ -684,7 +701,7 @@ const ORIGEM = { v: null };
 function estadoCompleto() {
   return {
     plataforma: process.platform,
-    vivo, cfg: { arvoreJogo: cfg.arvoreJogo || { seguir: true }, nuvem: cfg.nuvem || { ativo: false }, jogo: cfg.jogo, idioma: cfg.idioma, idiomaJogo: idiomaJogo(), logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, nivel: Niveis.normalizar(cfg.nivel), nivelEscolhido: !!cfg.nivel, telasLiberadas: Niveis.limparLiberadas(cfg.telasLiberadas), estrategia: cfg.estrategia || null, loot: Farm.lootDeHoje(cfg.lootDia), resumoBuild: cfg.resumoBuild || null, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
+    vivo, cfg: { tamanhoApp: cfg.tamanhoApp, tamanhoAuto: Escala.escalaAuto(areaJogo()), nuvem: cfg.nuvem || { ativo: false }, jogo: cfg.jogo, idioma: cfg.idioma, idiomaJogo: idiomaJogo(), logPath: cfg.logPath, hud: cfg.hud, buildAtiva: cfg.buildAtiva, buildFase: cfg.buildFase || {}, nivel: Niveis.normalizar(cfg.nivel), nivelEscolhido: !!cfg.nivel, telasLiberadas: Niveis.limparLiberadas(cfg.telasLiberadas), estrategia: cfg.estrategia || null, loot: Farm.lootDeHoje(cfg.lootDia), resumoBuild: cfg.resumoBuild || null, gemasPegas: cfg.gemasPegas || {}, gemasBase: cfg.gemasBase || {}, atalhos: cfg.atalhos, atualizarSozinho: cfg.atualizarSozinho, controle: cfg.controle, speedrun: cfg.speedrun, mapeamento: mapeamento(), perfilAtivo: cfg.perfilAtivo || 'poe2', barra: cfg.barra || { ligada: true, opacidade: 1 } },
     parciais: campanha.parciais(), ultimaCorrida, treinos, timerMapa: timerMapa ? timerMapa.estado() : null, mapDevice: mapDevice ? mapDevice.estado() : null, builder: builder ? builder.estado() : null, temposMapa: cfg.temposMapa || {},
     campanha: campanha.estado(), atualizacao: atual, appAtual, intro, origem: ORIGEM.v || (ORIGEM.v = origemApp()), dadosVer, agora: Date.now()
   };
@@ -721,7 +738,6 @@ function enviarJa() {
   checarMarcos();
   const e = estadoCompleto();
   for (const w of [painel, hud, introJan, barraJan]) if (w && !w.isDestroyed()) w.webContents.send('estado', e);
-  if (arvoreJogo && !arvoreJogo.isDestroyed() && arvoreJogo.isVisible()) arvoreJogo.webContents.send('estado', e);
 }
 
 // ==============================================================================================================
@@ -888,7 +904,7 @@ function atlasParaCodigo(a) {
 function atlasDoCodigo(txt) {
   const c = String(txt).replace(/\s+/g, ''); if (!c.startsWith(DQA)) throw new Error('atlas-link');
   let j; try { j = JSON.parse(zlib.inflateRawSync(Buffer.from(c.slice(DQA.length).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString('utf8')); } catch { throw new Error('codigo-invalido'); }
-  const variantes = (Array.isArray(j.v) ? j.v : []).slice(0, 12).map((v, i) => ({ nome: String(v.n || 'Variante ' + (i + 1)).slice(0, 60), ...resolverAtlas((Array.isArray(v.o) ? v.o : []).slice(0, 600)),
+  const variantes = (Array.isArray(j.v) ? j.v : []).slice(0, 40).map((v, i) => ({ nome: String(v.n || 'Variante ' + (i + 1)).slice(0, 60), ...resolverAtlas((Array.isArray(v.o) ? v.o : []).slice(0, 600)),
     escolhas: v.e && typeof v.e === 'object' ? v.e : {}, incluir: Array.isArray(v.i) ? v.i.map(Number) : [], excluir: Array.isArray(v.x) ? v.x.map(Number) : [], notasNos: Array.isArray(v.t) ? v.t.slice(0, 200) : [] }));
   return { nome: String(j.n || 'Estratégia').slice(0, 80), autor: String(j.a || '').slice(0, 40), dificuldade: Math.max(0, Math.min(5, +j.d || 0)), tag: String(j.t || '').slice(0, 30), notas: String(j.x || '').slice(0, 2000),
     fonte: 'Código DropQuest', link: '', origem: String(j.l || ''), propria: true, variantes, mestre: j.m || null, recomendada: j.r || null, temporada: String(j.s || ''), genesis: resolverGenesis(j.g) };
@@ -951,8 +967,8 @@ async function acaoAtlas(acao, dados) {
   if (acao === 'atlasLimpar') { const L = lerAtlasLista(); L.ativa = null; guardarAtlasLista(L); return null; }
   if (acao === 'atlasSalvar') {
     const L = lerAtlasLista(), e = dados || {}, limpa = t => String(t || '').slice(0, 2000);
-    const variantes = (Array.isArray(e.variantes) ? e.variantes : []).slice(0, 12).map((v, i) => ({ nome: limpa(v.nome).slice(0, 60) || 'Variante ' + (i + 1), nos: (Array.isArray(v.nos) ? v.nos : []).map(Number).filter(Number.isFinite).slice(0, 600), fora: 0 }));
-    (Array.isArray(e.variantes) ? e.variantes : []).slice(0, 12).forEach((v, i) => { if (variantes[i]) Object.assign(variantes[i], { escolhas: v.escolhas || {}, incluir: v.incluir || [], excluir: v.excluir || [], notasNos: v.notasNos || [] }); });
+    const variantes = (Array.isArray(e.variantes) ? e.variantes : []).slice(0, 40).map((v, i) => ({ nome: limpa(v.nome).slice(0, 60) || 'Variante ' + (i + 1), nos: (Array.isArray(v.nos) ? v.nos : []).map(Number).filter(Number.isFinite).slice(0, 600), fora: 0 }));
+    (Array.isArray(e.variantes) ? e.variantes : []).slice(0, 40).forEach((v, i) => { if (variantes[i]) Object.assign(variantes[i], { escolhas: v.escolhas || {}, incluir: v.incluir || [], excluir: v.excluir || [], notasNos: v.notasNos || [] }); });
     const mestre = e.mestre && /^(Doryani|Hilda|Jado|Zelina)$/.test(e.mestre.nome) ? { nome: e.mestre.nome, habilidades: (e.mestre.habilidades || []).map(String).filter(x => /^[A-Za-z]+Keystone\d+$/.test(x)).slice(0, 4) } : null;
     const campos = { mestre, genesis: resolverGenesis(e.genesis), nome: limpa(e.nome).slice(0, 80) || 'Minha estratégia', dificuldade: Math.max(0, Math.min(5, +e.dificuldade || 0)), tag: limpa(e.tag).slice(0, 30), notas: limpa(e.notas), variantes, quando: Date.now() };
     let item = e.id && L.lista.find(a => a.id === e.id);
@@ -1112,8 +1128,8 @@ ipcMain.handle('dropBuilds', async (_, acao, d = {}) => {
     if (acao === 'salvar') {
       if (!builder) return { erro: 'indisponível' };
       const codigo = await builder.exportar(); if (typeof codigo !== 'string' || !codigo) return { erro: 'sem build' };
-      const info = { nome: String(d.nome || '').trim().slice(0, 60) || 'Build', classe: d.classe || '', ascendencia: d.ascendencia || '', nivel: d.nivel || 1, codigo, data: Date.now() };
-      let b = (d.id && ach(d.id)) || (!d.id && L.find(x => x.codigo === codigo));
+      const info = { nome: String(d.nome || '').trim().slice(0, 60) || 'Build', classe: d.classe || '', ascendencia: d.ascendencia || '', nivel: d.nivel || 1, codigo, data: Date.now(), ...(d.origem ? { origem: String(d.origem).slice(0, 120) } : {}) };   // origem: id da build das Builds Importadas (não duplica)
+      let b = (d.id && ach(d.id)) || (!d.id && L.find(x => x.codigo === codigo)) || (!d.id && d.origem && L.find(x => x.origem === String(d.origem)));
       if (b) Object.assign(b, info); else { b = { id: 'b' + Date.now().toString(36), craft: false, ...info }; L.unshift(b); }
       cfg.dropBuildAtiva = b.id; salvarCfg(); return { ok: true, id: b.id, lista: listaDropBuilds() };
     }
@@ -1185,7 +1201,7 @@ function criarPainel() {
     const z = +process.env.MIP_ZOOM || Escala.zoomPainel(painel.getContentSize(), screen.getDisplayMatching(painel.getBounds()).workArea);
     if (Math.abs(painel.webContents.getZoomFactor() - z) > 0.005) painel.webContents.setZoomFactor(z);
   };
-  let zoomT = null;
+  let zoomT = null; refazerZoomPainel = zoomPainel;   // Ajustes → Tamanho do app aplica na hora
   painel.on('resize', () => { clearTimeout(zoomT); zoomT = setTimeout(zoomPainel, 60); });
   painel.on('moved', () => { clearTimeout(zoomT); zoomT = setTimeout(zoomPainel, 60); });   // levou para outro monitor
   painel.webContents.on('did-finish-load', zoomPainel);
@@ -1231,7 +1247,14 @@ let introJan = null, movendoPorCodigo = false;
 function areaJogo() { return screen.getPrimaryDisplay().workArea; }
 // escala do HUD e da barra: a do monitor do jogo (a janela cresce, e o conteúdo cresce junto pelo zoom)
 function escalaJogo() { return Escala.escalaDaArea(areaJogo()); }
-function larguraHud() { if (cfg.hud.largura) return cfg.hud.largura; return Math.round((cfg.hud.posicao === 'meio' ? 400 : LARG[cfg.hud.posicao] || 360) * escalaJogo()); }
+// Tamanho do HUD (botão ↔, canto e laterais): muda o tamanho de TUDO por dentro (texto, ícones e caixa), não só a
+// largura. O conteúdo tem sempre a largura base da posição em px de CSS; a janela = base × escala do monitor × tamanho,
+// e o zoom da tela do HUD = escala × tamanho. Assim o layout nunca quebra palavra por linha ao estreitar.
+const TAM_HUD = { min: 0.7, max: 2.2 }, PASSOS_HUD = [0.85, 1, 1.2, 1.45, 1.75];
+function limitarTamanhoHud(f) { f = +f; return Number.isFinite(f) && f > 0 ? Math.round(Math.max(TAM_HUD.min, Math.min(TAM_HUD.max, f)) * 100) / 100 : 1; }
+function larguraBaseHud() { return cfg.hud.posicao === 'meio' ? 400 : LARG[cfg.hud.posicao] || 360; }
+function zoomHud() { return escalaJogo() * limitarTamanhoHud(cfg.hud.tamanho || 1); }
+function larguraHud() { return Math.round(larguraBaseHud() * zoomHud()); }
 function lugarHud(altura) {
   const a = areaJogo(), w = larguraHud(), p = cfg.hud.posicao;
   if (cfg.hud.manual && cfg.hud.x != null) return { x: cfg.hud.x, y: cfg.hud.y, w };
@@ -1247,22 +1270,36 @@ function posicionarHud(altura) {
   const tela = screen.getDisplayMatching({ x: l.x, y: l.y, width: l.w, height: h }).workArea;
   const x = Math.max(tela.x, Math.min(l.x, tela.x + tela.width - l.w)), y = Math.max(tela.y, Math.min(l.y, tela.y + tela.height - Math.min(h, tela.height)));
   movendoPorCodigo = true;
-  const kz = escalaJogo(); if (Math.abs(hud.webContents.getZoomFactor() - kz) > 0.005) hud.webContents.setZoomFactor(kz);   // a área da tela mudou (ex.: barra de tarefas sumiu no jogo)
+  const kz = zoomHud(); if (Math.abs(hud.webContents.getZoomFactor() - kz) > 0.005) hud.webContents.setZoomFactor(kz);   // a área da tela mudou (ex.: barra de tarefas sumiu no jogo) ou o tamanho do HUD mudou
   hud.setBounds({ x, y, width: l.w, height: Math.min(h, tela.height) });
-  setTimeout(() => { movendoPorCodigo = false; }, 300);
+  clearTimeout(posicionarHud.t); posicionarHud.t = setTimeout(() => { movendoPorCodigo = false; }, 300);
+}
+function medirHud() { if (hud && !hud.isDestroyed()) hud.webContents.executeJavaScript('window.medir && window.medir()').catch(() => {}); }
+// muda o tamanho do HUD (fator f): largura e zoom juntos; a altura acompanha na proporção (o conteúdo é o mesmo em px de CSS).
+// canto: o canto de cima à esquerda fica parado (redimensionar pelo canto); centro (x da tela): cresce para os dois lados.
+function aplicarTamanhoHud(f, modo, centro) {
+  if (!hud || hud.isDestroyed()) return;
+  const b = hud.getBounds(), z0 = hud.webContents.getZoomFactor() || zoomHud();
+  cfg.hud.tamanho = limitarTamanhoHud(f);
+  const h = Math.round(b.height * zoomHud() / z0);
+  if (modo === 'canto') Object.assign(cfg.hud, { x: b.x, y: b.y, manual: true });
+  else if (cfg.hud.manual && cfg.hud.x != null) Object.assign(cfg.hud, { x: Math.round((centro ?? b.x + b.width / 2) - larguraHud() / 2), y: b.y });
+  posicionarHud(h);
 }
 function criarHud() {
   const l = lugarHud(300);
   hud = new BrowserWindow({
     width: l.w, height: 300, x: l.x, y: l.y,
-    frame: false, transparent: true, resizable: false, skipTaskbar: true, alwaysOnTop: true, focusable: false,
+    // focusable: o clique num botão do HUD não pode chegar ao jogo; para isso o HUD vira a janela da frente enquanto o
+    // cursor está num botão (ligarCaptura). Aparece sempre com showInactive: mostrar o HUD nunca tira o foco do jogo.
+    frame: false, transparent: true, resizable: false, skipTaskbar: true, alwaysOnTop: true, focusable: true,
     hasShadow: false, show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
   hud.setAlwaysOnTop(true, 'screen-saver');
   hud.setVisibleOnAllWorkspaces(true);
   hud.loadFile(path.join(__dirname, 'renderer', 'hud.html')); recuperarSeCair(hud, 'hud.html');
-  hud.webContents.on('did-finish-load', () => hud.webContents.setZoomFactor(escalaJogo()));
+  hud.webContents.on('did-finish-load', () => hud.webContents.setZoomFactor(zoomHud()));
   vigiarTravamento(hud, 'hud');
   hud.once('ready-to-show', () => { aplicarVisibilidade(); aplicarTrava(); });
   // arrastar o HUD com a mão guarda o lugar; escolher uma posição nos Ajustes volta para ela
@@ -1368,8 +1405,8 @@ function aplicarVisibilidade() {
 }
 function escolherPosicao(p) {
   cfg.hud.posicao = ['esquerda', 'meio', 'direita'].includes(p) ? p : 'esquerda';
-  cfg.hud.manual = false; cfg.hud.x = null; cfg.hud.y = null; cfg.hud.largura = null;
-  salvarCfg(); enviar(); posicionarHud();
+  cfg.hud.manual = false; cfg.hud.x = null; cfg.hud.y = null;   // o tamanho do HUD (cfg.hud.tamanho) vale em qualquer posição
+  salvarCfg(); enviar(); posicionarHud(); medirHud();
 }
 function aplicarTrava() { aplicarMouse('hud', false); }
 function alternarHud(v) {
@@ -1377,56 +1414,7 @@ function alternarHud(v) {
   aplicarVisibilidade();
   salvarCfg(); enviar(); montarMenu();
 }
-// ---------- árvore da build por cima da árvore de passivas do jogo ----------
-// Uma janela transparente do tamanho da tela desenha só as passivas da build (do ato escolhido) por cima da árvore do
-// jogo. O clique atravessa para o jogo; só a barrinha de cima responde. Para alinhar: "Ajustar" (arrastar e rodinha do
-// mouse com a árvore inteira apagada de guia). Quando você arrasta a árvore no jogo, o desenho acompanha (só lê a
-// posição do cursor e o botão do mouse, nada do jogo). O alinhamento fica guardado.
-let arvoreJogo = null, arvoreAjustando = false, segueArrasto = null;
-function criarArvoreJogo() {
-  // abre no monitor em que você está (onde está o mouse), cobrindo ele inteiro
-  const b = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).bounds;
-  arvoreJogo = new BrowserWindow({
-    x: b.x, y: b.y, width: b.width, height: b.height, frame: false, transparent: true, resizable: false, skipTaskbar: true,
-    alwaysOnTop: true, focusable: false, hasShadow: false, show: false,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
-  });
-  arvoreJogo.setAlwaysOnTop(true, 'screen-saver');
-  arvoreJogo.setIgnoreMouseEvents(true, { forward: true });
-  if (PRINT && !process.env.MIP_OPACO) arvoreJogo.setOpacity(0.01);   // teste: quase invisível na tela
-  arvoreJogo.loadFile(path.join(__dirname, 'renderer', 'arvore-jogo.html')); recuperarSeCair(arvoreJogo, 'arvore-jogo.html');
-  arvoreJogo.on('closed', () => { arvoreJogo = null; });
-}
-function alternarArvoreJogo(mostrar, por) {
-  if (!arvoreJogo || arvoreJogo.isDestroyed()) criarArvoreJogo();
-  const ver = mostrar ?? !arvoreJogo.isVisible();
-  if (ver) {
-    // abre sempre no ato (ou na fase) em que você está; ◀ ▶ na barrinha ainda escolhem outro
-    cfg.arvoreJogo = cfg.arvoreJogo || { seguir: true }; cfg.arvoreJogo.ato = null;
-    vivo.arvoreAbre = { por: por || 'mouse', hora: Date.now() };
-    const mostrarJa = () => { if (arvoreJogo && !arvoreJogo.isDestroyed()) { arvoreJogo.showInactive(); aplicarMouse('arvore', false); enviar(); } };
-    if (arvoreJogo.webContents.isLoading()) arvoreJogo.webContents.once('did-finish-load', mostrarJa); else mostrarJa();
-  } else { arvoreAjustando = false; arvoreJogo.hide(); }
-  vivo.arvoreJogo = ver; enviar();
-}
-// acompanha o arrasto da árvore no jogo: botão esquerdo apertado + cursor andando = a árvore do jogo andando junto
-function seguirArrasto() {
-  if (!arvoreJogo || arvoreJogo.isDestroyed() || !arvoreJogo.isVisible() || arvoreAjustando || !(cfg.arvoreJogo || {}).seguir) { segueArrasto = null; return; }
-  let apertado = false; try { apertado = teclaApertada(0x01); } catch {}
-  const p = screen.getCursorScreenPoint();
-  if (!apertado || mouseSobre.arvore === 2) { segueArrasto = null; return; }
-  if (segueArrasto) { const dx = p.x - segueArrasto.x, dy = p.y - segueArrasto.y; if (dx || dy) arvoreJogo.webContents.send('arrasto', dx, dy); }
-  segueArrasto = p;
-}
-ipcMain.handle('arvoreJogo', (_, acao, valor) => {
-  cfg.arvoreJogo = cfg.arvoreJogo || { seguir: true };
-  if (acao === 'alternar') return alternarArvoreJogo(valor);
-  if (acao === 'ajustar') { arvoreAjustando = valor ?? !arvoreAjustando; aplicarMouse('arvore', false); }
-  if (acao === 'seguir') cfg.arvoreJogo.seguir = !cfg.arvoreJogo.seguir;
-  if (acao === 'ato') cfg.arvoreJogo.ato = valor || null;
-  if (acao === 'cal' && valor) { cfg.arvoreJogo.cal = cfg.arvoreJogo.cal || {}; cfg.arvoreJogo.cal[String(valor.tela)] = { s: +valor.s, ox: +valor.ox, oy: +valor.oy }; }
-  salvarCfg(); enviar();
-});
+// (a árvore da build por cima do jogo saiu na 1.3.2, a pedido: a árvore fica só no app, em Builds Importadas e no Drop Builder)
 
 // ==============================================================================================================
 // 7. Mouse nas janelinhas: barrinha, PIN, zonas clicáveis, mover e redimensionar
@@ -1434,8 +1422,8 @@ ipcMain.handle('arvoreJogo', (_, acao, valor) => {
 // ---------- janelinhas (HUD e árvore por cima do jogo): mouse, PIN, fechar, opacidade e engrenagem ----------
 // PIN ligado: a janela fica travada no lugar e o clique atravessa para o jogo; só a barrinha de cima responde
 // quando o mouse passa nela. PIN desligado: arrasta pela janela e redimensiona pelo canto.
-function janelaDe(qual) { return qual === 'arvore' ? arvoreJogo : qual === 'barra' ? barraJan : hud; }
-function fixa(qual) { if (qual === 'barra') return true; if (qual === 'arvore') return !arvoreAjustando; return !!cfg.hud.travado; }
+function janelaDe(qual) { return qual === 'barra' ? barraJan : hud; }
+function fixa(qual) { if (qual === 'barra') return true; return !!cfg.hud.travado; }
 function aplicarMouse(qual, sobreBarra) {
   const w = janelaDe(qual); if (!w || w.isDestroyed()) return;
   const escondido = qual === 'hud' && !cfg.hud.visivel;
@@ -1446,7 +1434,7 @@ function aplicarMouse(qual, sobreBarra) {
 // Com o PIN ligado o clique atravessa para o jogo, e aí o Windows nem sempre avisa a janela que o mouse chegou.
 // Então o próprio app olha onde está o cursor (só a posição, nada do jogo): em cima da janela acende a barrinha;
 // em cima da barrinha a janela passa a aceitar o clique, para ◀ ▶ ⚑ e os outros botões funcionarem.
-const BARRA_H = 34, mouseSobre = { hud: -1, arvore: -1, barra: -1 }, zonas = { hud: [], arvore: [], barra: [] };
+const BARRA_H = 40, MARGEM_ZONA = 4, mouseSobre = { hud: -1, barra: -1 }, zonas = { hud: [], barra: [] };
 // travou? Se uma janela do app fica sem responder (a tela presa num trabalho pesado), espera 8 s e recarrega só
 // aquela tela: o app continua aberto e volta ao normal sem precisar fechar. Cada caso vai para travamentos.log
 // (pasta de dados do app), com a hora e a tela, para achar a causa.
@@ -1477,34 +1465,63 @@ function estadoMouse(qual, w, p) {
   const b = w.getBounds();
   if (!(p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height)) return 0;
   let z = 1; try { z = w.webContents.getZoomFactor() || 1; } catch {}
-  const x = (p.x - b.x) / z, y = (p.y - b.y) / z;
-  return (qual === 'hud' && y < BARRA_H) || zonas[qual].some(r => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]) ? 2 : 1;
+  const x = (p.x - b.x) / z, y = (p.y - b.y) / z, m = MARGEM_ZONA;   // margem: a captura liga um pouco antes do botão
+  return (qual === 'hud' && y < BARRA_H) || zonas[qual].some(r => x >= r[0] - m && x < r[0] + r[2] + m && y >= r[1] - m && y < r[1] + r[3] + m) ? 2 : 1;
+}
+// Clique que vazava para o jogo: o jogo na frente lê o botão do mouse direto do Windows, então tornar a janelinha
+// clicável (setIgnoreMouseEvents) não bastava: o personagem andava ou usava skill ao clicar num ícone. Agora, com o cursor
+// num botão (zona), a janelinha também vira a janela da frente antes do clique, e o foco volta ao jogo quando o cursor sai
+// (com o botão solto). Fora das zonas nada muda: o clique continua indo para o jogo.
+let capturaFoco = null, capturaTentou = 0;   // capturaFoco = { qual, w, jogo: HWND do jogo }
+function ligarCaptura(qual, w) {
+  if (capturaFoco || PRINT || process.platform !== 'win32' || Date.now() - capturaTentou < 250) return;
+  capturaTentou = Date.now();
+  // só tira o foco do JOGO (com o painel ou outro programa na frente, nada muda)
+  let f = null; try { f = janelaNaFrente(); } catch {} if (!f || !jogoDoExe(f.exe, f.caminho)) return;
+  const fg = hwndNaFrente(), meu = hwndDe(w.getNativeWindowHandle());
+  if (!fg || !meu || fg === meu) return;
+  if (focarHwnd(meu)) capturaFoco = { qual, w, jogo: fg };
+}
+function soltarCaptura() {
+  const c = capturaFoco; if (!c) return; capturaFoco = null;
+  let meu = 0; try { if (!c.w.isDestroyed()) meu = hwndDe(c.w.getNativeWindowHandle()); } catch {}
+  // só devolve se a janelinha ainda é a da frente (um clique que abriu o painel deixa o foco no painel)
+  if (meu && hwndNaFrente() === meu) focarHwnd(c.jogo);
 }
 function vigiarMouse() {
   let p; try { p = screen.getCursorScreenPoint(); } catch { return; }
-  for (const qual of ['hud', 'arvore', 'barra']) {
+  let segura = null; const apertado = () => { if (segura === null) { try { segura = teclaApertada(0x01) || teclaApertada(0x02); } catch { segura = false; } } return segura; };
+  let alvo = null;
+  for (const qual of ['hud', 'barra']) {
     const w = janelaDe(qual); let est = 0;
-    if (w && !w.isDestroyed() && w.isVisible() && !(qual === 'hud' && !cfg.hud.visivel)) {
-      const b = w.getBounds();
-      est = estadoMouse(qual, w, p);
-    }
-    if (est !== 2 && mouseSobre[qual] === 2) { let segura = false; try { segura = teclaApertada(0x01); } catch {} if (segura) continue; }
+    if (w && !w.isDestroyed() && w.isVisible() && !(qual === 'hud' && !cfg.hud.visivel)) est = estadoMouse(qual, w, p);
+    // botão apertado (arrastando a barra, o PIN ou a opacidade): a janela segura o mouse até soltar
+    if (est !== 2 && mouseSobre[qual] === 2 && apertado()) { alvo = alvo || { qual, w }; continue; }
+    // onde a janela aceita o clique: zonas (PIN ligado) ou a janela inteira (HUD com o PIN solto)
+    if (est === 2 || (est === 1 && qual === 'hud' && !fixa('hud'))) alvo = alvo || { qual, w };
     if (est === mouseSobre[qual]) continue;
     mouseSobre[qual] = est;
     if (process.env.MIP_DEPURAR) process.stderr.write(`[mouse] ${qual} ${est} cursor ${p.x},${p.y} janela ${w && !w.isDestroyed() ? JSON.stringify(w.getBounds()) + ' vis ' + w.isVisible() : '-'}` + String.fromCharCode(10));
     if (w && !w.isDestroyed()) { aplicarMouse(qual, est === 2); w.webContents.send('mouseSobre', est); }
   }
+  if (alvo) { if (capturaFoco && capturaFoco.qual !== alvo.qual && !apertado()) soltarCaptura(); if (!apertado()) ligarCaptura(alvo.qual, alvo.w); }
+  else if (capturaFoco && !apertado()) soltarCaptura();
 }
 let redim = null, mover = null, opacidadeT = null;
-function larguraNoCentro(w, largura, c, tela, b) {
-  const k = escalaJogo(); largura = Math.max(300 * k, Math.min(1400 * k, tela.width - 40, largura));
-  const x = Math.max(tela.x, Math.min(Math.round(c - largura / 2), tela.x + tela.width - largura));
-  cfg.hud.largura = largura; if (cfg.hud.manual) cfg.hud.x = x;
-  movendoPorCodigo = true; w.setBounds({ x, y: b.y, width: largura, height: b.height });
+// arrasto de tamanho (canto ou laterais): segue o cursor e para sozinho ao soltar o botão (mesmo se a tela não avisar)
+function seguirTamanho(calc, modo, centro) {
+  clearInterval(redim); let ant = 0;
+  redim = setInterval(() => {
+    let solto = false; try { solto = !teclaApertada(0x01); } catch {}
+    if (solto || !hud || hud.isDestroyed()) { clearInterval(redim); redim = null; salvarCfg(); enviar(); medirHud(); return; }
+    const f = limitarTamanhoHud(calc(screen.getCursorScreenPoint()) / (larguraBaseHud() * escalaJogo()));
+    if (Math.abs(f - ant) >= 0.01) { ant = f; aplicarTamanhoHud(f, modo, centro); }
+  }, 16);
 }
 ipcMain.handle('janela', (_, qual, acao, valor) => {
   const w = janelaDe(qual); if (!w || w.isDestroyed()) return;
-  if (acao === 'zonas') { zonas[qual] = Array.isArray(valor) ? valor.slice(0, 40) : []; mouseSobre[qual] = -1; return; }
+  // até 400 zonas: uma build com as suportes abertas passa fácil de 40 botões (o limite antigo deixava as últimas bolinhas sem clique)
+  if (acao === 'zonas') { zonas[qual] = Array.isArray(valor) ? valor.slice(0, 400).filter(r => Array.isArray(r) && r.length === 4 && r.every(Number.isFinite)) : []; mouseSobre[qual] = -1; return; }
   if (acao === 'mouse') return aplicarMouse(qual, !!valor || mouseSobre[qual] === 2);
   if (acao === 'pin') {
     cfg.hud.travado = !cfg.hud.travado;
@@ -1518,34 +1535,26 @@ ipcMain.handle('janela', (_, qual, acao, valor) => {
     if (painel.webContents.isLoading()) painel.webContents.once('did-finish-load', () => setTimeout(ir, 300)); else ir();
     return;
   }
-  // redimensionar pelo canto: segue o mouse até soltar
-  if (acao === 'redim-inicio' && !fixa(qual)) {
-    clearInterval(redim);
-    redim = setInterval(() => {
-      const p = screen.getCursorScreenPoint(), b = w.getBounds();
-      const k = escalaJogo(), largura = Math.max(260 * k, Math.min(900 * k, p.x - b.x + 6));
-      cfg.hud.largura = largura; movendoPorCodigo = true; w.setBounds({ x: b.x, y: b.y, width: largura, height: b.height }); Object.assign(cfg.hud, { x: b.x, y: b.y, manual: true });
-    }, 16);
+  // redimensionar pelo canto: segue o mouse até soltar (o tamanho de tudo acompanha: texto, ícones e caixa)
+  if (acao === 'redim-inicio' && qual === 'hud' && !fixa(qual)) {
+    const x0 = w.getBounds().x;
+    seguirTamanho(p => p.x - x0 + 6, 'canto');
     return;
   }
   // HUD do meio: estica e encolhe pelas duas laterais, sempre a partir do centro (cresce para a esquerda e para a direita
   // ao mesmo tempo); o botão ↔ da barrinha passa pelos tamanhos prontos
-  if (acao === 'redim-lados-inicio' && !fixa(qual)) {
-    clearInterval(redim);
-    const b0 = w.getBounds(), c = b0.x + b0.width / 2, tela = screen.getDisplayMatching(b0).workArea;
-    redim = setInterval(() => {
-      const p = screen.getCursorScreenPoint(), b = w.getBounds();
-      larguraNoCentro(w, Math.round(2 * (Math.abs(p.x - c) + 6)), c, tela, b);
-    }, 16);
+  if (acao === 'redim-lados-inicio' && qual === 'hud' && !fixa(qual)) {
+    const b0 = w.getBounds(), c = b0.x + b0.width / 2;
+    seguirTamanho(p => 2 * (Math.abs(p.x - c) + 6), 'centro', c);
     return;
   }
-  if (acao === 'largura' && !fixa(qual)) {
-    const b = w.getBounds(), tela = screen.getDisplayMatching(b).workArea, PASSOS = [400, 560, 720, 900, 1100].map(v => Math.round(v * escalaJogo()));
-    const prox = PASSOS.find(v => v > b.width + 10) || PASSOS[0];
-    larguraNoCentro(w, prox, b.x + b.width / 2, tela, b); salvarCfg();
-    setTimeout(() => { movendoPorCodigo = false; hud.webContents.executeJavaScript('window.medir && window.medir()').catch(() => {}); }, 80);
+  // ↔: o próximo tamanho pronto (depois do maior, volta ao menor)
+  if (acao === 'largura' && qual === 'hud' && !fixa(qual)) {
+    const atual = limitarTamanhoHud(cfg.hud.tamanho || 1), prox = PASSOS_HUD.find(v => v > atual + 0.02) || PASSOS_HUD[0];
+    aplicarTamanhoHud(prox, 'centro'); salvarCfg(); enviar(); setTimeout(medirHud, 80);
     return;
   }
+  if (acao === 'tamanho' && qual === 'hud') { aplicarTamanhoHud(+valor || 1, 'centro'); salvarCfg(); enviar(); setTimeout(medirHud, 80); return; }
   // mover pela barrinha: a janela segue o cursor mantendo o ponto onde foi agarrada
   if (process.env.MIP_DEPURAR && /^mover/.test(acao)) process.stderr.write(`[mover] ${qual} ${acao} fixa=${fixa(qual)} cursor=${JSON.stringify(screen.getCursorScreenPoint())} botao=${teclaApertada(0x01)}` + String.fromCharCode(10));
   if (acao === 'mover-inicio' && !fixa(qual)) {
@@ -1568,7 +1577,7 @@ ipcMain.handle('janela', (_, qual, acao, valor) => {
     const [x, y] = w.getPosition();
     if (qual === 'hud') Object.assign(cfg.hud, { x, y, manual: true });
   }
-  if (acao === 'redim-fim') { clearInterval(redim); redim = null; movendoPorCodigo = false; salvarCfg(); if (qual === 'hud') hud.webContents.executeJavaScript('window.medir && window.medir()').catch(() => {}); }
+  if (acao === 'redim-fim') { clearInterval(redim); redim = null; salvarCfg(); if (qual === 'hud') medirHud(); }
   salvarCfg(); enviar();
 });
 
@@ -1765,7 +1774,6 @@ function acaoControle(a) {
   else if (a === 'corridaPausar') acaoCorrida('pausar');
   else if (a === 'corridaParar') acaoCorrida('parar');
   else if (a === 'corridaResetar') acaoCorrida('resetar');
-  else if (a === 'arvore') return alternarArvoreJogo(undefined, 'controle');
   else if (a === 'gemas') abrirGemasDoJogo();
   else if (a === 'gemaProxima') marcarGema('proxima');
   else if (a === 'gemaDesfazer') marcarGema('desfazer');
@@ -1834,7 +1842,6 @@ function registrarAtalhos() {
     avancar: () => { campanha.avancar(); salvarCfg(); enviar(); },
     voltar: () => { campanha.voltar(); salvarCfg(); enviar(); },
     marcar: () => { campanha.marcar(); salvarCfg(); enviar(); },
-    arvore: () => alternarArvoreJogo(undefined, 'teclado'),
     corridaIniciar: () => { acaoCorrida('iniciar'); salvarCfg(); enviar(); },
     mapaIniciar: () => { acaoMapa('iniciar'); salvarCfg(); enviar(); },
     mapaPausar: () => { acaoMapa('pausar'); salvarCfg(); enviar(); },
@@ -2045,8 +2052,24 @@ ipcMain.handle('escolherLog', async () => {
   cfg.logPath = r.filePaths[0]; salvarCfg(); log.iniciar(cfg.logPath); return cfg.logPath;
 });
 ipcMain.handle('abrirPastaBuilds', () => { fs.mkdirSync(PASTA_BUILDS(), { recursive: true }); shell.openPath(PASTA_BUILDS()); });
-ipcMain.handle('hudAltura', (_, h) => { const k = escalaJogo(); posicionarHud(Math.max(60 * k, Math.min(980 * k, Math.round(h * k)))); });   // h vem em px da tela do HUD (× zoom)
+ipcMain.handle('hudAltura', (_, h) => { const k = zoomHud(); posicionarHud(Math.max(60 * k, Math.min(980 * k, Math.round(h * k)))); });   // h vem em px de CSS da tela do HUD (× zoom = escala × tamanho)
 ipcMain.handle('posicao', (_, p) => escolherPosicao(p));
+// Ajustes → Tamanho do app: 'auto' (pela tela) ou 0,8 a 2. Vale na hora para o painel, o HUD e a barra no jogo; a introdução,
+// o Price Check e o Comparar item usam a mesma escala (Escala.escalaPerto) na próxima vez que abrirem.
+let refazerZoomPainel = null;
+ipcMain.handle('tamanhoApp', (_, v) => {
+  cfg.tamanhoApp = Escala.definirTamanho(v);
+  // a janela do app (se não estiver maximizada) vai para o tamanho padrão × a escala nova, dentro da tela; o zoom acompanha
+  if (painel && !painel.isDestroyed() && !painel.isMaximized() && !painel.isFullScreen() && !PRINT) {
+    const b = painel.getBounds(), a = screen.getDisplayMatching(b).workArea, t = Escala.tamanhoPainel(a);
+    painel.setBounds({ x: Math.max(a.x, Math.min(b.x, a.x + a.width - t.width)), y: Math.max(a.y, Math.min(b.y, a.y + a.height - t.height)), ...t });
+  }
+  if (refazerZoomPainel) refazerZoomPainel();
+  if (hud && !hud.isDestroyed()) { const b = hud.getBounds(), z0 = hud.webContents.getZoomFactor() || 1; posicionarHud(Math.round(b.height * zoomHud() / z0)); setTimeout(medirHud, 120); }
+  if (barraJan && !barraJan.isDestroyed()) { const l = lugarBarra(); barraJan.setBounds({ x: l.x, y: l.y, width: barraW(), height: barraH() }); barraJan.webContents.setZoomFactor(escalaJogo()); }
+  salvarCfg(); enviar();
+  return { tamanho: cfg.tamanhoApp, auto: Escala.escalaAuto(areaJogo()) };
+});
 ipcMain.handle('controleAcao', (_, a) => { if (PRINT) process.stderr.write('[acao] ' + Date.now() + ' ' + a + '\n'); acaoControle(a); });
 ipcMain.handle('controleEstado', (_, e) => { vivo.controle = e; enviar(); });
 ipcMain.handle('speedrun', (_, m) => {
@@ -2101,7 +2124,7 @@ app.whenReady().then(async () => {
   const PERMITIDAS = new Set(['hid', 'clipboard-sanitized-write']);
   session.defaultSession.setPermissionCheckHandler((_wc, perm) => PERMITIDAS.has(perm));
   session.defaultSession.setPermissionRequestHandler((_wc, perm, ok) => ok(PERMITIDAS.has(perm)));
-  lerCfg();
+  lerCfg(); migrarEscala();
   definirNuvem((cfg.nuvem || {}).ativo, cfg.jogo);
   timerMapa = new TimerMapa(cfg.temposMapa = cfg.temposMapa || {});
   mapDevice = new MapDevice(cfg.mapDevice); cfg.mapDevice = mapDevice.d;
@@ -2122,8 +2145,7 @@ app.whenReady().then(async () => {
   apagarTraducaoDoJogo();   // pacotes que versões antigas tiraram dos arquivos do jogo deixam de existir
   if (!PRINT) criarIntro();
   conferirJogo(); setInterval(conferirJogo, 4000);
-  setInterval(vigiarMouse, 60);
-  setInterval(seguirArrasto, 16);
+  setInterval(vigiarMouse, 16);   // 60 vezes por segundo: a barra e o HUD aceitam o clique antes de o dedo chegar ao botão
   if (PRINT && process.env.MIP_TECLADO) { setInterval(vigiarFoco, 350); iniciarTeclado(); }
   if (!PRINT) { setInterval(vigiarFoco, 350); iniciarTeclado(); setTimeout(ajustarAtalhos, 600); setTimeout(tarefasPesadas, 5000); }
   tray = new Tray(nativeImage.createFromPath(path.join(RAIZ, 'assets', 'icone-bandeja.png')).resize({ width: 16, height: 16 }));
@@ -2169,6 +2191,7 @@ async function tirarPrints() {
     for (const [i, arq] of textos.entries()) {
       await priceCheck().testar(fs.readFileSync(arq, 'utf8')); await espera(1600);
       const w = priceCheck().janela();
+      if (!w.__log) { w.__log = 1; w.webContents.on('console-message', (_e, _n, msg, linha) => process.stderr.write(`[preco] ${msg} (linha ${linha})\n`)); }
       if (process.env.MIP_JS) { await w.webContents.executeJavaScript(process.env.MIP_JS); await espera(+process.env.MIP_JS_ESPERA || 4000); }
       fs.writeFileSync(path.join(PRINT, `preco-${i + 1}-${cfg.idioma}.png`), (await w.webContents.capturePage()).toPNG());
     }

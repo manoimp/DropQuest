@@ -9,7 +9,7 @@
   const esc = window.esc;
   const T = {
     pt: {
-      mapas: 'Mapas', passivas: 'Passivas do Atlas', waystones: 'Waystones', sub: 'Estratégias de farm do Atlas: importe do Maxroll ou monte a sua clicando nas passivas.',
+      mapas: 'Mapas', passivas: 'Passivas do Atlas', waystones: 'Pedras-guia', sub: 'Estratégias de farm do Atlas: importe do Maxroll ou monte a sua clicando nas passivas.',
       lista: 'Árvores do Atlas', dica: 'Cole o link do planner do Maxroll (planner ou farming strategy) ou um código do DropQuest, ou crie a sua estratégia do zero.', codigo: 'Copiar código', codigoDica: 'Copia um código desta estratégia: cole no DropQuest de outro PC (campo de link) para importar igualzinha.', codigoCopiado: 'Código copiado. No outro PC, cole no campo de link de Passivas do Atlas e clique em Importar.',
       importar: 'Importar link', nova: '＋ Nova estratégia', atualizar: 'Atualizar', atualizarDica: 'Troca a árvore escolhida pela do link colado acima',
       apagar: 'Deletar esta estratégia', vazia: 'Nenhuma estratégia guardada ainda. Cole um link do Maxroll ou clique em Nova estratégia.',
@@ -22,12 +22,12 @@
       arvore: 'Árvore do Atlas', variantes: 'Variantes', passo: 'Passo', caminho: 'Caminho de evolução', arvVazia: 'Árvore vazia', pontosTot: (p, t) => `${p} ponto${p === 1 ? '' : 's'} · ${t} no total`,
       pts: 'pts', mostrarCaminho: 'Caminho de evolução', notas: 'Notas', semNotas: 'Sem notas.',
       editando: 'Editando: clique numa passiva com anel vermelho para pegar; clique numa pega para soltar (o que ficar solto sai junto).', nome: 'Nome da estratégia', categoria: 'Categoria',
-      cats: { endgame: 'Endgame', campanha: 'Campanha', pinaculo: 'Pináculo', boss: 'Chefes', farm: 'Farm geral' }, novaVar: '＋ Variante', notasPh: 'Explique a estratégia: mapas, tábuas, mecânicas, o que vender…',
+      cats: { endgame: 'Endgame', campanha: 'Campanha', pinaculo: 'Pináculo', boss: 'Chefes', farm: 'Farm geral' }, novaVar: '＋ Variante', varApagar: 'Apagar esta variante', varConf: 'Apagar?', varApagada: n => `Variante apagada: ${n}.`, notasPh: 'Explique a estratégia: mapas, tábuas, mecânicas, o que vender…',
       fonteDados: 'Árvore do jogo (ExileData) · desenho e cálculo do DropQuest', fonteMestres: 'mestres e opções: poe2db',
       opcaoN: n => `opção ${n}`, marcadoAutor: 'Marcada pelo autor no caminho', liga: 'Liga', aoVivo: 'AO VIVO', avaliacao: (m, v) => `Nota ${m.toFixed(1)} de 5 (${v} votos)`,
       genCodPh: 'Cole um código DQG1-…, DQA1-… ou link do Maxroll', genImportar: 'Importar', genExportar: 'Exportar código', genSalvar: 'Salvar Genesis', genNomePh: 'Nome da Genesis', genSalvas: 'Genesis salvas…', genUsar: 'Usar', genApagar: 'Apagar a Genesis salva', genCopiado: 'Código copiado! Mande para outro jogador colar em Importar.', genImportada: (n, q) => `Genesis importada${n ? ' de ' + n : ''}: ${q} passivas.`, genVaziaErro: 'Esta Genesis está vazia: pegue passivas antes.', genGuardada: n => `Genesis "${n}" salva na lista.`, genAplicada: q => `Genesis aplicada nesta estratégia: ${q} passivas.`, genSemNada: 'Esse código ou link não traz Genesis Tree preenchida.', genCodErro: 'Código inválido: use um DQG1-…, DQA1-… ou link do Maxroll.',
       catAtlas: 'Atlas', catGenesis: 'Genesis Tree',
-      genTit: 'Genesis Tree (Árvore da Gênese)', genDica: 'Clique nas passivas para pegar ou soltar. Cada útero começa no seu início, e os pontos extras vêm das notáveis do Breach no Atlas.', genVazia: 'Esta estratégia não usa a Genesis Tree.',
+      genTit: 'Genesis Tree (Árvore da Gênese)', genDica: 'Clique nas passivas para pegar ou soltar. Cada útero começa no seu início, e os pontos extras vêm das notáveis da Fenda (Breach) no Atlas.', genVazia: 'Esta estratégia não usa a Genesis Tree.',
       mestres: 'Mestres do Atlas', mestreCheio: 'Tire uma habilidade para escolher outra', mestreEscolha: 'Escolha o mestre do Atlas desta estratégia.', mestreNenhum: 'Esta estratégia não escolheu mestre do Atlas.', mestreSemDados: 'Habilidades deste mestre ainda não estão nos dados.', buildRec: 'Build recomendada', buildRecDica: 'A build que o autor indica para esta estratégia (fica no planner do Maxroll).', abrirMaxroll: 'Abrir no Maxroll', nivelN: n => `nível ${n}`
     },
     en: {
@@ -44,7 +44,7 @@
       arvore: 'Atlas tree', variantes: 'Variants', passo: 'Step', caminho: 'Progression path', arvVazia: 'Empty tree', pontosTot: (p, t) => `${p} point${p === 1 ? '' : 's'} · ${t} total`,
       pts: 'pts', mostrarCaminho: 'Progression path', notas: 'Notes', semNotas: 'No notes.',
       editando: 'Editing: click a passive with a red ring to take it; click a taken one to drop it (anything left disconnected goes too).', nome: 'Strategy name', categoria: 'Category',
-      cats: { endgame: 'Endgame', campanha: 'Campaign', pinaculo: 'Pinnacle', boss: 'Bosses', farm: 'General farming' }, novaVar: '＋ Variant', notasPh: 'Explain the strategy: maps, tablets, mechanics, what to sell…',
+      cats: { endgame: 'Endgame', campanha: 'Campaign', pinaculo: 'Pinnacle', boss: 'Bosses', farm: 'General farming' }, novaVar: '＋ Variant', varApagar: 'Delete this variant', varConf: 'Delete?', varApagada: n => `Variant deleted: ${n}.`, notasPh: 'Explain the strategy: maps, tablets, mechanics, what to sell…',
       fonteDados: 'Game tree (ExileData) · drawing and math by DropQuest', fonteMestres: 'masters and options: poe2db',
       opcaoN: n => `option ${n}`, marcadoAutor: 'Marked by the author on the path', liga: 'League', aoVivo: 'LIVE', avaliacao: (m, v) => `Rated ${m.toFixed(1)} of 5 (${v} votes)`,
       genCodPh: 'Paste a DQG1-…, DQA1-… code or Maxroll link', genImportar: 'Import', genExportar: 'Export code', genSalvar: 'Save Genesis', genNomePh: 'Genesis name', genSalvas: 'Saved Genesis…', genUsar: 'Use', genApagar: 'Delete saved Genesis', genCopiado: 'Code copied! Send it to another player to paste into Import.', genImportada: (n, q) => `Genesis imported${n ? ' from ' + n : ''}: ${q} passives.`, genVaziaErro: 'This Genesis is empty: take passives first.', genGuardada: n => `Genesis "${n}" saved to the list.`, genAplicada: q => `Genesis applied to this strategy: ${q} passives.`, genSemNada: 'That code or link has no Genesis Tree filled in.', genCodErro: 'Invalid code: use a DQG1-…, DQA1-… code or a Maxroll link.',
@@ -63,8 +63,8 @@
   const COR_M = { Doryani: '#FF0037', Hilda: '#2EE6D6', Jado: '#F2B53A' };
   let ultimoM = null, animM = false, mhNovo = null;   // mhNovo: a habilidade que acabou de acender (só ela anima)
   let MESTRES = [], OPCOES = {}, GEN = null, GSALVAS = [], gMsg = '', gErro = false, gSaida = '';
-  const UTERO = { pt: { Currency: 'Útero de Moedas', Amulet: 'Útero de Amuletos', Belt: 'Útero de Cintos', Ring: 'Útero de Anéis', Breachstone: 'Útero de Breachstones' } };
-  const nomeUtero = k => LG() === 'pt' && UTERO.pt[k] ? UTERO.pt[k] + ' (' + k + ' Womb)' : k + ' Womb';
+  // nome do útero da Genesis Tree: o oficial do jogo em PT (genesis.json, chave pt.uteros) — "Ventre de Moeda (Currency Womb)"
+  const nomeUtero = k => window.atlasNomeArv(GEN, k);
   const LIGAS = { 404: '0.5.5 The Forbidden Rites' };   // temporada do Maxroll → nome da liga
   const LG = () => window.L === 'en' ? 'en' : 'pt';
   // opções dos notáveis com escolha desta estratégia (busca uma vez; redesenha quando chegam)
@@ -75,8 +75,6 @@
     nomes.forEach(n => { OPCOES[n] = null; });
     window.imp.atlasOpcoes(nomes).then(o => { Object.assign(OPCOES, o || {}); desenhar(); }).catch(() => {});
   }
-  let TR_ATLAS = {};
-  const nomeAtlas = n => window.L === 'en' ? n : (TR_ATLAS[n] || n);
   const escolhaDe = (v, h) => {
     if (!v || !v.escolhas || !(h in v.escolhas)) return '';
     const n = window.__atlasNos && window.__atlasNos[h], op = n && OPCOES[n[3]], i = v.escolhas[h];
@@ -96,7 +94,7 @@
     const lista = window.atlasCaminho(v ? v.nos : []), feito = passo == null ? Infinity : passo;
     return `<div class="da-cam-cab"><b>${tx('caminho')}</b><span>${(v ? v.nos.length : 0)} ${tx('pts')}</span></div>
       <ul class="da-cam"><li class="da-cam-zero ${passo === 0 ? 'on' : ''}" data-da-passo="0"><small>${tx('arvVazia')}</small></li>
-      ${lista.map((c, k) => `<li class="${c.i <= feito ? 'feito' : ''} ${passo === c.i ? 'on' : ''} ${c.pedra ? 'pedra' : ''}" data-da-passo="${c.i}" title="${esc(c.bonus.join(' · '))}"><span class="da-cam-n">${k + 1}</span>${icoNo(c.icone)}<div><b>${esc(nomeAtlas(c.nome))}${window.L !== 'en' && TR_ATLAS[c.nome] ? ` <small class="da-en">${esc(c.nome)}</small>` : ''}${(v.incluir || []).includes(c.h) ? ` <i class="da-marc" title="${esc(tx('marcadoAutor'))}">★</i>` : ''}</b>${escolhaDe(v, c.h) ? `<em class="da-esc">◆ ${esc(escolhaDe(v, c.h))}</em>` : ''}<small>${esc(c.arvore !== 'Atlas' ? c.arvore + ' · ' : '')}${esc(tx('pontosTot', c.pontos, c.total))}</small>${(v.notasNos || []).filter(n => n.no === c.h).map(n => `<span class="da-nota-no">✎ ${esc(n.texto)}</span>`).join('')}</div></li>`).join('')}</ul>`;
+      ${lista.map((c, k) => `<li class="${c.i <= feito ? 'feito' : ''} ${passo === c.i ? 'on' : ''} ${c.pedra ? 'pedra' : ''}" data-da-passo="${c.i}" title="${esc(c.bonus.join(' · '))}"><span class="da-cam-n">${k + 1}</span>${icoNo(c.icone)}<div><b>${esc(c.nomePt || c.nome)}${c.nomePt && c.nomePt !== c.nome ? ` <small class="da-en">(${esc(c.nome)})</small>` : ''}${(v.incluir || []).includes(c.h) ? ` <i class="da-marc" title="${esc(tx('marcadoAutor'))}">★</i>` : ''}</b>${escolhaDe(v, c.h) ? `<em class="da-esc">◆ ${esc(escolhaDe(v, c.h))}</em>` : ''}<small>${esc(c.arvore !== 'Atlas' ? (c.arvoreNome || c.arvore) + ' · ' : '')}${esc(tx('pontosTot', c.pontos, c.total))}</small>${(v.notasNos || []).filter(n => n.no === c.h).map(n => `<span class="da-nota-no">✎ ${esc(n.texto)}</span>`).join('')}</div></li>`).join('')}</ul>`;
   }
   function htmlEstrategia() {
     const a = dados(), v = variante(), vs = a.variantes || [], dif = DIF(a.dificuldade), total = v ? v.nos.length : 0, agora = passo == null ? total : passo;
@@ -117,8 +115,8 @@
     const nota = `<div class="da-duo"><div class="cartao da-dif"><div class="rot">${tx('dif')}</div><div class="da-dif-c"><b>${dif || '—'}</b></div><small>${esc(tx('difs')[dif])}</small></div>
       <div class="cartao da-rar"><div class="rot">⚠ ${tx('raridadeTit')}</div><p>${tx('raridade')}</p></div></div>`;
     const varBar = `<div class="da-arv-top"><div class="rot">${tx('arvore')}</div><span class="da-q">${tx('variantes')} <b>${vs.length}</b></span>
-      ${vs.map((x, i) => `<button class="aba-b ${i === Math.min(sel, vs.length - 1) ? 'on' : ''}" data-da-var="${i}">${esc(x.nome || tx('variante') + ' ' + (i + 1))}</button>`).join('')}
-      ${rasc ? `<button class="aba-b" data-da="novaVar">${tx('novaVar')}</button>` : ''}
+      <div class="da-vars">${vs.map((x, i) => `<span class="da-var ${i === Math.min(sel, vs.length - 1) ? 'on' : ''}"><button class="aba-b ${i === Math.min(sel, vs.length - 1) ? 'on' : ''}" data-da-var="${i}">${esc(x.nome || tx('variante') + ' ' + (i + 1))}</button>${vs.length > 1 ? `<button class="da-var-x" data-da-varx="${i}" title="${esc(tx('varApagar'))}" aria-label="${esc(tx('varApagar'))}">×</button>` : ''}</span>`).join('')}
+      ${rasc && vs.length < 40 ? `<button class="aba-b" data-da="novaVar">${tx('novaVar')}</button>` : ''}</div>
       <label class="da-tg"><input type="checkbox" id="da-mostrar" ${mostrarCaminho ? 'checked' : ''}><span></span>${tx('mostrarCaminho')}</label></div>`;
     const barra = `<div class="da-passo"><span class="rot">${tx('passo')}</span><button class="cf-mini" data-da="ant" title="◀">◀</button>
       <input type="range" id="da-passo" min="0" max="${total}" value="${agora}"><button class="cf-mini" data-da="prox" title="▶">▶</button><b id="da-passo-n">${agora}/${total}</b></div>`;
@@ -174,6 +172,7 @@
     const gv = raiz.querySelector('.da-gen-arv .av'), ga = rasc || dados();
     if (gv && GEN && ga) window.ligarAtlas(gv, ga.genesis || [], { dados: GEN, editar: !!rasc, aoMudar: ordem => {
       if (!rasc) return; rasc.genesis = ordem; const lado = gv.querySelector('.av-lado'), novo = document.createElement('div');
+      const qg = raiz.querySelector('[data-da-sec="genesis"] span'); if (qg) qg.textContent = ordem.length;   // a contagem da aba acompanha
       novo.innerHTML = window.htmlAtlas({ nos: ordem, fora: 0 }, GEN, nomeUtero); const l2 = novo.querySelector('.av-lado'); if (lado && l2) lado.replaceWith(l2);
     } });
     const av = raiz.querySelector('.db-atlas .av'), v = variante(); if (!av || !v) return;
@@ -182,6 +181,7 @@
       v.nos = ordem;
       const col = raiz.querySelector('.da-cam-col'); if (col) col.innerHTML = htmlCaminho(v);
       const tot = raiz.querySelector('.av-tot b'); if (tot) tot.textContent = ordem.length;
+      const qa = raiz.querySelector('[data-da-sec="atlas"] span'); if (qa) qa.textContent = ordem.length;
     } });
   }
   // barra do passo: mexer só redesenha a árvore e marca o caminho (rápido, a câmera fica onde está)
@@ -234,6 +234,18 @@
     }
     desenhar();
   }
+  // apagar uma variante: no Editar sai do rascunho (o Salvar grava); fora dele, grava direto na estratégia
+  async function apagarVariante(i) {
+    const alvo = rasc || (atual && copia(atual)); if (!alvo || !alvo.variantes || alvo.variantes.length < 2 || !alvo.variantes[i]) return;
+    const nome = alvo.variantes[i].nome || tx('variante') + ' ' + (i + 1);
+    alvo.variantes.splice(i, 1);
+    sel = i < sel ? sel - 1 : Math.min(sel, alvo.variantes.length - 1); passo = null;
+    if (!rasc) {
+      const r = await window.imp.builder('atlasSalvar', alvo).catch(e => ({ erro: String(e && e.message || e) }));
+      if (r && !r.erro) { atual = r; await recarregar(); } else { msg = tx('erro'); erro = true; return desenhar(); }
+    }
+    msg = rasc ? '' : tx('varApagada', nome); erro = false; desenhar();   // no Editar só vale depois do Salvar
+  }
   async function cliques(ev) {
     const q = s => ev.target.closest && ev.target.closest(s); let e;
     if ((e = q('[data-da-aba]'))) { if (e.dataset.daAba !== 'passivas') window.irMapas(e.dataset.daAba); return; }
@@ -246,9 +258,28 @@
       desenhar(); mhNovo = null; return;
     }
     if ((e = q('[data-da-rec]'))) { window.open(e.dataset.daRec, '_blank'); return; }
+    if ((e = q('[data-da-varx]'))) {
+      // apagar variante: o 1º clique pede confirmação no próprio botão ("Apagar?"), o 2º apaga (some sozinho em 3 s)
+      if (e.dataset.conf !== '1') {
+        raiz.querySelectorAll('.da-var-x.conf').forEach(b => { b.dataset.conf = ''; b.classList.remove('conf'); b.textContent = '×'; });
+        e.dataset.conf = '1'; e.classList.add('conf'); e.textContent = tx('varConf');
+        setTimeout(() => { if (e.isConnected && e.dataset.conf === '1') { e.dataset.conf = ''; e.classList.remove('conf'); e.textContent = '×'; } }, 3000);
+        return;
+      }
+      return apagarVariante(+e.dataset.daVarx);
+    }
     if ((e = q('[data-da-var]'))) { sel = +e.dataset.daVar; passo = null; return desenhar(); }
     if ((e = q('[data-da-passo]'))) { if (!rasc) irPasso(+e.dataset.daPasso, true); return; }
-    if ((e = q('[data-da-dif]'))) { if (rasc) { rasc.dificuldade = +e.dataset.daDif; raiz.querySelectorAll('[data-da-dif]').forEach(b => b.classList.toggle('on', b === e)); } return; }
+    if ((e = q('[data-da-dif]'))) {
+      // a nota aparece na hora: os botões 1 a 5 e o círculo grande, sem redesenhar a tela (a árvore fica onde está)
+      if (rasc) {
+        const d = DIF(e.dataset.daDif); rasc.dificuldade = d;
+        raiz.querySelectorAll('[data-da-dif]').forEach(b => b.classList.toggle('on', +b.dataset.daDif === d));
+        const c = raiz.querySelector('.da-dif-c b'), s = raiz.querySelector('.da-dif small');
+        if (c) c.textContent = d || '—'; if (s) s.textContent = tx('difs')[d];
+      }
+      return;
+    }
     if ((e = q('[data-at-apagar]'))) { ev.stopPropagation(); atual = await window.imp.builder('atlasApagar', { id: e.dataset.atApagar }); sel = 0; passo = null; rasc = null; msg = ''; await recarregar(); return desenhar(); }
     if ((e = q('[data-at-abrir]'))) { const id = e.dataset.atAbrir; if (id === L.ativa && !rasc) return; atual = await window.imp.builder('atlasAbrir', { id }); sel = 0; passo = null; rasc = null; msg = ''; L.ativa = id; return desenhar(); }
     if ((e = q('[data-da]'))) {
@@ -257,7 +288,7 @@
       if (a === 'nova') { rasc = { nome: '', dificuldade: 0, tag: 'endgame', notas: '', variantes: [{ nome: tx('variante') + ' 1', nos: [] }] }; sel = 0; passo = null; msg = ''; return desenhar(); }
       if (a === 'editar') { rasc = copia(atual); rasc.variantes = (rasc.variantes || []).map(v => ({ ...v, nos: v.nos.slice() })); if (!rasc.variantes.length) rasc.variantes.push({ nome: tx('variante') + ' 1', nos: [] }); passo = null; return desenhar(); }
       if (a === 'cancelar') { rasc = null; return desenhar(); }
-      if (a === 'novaVar') { rasc.variantes.push({ nome: tx('variante') + ' ' + (rasc.variantes.length + 1), nos: (variante() || { nos: [] }).nos.slice() }); sel = rasc.variantes.length - 1; return desenhar(); }
+      if (a === 'novaVar') { let k = rasc.variantes.length + 1; while (rasc.variantes.some(x => x.nome === tx('variante') + ' ' + k)) k++; rasc.variantes.push({ nome: tx('variante') + ' ' + k, nos: (variante() || { nos: [] }).nos.slice() }); sel = rasc.variantes.length - 1; return desenhar(); }
       if (a === 'salvar') { const nome = rasc.nome || tx('nova').replace(/^＋\s*/, ''); return pedir('atlasSalvar', { ...rasc, nome }, r => tx('salva', r.nome || nome)); }
       if (a === 'codigo') {
         const r = await window.imp.builder('atlasCodigo', { id: L.ativa });
@@ -303,7 +334,6 @@
     el.replaceChildren(raiz); desenhar();
     const [a, A] = await Promise.all([window.imp.builder('atlasLer'), window.carregarAtlas(), recarregar()]);
     window.__atlasV = A && A.v ? String(A.v).split('.').slice(0, 3).join('.') : '0.5';
-    window.imp.itensPt().then(t => { TR_ATLAS = ((t && t.arvores && t.arvores['atlas-passives']) || {}).nomes || {}; if (Object.keys(TR_ATLAS).length) desenhar(); }).catch(() => {});
     window.__atlasNos = A && A.nos; MESTRES = await window.imp.mestresAtlas().catch(() => []) || [];
     GEN = await window.imp.genesis().catch(() => null);
     GSALVAS = await window.imp.builder('genesisLista').catch(() => []) || [];

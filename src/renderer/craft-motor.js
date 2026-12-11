@@ -26,7 +26,8 @@
       if (it.raridade === 'rare') return ehJoia(it) ? { prefix: 2, suffix: 2 } : { prefix: 3, suffix: 3 };
       return { prefix: 0, suffix: 0 };
     }
-    const conta = (it, lado) => it.mods.filter(m => (m.lado || MODS[m.id].lado) === lado).length;
+    // afixos colados (Ctrl+Alt+C) sem modificador nos dados também ocupam o lugar deles
+    const conta = (it, lado) => it.mods.filter(m => (m.lado || MODS[m.id].lado) === lado).length + (it.afixosTexto || []).filter(a => a.lado === lado).length;
     const livre = (it, lado, lim) => (lim || limites(it))[lado] - conta(it, lado);
     const familias = it => new Set(it.mods.flatMap(m => m.oculto ? [] : MODS[m.id].familia));
     function maxSoquetes(it) {

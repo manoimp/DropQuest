@@ -19,23 +19,23 @@
       en: { t: 'Meet the Atlas', d: 'A huge exploration map. Each point is an area with monsters, bosses and loot, and you pick your own path.',
         x: 'The Atlas is the endgame map. Each point is an area you can visit to fight monsters and bosses and get gear and currency. Unlike the campaign, here you choose the path and what you want to explore.' } },
     { id: 'waystone', parte: 1, auto: 'mapa',
-      pt: { t: 'A Waystone é a chave', n: 'Pedra-guia', d: 'Coloque no Map Device (Dispositivo de Mapas), escolha a área e entre. Cada mapa concluído abre novos caminhos.',
-        x: 'A Waystone (Pedra-guia) funciona como a chave de um mapa. Você coloca ela no Map Device, escolhe uma área disponível no Atlas e entra. Cada mapa que você conclui ajuda a avançar pelo Atlas e abre caminhos novos.' },
+      pt: { t: 'A Pedra-guia é a chave', n: 'Waystone', d: 'Coloque no Map Device (Dispositivo de Mapas), escolha a área e entre. Cada mapa concluído abre novos caminhos.',
+        x: 'A Pedra-guia (Waystone) funciona como a chave de um mapa. Você coloca ela no Map Device, escolhe uma área disponível no Atlas e entra. Cada mapa que você conclui ajuda a avançar pelo Atlas e abre caminhos novos.' },
       en: { t: 'The Waystone is the key', d: 'Put it in the Map Device, pick the area and go in. Each finished map opens new paths.',
         x: 'A Waystone works as the key to a map. You put it in the Map Device, pick an available area on the Atlas and go in. Each map you finish helps you move across the Atlas and opens new paths.' } },
     { id: 'tiers', parte: 1, auto: 'tiers',
       pt: { t: 'Comece pelos tiers baixos', d: 'Quanto maior o tier, mais fortes os monstros e melhores as recompensas. Suba aos poucos, no ritmo do seu personagem.',
-        x: 'Cada Waystone tem um tier, o nível dela. Quanto maior o tier, mais fortes os monstros e melhores as recompensas. A progressão começa nos primeiros tiers e sobe aos poucos, conforme o seu personagem fica mais forte.' },
+        x: 'Cada Pedra-guia tem um tier, o nível dela. Quanto maior o tier, mais fortes os monstros e melhores as recompensas. A progressão começa nos primeiros tiers e sobe aos poucos, conforme o seu personagem fica mais forte.' },
       en: { t: 'Start with low tiers', d: 'The higher the tier, the stronger the monsters and the better the rewards. Go up little by little, at your character\'s pace.',
         x: 'Each Waystone has a tier, its level. The higher the tier, the stronger the monsters and the better the rewards. Progress starts at the first tiers and goes up little by little as your character gets stronger.' } },
     { id: 'estoque', parte: 1,
-      pt: { t: 'Guarde Waystones', d: 'Elas se gastam ao usar. Mantenha um estoque no baú para não parar no meio do Atlas.',
-        x: 'As Waystones são consumíveis: cada uma abre um mapa e some. Por isso, pegue as que caírem e guarde um estoque no baú. Sem Waystone, você para de avançar no Atlas.' },
+      pt: { t: 'Guarde Pedras-guia', n: 'Waystones', d: 'Elas se gastam ao usar. Mantenha um estoque no baú para não parar no meio do Atlas.',
+        x: 'As Pedras-guia são consumíveis: cada uma abre um mapa e some. Por isso, pegue as que caírem e guarde um estoque no baú. Sem Pedra-guia, você para de avançar no Atlas.' },
       en: { t: 'Keep Waystones', d: 'They are used up. Keep a stock in your stash so you don\'t get stuck in the middle of the Atlas.',
         x: 'Waystones are consumables: each one opens a map and is gone. So pick up the ones that drop and keep a stock in your stash. Without Waystones, you stop moving across the Atlas.' } },
     { id: 'risco', parte: 2,
-      pt: { t: 'Risco e recompensa', d: 'Os modificadores da Waystone deixam o mapa mais difícil e mais rico. No começo, só o que o personagem aguenta.',
-        x: 'A Waystone pode ter modificadores que deixam o mapa mais difícil e, em troca, melhoram as recompensas. A parte importante é equilibrar: não adianta um mapa muito difícil se o personagem ainda não aguenta os monstros. No começo, vá com calma.' },
+      pt: { t: 'Risco e recompensa', d: 'Os modificadores da Pedra-guia deixam o mapa mais difícil e mais rico. No começo, só o que o personagem aguenta.',
+        x: 'A Pedra-guia pode ter modificadores que deixam o mapa mais difícil e, em troca, melhoram as recompensas. A parte importante é equilibrar: não adianta um mapa muito difícil se o personagem ainda não aguenta os monstros. No começo, vá com calma.' },
       en: { t: 'Risk and reward', d: 'Waystone modifiers make the map harder and richer. Early on, only what your character can handle.',
         x: 'A Waystone can have modifiers that make the map harder and, in return, improve the rewards. The key is balance: a very hard map is no good if your character can\'t handle the monsters yet. Take it easy at first.' } },
     { id: 'torres', parte: 2,
@@ -77,13 +77,13 @@
   const MECS = [['Breach', 'Fenda'], ['Delirium', 'Delírio'], ['Ritual', 'Ritual'], ['Expedition', 'Expedição'], ['Abyss', 'Abismo']];
   // lembretes do Jarvimp na aba (tom de lembrete, sem afirmar o que o log não mostra)
   const FALAS = [
-    { id: 'ws', pt: 'Hey, se cair uma Waystone, pega! É ela que abre o próximo mapa.', en: 'Hey, if a Waystone drops, grab it! That\'s what opens your next map.' },
+    { id: 'ws', pt: 'Hey, se cair uma Pedra-guia, pega! É ela que abre o próximo mapa.', en: 'Hey, if a Waystone drops, grab it! That\'s what opens your next map.' },
     { id: 'mod', pt: 'Mapa com modificador perigoso? No começo, pode pular. Não precisa arriscar.', en: 'Map with a dangerous modifier? Early on, you can skip it. No need to risk it.' },
     { id: 'tier', pt: 'Lembra: subir de tier aos poucos é mais rápido que morrer num mapa forte demais.', en: 'Remember: going up tiers slowly is faster than dying in a map that\'s too hard.' },
     { id: 'mec', pt: 'Viu uma mecânica que curtiu? Clica em "Ver o Top 5" e escolhe uma para aprender.', en: 'Saw a mechanic you liked? Click "See the Top 5" and pick one to learn.' }
   ];
   const LEMBRETES = [
-    { id: 'reserva', pt: ['Antes do próximo mapa:', 'confira se tem Waystone de reserva no baú.'], en: ['Before the next map:', 'check that you have spare Waystones in your stash.'] },
+    { id: 'reserva', pt: ['Antes do próximo mapa:', 'confira se tem Pedra-guia de reserva no baú.'], en: ['Before the next map:', 'check that you have spare Waystones in your stash.'] },
     { id: 'perigo', pt: ['Mapa com modificador perigoso?', 'No começo, pule. Não precisa arriscar.'], en: ['Map with a dangerous modifier?', 'Early on, skip it. No need to risk it.'] }
   ];
   const api = { VIDEO, META_MAPAS, PARTES, PASSOS, MECS, FALAS, LEMBRETES };

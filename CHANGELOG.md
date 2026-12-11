@@ -2,6 +2,20 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.4.0
+
+Varredura completa de interações e resoluções (testado em 1920x1080, 2560x1440, 3440x1440 e 1366x768, nos três níveis).
+
+- **Barra no jogo e HUD**: o clique não vaza para o jogo (a janelinha segura o clique com o cursor num botão); leitura do cursor a cada 16 ms; até 400 zonas clicáveis (antes 40, cortava as suportes); HUD com zoom pelo tamanho escolhido (cfg.hud.tamanho, com migração da largura antiga), rolagem por dentro em listas grandes, suportes clicáveis.
+- **Tamanho do app** (Ajustes): Automático ou 80–200%, para painel, HUD, barra, introdução, Price Check e Comparar.
+- **Price Check**: altura pelo conteúdo (scrollHeight), cabeçalho sem seleção, leitor dos cabeçalhos { } (Crafted, Desecrated, Fractured, runa), runas e núcleos à parte, textos e classe do item em PT-BR. **Comparar**: copia antes de abrir a janelinha (o Ctrl+Alt+C ia para ela).
+- **Crafting / Drop Builder**: item colado (Ctrl+Alt+C) com P/S, tier, implícito, "Aloca", soquetes com runas; Ctrl+V vai para o slot do tipo (Patuá incluído); botão "Vincular ao slot"; joias sem pular a tela; ✕ e ícones alinhados; PoB volta a instalar (teste ItemDBControl em coroutine).
+- **Builds Importadas**: sem build duplicada no Drop Builder (pisca a existente); ícones de passivas com reserva do poe2db.
+- **Drop Atlas**: dificuldade na hora, apagar variante (até 40), Mestres sem rolagem, Atlas/mecânicas/Genesis em PT-BR (scripts/gerar-atlas-pt.js, poe2db), aba Pedras-guia.
+- **Meu farm**: ciclo 1–5, Jarvimp 3D, ícones, Escolher no Top 5, Criar estratégia, Farmar esta no Top 5. **Meu próximo passo**: Terminei a campanha. Cartão do Intermediário no padrão do Avançado, com ícones.
+- **Jarvimp**: intenção Pedras-guia (Me leve lá na aba certa), Drop Atlas abre a aba Mapas; Pedra-guia em PT-BR em todo o app.
+- Removida a árvore da build por cima do jogo (Ctrl+F9). Menu lateral com seleção fina; controle centralizado nos Ajustes.
+
 ## 1.3.1
 
 - Correção: na barra no jogo e no HUD, o clique não acompanhava a escala por monitor da 1.3.0 (2K, 4K ou Windows acima de 100%), e os ícones da direita (Jarvimp, HUD, Ajustes) deixavam o clique passar para o jogo. Agora a conferência do clique usa o zoom da janela.

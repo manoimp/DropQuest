@@ -47,15 +47,24 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade,
   let jan = null, ultimo = null, inversos = null, bases = null, moldes = null;
   const Molde = require('./renderer/itens-pt-molde.js');
   // bases do Crafting (nome PT, classe e ícone) e moldes de tradução das linhas (EN → PT)
+  // classes que o Crafting não tem (o jogo em inglês manda "Item Class: Waystones")
+  const CLASSES_PT = { Waystones: 'Pedras-guia', Charms: 'Patuás', 'Stackable Currency': 'Moedas', 'Skill Gems': 'Gemas de habilidade', 'Support Gems': 'Gemas de suporte',
+    'Life Flasks': 'Frascos de vida', 'Mana Flasks': 'Frascos de mana', Tablets: 'Tábuas', 'Precursor Tablets': 'Tábuas precursoras', Relics: 'Relíquias', 'Socketable': 'Encaixáveis', Omens: 'Presságios' };
+  let classes = null, gemasPt = null;
   function dadosBase(en) {
     if (!bases) {
-      bases = {};
-      try { for (const b of JSON.parse(require('fs').readFileSync(path.join(pastaApp, 'data', 'craft.json'), 'utf8')).bases) bases[b.nome.en] = { pt: b.nome.pt, classe: b.classe, icone: b.icone, req: b.req }; } catch {}
+      bases = {}; classes = { ...CLASSES_PT };
+      try { for (const b of JSON.parse(require('fs').readFileSync(path.join(pastaApp, 'data', 'craft.json'), 'utf8')).bases) { bases[b.nome.en] = { pt: b.nome.pt, classe: b.classe, icone: b.icone, req: b.req }; if (b.classe && b.classe.en) classes[b.classe.en] = b.classe.pt; } } catch {}
     }
     return bases[en] || null;
   }
   function emPt(linha) {
-    if (!moldes) { try { moldes = JSON.parse(require('fs').readFileSync(path.join(pastaApp, 'data', 'itens-pt.json'), 'utf8')).moldes || {}; } catch { moldes = {}; } }
+    if (!moldes) {
+      const fs = require('fs');
+      try { moldes = { ...(JSON.parse(fs.readFileSync(path.join(pastaApp, 'data', 'itens-pt.json'), 'utf8')).moldes || {}) }; } catch { moldes = {}; }
+      // linhas das Pedras-guia (Waystones) e das Tábuas: mesmo par EN/PT do planner de Waystones
+      try { const W = JSON.parse(fs.readFileSync(path.join(pastaApp, 'data', 'waystones.json'), 'utf8')); for (const m of [...(W.mods || []), ...((W.tabuas && W.tabuas.mods) || [])]) (m.en || []).forEach((en, i) => { const x = m.pt && m.pt[i] && Molde.molde(en, m.pt[i]); if (x && !moldes[x.chave]) moldes[x.chave] = x.pt; }); } catch {}
+    }
     return linha.split(' / ').map(l => Molde.traduzir(l, moldes)).join(' / ');
   }
 
@@ -91,9 +100,17 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade,
     try { r = await precos.precoDe({ ...item, nome: item.nomeEn, base: item.baseEn }, inf ? inf.precoDe : liga); } catch (e) { return { item, erro: 'semPrecos', msg: String(e.message || e) }; }
     const d = r.dados;
     item.baseInfo = dadosBase(item.baseEn);
+    item.classePt = (classes && classes[item.classe]) || '';
+    if (item.raridade === 'Gem') {   // gema: nome em PT-BR do POE2WAY (traducoes-pt.json)
+      if (!gemasPt) { try { gemasPt = JSON.parse(require('fs').readFileSync(path.join(pastaApp, 'data', 'traducoes-pt.json'), 'utf8')).gemas || {}; } catch { gemasPt = {}; } }
+      if (gemasPt[item.nome] && gemasPt[item.nome] !== item.nome) item.nomePt = gemasPt[item.nome];
+    }
+    const way = /^Waystone \(Tier (\d+)\)$/i.exec(item.baseEn || '');   // Pedra-guia: em PT sempre "Pedra-guia", em inglês "Waystone"
+    if (way && !item.baseInfo) item.baseInfo = { pt: 'Pedra-guia', en: 'Waystone', sufixo: ' · Tier ' + way[1], classe: { en: 'Waystones', pt: 'Pedras-guia' } };
     // cada afixo: texto em PT e o "stat" do trade (para poder marcar e buscar o preço)
     for (const m of item.mods) {
       m.pt = emPt(m.texto);
+      if (m.tipo === 'runa' || m.tipo === 'encanto') continue;   // runa/núcleo do soquete e encantamento: o trade não busca como afixo
       try {
         const partes = await Promise.all(m.texto.split(' / ').map(l => trade.statDe(l, m.tipo)));
         if (partes.every(Boolean)) m.trade = partes;
@@ -109,7 +126,8 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade,
   function mostrar(dados) {
     const w = janela();
     const c = screen.getCursorScreenPoint(), a = screen.getDisplayNearestPoint(c).workArea, k = escalaPerto(c);
-    if (w.getSize()[0] !== Math.round(460 * k)) { w.setSize(Math.round(460 * k), Math.round(w.getSize()[1] * k / (w.webContents.getZoomFactor() || 1))); w.webContents.setZoomFactor(k); }   // monitor de outra escala
+    // monitor de outra escala (setBounds: o setSize era ignorado nesta janela transparente sem redimensionar)
+    if (w.getSize()[0] !== Math.round(460 * k)) { w.setBounds({ ...w.getBounds(), width: Math.round(460 * k), height: Math.round(w.getSize()[1] * k / (w.webContents.getZoomFactor() || 1)) }); w.webContents.setZoomFactor(k); }
     const [lw, lh] = w.getSize();
     // ao lado do mouse, sem cobrir o item; vira para o outro lado na borda da tela
     let x = c.x + 28, y = c.y - 60;
@@ -123,6 +141,10 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, pastaApp, trade,
   // UMA cópia avançada do item embaixo do mouse (Ctrl+Alt+C) e UMA leitura da área de transferência; o que o jogador
   // tinha copiado volta no fim. Também usada pelo Comparar item. null = sem teclado; '' = não era item
   async function copiarItem() {
+    // a cópia vai para a janela com foco: se for uma janelinha nossa (Price check ou Comparar, abertas com foco), ela
+    // some primeiro e o foco volta ao jogo; senão o Ctrl+Alt+C caía nela e dava "Nenhum item embaixo do mouse"
+    const f = BrowserWindow.getFocusedWindow();
+    if (f && !f.isDestroyed() && /(preco|comparar)\.html$/.test(f.webContents.getURL())) { f.hide(); await esperar(60); }
     const antes = clipboard.readText();
     clipboard.writeText('');
     if (!copiaAvancada()) { clipboard.writeText(antes || ''); return null; }

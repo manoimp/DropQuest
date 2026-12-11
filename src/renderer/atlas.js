@@ -11,13 +11,24 @@
       grandes: 'Notables and keystones', nenhum: '—', fonte: f => `Atlas tree: ${f}`, fora: n => `${n} passive${n === 1 ? '' : 's'} of this build ${n === 1 ? 'does' : 'do'} not exist in the current game tree (the link was made for another Atlas version).` }
   };
   const tx = k => (T[window.L] || T.pt)[k];
+  // tradução oficial PT-BR (dados do jogo pelo poe2db, chave "pt" de atlas.json/genesis.json, scripts/gerar-atlas-pt.js):
+  // em PT o nome sai "Nome PT (Name EN)" e o texto em português; sem tradução no jogo, fica o inglês. Em EN, só o inglês.
+  const emPt = () => window.L !== 'en';
+  const trNo = (D, h) => (emPt() && D && D.pt && D.pt.nos && D.pt.nos[h]) || null;
+  window.atlasNomeNo = (D, h, curto) => { const n = D && D.nos[h]; if (!n) return ''; const t = trNo(D, h); return t && t[0] ? (curto ? t[0] : `${t[0]} (${n[3]})`) : n[3]; };
+  window.atlasTextoNo = (D, h) => { const n = D && D.nos[h]; if (!n) return []; const t = trNo(D, h); return t && t[1] ? t[1] : n[4]; };
+  window.atlasNomeArv = (D, k, curto) => {
+    const ut = !!(D && D.pt && D.pt.uteros), en = ut ? k + ' Womb' : k;   // Genesis Tree: os úteros (Currency Womb…)
+    const m = emPt() && D && D.pt && (D.pt.arvores || D.pt.uteros), p = m && m[k];
+    return p && p !== en ? (curto ? p : `${p} (${en})`) : en;
+  };
   // barra das mecânicas da liga (as árvores do Atlas): ícone, pontos pegos / total; o clique leva a câmera até ela
   const MEC_ICO = { Atlas: 'art/2ditems/maps/endgamemaps/endgamemap1', Breach: 'art/2dart/uiimages/ingame/atlasscreen/atlasiconcontent/atlasiconcontentbreach', Expedition: 'art/2dart/uiimages/ingame/atlasscreen/atlasiconcontent/atlasiconcontentexpedition',
     Delirium: 'art/2dart/uiimages/ingame/atlasscreen/atlasiconcontent/atlasiconcontentdelirium', Ritual: 'art/2dart/uiimages/ingame/atlasscreen/atlasiconcontent/atlasiconcontentritual',
     Abyss: 'art/textures/interface/2d/2dart/uiimages/ingame/worldmap/mapbuttonabysshub', Incursion: 'Art/2DArt/minimap/player/IncursionAtziriActive' };
   const MEC_ORDEM = ['Atlas', 'Breach', 'Expedition', 'Delirium', 'Ritual', 'Abyss', 'Incursion'];
   const contaMec = (D, pegos) => { const c = {}; for (const [h, n] of Object.entries(D.nos)) { if (n[2] >= 3) continue; const k = n[5], o = c[k] || (c[k] = [0, 0]); o[1]++; if (pegos.has(+h)) o[0]++; } return c; };
-  const htmlMec = (D, pegos) => { const c = contaMec(D, pegos); return `<div class="av-mec">${MEC_ORDEM.filter(k => c[k]).map(k => `<button class="av-mec-b ${c[k][0] ? 'tem' : ''}" data-av-mec="${k}" title="${esc(k)}">${MEC_ICO[k] ? `<img src="https://cdn.poe2db.tw/image/${MEC_ICO[k]}.webp" alt="">` : ''}<b>${esc(k)}</b><span>${c[k][0]}/${c[k][1]}</span></button>`).join('')}<button class="av-mec-b av-mec-tudo" data-av-mec="*">${window.L === 'en' ? 'Whole tree' : 'Árvore inteira'}</button></div>`; };
+  const htmlMec = (D, pegos) => { const c = contaMec(D, pegos); return `<div class="av-mec">${MEC_ORDEM.filter(k => c[k]).map(k => `<button class="av-mec-b ${c[k][0] ? 'tem' : ''}" data-av-mec="${k}" title="${esc(window.atlasNomeArv(D, k))}">${MEC_ICO[k] ? `<img src="https://cdn.poe2db.tw/image/${MEC_ICO[k]}.webp" alt="">` : ''}<b>${esc(window.atlasNomeArv(D, k, true))}</b><span>${c[k][0]}/${c[k][1]}</span></button>`).join('')}<button class="av-mec-b av-mec-tudo" data-av-mec="*">${window.L === 'en' ? 'Whole tree' : 'Árvore inteira'}</button></div>`; };
   let A = null, pedindo = null;
   window.carregarAtlas = () => A ? Promise.resolve(A) : (pedindo = pedindo || window.imp.atlas().then(d => (A = d)));
   window.atlasPronto = () => !!A;
@@ -43,12 +54,12 @@
   // caminho de evolução: cada notável/pedra angular na ordem em que foi pego, com os pontos gastos até ele
   window.atlasCaminho = ordem => {
     const o = []; let desde = 0, total = 0;
-    ordem.forEach((h, i) => { const n = A.nos[h]; if (!n) return; total++; desde++; if (n[2] === 1 || n[2] === 2) { o.push({ h: +h, i: i + 1, pontos: desde, total, nome: n[3], arvore: n[5], icone: n[7], pedra: n[2] === 2, bonus: n[4] }); desde = 0; } });
+    ordem.forEach((h, i) => { const n = A.nos[h]; if (!n) return; total++; desde++; if (n[2] === 1 || n[2] === 2) { o.push({ h: +h, i: i + 1, pontos: desde, total, nome: n[3], nomePt: window.atlasNomeNo(A, h, true), arvore: n[5], arvoreNome: window.atlasNomeArv(A, n[5], true), icone: n[7], pedra: n[2] === 2, bonus: window.atlasTextoNo(A, h) }); desde = 0; } });
     return o;
   };
 
   // painel ao lado: pontos por árvore e os notáveis/pedras angulares pegos
-  window.htmlAtlas = (v, D = A, nomeArv = k => k) => {
+  window.htmlAtlas = (v, D = A, nomeArv = k => window.atlasNomeArv(D, k)) => {
     const pegos = new Set(v.nos), por = {};
     for (const h of pegos) { const n = D.nos[h]; if (!n || n[2] >= 4) continue; (por[n[5]] = por[n[5]] || []).push(h); }
     const ordem = Object.keys(D.arvores).filter(k => por[k]);
@@ -60,7 +71,7 @@
         ${ordem.map(k => {
           const g = por[k].filter(h => D.nos[h][2] === 1 || D.nos[h][2] === 2);
           return `<div class="rot" style="margin-top:12px">${esc(nomeArv(k))} <span class="av-q">${por[k].length} ${tx('pontos')}</span></div>
-            <div class="av-chips">${g.map(h => `<span class="${D.nos[h][2] === 2 ? 'pedra' : ''}" title="${esc(D.nos[h][4].join(' · '))}">${esc(D.nos[h][3])}</span>`).join('') || tx('nenhum')}</div>`;
+            <div class="av-chips">${g.map(h => `<span class="${D.nos[h][2] === 2 ? 'pedra' : ''}" title="${esc(window.atlasTextoNo(D, h).join(' · '))}">${esc(window.atlasNomeNo(D, h))}</span>`).join('') || tx('nenhum')}</div>`;
         }).join('')}
         
       </div></div>`;
@@ -120,7 +131,7 @@
       cam.x = mx - (px - W / 2) / cam.s; cam.y = my - (py - H / 2) / cam.s; desenhar();
     }, { passive: false });
     let arr = null;
-    cv.addEventListener('pointerdown', ev => { arr = { x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y }; cv.setPointerCapture(ev.pointerId); cv.classList.add('arrastando'); });
+    cv.addEventListener('pointerdown', ev => { arr = { x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y }; try { cv.setPointerCapture(ev.pointerId); } catch {} cv.classList.add('arrastando'); });   // caneta/toque sem ponteiro ativo não quebra o arrasto
     const noPerto = (px, py) => { let melhor = null, dm = 16 * 16; for (const h of todos) { const n = nos[h]; if (n[2] >= 4) continue; const [x, y] = tela(n[0], n[1]), d = (x - px) ** 2 + (y - py) ** 2; if (d < dm) { dm = d; melhor = +h; } } return melhor; };
     cv.addEventListener('pointerup', ev => {
       const clique = arr && Math.hypot(ev.clientX - arr.x, ev.clientY - arr.y) < 5; arr = null; cv.classList.remove('arrastando');
@@ -150,7 +161,8 @@
       if (!melhor) { tip.hidden = true; return; }
       const n = nos[melhor];
       const icT = window.iconeArvore(n[7]);
-      tip.innerHTML = `${icT ? `<img class="av-tip-ic" src="${esc(icT.src)}" alt="">` : ''}<b>${esc(n[3])}</b>${n[2] === 2 ? `<em>${tx('pedra')}</em>` : n[2] === 1 ? `<em>${tx('notavel')}</em>` : ''}${n[4].length ? `<small>${n[4].map(esc).join('<br>')}</small>` : ''}<i>${esc(n[5])}${pegos.has(+melhor) ? ' · ' + tx('pego') : ''}</i>`;
+      const nPt = window.atlasNomeNo(D, melhor, true), linhasT = window.atlasTextoNo(D, melhor);
+      tip.innerHTML = `${icT ? `<img class="av-tip-ic" src="${esc(icT.src)}" alt="">` : ''}<b>${esc(nPt)}${nPt !== n[3] ? ` <span class="av-tip-en">(${esc(n[3])})</span>` : ''}</b>${n[2] === 2 ? `<em>${tx('pedra')}</em>` : n[2] === 1 ? `<em>${tx('notavel')}</em>` : ''}${linhasT.length ? `<small>${linhasT.map(esc).join('<br>')}</small>` : ''}<i>${esc(window.atlasNomeArv(D, n[5], true))}${pegos.has(+melhor) ? ' · ' + tx('pego') : ''}</i>`;
       tip.hidden = false;
       const tw = tip.offsetWidth, th = tip.offsetHeight;
       tip.style.left = Math.min(px + 14, W - tw - 6) + 'px'; tip.style.top = Math.min(py + 14, H - th - 6) + 'px';

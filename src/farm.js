@@ -38,15 +38,17 @@
     return av;
   }
   // lembretes do Jarvimp no farm. r: resumoMapas; ativa: id da estratégia; top: ranking do Top 5 (pode faltar)
-  function lembretes(r, ativa, top, nomeMec) {
+  // temAtlas: false quando o Drop Atlas não tem nenhuma árvore guardada (undefined = ainda não sabe)
+  function lembretes(r, ativa, top, nomeMec, temAtlas) {
     const f = [];
     const u = r && r.ultimo;
     if (u && r.media5 && r.n5 >= 3 && u.tempo - r.media5 > 30e3) f.push({ id: 'lento', pt: `Hey, o último mapa foi ${Math.round((u.tempo - r.media5) / 1000)} s mais lento que a sua média. Se estiver morrendo, confere as resistências.`, en: `Hey, your last map was ${Math.round((u.tempo - r.media5) / 1000)} s slower than your average. If you keep dying, check your resistances.` });
     if (r && r.hojeN >= 8) f.push({ id: 'bau', pt: `Já foram ${r.hojeN} mapas hoje. Se o baú encheu, faz o Price Check do que juntou.`, en: `${r.hojeN} maps today already. If your stash is full, price check what you collected.` });
     const it = ativa && (top || []).find(x => x.id === ativa);
     if (it && it.tendencia < -10) f.push({ id: 'caiu', pt: `Hey, ${nomeMec || ativa} caiu ${Math.round(-it.tendencia)}% na semana. Se quiser, olha o que está subindo no Top 5.`, en: `Hey, ${nomeMec || ativa} dropped ${Math.round(-it.tendencia)}% this week. If you want, check what is rising in Top 5.` });
+    if (ativa && temAtlas === false) f.push({ id: 'criar', pt: 'Hey, se ainda não tem uma árvore do Atlas para esse farm, clica em Criar estratégia: eu abro o Drop Atlas na Nova estratégia.', en: 'Hey, if you do not have an Atlas tree for this farm yet, click Create strategy: I open Drop Atlas on New strategy.' });
     if (ativa) f.push({ id: 'atlas', pt: `Se ainda não colocou os pontos de ${nomeMec || ativa} no Atlas, eles aceleram esse farm.`, en: `If you have not put ${nomeMec || ativa} points in the Atlas yet, they speed up this farm.` });
-    else f.push({ id: 'escolher', pt: 'Hey, escolha uma mecânica no Top 5 para eu montar a sua estratégia passo a passo.', en: 'Hey, pick a mechanic in Top 5 and I set up your strategy step by step.' });
+    else f.push({ id: 'escolher', pt: 'Hey, escolha uma mecânica no Top 5 e clique em Farmar esta: eu monto a sua estratégia passo a passo.', en: 'Hey, pick a mechanic in Top 5 and click Farm this: I set up your strategy step by step.' });
     return f;
   }
   // marca curta do código do PoB: o resumo da build só vale para a build que foi calculada

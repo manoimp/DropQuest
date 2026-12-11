@@ -65,6 +65,11 @@
 
 /* ---------- menus: borda fina de neon no item ativo (o que foi clicado) ---------- */
 .nav.ativo,.gl-tela.on,.dv-cat.on,.nv-op.on{box-shadow:0 0 0 1px rgba(255,0,55,.9),0 0 10px rgba(255,0,55,.35),inset 0 0 10px rgba(255,0,55,.08)}
+/* menu lateral (todos os níveis: Path of Exile 2, Diablo IV e Ajuda): a borda neon fica DENTRO do item, fina (1 px) e sem
+   brilho para fora; o menu corta o que passa da largura (overflow-x), então o brilho de fora vazava e "comia" a tela */
+.lado .nav.ativo{border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,0,55,.85),inset 0 0 8px rgba(255,0,55,.1)}
+.lado .nav.ativo::before{top:10px;bottom:10px;width:2px}
+.lado .nav:focus-visible{box-shadow:inset 0 0 0 1px var(--acento)}
 .nav.ativo{border-radius:8px}
 .gl-tela,.dv-cat{border-radius:6px;margin:2px 6px}   /* todos com a mesma margem: o ativo não sai do alinhamento */
 .nav:focus-visible,.gl-tela:focus-visible,.dv-cat:focus-visible,.nv-op:focus-visible{outline:none;box-shadow:0 0 0 1px var(--acento),0 0 8px rgba(255,0,55,.4)}

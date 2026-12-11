@@ -6,9 +6,16 @@
 const esc = window.esc;
 const tempo = window.tempo;
 const caixa = document.getElementById('hud');
-window.medir = () => window.imp.hudAltura(Math.ceil(caixa.getBoundingClientRect().bottom) + 8);   // a barrinha fica dentro da caixa (aparece com o mouse)
+// altura do conteúdo inteiro (scrollHeight + bordas), mesmo quando a caixa está limitada à tela e rola por dentro;
+// o app limita a janela à tela. A barrinha fica dentro da caixa (aparece com o mouse).
+window.medir = () => window.imp.hudAltura(Math.ceil(caixa.getBoundingClientRect().top + caixa.scrollHeight + 2) + 8);
 // largura mudada pelo canto: o texto se reorganiza e a altura da janela acompanha
 new ResizeObserver(() => window.medir()).observe(caixa);
+// rolou a lista: as zonas de clique acompanham (função declarada mais abaixo)
+// a janela mudou de altura (o app ajustou ao conteúdo) ou a lista rolou: a parte visível mudou, as zonas também
+const rezonear = () => { clearTimeout(caixa.tRol); caixa.tRol = setTimeout(() => enviarZonas(), 60); };
+caixa.addEventListener('scroll', rezonear, { passive: true });
+window.addEventListener('resize', rezonear);
 
 // speedrun: tempo total da corrida comparado com a referência do ato atual (verde abaixo, vermelho acima)
 function srConteudo(E) {
@@ -139,7 +146,12 @@ function tmTique(E) {
 // onde ficam os botões: o app deixa o clique passar só neles (com o PIN ligado o resto vai para o jogo)
 let zonasAnt = '';
 function enviarZonas() {
-  const z = [...document.querySelectorAll('.clicavel,[data-gema^="h:"]')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height)
+  // botões do HUD: cronômetros, corrida, treinos, gemas (abrir as suportes) e as bolinhas de marcar (habilidade E suportes)
+  // com a caixa rolando, só vale a parte visível de cada botão (o que rolou para fora não recebe clique)
+  const cx = caixa.getBoundingClientRect();
+  const z = [...document.querySelectorAll('.clicavel,[data-gema^="h:"],button[data-ck]')].map(e => e.getBoundingClientRect())
+    .map(r => { const t = Math.max(r.top, cx.top), b = Math.min(r.bottom, cx.bottom); return { left: r.left, top: t, width: r.width, height: b - t }; })
+    .filter(r => r.width > 0 && r.height > 0)
     .map(r => [Math.floor(r.left) - 2, Math.floor(r.top) - 2, Math.ceil(r.width) + 4, Math.ceil(r.height) + 4]);
   const k = JSON.stringify(z); if (k === zonasAnt) return; zonasAnt = k; window.imp.janela('hud', 'zonas', z);
 }

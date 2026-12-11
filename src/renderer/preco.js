@@ -9,22 +9,27 @@
       semPrecoOutro: 'Este item não está na economia do poe.ninja nesta liga.', buscarTrade: 'Buscar parecidos no trade', mods: 'Modificadores',
       naoItem: 'Nenhum item embaixo do mouse. Aponte para um item no jogo e aperte o atalho de novo.', semTeclado: 'Não deu para copiar o item agora.',
       semPrecos: 'Os preços ainda não carregaram. Abra a tela Economia uma vez com internet.', prefixo: 'Prefixo', sufixo: 'Sufixo', implicito: 'Implícito', unico: 'Único',
-      raridade: { Currency: 'Moeda', Unique: 'Único', Rare: 'Raro', Magic: 'Mágico', Normal: 'Normal', Gem: 'Gema' }, corrompido: 'Corrompido', nivelItem: n => `Nível do item ${n}`, outras: 'Outras variantes',
+      raridade: { Currency: 'Moeda', Unique: 'Único', Rare: 'Raro', Magic: 'Mágico', Normal: 'Normal', Gem: 'Gema' }, corrompido: 'Corrompido', nivelItem: n => `Nível do item ${n}`, nivelGema: n => `Nível ${n}`, outras: 'Outras variantes',
       liga: 'Liga', grupos: { trade: 'Com trade', ssf: 'Solo Self-Found (sem trade)', privada: 'Ligas privadas' }, addPrivada: '+ Adicionar liga privada…', privadaPh: 'Nome exato da liga (ex.: Minha Liga (PL12345))', ok: 'OK', semTradeAviso: l => `${l} não tem trade: o preço é só referência da liga principal e a busca no trade fica desligada.`, ligaDica: 'A liga em que você está jogando. Vale para o app todo (Economia, Price check e trade).', ligaSemPreco: (l, p) => `O poe.ninja ainda não tem preços de ${l}: o preço mostrado é de ${p}. A busca no trade usa ${l}.`,
-      prefixos: 'Prefixos', sufixos: 'Sufixos', implicitos: 'Implícito', requer: 'Requer', marque: 'Clique nos afixos que importam e aperte Buscar preço: o trade mostra quanto custam itens com eles. A janela fica parada enquanto você escolhe.',
+      prefixos: 'Prefixos', sufixos: 'Sufixos', implicitos: 'Implícito', runas: 'Runas e núcleos (soquetes)', encantos: 'Encantamento',
+      marcas: { crafted: ['Criado', 'Crafted'], desecrated: ['Profanado', 'Desecrated'], fractured: ['Talhado', 'Fractured'] }, requer: 'Requer', marque: 'Clique nos afixos que importam e aperte Buscar preço: o trade mostra quanto custam itens com eles. A janela fica parada enquanto você escolhe.',
       buscar: n => `Buscar preço (${n} ${n === 1 ? 'afixo' : 'afixos'})`, buscando: 'Buscando no trade…', min: 'mín.', semStat: 'o trade não tem este afixo para busca',
       achados: n => `${n} ${n === 1 ? 'anúncio parecido' : 'anúncios parecidos'} (online)`, nenhum: 'Nenhum anúncio online com esses afixos. Desmarque um ou baixe o mínimo.', maisBarato: 'Mais barato', media: n => `Média dos ${n} primeiros`,
       abrirBusca: 'Abrir esta busca no trade', espera: s => `O trade pediu uma pausa: tente de novo em ${s} s.`, erroTrade: m => `Não deu para buscar agora (${m}).`, fonteTrade: 'pathofexile.com/trade2 · anúncios online',
-      props: { Quality: 'Qualidade', 'Physical Damage': 'Dano físico', 'Elemental Damage': 'Dano elemental', 'Critical Hit Chance': 'Chance de golpe crítico', 'Attacks per Second': 'Ataques por segundo', 'Reload Time': 'Tempo de recarga', Armour: 'Armadura', 'Evasion Rating': 'Evasão', 'Energy Shield': 'Escudo de energia', Spirit: 'Espírito', 'Block chance': 'Chance de bloqueio', 'Chaos Damage': 'Dano de caos', 'Fire Damage': 'Dano de fogo', 'Cold Damage': 'Dano de frio', 'Lightning Damage': 'Dano de raio' } },
+      props: { Quality: 'Qualidade', 'Physical Damage': 'Dano físico', 'Elemental Damage': 'Dano elemental', 'Critical Hit Chance': 'Chance de golpe crítico', 'Attacks per Second': 'Ataques por segundo', 'Reload Time': 'Tempo de recarga', Armour: 'Armadura', 'Evasion Rating': 'Evasão', 'Energy Shield': 'Escudo de energia', Spirit: 'Espírito', 'Block chance': 'Chance de bloqueio', 'Chaos Damage': 'Dano de caos', 'Fire Damage': 'Dano de fogo', 'Cold Damage': 'Dano de frio', 'Lightning Damage': 'Dano de raio',
+        Sockets: 'Soquetes', 'Waystone Tier': 'Tier da Pedra-guia', 'Revives Available': 'Ressurreições disponíveis', 'Monster Pack Size': 'Tamanho dos grupos de monstros', 'Item Rarity': 'Raridade de itens',
+        'Item Quantity': 'Quantidade de itens', 'Waystone Drop Chance': 'Chance de Pedra-guia', 'Magic Monsters': 'Monstros mágicos', 'Rare Monsters': 'Monstros raros', Cost: 'Custo', 'Cast Time': 'Tempo de conjuração',
+        'Effectiveness of Added Damage': 'Efetividade do dano adicionado', 'Block Chance': 'Chance de bloqueio', 'Limited to': 'Limitado a', Radius: 'Raio' } },
     en: { preco: 'Price', cada: 'each', pilha: (n, v) => `Stack of ${n}: ${v}`, troca: 'Exchange', d7: '7 days', vol: 'Volume/h', anuncios: n => `${n} listings`,
       trade: 'Open on trade', economia: 'See in Economy', fechar: 'Close (Esc)', fonte: (h, l) => `${l} · price from ${h}`,
       semPreco: 'No fixed price', semPrecoRaro: 'Rare and magic items have no single price: the value depends on the modifiers. Check the tiers below and compare on trade.',
       semPrecoOutro: 'This item is not in the poe.ninja economy for this league.', buscarTrade: 'Search similar on trade', mods: 'Modifiers',
       naoItem: 'No item under the mouse. Point at an item in the game and press the hotkey again.', semTeclado: 'Could not copy the item right now.',
       semPrecos: 'Prices have not loaded yet. Open the Economy screen once while online.', prefixo: 'Prefix', sufixo: 'Suffix', implicito: 'Implicit', unico: 'Unique',
-      raridade: { Currency: 'Currency', Unique: 'Unique', Rare: 'Rare', Magic: 'Magic', Normal: 'Normal', Gem: 'Gem' }, corrompido: 'Corrupted', nivelItem: n => `Item level ${n}`, outras: 'Other variants',
+      raridade: { Currency: 'Currency', Unique: 'Unique', Rare: 'Rare', Magic: 'Magic', Normal: 'Normal', Gem: 'Gem' }, corrompido: 'Corrupted', nivelItem: n => `Item level ${n}`, nivelGema: n => `Level ${n}`, outras: 'Other variants',
       liga: 'League', grupos: { trade: 'With trade', ssf: 'Solo Self-Found (no trade)', privada: 'Private leagues' }, addPrivada: '+ Add private league…', privadaPh: 'Exact league name (e.g. My League (PL12345))', ok: 'OK', semTradeAviso: l => `${l} has no trade: the price is only a reference from the main league and the trade search is off.`, ligaDica: 'The league you are playing. It applies to the whole app (Economy, Price check and trade).', ligaSemPreco: (l, p) => `poe.ninja has no prices for ${l} yet: the price shown is from ${p}. The trade search uses ${l}.`,
-      prefixos: 'Prefixes', sufixos: 'Suffixes', implicitos: 'Implicit', requer: 'Requires', marque: 'Click the affixes that matter and press Check price: the trade site shows what items with them cost. The window stays put while you choose.',
+      prefixos: 'Prefixes', sufixos: 'Suffixes', implicitos: 'Implicit', runas: 'Runes and cores (sockets)', encantos: 'Enchantment',
+      marcas: { crafted: ['Crafted', 'Crafted'], desecrated: ['Desecrated', 'Desecrated'], fractured: ['Fractured', 'Fractured'] }, requer: 'Requires', marque: 'Click the affixes that matter and press Check price: the trade site shows what items with them cost. The window stays put while you choose.',
       buscar: n => `Check price (${n} ${n === 1 ? 'affix' : 'affixes'})`, buscando: 'Searching the trade site…', min: 'min', semStat: 'the trade site cannot search this affix',
       achados: n => `${n} similar ${n === 1 ? 'listing' : 'listings'} (online)`, nenhum: 'No online listing with these affixes. Untick one or lower a minimum.', maisBarato: 'Cheapest', media: n => `Average of the first ${n}`,
       abrirBusca: 'Open this search on trade', espera: s => `The trade site asked for a pause: try again in ${s} s.`, erroTrade: m => `Could not search right now (${m}).`, fonteTrade: 'pathofexile.com/trade2 · online listings', props: {} }
@@ -39,6 +44,7 @@
   const img = (src, cls) => src ? `<img class="${cls}" src="${esc(/^https?:/.test(src) ? src : CDN + src)}" alt="">` : '';
   const pt = nome => L === 'en' ? '' : ((D && D.nomesPt) || {})[nome] || '';
   const moeda = id => ((D.core && D.core.moedas) || []).find(m => m.id === id) || { nome: id, icone: '' };
+  const nomeMoeda = id => { const x = moeda(id).nome; return pt(x) || x; };   // "Orbe Exaltado" no app em PT
   const taxa = id => id === 'divine' ? 1 : ((D.core && D.core.taxas) || {})[id];
 
   function spark(d) {
@@ -73,9 +79,9 @@
     const outras = ['divine', 'exalted', 'chaos'].filter(m => m !== principal && m !== it.id).map(m => `<span>${n(v * taxa(m))}${img(moeda(m).icone, 'pc-mi')}</span>`).join('<i>·</i>');
     const qt = D.item.pilha && D.item.pilha > 1 ? D.item.pilha : null;
     return `<section class="pc-preco"><div class="rot">${tx('preco')}${qt ? ' · ' + tx('cada') : ''}</div>
-        <div class="pc-valor"><b class="cont" data-alvo="${vp}">${n(vp)}</b>${img(moeda(principal).icone, 'pc-mi g')}<span class="pc-moeda">${esc(moeda(principal).nome)}</span></div>
+        <div class="pc-valor"><b class="cont" data-alvo="${vp}">${n(vp)}</b>${img(moeda(principal).icone, 'pc-mi g')}<span class="pc-moeda">${esc(nomeMoeda(principal))}</span></div>
         <div class="pc-outras">= ${outras}</div>
-        ${qt ? `<div class="pc-pilha">${esc(tx('pilha', qt, n(vp * qt) + ' ' + moeda(principal).nome))}</div>` : ''}
+        ${qt ? `<div class="pc-pilha">${esc(tx('pilha', qt, n(vp * qt) + ' ' + nomeMoeda(principal)))}</div>` : ''}
       </section>
       <section class="pc-info">
         ${it.d7t != null ? `<div><span class="rot">${tx('d7')}</span>${spark(it.d7)}<b class="${it.d7t >= 0 ? 'sobe' : 'desce'}">${it.d7t > 0 ? '+' : ''}${Math.round(it.d7t)}%</b></div>` : ''}
@@ -92,36 +98,43 @@
   // implícito, Prefixos e Sufixos separados (P vermelho, S contornado, tier) e cada afixo clicável para a busca
   // mínimo da busca: 90% do valor do item (inteiro a partir de 10)
   const minPadrao = v => v >= 10 ? Math.floor(v * 0.9) : Math.floor(v * 0.9 * 10) / 10;
-  const linha = m => L === 'en' ? m.texto : (m.pt || m.texto);
+  // afixo em PT-BR quando o app tem a tradução da linha, com o inglês do jogo embaixo; sem tradução, fica o inglês
+  const linhas = s => esc(s).replace(/ \/ /g, '<br>');
   function htmlAfixo(m, i) {
     const pode = !!m.trade, on = pode && SEL[i], ps = m.tipo === 'prefixo' ? 'p' : m.tipo === 'sufixo' ? 's' : '';
-    const valor = pode ? m.trade[0].valor : null;
-    return `<li class="cf-mod ${on ? 'sel' : ''} ${pode ? 'clicavel' : 'sem'}" data-mod="${i}" title="${pode ? '' : esc(tx('semStat'))}">
-      <span class="pc-ck">${on ? '✓' : ''}</span>${ps ? `<b class="cf-ps ${ps}">${ps.toUpperCase()}</b>` : ''}<em class="cf-t">${m.tier ? 'T' + m.tier : ''}</em>
-      <span class="cf-tx">${esc(linha(m)).replace(/ \/ /g, '<br>')}${m.nomeMod ? `<small>${esc(m.nomeMod)}</small>` : ''}</span>
+    const valor = pode ? m.trade[0].valor : null, ptx = L === 'en' ? '' : (m.pt && m.pt !== m.texto ? m.pt : '');
+    const marcas = ['crafted', 'desecrated', 'fractured'].filter(k => m[k]).map(k => { const [rot, en] = tx('marcas')[k]; return `<i class="pc-marca ${k}" title="${esc(en)}">${esc(rot)}</i>`; }).join('');
+    const sem = pode || m.tipo === 'runa' || m.tipo === 'encanto' ? '' : tx('semStat');
+    return `<li class="cf-mod ${on ? 'sel' : ''} ${pode ? 'clicavel' : 'sem'}" data-mod="${i}" title="${esc(sem)}">
+      <span class="pc-ck">${on ? '✓' : ''}</span>${ps ? `<b class="cf-ps ${ps}">${ps.toUpperCase()}</b>` : ''}${m.tier || ps ? `<em class="cf-t">${m.tier ? 'T' + m.tier : ''}</em>` : ''}
+      <span class="cf-tx">${linhas(ptx || m.texto)}${ptx || m.nomeMod || marcas ? `<small>${marcas}${ptx ? `<span class="pc-en">${linhas(m.texto)}</span>` : ''}${m.nomeMod ? `${ptx ? ' · ' : ''}<span class="pc-nm">${esc(m.nomeMod)}</span>` : ''}</small>` : ''}</span>
       ${on && valor != null ? `<label class="pc-min">${tx('min')}<input type="number" data-min="${i}" value="${MIN[i] ?? minPadrao(valor)}" step="any"></label>` : ''}</li>`;
   }
   function htmlCartao() {
     const it = D.item, bi = it.baseInfo, r = (it.raridade || 'normal').toLowerCase();
-    const basePt = bi && L !== 'en' ? bi.pt : '', cls = bi ? (L === 'en' ? bi.classe.en : bi.classe.pt) : it.classe;
+    const basePt = bi && L !== 'en' ? bi.pt : '', cls = bi ? (L === 'en' ? bi.classe.en : bi.classe.pt) : (L === 'en' ? it.classe : it.classePt || it.classe);
     const ic = bi && bi.icone ? CDN2 + bi.icone + '.webp' : '';
-    const nomeTopo = it.raridade === 'Rare' || it.raridade === 'Unique' ? it.nome : '';
+    const nomeTopo = it.raridade === 'Rare' || it.raridade === 'Unique' || (it.raridade === 'Magic' && it.nome !== it.base) ? it.nome : '';
+    const gema = it.raridade === 'Gem' && L !== 'en' && it.nomePt ? `${it.nomePt} (${it.nome})` : '';   // gema: "PT-BR (English)" como no resto do app
+    const temBusca = it.mods.some(m => m.trade);   // sem afixo buscável (gema, moeda sem preço): sem a dica e sem o Buscar preço
     const lim = it.raridade === 'Magic' ? 1 : 3;
     const grupo = (tipo, rot, ps) => { const ms = it.mods.map((m, i) => [m, i]).filter(([m]) => m.tipo === tipo); return ms.length || it.raridade === 'Rare' ? `<div class="pc-grupo"><span><b class="cf-ps ${ps}">${ps.toUpperCase()}</b> ${rot} <b>${ms.length} / ${lim}</b></span></div><ul class="cf-mods">${ms.map(([m, i]) => htmlAfixo(m, i)).join('') || '<li class="cf-mod vazio">—</li>'}</ul>` : ''; };
     const imps = it.mods.map((m, i) => [m, i]).filter(([m]) => m.tipo === 'implicito');
     const unicos = it.mods.map((m, i) => [m, i]).filter(([m]) => m.tipo === 'unico');
+    const extra = (tipo, rot) => { const ms = it.mods.map((m, i) => [m, i]).filter(([m]) => m.tipo === tipo); return ms.length ? `<div class="cf-imp"><small>${rot}</small><ul class="cf-mods">${ms.map(([m, i]) => htmlAfixo(m, i)).join('')}</ul></div>` : ''; };
     const nSel = Object.keys(SEL).filter(k => SEL[k]).length;
     return `<div class="cf-item r-${r} b-${r} ${it.corrompido ? 'corr' : ''}">
-        <div class="cf-cab">${ic ? `<span class="cf-cab-ic"><img src="${esc(ic)}" alt=""></span>` : ''}<div>${nomeTopo ? `<b>${esc(nomeTopo)}</b>` : ''}<b>${esc(basePt ? `${basePt} (${it.baseEn || it.base})` : (it.base || it.nome))}</b><small>${esc(cls)} · ${esc(tx('raridade')[it.raridade] || it.raridade)}${it.nivelItem ? ' · ' + esc(tx('nivelItem', it.nivelItem)) : ''}</small></div></div>
+        <div class="cf-cab">${ic ? `<span class="cf-cab-ic"><img src="${esc(ic)}" alt=""></span>` : ''}<div>${nomeTopo ? `<b>${esc(nomeTopo)}</b>` : ''}<b>${esc(gema || (basePt ? `${basePt} (${(bi && bi.en) || it.baseEn || it.base})${(bi && bi.sufixo) || ''}` : (it.base || it.nome)))}</b><small>${esc(cls)} · ${esc(tx('raridade')[it.raridade] || it.raridade)}${it.nivelItem ? ' · ' + esc(tx('nivelItem', it.nivelItem)) : ''}${it.nivelGema ? ' · ' + esc(tx('nivelGema', it.nivelGema)) : ''}</small></div></div>
         ${it.props && it.props.length ? `<div class="cf-props">${it.props.map(p => `<div>${esc((L === 'en' ? null : tx('props')[p.nome]) || p.nome)}: <b class="${p.aum ? 'aum' : ''}">${esc(p.valor)}</b></div>`).join('')}</div>` : ''}
-        ${it.req ? `<div class="cf-req">${tx('requer')} ${esc(L === 'en' ? it.req : it.req.replace(/Level/i, 'nível'))}</div>` : ''}
+        ${it.req ? `<div class="cf-req">${tx('requer')} ${esc(L === 'en' ? it.req : it.req.replace(/Level/i, 'nível').replace(/\bStr\b/g, 'For').replace(/\bDex\b/g, 'Des'))}</div>` : ''}
+        ${extra('encanto', tx('encantos'))}${extra('runa', tx('runas'))}
         ${imps.length ? `<div class="cf-imp"><small>${tx('implicitos')}</small><ul class="cf-mods">${imps.map(([m, i]) => htmlAfixo(m, i)).join('')}</ul></div>` : ''}
         ${unicos.length ? `<ul class="cf-mods">${unicos.map(([m, i]) => htmlAfixo(m, i)).join('')}</ul>` : ''}
         ${grupo('prefixo', tx('prefixos'), 'p')}${grupo('sufixo', tx('sufixos'), 's')}
         ${it.corrompido ? `<div class="cf-flag">${tx('corrompido')}</div>` : ''}
       </div>
-      <p class="pc-dica">${tx('marque')}</p>
-      <div class="pc-bts" ${D.semTrade ? 'hidden' : ''}><button class="btn prim" data-a="buscar" ${nSel ? '' : 'disabled'}>${tx('buscar', nSel)}</button>${RES && RES.link ? `<button class="btn" data-a="abrirBusca">${tx('abrirBusca')}</button>` : `<button class="btn" data-a="trade">${tx('buscarTrade')}</button>`}</div>
+      ${temBusca ? `<p class="pc-dica">${tx('marque')}</p>` : ''}
+      <div class="pc-bts" ${D.semTrade ? 'hidden' : ''}>${temBusca ? `<button class="btn prim" data-a="buscar" ${nSel ? '' : 'disabled'}>${tx('buscar', nSel)}</button>` : ''}${RES && RES.link ? `<button class="btn" data-a="abrirBusca">${tx('abrirBusca')}</button>` : `<button class="btn" data-a="trade">${tx('buscarTrade')}</button>`}</div>
       ${htmlResultado()}`;
   }
   function htmlResultado() {
@@ -162,7 +175,18 @@
     }
     el.hidden = false; if (!desenhar.parado) { el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); } desenhar.parado = false;
     contar();
-    requestAnimationFrame(() => window.imp.precos('pcAcao', 'altura', el.getBoundingClientRect().height + 24));
+    medir();
+  }
+  // altura do conteúdo INTEIRO em px de CSS (o processo principal multiplica pelo zoom). scrollHeight não é cortado pelo
+  // max-height da janela atual nem encolhido pelo scale(.98) da entrada: getBoundingClientRect() era, e a janelinha
+  // ficava presa no tamanho anterior (só o topo aparecia). +2 da borda, +24 do respiro do body.
+  function medir() {
+    const el = document.getElementById('pc');
+    const vai = () => window.imp.precos('pcAcao', 'altura', el.scrollHeight + 2 + 24);
+    requestAnimationFrame(vai);
+    // imagens (ícone do item) e a fonte dos títulos podem chegar depois e mudar a altura
+    el.querySelectorAll('img').forEach(im => { if (!im.complete) im.addEventListener('load', () => requestAnimationFrame(vai), { once: true }); });
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => requestAnimationFrame(vai));
   }
   // o número do preço sobe até o valor (rápido, com freio no fim)
   function contar() {
@@ -204,6 +228,7 @@
       const min = MIN[i] !== undefined ? MIN[i] : minPadrao(m.trade[0].valor);
       m.trade.forEach((t, k) => stats.push({ id: t.id, min: k === 0 ? min : null }));
     }
+    if (!stats.length) return;   // Ctrl+Enter sem afixo marcado: nada a buscar
     RES = { carregando: true }; redesenhar();
     RES = await window.imp.precos('pcAcao', 'buscar', { stats, ilvl: null }); redesenhar();
   }
@@ -218,7 +243,7 @@
   const combo = ev => window.Teclas.combo(ev);
   document.addEventListener('keydown', ev => {
     if (ev.key === 'Escape') return window.imp.precos('pcAcao', 'fechar');
-    if (!D || ev.target.closest('input,select')) return;
+    if (!D || (ev.target.closest && ev.target.closest('input,select'))) return;
     const k = combo(ev), at = D.atalhos || {}, a = ['pcBuscar', 'pcTrade', 'pcEconomia'].find(x => at[x] && at[x] === k);
     if (a) { ev.preventDefault(); comandoPc(a); }
   });

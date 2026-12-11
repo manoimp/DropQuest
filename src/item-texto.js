@@ -16,9 +16,26 @@ const NIVEL_ITEM = /^(Item Level|N[ií]vel do Item)\s*:\s*(\d+)/i;
 const CORROMPIDO = /^(Corrupted|Corrompid[oa])$/i;
 const REQUER = /^(Requires|Requer|Requisitos)\s*:?\s*(.*)$/i;
 const PROP = /^([^:{}]{2,40}):\s*(.+)$/;
-// linha do avançado: { Prefix Modifier "Tempered" (Tier: 3) — Damage, Physical }
-const AVANCADO = /^\{\s*(Prefix|Suffix|Implicit|Unique|Prefixo|Sufixo|Impl[ií]cito)[^}]*\}/i;
-const NOME_MOD = /"([^"]+)"/, TIER = /\((?:Tier|Grau|N[ií]vel)\s*:\s*(\d+)\)/i;
+// linha do avançado (Ctrl+Alt+C): { Prefix Modifier "Tempered" (Tier: 3) — Damage, Physical }, { Crafted Prefix Modifier … },
+// { Desecrated Suffix Modifier … }, { Fractured … }, { Implicit Modifier }, { Unique Modifier — Life }, { Rune Modifier }…
+// TODA linha { … } é metadado do afixo que vem embaixo (tipo, tier, marcas): nunca vira texto do afixo
+const AVANCADO = /^\{(.*)\}$/;
+const NOME_MOD = /"([^"]+)"/, TIER = /\((?:Tier|Rank|Grau|N[ií]vel|Classifica[çc][ãa]o)\s*:\s*(\d+)\)/i;
+const TIPO_CAB = [
+  [/\b(prefix|prefixo)\b/i, 'prefixo'], [/\b(suffix|sufixo)\b/i, 'sufixo'],
+  [/\b(implicit|impl[ií]cito|corruption|corrup[çc][ãa]o)\b/i, 'implicito'], [/\b(rune|runa|soul core|n[uú]cleo|augment)\b/i, 'runa'],
+  [/\b(enchant|encantamento)\b/i, 'encanto'], [/\b(unique|[uú]nico)\b/i, 'unico']
+];
+const MARCAS = { crafted: /\b(crafted|criado|fabricado|artesanal)\b/i, desecrated: /\b(desecrated|profanad[oa]|dessacrad[oa])\b/i, fractured: /\b(fractured|fraturad[oa])\b/i };
+// sem o avançado (Ctrl+C simples) a linha só traz a marca no fim: "+12% to Fire Resistance (rune)"
+const MARCA_FIM = /\((implicit|impl[ií]cito|rune|runa|enchant|encantamento)\)$/i;
+function cabecalho(l) {
+  const dentro = AVANCADO.exec(l)[1], antes = dentro.split(/[—–]/)[0];
+  const t = TIPO_CAB.find(([re]) => re.test(antes)), nm = NOME_MOD.exec(dentro), tr = TIER.exec(dentro);
+  const marcas = {}; for (const [k, re] of Object.entries(MARCAS)) if (re.test(antes)) marcas[k] = true;
+  const tags = (dentro.split(/[—–]/)[1] || '').split(',').map(s => s.trim()).filter(Boolean);
+  return { tipo: t ? t[1] : 'unico', nomeMod: nm ? nm[1] : '', tier: tr ? +tr[1] : null, tags, ...marcas };
+}
 const num = s => +String(s).replace(/[.\s]/g, '').replace(',', '.');
 
 function ler(texto) {
@@ -48,24 +65,38 @@ function ler(texto) {
     if (CORROMPIDO.test(l)) { item.corrompido = true; continue; }
     if ((m = REQUER.exec(l))) { item.req = m[2].replace(/\s*\(.*?\)/g, '').trim(); continue; }
     if (!pendente && !item.mods.length && (m = PROP.exec(l)) && !/^(Item Class|Rarity|Note|Nota)/i.test(m[1])) { item.props.push({ nome: m[1].trim(), valor: m[2].replace(/\s*\((augmented|aumentad[oa])\)/i, '').trim(), aum: /augmented|aumentad/i.test(m[2]) }); continue; }
-    if ((m = AVANCADO.exec(l))) {
-      item.avancado = true;
-      const t = m[1].toLowerCase();
-      const nm = NOME_MOD.exec(l), tr = TIER.exec(l);
-      pendente = { tipo: /^pre/.test(t) ? 'prefixo' : /^suf/.test(t) ? 'sufixo' : /^imp/.test(t) ? 'implicito' : 'unico', nomeMod: nm ? nm[1] : '', tier: tr ? +tr[1] : null };
-      continue;
-    }
+    if (AVANCADO.test(l)) { item.avancado = true; pendente = cabecalho(l); continue; }
+    if (/^\(.*\)$/.test(l)) continue;   // texto de lembrete do jogo, "(Bleeding deals …)": não é afixo
     if (pendente) {   // linha(s) do modificador logo depois do cabeçalho do avançado
       const ult = item.mods[item.mods.length - 1];
       if (ult && ult._de === pendente) { ult.texto += ' / ' + limpar(l); continue; }
-      item.mods.push({ texto: limpar(l), tipo: pendente.tipo, nomeMod: pendente.nomeMod, tier: pendente.tier, _de: pendente });
+      const { tipo, nomeMod, tier, tags, crafted, desecrated, fractured } = pendente;
+      const mod = { texto: limpar(l), tipo, nomeMod, tier, _de: pendente };
+      if (tags.length) mod.tags = tags;
+      if (crafted) mod.crafted = true; if (desecrated) mod.desecrated = true; if (fractured) mod.fractured = true;
+      item.mods.push(mod);
       continue;
+    }
+    if ((m = MARCA_FIM.exec(l))) {   // sem cabeçalho: runa/núcleo do soquete, encantamento ou implícito do Ctrl+C simples
+      const k = m[1].toLowerCase(), tipo = /^imp/.test(k) ? 'implicito' : /^(rune|runa)/.test(k) ? 'runa' : 'encanto';
+      item.mods.push({ texto: limpar(l), tipo, nomeMod: '', tier: null });
     }
   } }
   item.mods.forEach(x => delete x._de);
+  // mágico: o jogo junta prefixo + base + sufixo num nome só ("Thawing Ruby Charm of the Owl"); com o avançado, os nomes
+  // dos afixos saem do nome e sobra a base ("Ruby Charm"), que é o que o trade entende
+  if (item.raridade === 'Magic' && item.avancado && item.base === item.nome) {
+    let b = item.nome;
+    for (const m of item.mods) if (m.nomeMod) {
+      if (m.tipo === 'prefixo' && b.startsWith(m.nomeMod + ' ')) b = b.slice(m.nomeMod.length + 1);
+      if (m.tipo === 'sufixo' && b.endsWith(' ' + m.nomeMod)) b = b.slice(0, -m.nomeMod.length - 1);
+    }
+    item.base = b.trim() || item.base;
+  }
   return item;
 }
 // "Adds 5(4-6) to 9(8-10) Physical Damage" → "Adds 5 to 9 Physical Damage"; tira os marcadores do avançado
-const limpar = l => l.replace(/\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)/g, '').replace(/\s+\((implicit|crafted|rune|enchant|desecrated|fractured)\)$/i, '').replace(/\s{2,}/g, ' ').trim();
+const FAIXA = /\((-?\d+(?:[.,]\d+)?)[–-](-?\d+(?:[.,]\d+)?)\)/g;
+const limpar = l => l.replace(FAIXA, '').replace(/\s+\((implicit|impl[ií]cito|crafted|rune|runa|enchant|encantamento|desecrated|fractured|augmented|aumentad[oa])\)$/i, '').replace(/\s{2,}/g, ' ').trim();
 
 module.exports = { ler };

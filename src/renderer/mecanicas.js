@@ -6,7 +6,7 @@
       rot: 'Path of Exile 2 · Mercado', tit: 'Top 5 mecânicas', sub: 'As mecânicas do endgame onde o mercado está pagando mais agora: quanto se negocia dos drops de cada uma e se o preço está subindo ou caindo. Clique numa mecânica para ver como farmar.',
       liga: 'Liga', precosDe: 'preços de', amostra: 'amostra que veio com o app (o servidor de preços ainda não respondeu)', atualizar: '⟳ Atualizar',
       volume: 'Volume no mercado', tend: 'Tendência 7 dias', destaques: 'Mais negociados', vender: 'O que vender', comoFarmar: 'Como farmar',
-      carregando: 'Lendo os preços…', erro: e => 'Não deu para ler os preços agora: ' + e, outras: 'Fora do Top 5',
+      carregando: 'Lendo os preços…', farmar: 'Farmar esta', ativa: 'Estratégia ativa no Meu farm', verFarm: 'Ver no Meu farm', erro: e => 'Não deu para ler os preços agora: ' + e, outras: 'Fora do Top 5',
       lembrete: 'Lembrete: isto é um rumo, não uma garantia. Os preços mudam o tempo todo, o volume mostra o que se negocia (não quantos jogadores farmam) e o lucro depende da sua build, do seu Atlas e do tempo por mapa.',
       fonte: 'Preços: poe.ninja (economia pública), coletados de hora em hora pelo servidor do DropQuest.'
     },
@@ -14,7 +14,7 @@
       rot: 'Path of Exile 2 · Market', tit: 'Top 5 mechanics', sub: 'The endgame mechanics where the market pays the most right now: how much of each one’s drops is traded and whether prices are rising or falling. Click a mechanic to see how to farm it.',
       liga: 'League', precosDe: 'prices from', amostra: 'sample bundled with the app (the price server has not answered yet)', atualizar: '⟳ Refresh',
       volume: 'Market volume', tend: '7-day trend', destaques: 'Most traded', vender: 'What to sell', comoFarmar: 'How to farm',
-      carregando: 'Reading prices…', erro: e => 'Could not read prices right now: ' + e, outras: 'Outside the Top 5',
+      carregando: 'Reading prices…', farmar: 'Farm this', ativa: 'Active strategy in My farm', verFarm: 'See in My farm', erro: e => 'Could not read prices right now: ' + e, outras: 'Outside the Top 5',
       lembrete: 'Reminder: this is a direction, not a guarantee. Prices change all the time, volume shows what is traded (not how many players farm it) and profit depends on your build, your Atlas and your time per map.',
       fonte: 'Prices: poe.ninja (public economy), collected every hour by the DropQuest server.'
     }
@@ -34,12 +34,18 @@
   }
   function guiaDe(id) { const g = dados && dados.guias && dados.guias.mecanicas && dados.guias.mecanicas[id]; return g ? (g[window.L === 'en' ? 'en' : 'pt'] || g.pt) : null; }
 
+  // "Farmar esta": vira a estratégia ativa do Meu farm (só onde o Meu farm existe: modo Intermediário)
+  function farmar(id) {
+    const E = window.__E; if (!E || !window.Niveis || !window.Niveis.podeVer(E.cfg.nivel, 'farm', E.cfg.telasLiberadas)) return '';
+    const at = E.cfg.estrategia && E.cfg.estrategia.mec === id;
+    return `<div class="linha-btn mc-farmar">${at ? `<span class="mc-ativa">✓ ${tx('ativa')}</span><button class="btn" data-mc-ver-farm>${tx('verFarm')}</button>` : `<button class="btn prim" data-mc-farmar="${esc(id)}">${tx('farmar')}</button>`}</div>`;
+  }
   function cartao(m, pos) {
     const g = guiaDe(m.id) || { nome: m.id }, moeda = MOEDA[dados.ranking.moeda] || dados.ranking.moeda, on = aberto === m.id;
     return `<li class="mc-card ${on ? 'on' : ''}" style="--i:${pos}">
       <button class="mc-cab" data-mec="${esc(m.id)}" aria-expanded="${on}">
         <b class="mc-pos">${pos + 1}</b>
-        <span class="mc-ico">${m.icone ? `<img src="../../assets/mecanicas/${esc(m.icone)}" alt="">` : '<i></i>'}</span>
+        <span class="mc-ico">${m.icone ? `<img src="../../assets/mecanicas/${esc(m.icone)}" alt="">` : (m.destaques || []).find(d => d.icone) ? `<img src="${esc(ICO_POE(m.destaques.find(d => d.icone).icone))}" alt="">` : '<i></i>'}</span>
         <span class="mc-nome"><b>${esc(g.nome)}</b><small>${esc(g.resumo || '')}</small></span>
         <span class="mc-num"><small>${tx('volume')}</small><b>${num(m.volume)} ${esc(moeda)}</b></span>
         <span class="mc-num"><small>${tx('tend')}</small>${seta(m.tendencia)}</span>
@@ -47,7 +53,7 @@
       </button>
       <div class="mc-dest"><small>${tx('destaques')}</small>${m.destaques.map(d => `<span class="mc-chip">${d.icone ? `<img src="${esc(ICO_POE(d.icone))}" alt="">` : ''}<b>${esc(window.L === 'en' ? d.nome : (d.nomePt ? `${d.nome} (${d.nomePt})` : d.nome))}</b><em>${preco(d.v)} ${esc(moeda)}</em>${seta(d.d7t)}</span>`).join('')}</div>
       ${on && g.passos ? `<div class="mc-guia"><div class="rot">${tx('comoFarmar')}</div><ol>${g.passos.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
-        <p class="mc-vender"><b>${tx('vender')}:</b> ${esc(g.vender || '')}</p></div>` : ''}
+        <p class="mc-vender"><b>${tx('vender')}:</b> ${esc(g.vender || '')}</p>${farmar(m.id)}</div>` : ''}
     </li>`;
   }
 
@@ -69,6 +75,8 @@
     raiz.innerHTML = `<div class="rot"><span class="los"></span>${tx('rot')}</div><h1>${tx('tit')}</h1><p class="sub">${tx('sub')}</p>${corpo}`;
     raiz.querySelectorAll('[data-mec]').forEach(b => b.onclick = () => { aberto = aberto === b.dataset.mec ? null : b.dataset.mec; desenhar(); });
     const at = raiz.querySelector('#mc-atualizar'); if (at) at.onclick = () => carregar(true);
+    raiz.querySelectorAll('[data-mc-farmar]').forEach(b => b.onclick = async () => { b.disabled = true; await window.imp.farm({ mec: b.dataset.mcFarmar }); window.irGuia('farm'); });   // clique da pessoa
+    raiz.querySelectorAll('[data-mc-ver-farm]').forEach(b => b.onclick = () => window.irGuia('farm'));
   }
 
   async function carregar(forcar) {

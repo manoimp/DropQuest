@@ -200,7 +200,7 @@
     ['congelar', 'freeze'], ['choque', 'shock'], ['eletrificar', 'shock'], ['atordoamento', 'stun'], ['lacaio', 'minion'], ['lacaios', 'minion'], ['moeda', 'currency'], ['essencia', 'essence'], ['pressagio', 'omen'],
     ['runa', 'rune'], ['joia', 'jewel'], ['joias', 'jewel'], ['frasco', 'flask'], ['frascos', 'flask'], ['amuleto', 'amulet'], ['anel', 'ring'], ['cinto', 'belt'], ['elmo', 'helmet'], ['luvas', 'gloves'], ['botas', 'boots'],
     ['arco', 'bow'], ['besta', 'crossbow'], ['lanca', 'spear'], ['cajado', 'staff'], ['varinha', 'wand'], ['escudo', 'shield'], ['espada', 'sword'], ['machado', 'axe'], ['maca', 'mace'], ['bordao', 'quarterstaff'],
-    ['corrupcao', 'corrupted'], ['corrompido', 'corrupted'], ['qualidade', 'quality'], ['nivel do item', 'item level'], ['santuario', 'sanctum'], ['provacao', 'trial'], ['provacoes', 'trial'], ['torre', 'tower'], ['pedra de caminho', 'waystone'], ['tabua', 'tablet']];
+    ['corrupcao', 'corrupted'], ['corrompido', 'corrupted'], ['qualidade', 'quality'], ['nivel do item', 'item level'], ['santuario', 'sanctum'], ['provacao', 'trial'], ['provacoes', 'trial'], ['torre', 'tower'], ['pedra de caminho', 'waystone'], ['pedras guia', 'waystone'], ['pedra guia', 'waystone'], ['tabua', 'tablet']];
   const paraIngles = q => { let x = ' ' + q + ' '; for (const [pt, en] of PT_EN) x = x.replace(new RegExp(' ' + pt + ' ', 'g'), ' ' + en + ' '); return x.trim(); };
   async function pesquisar(q) {
     ocupado = true; msgs.push({ de: 'ela', txt: tx('espera') }); humor('pensar'); desenhar();

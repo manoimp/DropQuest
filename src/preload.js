@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld('imp', {
   mapDevice: acao => ipcRenderer.invoke('mapDevice', acao),
   build: id => ipcRenderer.invoke('build', id),
   hud: mudanca => ipcRenderer.invoke('hud', mudanca),
+  tamanhoApp: v => ipcRenderer.invoke('tamanhoApp', v),   // Ajustes → Tamanho do app ('auto' ou 0,8 a 2)
   acharLog: () => ipcRenderer.invoke('acharLog'),
   escolherLog: () => ipcRenderer.invoke('escolherLog'),
   abrirPastaBuilds: () => ipcRenderer.invoke('abrirPastaBuilds'),
@@ -85,6 +86,5 @@ contextBridge.exposeInMainWorld('imp', {
   genesis: () => ipcRenderer.invoke('genesis'),
   telaAtual: g => ipcRenderer.send('telaAtual', g),
   apagarBuild: id => ipcRenderer.invoke('apagarBuild', id),
-  arvoreJogo: (acao, valor) => ipcRenderer.invoke('arvoreJogo', acao, valor),
   aoArrasto: fn => ipcRenderer.on('arrasto', (_, dx, dy) => fn(dx, dy))
 });

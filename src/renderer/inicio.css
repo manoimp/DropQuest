@@ -87,42 +87,96 @@ body.tela-inicio #lanterninha,body.tela-inicio #jarvimp-balao{display:none!impor
 @media (max-width:860px){.dv-corpo{grid-template-columns:1fr}.dv-cats{position:static;flex-direction:row;overflow-x:auto}.dv-cat{white-space:nowrap;border-left:0;border-bottom:3px solid transparent}.dv-cat.on{border-bottom-color:var(--acento)}}
 
 /* ---------- Meu farm (Intermediário) ---------- */
+/* ordem de leitura = ordem do ciclo: topo (ciclo + Jarvimp) · 1 Top 5 | 2 estratégia · 3 rodar · 4 loot | 5 build */
 #farm .cartao{margin:0;position:relative}
-#farm .fm-faixa{margin-top:24px}
-.fm-n{position:absolute;top:-9px;left:-9px;width:20px;height:20px;border-radius:50%;background:var(--acento);color:var(--tinta);font:700 11px/20px Poppins,sans-serif;text-align:center;box-shadow:0 0 0 3px var(--bg)}
-.fm-faixa{display:flex;align-items:center;gap:12px;margin-top:22px;padding-top:12px;padding-bottom:12px;color:var(--texto2);font-size:13.5px}
-.fm-faixa b{color:var(--gelo)}.fm-faixa .btn{margin-left:auto}
-.fm-prog{width:160px;height:6px;background:var(--linha2);border-radius:3px;overflow:hidden}.fm-prog i{display:block;height:100%;background:var(--acento)}
+.fm-n{position:absolute;top:-10px;left:-10px;width:22px;height:22px;border-radius:50%;background:var(--acento);color:var(--tinta);font:700 11.5px/22px Poppins,sans-serif;text-align:center;box-shadow:0 0 0 3px var(--bg);z-index:1}
+.fm-rot{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.fm-ri{width:18px;height:18px;flex:none;display:grid;place-items:center;color:var(--acento)}.fm-ri svg,.fm-ri img{width:100%;height:100%;object-fit:contain;display:block}
+.fm-ri .fm-mi{width:18px;height:18px;margin:0}
 .fm-dim{color:var(--texto3);font-size:12.5px}
-.fm-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
-.fm-st b{display:block;font-family:var(--titulo);font-weight:400;font-size:34px;color:var(--gelo);line-height:1.05;margin:2px 0}
-.fm-bom{color:var(--verde);font-size:12.5px;font-weight:600}.fm-ruim{color:var(--acento);font-size:12.5px;font-weight:600}
-.fm-corpo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px 14px;margin-top:20px;align-items:start}
-.fm-esq,.fm-dir{display:grid;gap:20px;min-width:0}
+.fm-bom{color:var(--verde);font-size:12.5px;font-weight:600;white-space:nowrap}.fm-ruim{color:var(--acento);font-size:12.5px;font-weight:600;white-space:nowrap}
+/* topo: o ciclo e o Jarvimp 3D */
+.fm-topo{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,400px);gap:16px;margin-top:18px;align-items:stretch}
+.fm-ciclo{display:flex;flex-direction:column;gap:12px;min-width:0}
+.fm-ciclo .fm-rot{margin:0}
+.fm-etapas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.fm-et{display:flex;align-items:center;gap:8px;width:100%;min-width:0;height:44px;padding:0 10px;border:1px solid var(--linha2);border-radius:var(--raio);background:var(--bg);color:var(--texto2);font-size:12.5px;font-weight:600;text-align:left;cursor:pointer}
+.fm-et:hover{color:var(--gelo);border-color:var(--texto3)}
+.fm-et:focus-visible{outline:none;box-shadow:0 0 0 1px var(--acento),0 0 8px rgba(255,0,55,.4)}
+.fm-et-n{width:20px;height:20px;flex:none;border-radius:50%;border:1.5px solid var(--linha2);display:grid;place-items:center;font-size:11px;font-weight:700}
+.fm-et-i{width:16px;height:16px;flex:none;color:var(--texto3)}.fm-et-i svg{width:100%;height:100%;display:block}
+.fm-et-t{min-width:0;line-height:1.15;overflow-wrap:anywhere}
+.fm-et{height:auto;min-height:44px;padding-top:6px;padding-bottom:6px}
+.fm-et-txt{margin:0;font-size:13px;color:var(--texto2);line-height:1.45}.fm-et-txt b{color:var(--acento);margin-right:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.fm-et.fm-et-ok .fm-et-n{background:var(--acento);border-color:var(--acento);color:var(--tinta)}
+.fm-et.fm-et-on{color:var(--gelo);border-color:transparent;box-shadow:0 0 0 1px rgba(255,0,55,.9),0 0 10px rgba(255,0,55,.35);background:#1e1413}
+.fm-et.fm-et-on .fm-et-n{border-color:var(--acento);color:var(--acento)}.fm-et.fm-et-on .fm-et-i{color:var(--acento)}
+.fm-st-linha{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;color:var(--texto2);font-size:13.5px;margin-top:auto}
+.fm-st-linha b{color:var(--gelo)}
+.fm-bts{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.fm-prog{width:140px;height:6px;background:var(--linha2);border-radius:3px;overflow:hidden}.fm-prog i{display:block;height:100%;background:var(--acento)}
+/* o Jarvimp: lanterninha à esquerda, balão saindo do foguinho */
+.fm-jv{position:relative;min-width:0;min-height:220px}
+.fm-palco{position:absolute;inset:0}
+.fm-lant{position:absolute;left:0;bottom:0;width:116px;height:140px}
+.fm-lant canvas{width:100%;height:100%;display:block;cursor:pointer;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(255,122,26,.3))}
+@media (prefers-reduced-motion:no-preference){.fm-lant{animation:lant-flutua 4.2s ease-in-out infinite}}
+.fm-cb{left:92px;right:0;bottom:128px;width:auto}
+.fm-cb .in-bal{font-size:12.5px}.fm-cb.longo .in-bal{font-size:11.5px}
+/* 1 e 2 lado a lado (andam juntos) */
+.fm-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px;margin-top:22px;align-items:start}
+#farm .fm-rodar{margin-top:22px}
 .fm-res{font-size:13px;color:var(--texto2);margin:2px 0 8px}
 .fm-passos{list-style:none;margin:0;padding:0}
 .fm-passos li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--linha);cursor:pointer;font-size:13px;color:var(--texto)}
 .fm-passos li:last-child{border:0}
-.fm-passos li.agora{background:var(--acento-suave);margin:0 -20px 0 -24px;padding-left:24px;padding-right:20px;box-shadow:inset 3px 0 0 var(--acento)}
-.fm-passos li.feito{color:var(--texto3);text-decoration:line-through}
+.fm-passos li.fm-agora{background:var(--acento-suave);margin:0 -20px 0 -24px;padding-left:24px;padding-right:20px;box-shadow:inset 3px 0 0 var(--acento)}
+.fm-passos li.fm-feito{color:var(--texto3);text-decoration:line-through}
 .fm-passos li:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
-.fm-ck{width:15px;height:15px;flex:none;margin-top:2px;border:2px solid var(--linha2);border-radius:3px}.fm-passos li.feito .fm-ck{background:var(--acento);border-color:var(--acento)}
+.fm-ck{width:15px;height:15px;flex:none;margin-top:2px;border:2px solid var(--linha2);border-radius:3px}.fm-passos li.fm-feito .fm-ck{background:var(--acento);border-color:var(--acento)}
+.fm-pn{flex:none;width:18px;font-size:11.5px;font-weight:700;color:var(--texto3);margin-top:1px}.fm-agora .fm-pn{color:var(--acento)}
+.fm-ok{margin:8px 0 0;font-size:13px;font-weight:600;color:var(--verde)}
+.fm-arv{margin-top:14px;padding-top:12px;border-top:1px solid var(--linha)}
+.fm-arv-t{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0}.fm-arv-t svg{width:16px;height:16px;flex:none;color:var(--acento)}
+.fm-arv-t b{color:var(--gelo);flex:none}.fm-arv-t .fm-nome{color:var(--texto2)}
+.fm-arv .fm-dim{margin:6px 0 0}
 .fm-ferr{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fm-ferr-pe{padding-top:12px;border-top:1px solid var(--linha)}
 .fm-lista{list-style:none;margin:4px 0 8px;padding:0}
-.fm-lista li{display:flex;align-items:baseline;gap:10px;padding:5px 0;border-bottom:1px solid var(--linha);font-size:13px}
+.fm-lista li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--linha);font-size:13px;min-width:0}
 .fm-lista li:last-child{border:0}
 .fm-nome{flex:1;min-width:0;color:var(--gelo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fm-lista b{color:var(--gelo);font-weight:600;white-space:nowrap}
-.fm-ativa{font-size:10.5px;font-weight:700;background:var(--acento);color:var(--tinta);padding:0 7px;border-radius:3px}
-.fm-lnk{color:var(--acento);font-weight:600;font-size:12.5px}.fm-lnk:hover,.fm-lnk:focus-visible{text-decoration:underline;outline:none}
+.fm-mecs li{padding:5px 0}
+.fm-mecs li.fm-li-ativa{background:var(--acento-suave);margin:0 -20px 0 -24px;padding-left:24px;padding-right:20px;box-shadow:inset 3px 0 0 var(--acento)}
+.fm-pos{width:14px;flex:none;font-size:11.5px;font-weight:700;color:var(--texto3);text-align:right}
+.fm-mi{width:30px;height:30px;flex:none;object-fit:contain;display:grid;place-items:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.fm-mi-vazio{color:var(--texto3)}.fm-mi-vazio svg{width:20px;height:20px}
+.fm-farmar{height:28px;padding:0 12px;font-size:12px}
+.fm-ativa{font-size:10.5px;font-weight:700;background:var(--acento);color:var(--tinta);padding:2px 8px;border-radius:3px;text-transform:uppercase;letter-spacing:.06em}
 .fm-aviso span{color:var(--acento);font-size:12.5px}
 .fm-nota{font-size:11.5px;color:var(--texto3);margin:0}
-.fm-jv{display:flex;align-items:flex-end;gap:12px}
-.fm-lant{width:44px;height:56px;flex:none;filter:drop-shadow(0 0 8px rgba(255,140,40,.45))}.fm-lant svg{width:100%;height:100%}
-.fm-bal{position:relative;flex:1;background:var(--gelo);color:var(--tinta);border-radius:16px;padding:8px 14px;font-size:13px;font-weight:500;line-height:1.35;box-shadow:inset 0 -3px 0 rgba(255,0,55,.85);animation:in-estoura .45s cubic-bezier(.34,1.56,.64,1) both;transform-origin:0 100%}
-.fm-bal b{display:block;font-size:11.5px}
-@media (prefers-reduced-motion:reduce){.fm-bal{animation:none}}
-@media (max-width:1100px){.fm-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.fm-corpo{grid-template-columns:1fr}}
+/* 3 · rodar mapas */
+.fm-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fm-st{background:var(--bg);border:1px solid var(--linha);border-radius:var(--raio);padding:12px 14px;min-width:0}
+.fm-st-r{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--texto3)}
+.fm-st-r svg{width:15px;height:15px;flex:none;color:var(--acento)}
+.fm-st b{display:block;font-family:var(--titulo);font-weight:400;font-size:34px;color:var(--gelo);line-height:1.05;margin:4px 0 2px}
+.fm-st .fm-dim{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 4 · loot (ícone do item pela Economia) */
+.fm-conta{position:absolute;top:14px;right:18px;min-width:26px;height:22px;padding:0 7px;border-radius:11px;background:var(--sup2,#221A18);color:var(--gelo);font-size:12px;font-weight:700;display:grid;place-items:center}
+.fm-li{width:28px;height:28px;flex:none;object-fit:contain;display:grid;place-items:center}
+span.fm-li svg{width:12px;height:12px}
+.fm-li-nor{color:#C8C8C8}.fm-li-mag{color:#8888FF}.fm-li-rar{color:#FFFF77}.fm-li-uni{color:#AF6025}
+/* neon rápido do atalho (Escolher no Top 5, as etapas do ciclo) */
+.fm-neon{animation:fm-neon .55s ease-in-out 3}
+@keyframes fm-neon{0%,100%{box-shadow:0 0 0 1px rgba(255,0,55,.5)}50%{box-shadow:0 0 0 2px #FF0037,0 0 20px 4px rgba(255,0,55,.6)}}
+@media (prefers-reduced-motion:reduce){.fm-neon{animation:none;box-shadow:0 0 0 2px #FF0037}}
+/* nesta tela o Jarvimp do topo é o guia: a lanterninha do canto some (um Jarvimp só) */
+body.tela-farm #lanterninha,body.tela-farm #jarvimp-balao{display:none!important}
+@media (max-width:1250px){.fm-etapas{grid-template-columns:repeat(5,minmax(0,1fr))}.fm-et{flex-direction:column;justify-content:center;height:56px;gap:3px;padding:0 4px}.fm-et-i{display:none}.fm-et-t{font-size:11.5px}}
+@media (max-width:1100px){.fm-topo,.fm-g2{grid-template-columns:1fr}.fm-jv{min-height:180px}}
+@media (max-width:760px){.fm-g3{grid-template-columns:1fr}}
 
 /* ---------- cartão "Modo Intermediário liberado" ---------- */
 .nv-cartao-fundo{position:fixed;inset:0;z-index:70;background:rgba(5,4,3,.72);display:grid;place-items:center;padding:20px}
@@ -150,8 +204,8 @@ body.tela-inicio #lanterninha,body.tela-inicio #jarvimp-balao{display:none!impor
 .avc-sub{font-size:12.5px;color:var(--texto3);margin:8px 0 0}
 .avc-txt{font-size:13.5px;color:var(--texto2);margin:0 0 12px}
 .avc-telas{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
-.avc-telas span{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;background:var(--bg);border:1px solid var(--linha2);border-radius:var(--raio);font-size:12.5px;color:var(--gelo);animation:nv-cai .5s cubic-bezier(.34,1.56,.64,1) both}
-.avc-telas span.novo{border-color:var(--acento)}
+.avc-telas>span{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px 0 9px;background:var(--bg);border:1px solid var(--linha2);border-radius:var(--raio);font-size:12.5px;color:var(--gelo);animation:nv-cai .5s cubic-bezier(.34,1.56,.64,1) both}
+.avc-telas>span.novo{border-color:var(--acento)}
 .avc-telas i{font-style:normal;font-size:10px;font-weight:700;background:var(--acento);color:var(--tinta);padding:0 6px;border-radius:3px}
 .avc-kw{display:grid;gap:6px;margin:6px 0 14px}
 .avc-kw div{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
@@ -159,8 +213,19 @@ body.tela-inicio #lanterninha,body.tela-inicio #jarvimp-balao{display:none!impor
 .avc-kw button{height:22px;padding:0 9px;font-size:11px;color:var(--texto);border:1px solid var(--linha2);border-radius:var(--raio);background:var(--bg)}
 .avc-kw button:hover,.avc-kw button:focus-visible{border-color:var(--acento);outline:none}
 .avc-kw button.on{background:var(--acento);border-color:var(--acento);color:var(--tinta)}
-@media (max-width:860px){.avc-cartao{grid-template-columns:1fr}.avc-esq{border-right:0;padding-right:0}}
-@media (prefers-reduced-motion:reduce){.avc-telas span{animation:none}}
+/* com o cartão aberto, o Jarvimp dele é o único: o da tela e o do canto somem */
+body:has(.nv-cartao-fundo) #lanterninha,body:has(.nv-cartao-fundo) #jarvimp-balao,body:has(.nv-cartao-fundo) .fm-palco,body:has(.nv-cartao-fundo) .in-palco{visibility:hidden}
+/* ícones dos menus (os do menu lateral) nos dois cartões de nível */
+.avc-ico{width:16px;height:16px;flex:none;display:inline-grid;place-items:center;color:var(--acento)}.avc-ico svg{width:100%;height:100%;display:block}
+.avc-kw b{display:flex;align-items:center;gap:7px;width:150px}
+.avc-novos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.avc-novos>div{display:flex;align-items:flex-start;gap:10px;background:var(--bg);border:1px solid var(--linha);border-radius:var(--raio);padding:9px 12px;font-size:12.5px;color:var(--texto2);animation:nv-cai .5s cubic-bezier(.34,1.56,.64,1) both;min-width:0}
+.avc-novos .avc-ico{width:20px;height:20px;margin-top:1px}
+.avc-novos b{display:block;color:var(--gelo);font-size:13.5px}
+@media (max-width:860px){.avc-cartao{grid-template-columns:1fr}.avc-esq{border-right:0;padding-right:0}.avc-novos{grid-template-columns:1fr}}
+/* tela baixa (notebook): o cartão fica mais compacto para caber sem rolar */
+@media (max-height:820px){.avc-cartao{padding:16px 22px;gap:18px}.avc-cartao h2{font-size:36px;margin:2px 0 8px}.avc-txt{margin-bottom:8px;font-size:13px}.avc-novos{gap:6px;margin:4px 0 8px}.avc-novos>div{padding:6px 10px}.avc-novos b{font-size:13px}.nv-muda{margin:4px 0 8px}.avc-kw{gap:4px;margin:4px 0 10px}.avc-telas{margin:4px 0 10px}.avc-palco{height:300px}}
+@media (prefers-reduced-motion:reduce){.avc-telas span,.avc-novos>div{animation:none}}
 
 /* ---------- Receitas de craft ---------- */
 .rc-abas{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
@@ -184,13 +249,13 @@ body.tela-inicio #lanterninha,body.tela-inicio #jarvimp-balao{display:none!impor
 .rc-passos{list-style:none;margin:8px 0 14px;padding:0}
 .rc-passos li{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--linha);font-size:13.5px;color:var(--texto)}
 .rc-passos li:last-child{border:0}
-.rc-passos li.agora{background:var(--acento-suave);margin:0 -20px 0 -24px;padding-left:24px;padding-right:20px;box-shadow:inset 3px 0 0 var(--acento)}
-.rc-passos li.feito .rc-tx{color:var(--texto3);text-decoration:line-through}
+.rc-passos li.rc-agora{background:var(--acento-suave);margin:0 -20px 0 -24px;padding-left:24px;padding-right:20px;box-shadow:inset 3px 0 0 var(--acento)}
+.rc-passos li.rc-feito .rc-tx{color:var(--texto3);text-decoration:line-through}
 .rc-ck{width:16px;height:16px;flex:none;margin-top:2px;border:2px solid var(--linha2);border-radius:3px;background:none}
-.feito .rc-ck{background:var(--acento);border-color:var(--acento)}
+.rc-feito .rc-ck{background:var(--acento);border-color:var(--acento)}
 .rc-ck:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
 .rc-n{width:20px;height:20px;flex:none;border-radius:50%;background:var(--sup2);color:var(--texto2);font-size:11px;font-weight:700;display:grid;place-items:center}
-.agora .rc-n{background:var(--acento);color:var(--tinta)}
+.rc-agora .rc-n{background:var(--acento);color:var(--tinta)}
 .rc-q{margin-left:4px;font-size:11.5px;font-weight:600;color:var(--acento)}.rc-q:hover,.rc-q:focus-visible{text-decoration:underline;outline:none}
 .rc-nota{font-size:12.5px;color:var(--texto3);margin:0 0 12px}
 .rc-bal{position:relative;background:var(--gelo);color:var(--tinta);border-radius:14px;padding:8px 12px;font-size:12.5px;font-weight:500;line-height:1.35;box-shadow:inset 0 -3px 0 rgba(255,0,55,.85)}

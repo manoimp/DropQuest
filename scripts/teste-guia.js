@@ -33,6 +33,8 @@ const casos = [
   ['o que vale farmar agora', 'top5'], ['qual mecanica da mais lucro', 'top5'], ['top 5 mecanicas', 'top5'],
   ['quanto vale esse item', 'price-check'], ['como uso o ctrl+d', 'price-check'], ['price check', 'price-check'],
   ['esse item e melhor que o meu', 'comparar-item'], ['comparar item do chao', 'comparar-item'], ['ctrl+shift+d', 'comparar-item'],
+  ['waystone', 'waystones'], ['waystones', 'waystones'], ['pedra guia', 'waystones'], ['pedra-guia', 'waystones'], ['pedras guia', 'waystones'], ['pedras-guia', 'waystones'],
+  ['Pedra-guia', 'waystones'], ['o que e uma pedra guia', 'waystones'], ['como rolar as pedras-guia', 'waystones'], ['what is a waystone', 'waystones'], ['tempo do mapa', 'drop-atlas'],
   ['o que e regex', 'regex'], ['onde colo o regex', 'regex'], ['regex das waystones', 'regex'],
   ['como funcionam as tabuas', 'tabuas'], ['tabua nas torres', 'tabuas'],
   ['onde fica a genesis tree', 'genesis'], ['codigo dqg1', 'genesis'],

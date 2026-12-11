@@ -1,27 +1,41 @@
-# DROP QUEST v1.3.1 · Beta · Impstudio
+# DROP QUEST v1.4.0 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.3.1
+## O que mudou na 1.4.0
 
-- **Barra no jogo e HUD clicáveis de novo em monitores 2K e 4K (e com a escala do Windows acima de 100%)**: na 1.3.1 a barra crescia junto com a tela, mas o clique ainda era conferido no tamanho antigo, e os ícones da direita (Jarvimp, HUD e Ajustes) deixavam o clique passar para o jogo. Agora o clique acompanha a escala.
-- O HUD acerta o tamanho sozinho quando a área da tela muda (por exemplo, quando a barra de tarefas some com o jogo em tela cheia).
+Uma varredura completa do app, tela por tela e botão por botão, com tudo testado em 1080p, 2K, 4K, ultrawide e notebook.
 
-### Da 1.3.0
-- **Fim de jogo** no Meu próximo passo: o primeiro contato com o endgame em 12 passos, com "O que é?" pelo Jarvimp.
-- **O app do tamanho certo em qualquer monitor**: 1080p, 2K, 4K e ultrawide.
+### No jogo
+- **A barra e o HUD seguram o clique:** clicar num ícone da barra ou num botão do HUD não chega mais ao jogo (o personagem não anda nem usa skill). O clique também funciona em monitores 2K/4K e com a escala do Windows acima de 100%.
+- **Tamanho do HUD:** o ↔, o canto e o novo "Tamanho do HUD" (em Ajustes) aumentam ou diminuem tudo junto, textos e ícones, sem quebrar o layout.
+- **Gemas de suporte** marcam direto no HUD; listas grandes rolam por dentro sem cortar.
+- **Price Check:** a janelinha fica do tamanho do item, sem cortar; afixos com prefixo/sufixo, tier, criado, profanado, talhado, runas e núcleos; textos em PT-BR quando há tradução.
+- **Comparar item** voltou a pegar o item embaixo do mouse.
+- Saiu a árvore da build por cima do jogo (Ctrl+F9).
+
+### No painel
+- **Tamanho do app** em Ajustes: Automático (pela sua tela) ou de 80% a 200%.
+- **Meu farm:** ciclo de 1 a 5 em ordem, Jarvimp 3D, ícones das mecânicas e do loot, "Escolher no Top 5" leva ao Top 5 e "Criar estratégia" abre a Nova estratégia.
+- **Meu próximo passo:** botão "Terminei a campanha"; o cartão do Intermediário ganhou o Jarvimp dando parabéns e os ícones dos menus.
+- **Drop Atlas:** dificuldade muda na hora, botão para apagar variante, Mestres sem rolagem, árvores do Atlas, das mecânicas e a Genesis Tree em PT-BR.
+- **Crafting e Drop Builder:** item colado com Ctrl+V mostra prefixo, sufixo, tier, implícito e o que está nos soquetes; Patuá entra no slot certo; o "+" das joias não pula a tela; o ✕ e os ícones do equipamento alinhados; o Drop Builder volta a instalar o Path of Building.
+- **Builds Importadas:** "Jogar essa build para o Drop Builder" não duplica mais; os ícones das passivas aparecem.
+- **Jarvimp** entende "Pedra-guia" e leva para a aba certa; "Pedra-guia" em PT-BR em todo o app (Waystone em inglês).
+- Menu com a seleção fininha e o desenho do controle centralizado nos Ajustes.
+
 - O histórico completo fica no [CHANGELOG.md](https://github.com/manoimp/DropQuest/blob/main/CHANGELOG.md).
 
 ## Qual arquivo baixar
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.3.1.exe` | **Versão principal** (Beta), completa |
-| Linux (64 bits) | `DropQuest-1.3.1-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.3.1-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.3.1-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.4.0.exe` | **Versão principal** (Beta), completa |
+| Linux (64 bits) | `DropQuest-1.4.0-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.4.0-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.4.0-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 

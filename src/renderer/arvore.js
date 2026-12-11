@@ -116,16 +116,21 @@
   const nomeNo = h => window.duplo(A.nos[h][3], ptNo(h), esc);
   const bonus = h => (window.L !== 'en' && ((A.pt || {})[h] || [])[1]) || A.nos[h][4];
   // ícone da passiva: o guardado com a build do HUD; no Drop Builder (E.cdn), direto do poe2db
-  const icone = (E, ic) => !ic ? '' : E.cdn ? 'https://cdn.poe2db.tw/image/' + ic.replace(/\.dds$/i, '') + '.webp' : E.pastaBuildsUrl + '/icones/' + ic.split('/').pop() + '.webp';
+  // ícone que não está na pasta (build do app, importada sem internet ou baixa que falhou) cai no poe2db (onerror), nunca fica o círculo vazio
+  const icoCdn = ic => 'https://cdn.poe2db.tw/image/' + ic.replace(/\.dds$/i, '') + '.webp';
+  const icone = (E, ic) => !ic ? '' : E.cdn || !E.pastaBuildsUrl ? icoCdn(ic) : E.pastaBuildsUrl + '/icones/' + ic.split('/').pop() + '.webp';
+  // (o CSP do painel bloqueia onerror inline: a troca é feita por um ouvinte de erro na captura)
+  const imgNo = (E, ic) => `<img src="${esc(icone(E, ic))}" alt=""${E.cdn || !E.pastaBuildsUrl ? '' : ` data-cdn="${esc(icoCdn(ic))}"`}>`;
+  document.addEventListener('error', ev => { const im = ev.target; if (im && im.tagName === 'IMG' && im.dataset && im.dataset.cdn) { const u = im.dataset.cdn; im.removeAttribute('data-cdn'); im.src = u; } }, true);
   const tipoTxt = t => t === 2 ? tx('pedra') : t === 1 || t === 6 ? tx('notavel') : t === 3 ? tx('joia') : '';
   const cartaoNo = (E, h, novo) => {
     const n = A.nos[h];
-    return `<div class="av-n ${novo ? 'novo' : ''}"><span class="av-ic">${n[2] === 3 ? '<i class="av-joia"></i>' : n[5] ? `<img src="${esc(icone(E, n[5]))}" alt="">` : ''}</span>
+    return `<div class="av-n ${novo ? 'novo' : ''}"><span class="av-ic">${n[2] === 3 ? '<i class="av-joia"></i>' : n[5] ? imgNo(E, n[5]) : ''}</span>
       <div><b>${nomeNo(h)}</b>${n[2] === 2 ? `<em>${tx('pedra')}</em>` : ''}<small>${bonus(h).map(esc).join('<br>')}</small></div></div>`;
   };
 
   // HTML da aba "Árvore" de um ato (o desenho é ligado depois, por ligarArvore)
-  // op.semJogo: sem o botão "Mostrar por cima do jogo" (o Drop Builder usa esta mesma tela)
+  // op.semJogo: sobra da árvore por cima do jogo (saiu na 1.3.2); o Drop Builder ainda passa, sem efeito
   window.htmlArvore = (E, b, ato, op = {}) => {
     if (!b.arvore || !Object.keys(b.arvore).length) return `<div class="cartao"><p class="desc">${tx('semArvore')}</p></div>`;
     if (!A) { carregar().then(() => window.redesenharBuild && window.redesenharBuild()); return `<div class="cartao"><p class="desc">${tx('carregando')}</p></div>`; }
@@ -140,8 +145,7 @@
         <div class="av-ws">${[[0, tx('todas')], [1, tx('legArma')(1)], [2, tx('legArma')(2)]].map(([k, r]) => `<button data-ws="${k}" class="${k === 0 ? 'on' : ''} ws${k}">${r}</button>`).join('')}</div></div>
       <div class="av-lado">
         ${htmlAtributos(b, ato)}
-        <div class="av-tot"><b>${normais.length}</b> ${tx('pontos')}${ant ? ` <span class="av-mais">+${novosN.length} ${tx('neste')}</span>` : ''}
-          ${op.semJogo ? '' : `<button class="btn prim av-jogo" data-arvore-jogo="${esc(ato)}" title="${esc(t('arvoreJogoDica') + ' ' + (E.cfg.atalhos.arvore || 'Ctrl+F9'))}">${t('arvoreJogoBtn')} · ${esc(E.cfg.atalhos.arvore || 'Ctrl+F9')}</button>`}</div>
+        <div class="av-tot"><b>${normais.length}</b> ${tx('pontos')}${ant ? ` <span class="av-mais">+${novosN.length} ${tx('neste')}</span>` : ''}</div>
         ${b.semNovos ? '' : `<div class="rot">${tx('novos')}</div>
         ${novosG.length ? novosG.map(h => cartaoNo(E, h, true)).join('') : novosP ? '' : `<p class="desc">${tx('nenhumNovo')}</p>`}
         ${novosP ? `<p class="av-peq">${tx('pequenas')(novosP)}</p>` : ''}`}
@@ -155,7 +159,9 @@
   // liga o desenho no <canvas> que htmlArvore criou
   window.ligarArvore = (raiz, b, ato) => {
     // ícone que não carregou some (sem o quadradinho de imagem quebrada)
-    raiz.querySelectorAll('.av-ic img').forEach(i => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove()); });
+    // (antes de sumir, o ícone que não está na pasta da build tenta o poe2db: data-cdn; só some se o poe2db também falhar)
+    const tirarOuCdn = i => { if (i.dataset.cdn) { const u = i.dataset.cdn; i.removeAttribute('data-cdn'); i.src = u; } else i.remove(); };
+    raiz.querySelectorAll('.av-ic img').forEach(i => { if (i.complete && !i.naturalWidth) tirarOuCdn(i); i.addEventListener('error', () => { if (!i.dataset.cdn && i.complete && !i.naturalWidth) i.remove(); }); });   // o ouvinte da captura já trocou para o poe2db (carregando = complete falso)
     const cv = raiz.querySelector('.av-canvas'); if (!cv || !A) return;
     const palco = cv.parentElement, tip = palco.querySelector('.av-tip'), ctx = cv.getContext('2d');
     const { pegos, novos } = analisar(b, ato);

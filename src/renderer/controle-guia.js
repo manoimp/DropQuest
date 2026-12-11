@@ -12,7 +12,7 @@
     generico: { get nome() { return window.L === 'en' ? 'Generic' : 'Genérico'; }, mod: 'Select', menu: 'Start', baixo: '1', dir: '2', esq: '3', cima: '4', lb: 'L', rb: 'R', lt: 'LT', rt: 'RT', home: 'Guia', simetrico: false }
   };
   const NOMES_B = e => ({ 0: e.baixo, 1: e.dir, 2: e.esq, 3: e.cima, 4: e.lb, 5: e.rb, 6: e.lt, 7: e.rt, 8: e.mod, 9: e.menu, 10: 'LS', 11: 'RS', 12: '↑', 13: '↓', 14: '←', 15: '→', 16: e.home });
-  const ACOES = [['mod', 'cModificador'], ['avancar', 'cAvancar'], ['voltar', 'cVoltar'], ['marcar', 'cMarcar'], ['corridaIniciar', 'cCorIniciar'], ['corridaPausar', 'cCorPausar'], ['corridaParar', 'cCorParar'], ['corridaResetar', 'cCorResetar'], ['mapaIniciar', 'cMapIniciar'], ['mapaPausar', 'cMapPausar'], ['mapaParar', 'cMapParar'], ['mapaZerar', 'cMapZerar'], ['arvore', 'cArvore'], ['gemas', 'cGemas'], ['gemaProxima', 'cGemaProx'], ['gemaDesfazer', 'cGemaDesf'], ['hud', 'cHud'], ['painel', 'cPainel'], ['posProxima', 'cPosProx'], ['posAnterior', 'cPosAnt'], ['modo', 'cModo']];
+  const ACOES = [['mod', 'cModificador'], ['avancar', 'cAvancar'], ['voltar', 'cVoltar'], ['marcar', 'cMarcar'], ['corridaIniciar', 'cCorIniciar'], ['corridaPausar', 'cCorPausar'], ['corridaParar', 'cCorParar'], ['corridaResetar', 'cCorResetar'], ['mapaIniciar', 'cMapIniciar'], ['mapaPausar', 'cMapPausar'], ['mapaParar', 'cMapParar'], ['mapaZerar', 'cMapZerar'], ['gemas', 'cGemas'], ['gemaProxima', 'cGemaProx'], ['gemaDesfazer', 'cGemaDesf'], ['hud', 'cHud'], ['painel', 'cPainel'], ['posProxima', 'cPosProx'], ['posAnterior', 'cPosAnt'], ['modo', 'cModo']];
   // comandos do price check no controle (telinha "Price Check" dos Ajustes → Mapeamentos)
   const ACOES_PC = [['precoItem', 'cPrecoItem'], ['compararItem', 'cCompararItem'], ['pcBuscar', 'pcBuscar'], ['pcTrade', 'pcTrade'], ['pcEconomia', 'pcEconomia'], ['pcFechar', 'pcFechar']];
   const TODAS = [...ACOES, ...ACOES_PC];
@@ -98,7 +98,9 @@
       `<text x="${x}" y="158" fill="${tx(i)}" font-size="11" font-weight="700" text-anchor="middle" transform="rotate(${ang} ${x} 154)">${esc(rot)}</text></g>`;
     const stick = (i, c, rot) => `<g ${cls(i)}><circle cx="${c[0]}" cy="${c[1]}" r="27" fill="${fd(i)}" stroke="${tr(i)}" stroke-width="2.5"/><circle cx="${c[0]}" cy="${c[1]}" r="18" fill="none" stroke="${tr(i)}" stroke-width="2"/>` +
       `<text x="${c[0]}" y="${c[1] + 4}" fill="${tx(i)}" font-size="11" font-weight="700" text-anchor="middle">${rot}</text></g>`;
-    return `<svg viewBox="0 0 1000 470" class="ctl ctl-mapa" style="filter:drop-shadow(0 0 6px rgba(255,0,55,.3))">
+    // viewBox com 150 de folga dos dois lados: as legendas longas (ex.: "Price Check: Ver na Economia") cabem inteiras
+    // e o controle fica no centro (x = 500 no meio do desenho)
+    return `<svg viewBox="-150 0 1300 470" class="ctl ctl-mapa" style="filter:drop-shadow(0 0 6px rgba(255,0,55,.3))">
       ${gat(6, 375, e.lt)}${gat(7, 625, e.rt)}
       <path d="M338 172 C380 150 620 150 662 172 C700 192 728 290 742 380 C752 446 700 462 672 430 L628 378 C616 364 602 360 588 360 L412 360 C398 360 384 364 372 378 L328 430 C300 462 248 446 258 380 C272 290 300 192 338 172 Z"
         fill="${CORPO}" stroke="${NEON}" stroke-width="4" stroke-linejoin="round"/>

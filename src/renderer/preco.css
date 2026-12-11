@@ -105,6 +105,28 @@ body{padding:12px}
 .pc-carr,.pc-aviso{color:var(--texto2);font-size:12.5px}
 .pc-fonte{display:block;margin-top:6px;color:var(--texto3);font-size:10.5px}
 .pc{max-height:calc(100vh - 24px);overflow-y:auto}
+/* nada da janelinha fica selecionado/realçado (o cabeçalho PRICE CHECK aparecia com o fundo vermelho da seleção) */
+.pc{-webkit-user-select:none;user-select:none;cursor:default}
+.pc input{-webkit-user-select:text;user-select:text;cursor:text}
+.pc ::selection{background:transparent}
+.pc input::selection{background:rgba(255,0,55,.35)}
+.pc *:focus{outline:none}
+.pc .btn:focus-visible,.pc select:focus-visible,.pc input:focus-visible{outline:1px solid var(--acento);outline-offset:1px}
+/* linha do afixo: caixinha, P/S e tier alinhados com a 1ª linha do texto (todos com 18 px de altura) */
+.cf-mod{align-items:flex-start}
+.cf-mod .pc-ck{margin-top:1px}
+.cf-mod .cf-t{line-height:18px;margin-top:0}
+.cf-tx{min-width:0;line-height:18px;overflow-wrap:anywhere}
+.cf-tx small{line-height:1.35;margin-top:1px}
+.cf-tx .pc-en{color:var(--texto2);opacity:.85}
+.cf-tx .pc-nm{color:var(--texto3);font-style:italic}
+.pc-marca{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:2px;padding:0 4px;margin-right:6px;border:1px solid var(--linha2);color:var(--texto2)}
+.pc-marca.crafted{border-color:#b4a6ff;color:#b4a6ff}
+.pc-marca.desecrated{border-color:#3dd68c;color:#3dd68c}
+.pc-marca.fractured{border-color:#c9a86a;color:#c9a86a}
+.cf-imp .cf-mod.sem{opacity:.85}
+.cf-mod.sem .pc-ck:empty{visibility:hidden}
+.pc-min{align-self:flex-start}
 
 /* liga em que o jogador joga (vale para o app todo) */
 .pc-liga{display:flex;align-items:center;gap:10px;padding:7px 16px 7px 20px;border-top:1px solid var(--linha);background:var(--bg)}

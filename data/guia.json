@@ -296,11 +296,11 @@
     "arma ii",
     "weapon set"
    ],
-   "p": "A árvore de passivas fica na build (Builds Importadas → Árvore de passivas) e no Drop Builder. Ctrl+F9 mostra a árvore por cima do jogo. Vermelho = Arma I, verde = Arma II; embaixo aparecem Força, Destreza e Inteligência que a árvore dá.",
-   "e": "The passive tree is in the build (Imported builds → Passive tree) and in Drop Builder. Ctrl+F9 shows the tree over the game. Red = Weapon I, green = Weapon II; below it you see the Strength, Dexterity and Intelligence it gives.",
+   "p": "A árvore de passivas fica na build (Builds Importadas → Árvore de passivas) e no Drop Builder. A árvore por cima do jogo (Ctrl+F9) saiu do app: ela fica só aqui no app. Vermelho = Arma I, verde = Arma II; embaixo aparecem Força, Destreza e Inteligência que a árvore dá.",
+   "e": "The passive tree is in the build (Imported builds → Passive tree) and in Drop Builder. The tree over the game (Ctrl+F9) was removed: the tree is only here in the app. Red = Weapon I, green = Weapon II; below it you see the Strength, Dexterity and Intelligence it gives.",
    "s": [
     "como vejo a árvore de passivas?",
-    "árvore por cima do jogo"
+    "onde fica a árvore da build?"
    ],
    "se": [
     "where is the passive tree?"
@@ -322,7 +322,6 @@
     "map device",
     "media",
     "medias",
-    "waystone",
     "endgame mapas",
     "cronometro do mapa",
     "tempo por mapa",
@@ -340,7 +339,38 @@
     "where is my map time?"
    ],
    "tela": "mapas",
+   "abrir": "[data-da-aba=\"mapas\"]",
    "alvo": "[data-md=\"sessao\"]"
+  },
+  {
+   "id": "waystones",
+   "k": [
+    "waystone",
+    "waystones",
+    "pedra guia",
+    "pedras guia",
+    "pedra de caminho",
+    "pedras de caminho",
+    "tier da pedra",
+    "tier do mapa",
+    "rolar pedra guia",
+    "rolar waystone",
+    "modificadores da waystone",
+    "modificadores da pedra guia",
+    "waystone tier",
+    "roll waystones"
+   ],
+   "p": "A Pedra-guia (Waystone) é a chave de cada mapa: você coloca no Map Device e entra. No Drop Atlas, na aba das Pedras-guia (Waystones), ficam os rolls para ter e para evitar, o regex para colar no baú e o botão do trade.",
+   "e": "The Waystone is the key to each map: you put it in the Map Device and go in. In Drop Atlas, on the Waystones tab, you get the rolls to want and to avoid, the regex to paste in your stash and the trade button.",
+   "s": [
+    "o que é uma Pedra-guia?",
+    "como rolar as Pedras-guia?"
+   ],
+   "se": [
+    "what is a Waystone?"
+   ],
+   "tela": "mapas",
+   "abrir": "[data-da-aba=\"waystones\"]"
   },
   {
    "id": "cronometro",
@@ -1031,7 +1061,7 @@
     "waystone regex",
     "stash search"
    ],
-   "p": "Regex é um texto de busca. No Drop Atlas o app monta o regex das Waystones (rolls para ter e para evitar, tipos de Tábua): copie, abra o baú ou o Map Device no jogo, clique na caixa de busca e aperte Ctrl+V. Só os itens que batem ficam acesos.",
+   "p": "Regex é um texto de busca. No Drop Atlas o app monta o regex das Pedras-guia (rolls para ter e para evitar, tipos de Tábua): copie, abra o baú ou o Map Device no jogo, clique na caixa de busca e aperte Ctrl+V. Só os itens que batem ficam acesos.",
    "e": "Regex is a search text. In Drop Atlas the app builds the Waystone regex (rolls to want and to avoid, Tablet types): copy it, open the stash or the Map Device in the game, click the search box and press Ctrl+V. Only matching items stay lit.",
    "s": [
     "o que é regex?",
@@ -1057,7 +1087,7 @@
     "tabua de breach",
     "tabua de ritual"
    ],
-   "p": "As Tábuas vão nas torres do Atlas e mudam os mapas em volta (por exemplo, colocam mais Breach ou Ritual). No Drop Atlas fica o set-up do que procurar ao rolar as Tábuas e as Waystones, com o regex e o botão do trade.",
+   "p": "As Tábuas vão nas torres do Atlas e mudam os mapas em volta (por exemplo, colocam mais Breach ou Ritual). No Drop Atlas fica o set-up do que procurar ao rolar as Tábuas e as Pedras-guia, com o regex e o botão do trade.",
    "e": "Tablets go in the Atlas towers and change the maps around them (for example, adding more Breach or Ritual). Drop Atlas has the set-up of what to look for when rolling Tablets and Waystones, with the regex and the trade button.",
    "s": [
     "como funcionam as Tábuas?"
@@ -1170,7 +1200,8 @@
    "se": [
     "how do I start farming?"
    ],
-   "tela": "farm"
+   "tela": "farm",
+   "alvo": ".fm-ciclo"
   },
   {
    "id": "receitas",
@@ -1213,7 +1244,7 @@
     "endgame first steps",
     "what now after campaign"
    ],
-   "p": "Na aba Fim de jogo do Meu próximo passo tem o primeiro contato com o endgame em 12 passos curtos: conhecer o Atlas, usar a Waystone no Map Device, começar pelos tiers baixos, guardar Waystones, risco e recompensa, Torres, árvore do Atlas, escolher uma mecânica, fortalecer a defesa, Fortaleza e Cidadelas, chefes Pinnacle e escolher o seu caminho. Tem também o guia do Mano Imp em vídeo.",
+   "p": "Na aba Fim de jogo do Meu próximo passo tem o primeiro contato com o endgame em 12 passos curtos: conhecer o Atlas, usar a Pedra-guia no Map Device, começar pelos tiers baixos, guardar Pedras-guia, risco e recompensa, Torres, árvore do Atlas, escolher uma mecânica, fortalecer a defesa, Fortaleza e Cidadelas, chefes Pinnacle e escolher o seu caminho. Tem também o guia do Mano Imp em vídeo.",
    "e": "The Endgame tab in My next step has your first contact with the endgame in 12 short steps: meet the Atlas, use a Waystone in the Map Device, start with low tiers, keep Waystones, risk and reward, Towers, the Atlas tree, pick a mechanic, get tougher, the Fortress and Citadels, Pinnacle bosses and choosing your path. Mano Imp's video guide is there too.",
    "s": [
     "terminei a campanha, e agora?"

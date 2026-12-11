@@ -62,7 +62,8 @@
     L = d.idioma === 'en' ? 'en' : 'pt';
     document.documentElement.lang = L === 'en' ? 'en' : 'pt-BR';
     const it = d.item || {}, lido = d.lido || {};
-    const nome = lido.nome || it.nome || '', base = (lido.raridade === 'Magic' ? '' : lido.base) || it.base || '', rar = String(it.raridade || lido.raridade || '').toLowerCase();
+    const base0 = (lido.raridade === 'Magic' ? '' : lido.base) || it.base || '';
+    const nome = lido.nome || it.nome || '', base = L !== 'en' && lido.basePt && base0 === lido.base ? `${lido.basePt} (${base0})` : base0, rar = String(it.raridade || lido.raridade || '').toLowerCase();
     const cab = `<header class="cmp-cab r-${esc(rar)}"><div class="cmp-tit"><div class="cmp-rot">◆ ${tx('rot')}</div>${nome ? `<h1>${esc(nome)}</h1>` : ''}${base && base !== nome ? `<small>${esc(base)}${it.ilvl ? ' · ilvl ' + esc(it.ilvl) : ''}</small>` : ''}</div><button class="cmp-x" data-a="fechar" title="${esc(tx('fechar'))}">✕</button></header>`;
     let corpo = '';
     if (d.carregando) corpo = `<section><p class="cmp-msg"><span class="cmp-girando"></span>${tx('carregando')}</p></section>`;
@@ -79,7 +80,8 @@
     raiz.innerHTML = cab + corpo;
     raiz.hidden = false;
     raiz.classList.remove('entra'); void raiz.offsetWidth; raiz.classList.add('entra');
-    requestAnimationFrame(() => window.imp.comparar('altura', raiz.getBoundingClientRect().height + 24));
+    // altura do conteúdo inteiro em px de CSS (scrollHeight: sem o corte do max-height nem o scale(.98) da entrada); +2 borda, +24 respiro
+    requestAnimationFrame(() => window.imp.comparar('altura', raiz.scrollHeight + 2 + 24));
   }
   window.imp.aoComparar(desenhar);
   raiz.addEventListener('click', e => { if (e.target.closest('[data-a="fechar"]')) window.imp.comparar('fechar'); });

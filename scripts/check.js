@@ -229,6 +229,14 @@ cr.resetar(); assert.ok(!cr.inicio && !cr.parado && !cr.pausa);
   assert.deepStrictEqual(r.item.extras, ['+45 to maximum Life']);          // vida não sai em maça: fica como texto
   assert.deepStrictEqual(CC.item(r.item).arma.phys, [74, 148]);           // o clone dá o mesmo dano do Solved Exile
   assert.strictEqual(XC.ler('qualquer coisa').ok, false);
+  // Ctrl+Alt+C (Advanced Item Description): faixa colada no número, cabeçalho { Prefix/Suffix Modifier (Tier) }, runa no soquete
+  const av = XC.ler(['Item Class: One Hand Maces', 'Rarity: Rare', 'Doom Knuckle', 'Plated Mace', '--------', 'Sockets: S S', '--------', 'Item Level: 82', '--------',
+    'Adds 13 to 16 Fire Damage (rune)', '--------', '{ Prefix Modifier "Tyrannical" (Tier: 2) — Damage, Physical, Attack }', '162(155-169)% increased Physical Damage',
+    '{ Prefix Modifier "Mystic" (Tier: 1) }', 'Grants 3 Mystery Power', '{ Suffix Modifier "of the Titan" (Tier: 1) — Attribute }', '+32(31-33) to Strength'].join('\n'));
+  assert.ok(av.ok); assert.deepStrictEqual(av.item.mods.map(m => [m.id, m.v[0], m.tierJogo]), [['LocalIncreasedPhysicalDamagePercent7', 162, 2], ['Strength8', 32, 1]]);
+  assert.deepStrictEqual(av.item.afixosTexto.map(a => [a.lado, a.tier, a.linhas[0]]), [['prefix', 1, 'Grants 3 Mystery Power']]);
+  assert.deepStrictEqual(av.item.runas, ['greater-desert-rune']); assert.strictEqual(av.item.soquetes, 2); assert.deepStrictEqual(av.item.extras, []);
+  assert.strictEqual(XC.ler('Item Class: Life Flasks\nRarity: Magic\nUltimate Life Flask').msg, 'frasco');
 }
 
 // Drop Builder → HUD: título do conjunto no PoB decide o ato ou a fase; árvore e gemas andam juntas pelo título
@@ -359,6 +367,19 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   assert.deepStrictEqual(lm.map(x => x.id), ['lento', 'bau', 'caiu', 'atlas']);
   assert.ok(lm.every(x => x.pt && x.en) && !JSON.stringify(lm).match(/irGuia/));
   assert.strictEqual(F.lembretes(null, null, null)[0].id, 'escolher');
+  assert.ok(F.lembretes(null, 'breach', null, 'Breach', false).some(x => x.id === 'criar'), 'sem árvore do Atlas: lembra de Criar estratégia');
+  assert.ok(!F.lembretes(null, 'breach', null, 'Breach').some(x => x.id === 'criar'));
+  // Meu farm: ciclo 1→5 sem número repetido, Jarvimp 3D (sem lanterna desenhada) e classes com prefixo da tela
+  const mf = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'meu-farm.js'), 'utf8');
+  for (const n of [1, 2, 3, 4, 5]) assert.strictEqual((mf.match(new RegExp('<span class="fm-n">' + n + '</span>', 'g')) || []).length, 1, 'Meu farm: seção ' + n + ' uma vez só');
+  assert.ok(/LanterninhaAvatar\.criar/.test(mf) && /data-fm-criar/.test(mf) && /fm-neon/.test(mf));
+  assert.ok(!/['" ](agora|feito)['"]/.test(mf), 'Meu farm: classe global .agora/.feito');
+  const i18nF = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'i18n.js'), 'utf8');
+  for (const k of ['fmCriarEst', 'fmEtapa1', 'fmEtapa5', 'fmEtTxt0', 'fmJvMontou', 'inTerminei', 'nvcFala1', 'nvcPalavras']) assert.strictEqual((i18nF.match(new RegExp('\\b' + k + ':', 'g')) || []).length, 2, 'i18n ' + k);
+  // cartão do Intermediário no mesmo desenho do Avançado (Jarvimp 3D + ícones dos menus + palavras de cada menu)
+  const ca = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'cartao-avancado.js'), 'utf8');
+  assert.ok(/cartaoIntermediario/.test(ca) && /LanterninhaAvatar\.criar/.test(ca) && /avc-ico/.test(ca));
+  assert.ok(/data-in-terminei/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'inicio.js'), 'utf8')), 'Terminei a campanha');
 }
 // Receitas de craft: PT e EN em tudo, 3+ passos, custo de 1 a 3, ids únicos
 {
@@ -476,6 +497,14 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   assert.deepStrictEqual(r.slice(0, 5), ['Rarity: RARE', 'Garra da Tempestade', 'Unset Ring', 'Item Level: 82', 'Implicits: 1']);
   assert.deepStrictEqual(r.slice(5).map(l => l.toLowerCase()), ['+12% to cold resistance', '+150 to maximum life', '+40% to fire resistance']);
   assert.strictEqual(conv('Classe do Item: Moedas\nRaridade: Moeda\nOrbe Divino').erro, 'naoEquipavel');
+  // Price check: toda linha { … } do Ctrl+Alt+C é metadado (Crafted/Desecrated/Fractured também), nunca texto do afixo
+  const it = require('../src/item-texto').ler(['Item Class: Two Hand Maces', 'Rarity: Rare', 'Doom Crusher', 'Temple Maul', '--------', 'Item Level: 81', '--------',
+    '40% increased Physical Damage (rune)', '--------', '{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) — Damage, Physical, Attack }', '45(40-49)% increased Physical Damage',
+    '+75(61-84) to Accuracy Rating', '{ Desecrated Suffix Modifier "of Celebration" (Tier: 2) — Attack, Speed }', '12(11-13)% increased Attack Speed (desecrated)',
+    '{ Fractured Suffix Modifier "of the Comet" (Tier: 4) }', '+24(22-25) to Strength (fractured)', '(Strength gives Life)'].join('\n'));
+  assert.deepStrictEqual(it.mods.map(m => [m.tipo, m.tier, m.texto]), [['runa', null, '40% increased Physical Damage'],
+    ['prefixo', 3, '45% increased Physical Damage / +75 to Accuracy Rating'], ['sufixo', 2, '12% increased Attack Speed'], ['sufixo', 4, '+24 to Strength']]);
+  assert.ok(it.mods[1].crafted && it.mods[2].desecrated && it.mods[3].fractured && it.mods.every(m => !/[{}]/.test(m.texto)), 'price check: marcas do avançado');
 }
 // Waystones: regex da busca do jogo. Todo mod ganha um pedaço; o pedaço não pode estar em nenhuma linha de outro mod
 // (fora os iguais de outro tier) nem nas propriedades do item; os "aproximados" são poucos e conhecidos

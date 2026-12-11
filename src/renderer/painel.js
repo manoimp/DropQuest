@@ -50,7 +50,7 @@ window.mudarNivel = async (n, abrirInicial) => {
   // espera o estado novo chegar do processo principal antes de trocar de tela (senão a tela nova ainda parece trancada)
   for (let i = 0; i < 20 && E && window.Niveis && window.Niveis.normalizar(E.cfg.nivel) !== n; i++) await new Promise(r => setTimeout(r, 100));
   if (abrirInicial && window.Niveis) window.irGuia(window.Niveis.telaInicial(n));
-  if (n === 'intermediario' && antes === 'iniciante') cartaoNivel(n);
+  if (n === 'intermediario' && antes === 'iniciante') { if (window.cartaoIntermediario) window.cartaoIntermediario(); else cartaoNivel(n); }   // o mesmo desenho do Avançado (cartao-avancado.js)
   else if (n === 'avancado' && antes && antes !== 'avancado' && window.cartaoAvancado) window.cartaoAvancado();
 };
 function cartaoNivel(n) {
@@ -169,6 +169,7 @@ function desenhar(forcar) {
   if (!telaLiberada(guia)) { guia = window.Niveis ? window.Niveis.telaInicial(E.cfg.nivel) : 'campanha'; window.__tela = guia; }
   window.__E = E; if (window.atualizarInicio) window.atualizarInicio(E); if (window.atualizarFarm) window.atualizarFarm(E);
   document.body.classList.toggle('tela-inicio', guia === 'inicio' && E.cfg.jogo !== 'd4');   // trocou para um nível que não vê esta tela
+  document.body.classList.toggle('tela-farm', guia === 'farm' && E.cfg.jogo !== 'd4');       // Meu farm: o Jarvimp do topo é o único (a lanterninha do canto some)
   if (window.atualizarRodape) window.atualizarRodape(guia, E.cfg.jogo === 'd4' && guia !== 'ajustes' && guia !== 'apoio');
   { const sb = $('#selo-beta'); if (sb) { const v = String((E.appAtual && E.appAtual.atual) || '1.0.0').replace(/-.*$/, ''); sb.innerHTML = 'v' + v.replace(/^(\d+\.\d+)\.0$/, '$1') + ' <em>BETA</em>'; sb.title = t('seloVersaoDica'); } }   // Beta até o lançamento oficial (2.0)
   // Linux e Mac: versões de teste, com aviso fixo no alto do painel
@@ -478,7 +479,7 @@ function telaBuilds() {
         <div class="linha-btn" style="margin-top:14px">
           <button class="btn ${b.id === E.cfg.buildAtiva ? '' : 'prim'}" data-usar="${esc(b.id)}">${b.id === E.cfg.buildAtiva ? t('estaNoHud') : t('usarNoHud')}</button>
           ${b.video?.url ? `<button class="btn leve" data-link="${esc(b.video.url)}">${t('verVideo')}</button>` : ''}
-          <button class="btn" data-jogar-builder="${esc(b.id)}" title="${esc(t('jogarBuilderDica'))}">${t('jogarBuilder')}</button>
+          ${b.pob || (b.classe && (window.CLASSES_PT || {})[b.classe]) ? `<button class="btn" data-jogar-builder="${esc(b.id)}" title="${esc(t('jogarBuilderDica'))}">${t('jogarBuilder')}</button>` : ''}
           <button class="btn apagar-b" data-apagar-build="${esc(b.id)}" title="${t('apagarBuildDica')}">🗑 ${t('apagarBuild')}</button>
         </div></div>
       ${b.formato === 'atos' ? telaBuildAtos(b) : ''}
@@ -515,7 +516,7 @@ document.addEventListener('click', ev => {
 // nomes de todas as ações de teclado (app e price check): usados nas listas e no aviso de "saiu de lá"
 const ATALHOS_PC = ['precoItem', 'compararItem', 'pcBuscar', 'pcTrade', 'pcEconomia'];
 function nomesAtalhos() {
-  return { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), arvore: t('aArvore'), corridaIniciar: t('cCorIniciar'), corridaPausar: t('cCorPausar'), corridaParar: t('cCorParar'), corridaResetar: t('cCorResetar'), mapaIniciar: t('cMapIniciar'), mapaPausar: t('cMapPausar'), mapaParar: t('cMapParar'), mapaZerar: t('cMapZerar'), gemaProxima: t('cGemaProx'), gemaDesfazer: t('cGemaDesf'), posicao: t('aPosicao'), modo: t('aModo'), precoItem: t('aPrecoItem'), compararItem: t('aCompararItem'), pcBuscar: t('pcBuscar'), pcTrade: t('pcTrade'), pcEconomia: t('pcEconomia') };
+  return { painel: t('aPainel'), hud: t('aHud'), avancar: t('aAvancar'), voltar: t('aVoltar'), marcar: t('aMarcar'), corridaIniciar: t('cCorIniciar'), corridaPausar: t('cCorPausar'), corridaParar: t('cCorParar'), corridaResetar: t('cCorResetar'), mapaIniciar: t('cMapIniciar'), mapaPausar: t('cMapPausar'), mapaParar: t('cMapParar'), mapaZerar: t('cMapZerar'), gemaProxima: t('cGemaProx'), gemaDesfazer: t('cGemaDesf'), posicao: t('aPosicao'), modo: t('aModo'), precoItem: t('aPrecoItem'), compararItem: t('aCompararItem'), pcBuscar: t('pcBuscar'), pcTrade: t('pcTrade'), pcEconomia: t('pcEconomia') };
 }
 // uma linha de tecla (Alterar / gravando / erro)
 function linhaTecla(k, n, at) {
@@ -550,7 +551,10 @@ function telaAjustes() {
         <div class="desc">${t('logSeguro')}</div></div>
         <div class="linha-btn"><button class="btn" id="achar">${t('procurar')}</button><button class="btn" id="escolher">${t('escolher')}</button></div></div></div>
     ${secaoDados()}
+    ${secaoTamanho()}
     <div class="secao cartao" id="sec-hud"><h2>${t('hudTitulo')}</h2>
+      <div class="campo pares-campo"><div>${t('tamHud')}<div class="desc">${t('tamHudDica')}</div></div>
+        <div class="tam-opcoes">${[0.85, 1, 1.2, 1.45, 1.75].map(v => `<button class="${Math.abs((h.tamanho || 1) - v) < 0.03 ? 'on' : ''}" data-tam-hud="${v}">${Math.round(v * 100)}%</button>`).join('')}</div></div>
       <div class="campo pos-campo"><div>${t('posTit')}<div class="desc">${t('posDica')}${h.manual ? ' ' + t('manual') : ''}</div></div>
         <div class="posicoes">${['esquerda', 'meio', 'direita'].map(p => `<button class="pos ${h.posicao === p && !h.manual ? 'on' : ''}" data-pos="${p}"><span class="tela ${p}"><i></i><b></b></span>${t('pos_' + p)}</button>`).join('')}</div></div>
       <div class="campo"><div>${t('mostrarHud')}<div class="desc">${t('mostrarHudDica')}</div></div>${chave('h-vis', h.visivel)}</div>
@@ -591,6 +595,13 @@ function telaAjustes() {
   </section>`;
 }
 
+// Tamanho do app: Automático (pela tela) ou um tamanho fixo; 100% = o tamanho num monitor 1080p
+function secaoTamanho() {
+  const v = E.cfg.tamanhoApp ?? 'auto', auto = Math.round((E.cfg.tamanhoAuto || 1) * 100);
+  const ops = ['auto', 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+  return `<div class="secao cartao" id="sec-tamanho"><h2>${t('tamAppTit')}</h2><p class="desc">${t('tamAppDica')}</p>
+    <div class="tam-opcoes tam-app">${ops.map(o => `<button class="${String(v) === String(o) ? 'on' : ''}" data-tam-app="${o}" aria-pressed="${String(v) === String(o)}">${o === 'auto' ? `<b>${t('tamAppAuto')}</b><small>${t('tamAppAgora', auto)}</small>` : Math.round(o * 100) + '%'}</button>`).join('')}</div></div>`;
+}
 function secaoDados() {
   const u = E.atualizacao, m = E.meta;
   const quando = m ? new Date(m.quando).toLocaleString(window.L === 'en' ? 'en-US' : 'pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
@@ -634,7 +645,7 @@ function ligar() {
     const r = await window.imp.builder('daBuildImportada', { id: el.dataset.jogarBuilder }).catch(e => ({ erro: String(e) }));
     el.disabled = false; el.textContent = rot;
     if (!r || r.erro || !r.codigo) { window.__importMsg = t('jogarBuilderErro') + (r && r.erro ? ': ' + r.erro : ''); return desenhar(true); }
-    window.__pobPendente = { codigo: r.codigo, nome: r.nome }; irGuia('builder');
+    window.__pobPendente = { codigo: r.codigo, nome: r.nome, origem: el.dataset.jogarBuilder }; irGuia('builder');   // origem: o Drop Builder não duplica a build
   });
   on('[data-apagar-build]', async el => {
     const b = E.builds.find(x => x.id === el.dataset.apagarBuild); if (!b) return;
@@ -643,7 +654,6 @@ function ligar() {
     if (r && r.ok) { verBuild = null; atoBuild = null; window.__importMsg = t('apagarBuildOk', b.nome); } else if (r && r.erro) window.__importMsg = r.erro;
     desenhar(true);
   });
-  on('[data-arvore-jogo]', el => { window.imp.build(window.__av.b.id); window.imp.arvoreJogo('ato', el.dataset.arvoreJogo); window.imp.arvoreJogo('alternar', true); });
   on('[data-vista-build]', el => { vistaBuild = el.dataset.vistaBuild; desenhar(true); });
   { const av = document.querySelector('.av'); if (av && window.__av) ligarArvore(av, window.__av.b, window.__av.ver); }
   on('[data-ato-build]', el => { atoBuild = el.dataset.atoBuild; gemaAberta = null; desenhar(true); });
@@ -677,6 +687,8 @@ function ligar() {
   on('[data-atlas-modo]', el => window.imp.hud({ atlasModo: el.dataset.atlasModo }));
   on('#h-autoatlas', () => window.imp.hud({ autoAtlas: !E.cfg.hud.autoAtlas }));
   on('#h-trava', () => window.imp.hud({ travado: !E.cfg.hud.travado }));
+  on('[data-tam-app]', el => window.imp.tamanhoApp(el.dataset.tamApp === 'auto' ? 'auto' : +el.dataset.tamApp));
+  on('[data-tam-hud]', el => window.imp.janela('hud', 'tamanho', +el.dataset.tamHud));
   on('[data-par-hud]', el => window.imp.hud({ par: el.dataset.parHud }));
   on('[data-tmp]', el => { if (el.dataset.tmp !== 'apagar' || confirm(t('tmApagarConf'))) window.imp.timerMapa(el.dataset.tmp); });
   on('[data-treino]', el => window.imp.treino(el.dataset.treino, el.dataset.id ? +el.dataset.id : undefined));

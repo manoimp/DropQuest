@@ -44,4 +44,9 @@ body{padding:12px}
 @keyframes cmp-gira{to{transform:rotate(360deg)}}
 .cmp.entra .cmp-linhas li{animation:cmp-linha .24s var(--ease) both;animation-delay:calc(var(--i) * 40ms + 80ms)}
 @keyframes cmp-linha{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+/* nunca passa da tela: o que sobrar rola dentro do cartão; nada fica selecionado/realçado */
+.cmp{max-height:calc(100vh - 24px);overflow-y:auto;-webkit-user-select:none;user-select:none;cursor:default}
+.cmp ::selection{background:transparent}
+.cmp *:focus{outline:none}
+.cmp-x:focus-visible{outline:1px solid var(--acento)}
 @media (prefers-reduced-motion:reduce){.cmp.entra,.cmp.entra .cmp-linhas li{animation:none}}

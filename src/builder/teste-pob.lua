@@ -20,10 +20,15 @@ function it(nome, fn)
 	if type(fn) ~= "function" then R.pendente = (R.pendente or 0) + 1 return end   -- no busted, teste sem corpo = pendente
 	local cadeia, c = { }, ctx
 	while c do table.insert(cadeia, 1, c) c = c.pai end
-	local ok, e = pcall(function()
+	-- cada teste roda numa coroutine: código do PoB que demora mais de 50 ms (ex.: ItemDBControl ao ordenar) chama
+	-- coroutine.yield(); fora de coroutine isso dava "attempt to yield across C-call boundary" e a versão nova do PoB
+	-- era recusada só porque o PC estava ocupado (o teste passava ou falhava conforme a velocidade)
+	local co = coroutine.create(function()
 		for _, cc in ipairs(cadeia) do for _, f in ipairs(cc.antes) do f() end end
 		fn()
 	end)
+	local ok, e = coroutine.resume(co)
+	while ok and coroutine.status(co) ~= "dead" do ok, e = coroutine.resume(co) end
 	for i = #cadeia, 1, -1 do for _, f in ipairs(cadeia[i].depois) do pcall(f) end end
 	if ok then R.passou = R.passou + 1 else R.falhou = R.falhou + 1 if #R.erros < 60 then table.insert(R.erros, nomeCompleto(ctx, nome) .. ": " .. tostring(e)) end end
 end

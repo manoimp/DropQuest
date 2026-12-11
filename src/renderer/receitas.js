@@ -23,7 +23,7 @@
     const r = raiz.RECEITAS.find(x => x.id === atual); if (!r) return '';
     const f = lerFeitos(r.id), prox = r.passos.findIndex((_, i) => !f.has(i)), l = L();
     return `<div class="rc-meio cartao"><div class="rot"><span class="los"></span>${esc(r[l])} · ${esc(prox < 0 ? t('rcPronto') : t('rcPasso', prox + 1, r.passos.length))}</div>
-        <ol class="rc-passos">${r.passos.map((p, i) => `<li class="${f.has(i) ? 'feito' : ''}${i === prox ? ' agora' : ''}"><button class="rc-ck" data-rc-passo="${i}" role="checkbox" aria-checked="${f.has(i)}" aria-label="${esc(t('rcMarcar'))}"></button><span class="rc-n">${i + 1}</span><span class="rc-tx">${esc(p[l])}${p.q ? ` <button class="rc-q" data-rc-q="${esc(p.q)}">${esc(t('rcOque'))}</button>` : ''}</span></li>`).join('')}</ol>
+        <ol class="rc-passos">${r.passos.map((p, i) => `<li class="${f.has(i) ? 'rc-feito' : ''}${i === prox ? ' rc-agora' : ''}"><button class="rc-ck" data-rc-passo="${i}" role="checkbox" aria-checked="${f.has(i)}" aria-label="${esc(t('rcMarcar'))}"></button><span class="rc-n">${i + 1}</span><span class="rc-tx">${esc(p[l])}${p.q ? ` <button class="rc-q" data-rc-q="${esc(p.q)}">${esc(t('rcOque'))}</button>` : ''}</span></li>`).join('')}</ol>
         <p class="rc-nota">${esc(prox < 0 ? t('rcFalaPronto') : t('rcFala'))}${simTrancado() ? ' ' + esc(t('rcLibera')) : ''}</p>
         <div class="linha-btn"><button class="btn prim" data-rc-ir="craft">${esc(t('rcTestar'))}</button>${f.size ? `<button class="btn" data-rc-zerar>${esc(t('rcZerar'))}</button>` : ''}</div></div>
       <div class="rc-dir"><div class="cartao"><div class="rot">${esc(t('rcQuando'))}</div><p>${esc(r.quando[l])}</p></div>

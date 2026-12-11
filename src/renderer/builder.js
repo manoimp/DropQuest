@@ -9,7 +9,7 @@
       motor: 'Motor', instalar: 'Instalar o motor', instalarDica: 'Baixa o Path of Building PoE2 (código aberto, licença MIT) direto do GitHub oficial: cerca de 36 MB, uma vez só. Depois funciona sem internet.',
       baixando: p => `Baixando o motor… ${Math.round(p * 100)}%`, testando: 'Conferindo o motor com os testes do próprio Path of Building…', abrindo: 'Abrindo o motor…',
       validado: (v, n) => `Path of Building PoE2 ${v} · validado com ${n} testes do próprio PoB`, nova: v => `Nova versão do Path of Building: ${v}`, atualizar: 'Atualizar o Drop Builder', procurar: 'Procurar atualização',
-      mbImportada: n => `Build importada e guardada em Minhas builds: ${n}. Troque o nome e clique em Salvar alterações se quiser.`, mbTit: 'Minhas builds', mbNova: 'Criar nova build', mbNome: 'Nome da build', mbSalvar: 'Salvar build', mbAtualizar: 'Salvar alterações', mbVazio: 'Nenhuma build salva ainda. Crie do zero ou importe um código do PoB e clique em Salvar build.', mbApagar: 'Apagar esta build', mbConfirma: n => `Apagar a build "${n}"? Não dá para desfazer.`, mbSalva: n => `Build "${n}" salva.`, mbPadrao: c => `Minha build de ${c}`, mbCraft: 'ligada ao Crafting', mbNovaDica: 'Build nova: escolha a classe, o nível, equipe itens (do Crafting ou Ctrl+V) e clique em Salvar build.',
+      mbImportada: n => `Build importada e guardada em Minhas builds: ${n}. Troque o nome e clique em Salvar alterações se quiser.`, mbJaExiste: n => `Essa build já está em Minhas builds: ${n}. Abri ela aqui (sem duplicar).`, colarSemSlot: 'Este item não tem encaixe no Drop Builder: joia entra pela árvore de passivas do Path of Building.', mbTit: 'Minhas builds', mbNova: 'Criar nova build', mbNome: 'Nome da build', mbSalvar: 'Salvar build', mbAtualizar: 'Salvar alterações', mbVazio: 'Nenhuma build salva ainda. Crie do zero ou importe um código do PoB e clique em Salvar build.', mbApagar: 'Apagar esta build', mbConfirma: n => `Apagar a build "${n}"? Não dá para desfazer.`, mbSalva: n => `Build "${n}" salva.`, mbPadrao: c => `Minha build de ${c}`, mbCraft: 'ligada ao Crafting', mbNovaDica: 'Build nova: escolha a classe, o nível, equipe itens (do Crafting ou Ctrl+V) e clique em Salvar build.',
       joiasTit: n => `Joias na árvore (${n})`, raioJ: 'Raio', limitado: n => `Limitado a: ${n}`, joiaSemNo: 'encaixe não alocado',
       suportes: 'Suportes', campoImportar: 'Código DQ ou PoB', codigoDQ: 'Gerar código DropQuest', codigoDQDica: 'Copia um código com a build inteira (itens, árvore, gemas e o nome): em outro PC, cole em Importar build e clique em Calcular.', codigoDQOk: 'Código copiado! Em outro DropQuest, cole em Importar build e clique em Calcular: a build abre igualzinha e entra em Minhas builds.', codigoDQSem: 'Abra ou monte uma build antes de gerar o código.', codigoDQRuim: 'Esse código do DropQuest está incompleto ou foi copiado errado. Copie de novo.', nenhumaCarregada: 'Nenhuma build carregada.', mbDeletada: n => `Build deletada: ${n}. Nenhuma build carregada: escolha uma em Minhas builds, importe um código do PoB ou crie uma nova.`, gEfeitos: 'Efeitos neste nível (verde ganha · vermelho perde)', slotVazio: 'vazio · clique e Ctrl+V', slotNadaCurto: 'nada copiado: Ctrl+C num item antes', slotColarAgora: 'aperte Ctrl+V para colar o item', slotVazioDica: 'Copie um item no jogo ou no Crafting (mouse em cima + Ctrl+C), clique aqui e aperte Ctrl+V: ele entra na build e os cálculos mostram como fica. Num item já equipado, mouse em cima + Ctrl+V troca o item.', slotColou: s => `Item colado em ${s}: os cálculos já são com ele.`, slotSemItem: 'Nada copiado: copie um item no jogo ou no Crafting (Ctrl+C) e aperte Ctrl+V de novo.', compCraft: 'No Crafting', compPob: 'Na build (Drop Builder)', compDica: 'ALT: comparando com o item do mesmo encaixe no Crafting · em vermelho o que só um dos dois tem', compSem: 'ALT: nenhum item equipado neste encaixe no Crafting',
       importadaDe: c => `Build importada · ${c}`, personagem: 'Personagem', classe: 'Classe', ascendencia: 'Ascendência', semAsc: 'Sem ascendência', semBuild: '— Nenhuma build aberta —', nivel: 'Nível',
@@ -31,14 +31,14 @@
       hudAto: a => `aba ${a} · troca sozinho`, hudFase: f => `fase ${f} (escolha nas Configurações da build)`, hudUnica: f => `fase ${f} · já escolhida`, hudSemTitulo: '(sem título)', hudPassivas: n => `${n} passivas`, hudGrupos: n => `${n} grupo${n === 1 ? '' : 's'}`,
       hudResumo: (c, a, n, ar, cj, h, sp) => `${c}${a ? ' · ' + a : ''} · nível ${n} · ${ar} conjunto${ar === 1 ? '' : 's'} de árvore · ${cj} de gemas · ${h} habilidade${h === 1 ? '' : 's'} · ${sp} suporte${sp === 1 ? '' : 's'}`,
       hudRegra: 'Conjunto com nome de ato (Act 1, Act 2…) vira a aba do ato e troca sozinho na campanha. Outro nome vira uma fase (Early, Mid, Endgame). Build com um conjunto só vira uma fase única.',
-      hudJunto: 'Junto vai: ícones e nomes das gemas em PT (EN) · árvore por cima do jogo (Ctrl+F9) · checks de gema pega e PRONTO · botão das gemas do controle · o código do PoB guardado.',
+      hudJunto: 'Junto vai: ícones e nomes das gemas em PT (EN) · árvore de passivas por ato · checks de gema pega e PRONTO · botão das gemas do controle · o código do PoB guardado.',
       hudSalvar: 'Salvar e usar no HUD', hudSubstituir: 'Já existe uma build com esse nome: salvar substitui.', hudVazia: 'A build está vazia (sem gemas e sem passivas): importe um código do PoB ou monte a build antes de levar para o HUD.', cancelar: 'Cancelar', hudOk: n => `Pronto: "${n}" está nas Builds e ativa no HUD.`, verBuilds: 'Ver nas Builds', hudLendo: 'Lendo a build…',
       defesas: 'Vida e defesas', fonte: 'Cálculos do Path of Building PoE2 (MIT) rodando no DropQuest · sem internet', erro: 'Erro', vazio: 'Escolha a classe ou importe um código do PoB para começar.', movimento: 'Velocidade de movimento' },
     en: { tit: 'Drop Builder', jogo: 'Path of Exile 2', sub: 'Drop Builder is fully inspired by Path of Building PoE2 and uses its source: the same PoB calculation code, running inside DropQuest, in our own look.',
       motor: 'Engine', instalar: 'Install the engine', instalarDica: 'Downloads Path of Building PoE2 (open source, MIT licence) straight from the official GitHub: about 36 MB, once. It works offline afterwards.',
       baixando: p => `Downloading the engine… ${Math.round(p * 100)}%`, testando: 'Checking the engine against Path of Building’s own tests…', abrindo: 'Opening the engine…',
       validado: (v, n) => `Path of Building PoE2 ${v} · validated with ${n} of PoB’s own tests`, nova: v => `New Path of Building version: ${v}`, atualizar: 'Update Drop Builder', procurar: 'Check for updates',
-      mbImportada: n => `Build imported and saved to My builds: ${n}. Rename it and click Save changes if you want.`, mbTit: 'My builds', mbNova: 'Create new build', mbNome: 'Build name', mbSalvar: 'Save build', mbAtualizar: 'Save changes', mbVazio: 'No saved builds yet. Start from scratch or import a PoB code and click Save build.', mbApagar: 'Delete this build', mbConfirma: n => `Delete the build "${n}"? This cannot be undone.`, mbSalva: n => `Build "${n}" saved.`, mbPadrao: c => `My ${c} build`, mbCraft: 'linked to Crafting', mbNovaDica: 'New build: pick the class and level, equip items (from Crafting or Ctrl+V) and click Save build.',
+      mbImportada: n => `Build imported and saved to My builds: ${n}. Rename it and click Save changes if you want.`, mbJaExiste: n => `That build is already in My builds: ${n}. Opened it here (no duplicate).`, colarSemSlot: 'This item has no slot in Drop Builder: jewels go in through the Path of Building passive tree.', mbTit: 'My builds', mbNova: 'Create new build', mbNome: 'Build name', mbSalvar: 'Save build', mbAtualizar: 'Save changes', mbVazio: 'No saved builds yet. Start from scratch or import a PoB code and click Save build.', mbApagar: 'Delete this build', mbConfirma: n => `Delete the build "${n}"? This cannot be undone.`, mbSalva: n => `Build "${n}" saved.`, mbPadrao: c => `My ${c} build`, mbCraft: 'linked to Crafting', mbNovaDica: 'New build: pick the class and level, equip items (from Crafting or Ctrl+V) and click Save build.',
       joiasTit: n => `Jewels in the tree (${n})`, raioJ: 'Radius', limitado: n => `Limited to: ${n}`, joiaSemNo: 'socket not allocated',
       suportes: 'Supports', campoImportar: 'DQ or PoB code', codigoDQ: 'Generate DropQuest code', codigoDQDica: 'Copies a code with the whole build (items, tree, gems and name): on another PC, paste it in Import build and click Calculate.', codigoDQOk: 'Code copied! In another DropQuest, paste it in Import build and click Calculate: the build opens exactly the same and goes into My builds.', codigoDQSem: 'Open or build something before generating the code.', codigoDQRuim: 'That DropQuest code is incomplete or was copied wrong. Copy it again.', nenhumaCarregada: 'No build loaded.', mbDeletada: n => `Build deleted: ${n}. No build loaded: pick one in My builds, import a PoB code or create a new one.`, gEfeitos: 'Effects at this level (green gains · red loses)', slotVazio: 'empty · click and Ctrl+V', slotNadaCurto: 'nothing copied: Ctrl+C an item first', slotColarAgora: 'press Ctrl+V to paste the item', slotVazioDica: 'Copy an item in game or in Crafting (Ctrl+C), click here and press Ctrl+V: it goes into the build and the calculations show the result', slotColou: s => `Item pasted in ${s}: the calculations now use it.`, slotSemItem: 'Nothing copied: copy an item in game or in Crafting (Ctrl+C) and press Ctrl+V again.', compCraft: 'In Crafting', compPob: 'In the build (Drop Builder)', compDica: 'ALT: comparing with the item in the same slot in Crafting · red = only one of the two has it', compSem: 'ALT: no item equipped in this slot in Crafting',
       importadaDe: c => `Imported build · ${c}`, personagem: 'Character', classe: 'Class', ascendencia: 'Ascendancy', semAsc: 'No ascendancy', semBuild: '— No build open —', nivel: 'Level',
@@ -60,7 +60,7 @@
       hudAto: a => `${a} tab · switches by itself`, hudFase: f => `${f} phase (pick it in Build settings)`, hudUnica: f => `${f} phase · already picked`, hudSemTitulo: '(untitled)', hudPassivas: n => `${n} passives`, hudGrupos: n => `${n} group${n === 1 ? '' : 's'}`,
       hudResumo: (c, a, n, ar, cj, h, sp) => `${c}${a ? ' · ' + a : ''} · level ${n} · ${ar} tree set${ar === 1 ? '' : 's'} · ${cj} gem set${cj === 1 ? '' : 's'} · ${h} skill${h === 1 ? '' : 's'} · ${sp} support${sp === 1 ? '' : 's'}`,
       hudRegra: 'A set named after an act (Act 1, Act 2…) becomes that act tab and switches by itself during the campaign. Any other name becomes a phase (Early, Mid, Endgame). A build with a single set becomes a single phase.',
-      hudJunto: 'Also included: gem icons and names · tree over the game (Ctrl+F9) · gem checks and READY · the controller gems button · the PoB code saved.',
+      hudJunto: 'Also included: gem icons and names · passive tree per act · gem checks and READY · the controller gems button · the PoB code saved.',
       hudSalvar: 'Save and use on HUD', hudSubstituir: 'A build with this name already exists: saving replaces it.', hudVazia: 'The build is empty (no gems and no passives): import a PoB code or build it before sending it to the HUD.', cancelar: 'Cancel', hudOk: n => `Done: "${n}" is in Builds and active on the HUD.`, verBuilds: 'See in Builds', hudLendo: 'Reading the build…',
       defesas: 'Life and defences', fonte: 'Path of Building PoE2 calculations (MIT) running inside DropQuest · offline', erro: 'Error', vazio: 'Pick a class or import a PoB code to start.', movimento: 'Movement speed' }
   };
@@ -68,7 +68,7 @@
   const CLASSES_PT = window.CLASSES_PT || {};
   // slots do Crafting → slots do PoB
   const SLOT_POB = { arma1: 'Weapon 1', sec1: 'Weapon 2', arma2: 'Weapon 1 Swap', sec2: 'Weapon 2 Swap', elmo: 'Helmet', corpo: 'Body Armour', luvas: 'Gloves', botas: 'Boots', cinto: 'Belt', amuleto: 'Amulet', anel1: 'Ring 1', anel2: 'Ring 2' };
-  const SLOT_NOME = { 'Weapon 1': ['Arma', 'Weapon'], 'Weapon 2': ['Mão secundária', 'Off hand'], 'Weapon 1 Swap': ['Arma (Swap II)', 'Weapon (Swap II)'], 'Weapon 2 Swap': ['Mão secundária (Swap II)', 'Off hand (Swap II)'], Helmet: ['Elmo', 'Helmet'], 'Body Armour': ['Peitoral', 'Body armour'], Gloves: ['Luvas', 'Gloves'], Boots: ['Botas', 'Boots'], Belt: ['Cinto', 'Belt'], Amulet: ['Amuleto', 'Amulet'], 'Ring 1': ['Anel', 'Ring'], 'Ring 2': ['Anel', 'Ring'], 'Flask 1': ['Frasco de vida', 'Life flask'], 'Flask 2': ['Frasco de mana', 'Mana flask'], 'Charm 1': ['Talismã', 'Charm'], 'Charm 2': ['Talismã', 'Charm'], 'Charm 3': ['Talismã', 'Charm'] };
+  const SLOT_NOME = { 'Weapon 1': ['Arma', 'Weapon'], 'Weapon 2': ['Mão secundária', 'Off hand'], 'Weapon 1 Swap': ['Arma (Swap II)', 'Weapon (Swap II)'], 'Weapon 2 Swap': ['Mão sec. (Swap II)', 'Off hand (Swap II)'], Helmet: ['Elmo', 'Helmet'], 'Body Armour': ['Peitoral', 'Body armour'], Gloves: ['Luvas', 'Gloves'], Boots: ['Botas', 'Boots'], Belt: ['Cinto', 'Belt'], Amulet: ['Amuleto', 'Amulet'], 'Ring 1': ['Anel', 'Ring'], 'Ring 2': ['Anel', 'Ring'], 'Flask 1': ['Frasco de vida', 'Life flask'], 'Flask 2': ['Frasco de mana', 'Mana flask'], 'Charm 1': ['Patuá', 'Charm'], 'Charm 2': ['Patuá', 'Charm'], 'Charm 3': ['Patuá', 'Charm'] };
   const ORDEM_SLOTS = ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Belt', 'Amulet', 'Ring 1', 'Ring 2', 'Weapon 1 Swap', 'Weapon 2 Swap', 'Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3'];
   // ícones dos slots (desenhados para o DropQuest, traço fino na cor do texto)
   const P = d => `<svg class="db-slot-ico" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${d}</g></svg>`;
@@ -187,7 +187,7 @@
     // cada build com a arte redonda oficial da ascendência (ou da classe) no canto direito, esfumada para a esquerda
     const arteMb = b => { const A = (window.ARVORE_JOGO || {}).arteAsc || {}, k = A[b.ascendencia] || A[String(b.classe || '').replace(/d+$/, '')]; return k ? `<i class="db-mb-arte" style="background-image:url('../../assets/arvore-jogo/${esc(k)}')"></i>` : ''; };
     if (!window.ARVORE_JOGO && window.carregarArteJogo && !arteMbPedida) { arteMbPedida = true; window.carregarArteJogo().then(ok => ok && desenhar()); }
-    const lista = minhas.map(b => `<li class="${b.ativa ? 'on' : ''}" data-mb="${esc(b.id)}">${arteMb(b)}<div><b>${esc(b.nome)}</b><small>${esc([b.classe ? classeTxt(b.classe) : '', b.ascendencia && b.ascendencia !== 'None' ? b.ascendencia : '', tx('nivel') + ' ' + (b.nivel || 1)].filter(Boolean).join(' · '))}${b.craft ? ` · <i>${esc(tx('mbCraft'))}</i>` : ''}</small></div>
+    const lista = minhas.map(b => `<li class="${b.ativa ? 'on' : ''}${piscarMb === b.id ? ' db-mb-pisca' : ''}" data-mb="${esc(b.id)}">${arteMb(b)}<div><b>${esc(b.nome)}</b><small>${esc([b.classe ? classeTxt(b.classe) : '', b.ascendencia && b.ascendencia !== 'None' ? b.ascendencia : '', tx('nivel') + ' ' + (b.nivel || 1)].filter(Boolean).join(' · '))}${b.craft ? ` · <i>${esc(tx('mbCraft'))}</i>` : ''}</small></div>
       <button class="db-lixo" data-mb-apagar="${esc(b.id)}" title="${esc(tx('mbApagar'))}" aria-label="${esc(tx('mbApagar'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button></li>`).join('');
     const minhasHtml = `<div class="db-bloco db-minhas"><div class="rot">${tx('mbTit')}</div>
         <div class="linha-btn db-mb-salvar"><input id="db-mb-nome" type="text" spellcheck="false" maxlength="60" placeholder="${esc(tx('mbNome'))}" value="${esc(nomeBuild || (ativa ? ativa.nome : ''))}"><button class="btn" data-mb-salvar="1">${ativa ? tx('mbAtualizar') : tx('mbSalvar')}</button></div>
@@ -353,9 +353,18 @@
       await carregarMinhas();
       // veio das Builds Importadas ("Abrir no Drop Builder"): calcula o código do PoB guardado na build e guarda em Minhas builds
       if (window.__pobPendente) {
-        const pp = window.__pobPendente; window.__pobPendente = null; jaAbriuAtiva = true; codigo = pp.codigo; aba = 'build';
+        const pp = window.__pobPendente; window.__pobPendente = null; jaAbriuAtiva = true; aba = 'build';
+        // a build já foi jogada antes (mesma origem nas Builds Importadas, ou o mesmo nome): não duplica, só abre e pisca na lista
+        const ja = minhas.find(b => pp.origem && b.origem === pp.origem) || minhas.find(b => !b.origem && b.nome === pp.nome);
+        if (ja) {
+          await abrirMinha(ja.id); msg = tx('mbJaExiste')(ja.nome); msgErro = false; piscarMb = ja.id; ocupado = ''; desenhar();
+          const li = raiz.querySelector(`[data-mb="${CSS.escape(ja.id)}"]`); if (li) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          setTimeout(() => { if (piscarMb === ja.id) { piscarMb = null; const l2 = raiz && raiz.querySelector('.db-mb-pisca'); if (l2) l2.classList.remove('db-mb-pisca'); } }, 2400);
+          return;
+        }
+        codigo = pp.codigo;
         const r = await pedir('calcular', { codigo });
-        if (r && !r.erro) { await window.imp.dropBuilds('nova'); const sv = await window.imp.dropBuilds('salvar', { nome: pp.nome, classe: r.classe, ascendencia: r.ascendencia, nivel: r.nivel }); if (sv && sv.lista) minhas = sv.lista; codigo = ''; msg = tx('mbImportada')(pp.nome); msgErro = false; }
+        if (r && !r.erro) { await window.imp.dropBuilds('nova'); const sv = await window.imp.dropBuilds('salvar', { nome: pp.nome, origem: pp.origem, classe: r.classe, ascendencia: r.ascendencia, nivel: r.nivel }); if (sv && sv.lista) minhas = sv.lista; codigo = ''; msg = tx('mbImportada')(pp.nome); msgErro = false; }
         ocupado = ''; desenhar(); return;
       }
       // abriu o app: o motor começa com uma build vazia; a build que estava aberta (Minhas builds) volta sozinha
@@ -368,7 +377,7 @@
   }
   // itens equipados no Inventário do Crafting → texto do jogo → equipados no PoB
   // minhas builds (lista do Drop Builder)
-  let minhas = [], nomeBuild = '', jaAbriuAtiva = false;
+  let minhas = [], nomeBuild = '', jaAbriuAtiva = false, piscarMb = null;   // piscarMb: build que já existia (pisca na lista)
   async function carregarMinhas() { const l = await window.imp.dropBuilds('listar'); if (Array.isArray(l)) minhas = l; }
   async function salvarMinha() {
     const r0 = res || {}, at = minhas.find(b => b.ativa);
@@ -473,18 +482,50 @@
     if (v) { slotColar = v.dataset.colarSlot; desenhar(); const n = raiz.querySelector(`[data-colar-slot="${slotColar}"]`); if (n) n.focus(); return; }
     if (slotColar && raiz.contains(ev.target)) { slotColar = null; desenhar(); }
   });
-  // Ctrl+V num encaixe: o vazio escolhido (clicado) ou o do item com o mouse em cima / clicado (troca o item)
-  document.addEventListener('keydown', async ev => {
-    if (!ev.ctrlKey || ev.key.toLowerCase() !== 'v' || !raiz || !raiz.isConnected || !res) return;
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test((ev.target || {}).tagName || '')) return;
-    const ds = !dicaEl.hidden && dicaEl.dataset.slot, slot = slotColar || (ds && !/^(g|j:)/.test(ds) && (res.itens || {})[ds] ? ds : null);
-    if (!slot) return;
-    ev.preventDefault();
-    const texto = await window.imp.itemCopiado();
-    if (!texto) { msg = tx('slotSemItem'); msgErro = true; slotSemCopia = slot; desenhar(); setTimeout(() => { if (slotSemCopia === slot) { slotSemCopia = null; desenhar(); } }, 4000); return; }
+  // o encaixe certo pelo "Item Class" do texto do jogo (anel no anel livre, patuá no patuá livre, frasco no frasco...)
+  function slotDoTexto(texto) {
+    const cls = ((/^Item Class:\s*(.+)$/im.exec(String(texto || '')) || [])[1] || '').trim(), itens = (res && res.itens) || {};
+    const livre = (...ss) => ss.find(s => !itens[s]) || ss[0];
+    if (!cls || /jewel/i.test(cls)) return null;
+    if (/ring/i.test(cls)) return livre('Ring 1', 'Ring 2');
+    if (/charm/i.test(cls)) return livre('Charm 1', 'Charm 2', 'Charm 3');
+    if (/mana flask/i.test(cls)) return 'Flask 2';
+    if (/flask/i.test(cls)) return 'Flask 1';
+    if (/amulet/i.test(cls)) return 'Amulet';
+    if (/belt/i.test(cls)) return 'Belt';
+    if (/helmet/i.test(cls)) return 'Helmet';
+    if (/body armour/i.test(cls)) return 'Body Armour';
+    if (/gloves/i.test(cls)) return 'Gloves';
+    if (/boots/i.test(cls)) return 'Boots';
+    if (/shield|buckler|foci|focus|quiver/i.test(cls)) return 'Weapon 2';
+    return 'Weapon 1';
+  }
+  // cola o item: no encaixe escolhido (clicado / mouse em cima) ou, sem escolha, no encaixe do tipo dele
+  async function colarItem(texto, escolhido) {
+    if (!texto || !/^Item Class:|^Rarity:/m.test(texto)) {
+      if (!escolhido) return;
+      msg = tx('slotSemItem'); msgErro = true; slotSemCopia = escolhido; desenhar(); setTimeout(() => { if (slotSemCopia === escolhido) { slotSemCopia = null; desenhar(); } }, 4000); return;
+    }
+    const slot = escolhido || slotDoTexto(texto);
+    if (!slot) { msg = tx('colarSemSlot'); msgErro = true; return desenhar(); }
     slotColar = null; slotSemCopia = null; dicaEl.hidden = true;
     const r = await pedir('equipar', { texto, slot });
     if (r && !r.erro) { msg = tx('slotColou')(SLOT_NOME[slot] ? SLOT_NOME[slot][window.L === 'en' ? 1 : 0] : slot); msgErro = false; desenhar(); }
+  }
+  const slotEscolhido = () => { const ds = !dicaEl.hidden && dicaEl.dataset.slot; return slotColar || (ds && !/^(g|j:)/.test(ds) && ((res || {}).itens || {})[ds] ? ds : null); };
+  // Ctrl+V em qualquer lugar do Drop Builder (fora dos campos de texto)
+  document.addEventListener('keydown', async ev => {
+    if (!ev.ctrlKey || ev.key.toLowerCase() !== 'v' || !raiz || !raiz.isConnected || !res || aba !== 'build') return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((ev.target || {}).tagName || '')) return;
+    ev.preventDefault();
+    const slot = slotEscolhido();
+    colarItem(await window.imp.itemCopiado().catch(() => ''), slot);
+  });
+  // colar pelo menu/área de transferência do sistema (evento paste) segue a mesma regra
+  document.addEventListener('paste', ev => {
+    if (!raiz || !raiz.isConnected || !res || aba !== 'build' || /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target || {}).tagName || '')) return;
+    const t = (ev.clipboardData && ev.clipboardData.getData('text')) || ''; if (!/^Item Class:|^Rarity:/m.test(t)) return;
+    ev.preventDefault(); colarItem(t, slotEscolhido());
   });
   document.addEventListener('keydown', ev => {
     if (!ev.ctrlKey || ev.key.toLowerCase() !== 'c' || dicaEl.hidden || !res || !res.itens) return;

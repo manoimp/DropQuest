@@ -11,8 +11,9 @@
 const PAPEL = document.body.dataset.papel || 'hud';
 // padrão (sempre segurando o botão modificador): app no direcional, ombros e Y/△; Price check em X/□ (abrir), A/✕ (buscar),
 // B/○ (fechar), Menu/Options (trade) e RT/R2 (Economia), que estavam livres; Comparar item em LT/L2
-const BOTOES_PADRAO = { 8: 'mod', 15: 'avancar', 14: 'voltar', 12: 'arvore', 13: 'hud', 4: 'posAnterior', 5: 'posProxima', 3: 'modo', 2: 'precoItem', 6: 'compararItem', 0: 'pcBuscar', 1: 'pcFechar', 9: 'pcTrade', 7: 'pcEconomia' };
-const MAPA_PADRAO = { mod: 'b8', avancar: 'b15', voltar: 'b14', arvore: 'b12', hud: 'b13', posAnterior: 'b4', posProxima: 'b5', modo: 'b3', precoItem: 'b2', compararItem: 'b6', pcBuscar: 'b0', pcFechar: 'b1', pcTrade: 'b9', pcEconomia: 'b7' };
+// (o ↑ ficou livre: era a árvore da build por cima do jogo, que saiu na 1.3.2)
+const BOTOES_PADRAO = { 8: 'mod', 15: 'avancar', 14: 'voltar', 13: 'hud', 4: 'posAnterior', 5: 'posProxima', 3: 'modo', 2: 'precoItem', 6: 'compararItem', 0: 'pcBuscar', 1: 'pcFechar', 9: 'pcTrade', 7: 'pcEconomia' };
+const MAPA_PADRAO = { mod: 'b8', avancar: 'b15', voltar: 'b14', hud: 'b13', posAnterior: 'b4', posProxima: 'b5', modo: 'b3', precoItem: 'b2', compararItem: 'b6', pcBuscar: 'b0', pcFechar: 'b1', pcTrade: 'b9', pcEconomia: 'b7' };
 const LIMIAR = 0.6;                   // quanto o eixo precisa andar para contar
 let antes = new Set(), ultimoEnvio = '', ativo = true, zero = [], escolhido = '', ultimoUsado = '', cfgC = {};
 

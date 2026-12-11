@@ -29,8 +29,8 @@
   let E = null, tSome = null, sobreBarra = false;
 
   const T = {
-    pt: { voltar: 'Voltar a quest', avancar: 'Avançar a quest', marcar: 'Marcar quest concluída (avança; com a corrida rodando, grava o tempo do passo)', iniciar: 'Iniciar a corrida do speedrun (a primeira marcação começa o tempo)', pin: 'PIN: travar no lugar (o clique passa para o jogo)', pinOff: 'PIN ligado: clique para soltar e poder arrastar', op: 'Opacidade (liga com o PIN)', ajustes: 'Configurações desta janela', fechar: 'Fechar esta janela', canto: 'Arraste para mudar o tamanho', lado: 'Arraste para esticar ou encolher (pelos dois lados)', largura: 'Trocar o tamanho da caixa' },
-    en: { voltar: 'Previous quest', avancar: 'Next quest', marcar: 'Mark quest done (advances; with the run going, records the step time)', iniciar: 'Start the speedrun (the first mark starts the clock)', pin: 'PIN: lock in place (clicks go to the game)', pinOff: 'PIN on: click to unlock and drag', op: 'Opacity (on with the PIN)', ajustes: 'Settings for this window', fechar: 'Close this window', canto: 'Drag to resize', lado: 'Drag to stretch or shrink (both sides)', largura: 'Change the box size' }
+    pt: { voltar: 'Voltar a quest', avancar: 'Avançar a quest', marcar: 'Marcar quest concluída (avança; com a corrida rodando, grava o tempo do passo)', iniciar: 'Iniciar a corrida do speedrun (a primeira marcação começa o tempo)', pin: 'PIN: travar no lugar (o clique passa para o jogo)', pinOff: 'PIN ligado: clique para soltar e poder arrastar', op: 'Opacidade (liga com o PIN)', ajustes: 'Configurações desta janela', fechar: 'Fechar esta janela', canto: 'Arraste para mudar o tamanho (tudo cresce junto)', lado: 'Arraste para aumentar ou diminuir (pelos dois lados)', largura: 'Trocar o tamanho do HUD (tudo cresce junto)' },
+    en: { voltar: 'Previous quest', avancar: 'Next quest', marcar: 'Mark quest done (advances; with the run going, records the step time)', iniciar: 'Start the speedrun (the first mark starts the clock)', pin: 'PIN: lock in place (clicks go to the game)', pinOff: 'PIN on: click to unlock and drag', op: 'Opacity (on with the PIN)', ajustes: 'Settings for this window', fechar: 'Close this window', canto: 'Drag to resize (everything scales together)', lado: 'Drag to grow or shrink (both sides)', largura: 'Change the HUD size (everything scales together)' }
   };
   function aplicar() {
     if (!E) return;
@@ -49,7 +49,8 @@
     const meio = QUAL === 'hud' && E.cfg.hud.posicao === 'meio';
     document.body.classList.toggle('pos-meio', meio);
     lados.forEach(l => l.title = tx.lado);
-    const bl = barra.querySelector('.bj-larg'); if (bl) { bl.hidden = !meio || fixo; bl.title = tx.largura; }
+    // ↔ em qualquer posição: passa pelos tamanhos prontos (tudo cresce junto: texto, ícones e caixa)
+    const bl = barra.querySelector('.bj-larg'); if (bl) { bl.hidden = fixo; bl.title = tx.largura; }
     document.body.classList.toggle('oculta', QUAL === 'hud' && !E.cfg.hud.visivel);
   }
   window.imp.aoMudar(e => { E = e; aplicar(); });

@@ -87,6 +87,7 @@ function criarBuilder({ pastaDados, aoMudar, jogoAberto }) {
       const r = await pedir('testar', { arquivos }, 600000);
       if (r.falhou > 0 || r.passou === 0) {
         vivo.erro = `a versão ${u.tag} do Path of Building não passou nos testes (${r.falhou} falhas): o Drop Builder continua na ${anterior || 'versão anterior'}`;
+        try { fs.appendFileSync(path.join(pastaPob, 'testes-falhos.log'), new Date().toISOString() + ' ' + u.tag + '\n' + (r.erros || []).join('\n') + '\n'); } catch {}   // o motivo fica anotado
         fecharMotor(); if (anterior) await abrirMotor(anterior).catch(() => {});
       } else {
         est.ativa = u.tag; est.validacao = { versao: u.tag, passou: r.passou, quando: Date.now() };

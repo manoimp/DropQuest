@@ -191,7 +191,7 @@ h2{font-family:var(--titulo);font-weight:400;font-size:24px;line-height:1.1;lett
 .aba-c{padding:5px 12px;border:1px solid var(--linha2);border-radius:3px;font-size:12px;color:var(--texto2);transition:all .16s var(--ease)}
 .aba-c:hover{color:var(--texto);border-color:var(--texto3)}
 .aba-c.on{border-color:var(--acento);color:var(--gelo)}
-.guia-c{margin:10px 0 4px;max-width:980px}
+.guia-c{margin:10px auto 4px;max-width:1240px;display:flex;justify-content:center}   /* desenho do controle no centro, legendas dos dois lados */
 .ctl{width:100%;height:auto;font-family:Poppins,sans-serif}
 .ctl text{pointer-events:none}
 /* atualização do app */
@@ -398,6 +398,7 @@ main{overflow-y:auto;padding:26px 32px 80px;overflow-anchor:none;overflow-x:hidd
 .av-tip{position:absolute;max-width:280px;padding:8px 10px;background:rgba(8,6,5,.96);border:1px solid var(--linha2);border-left:3px solid var(--vermelho);pointer-events:none;z-index:2}
 .av-tip b{display:block;color:var(--gelo);font-size:13px}.av-tip em{display:block;font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--vermelho);margin-top:1px}
 .av-tip small{display:block;font-size:12px;color:var(--texto2);margin-top:4px;line-height:1.4}.av-tip i{display:block;font-style:normal;font-size:11px;color:var(--texto3);margin-top:4px}
+.av-tip b .av-tip-en{font-weight:400;font-size:11px;color:var(--texto3)}
 .av-lado{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 22px;align-items:start}
 .av-lado>.av-tot,.av-lado>.rot,.av-lado>.av-chips,.av-lado>.av-fonte,.av-lado>.av-peq,.av-lado>p{grid-column:1/-1}
 .av-tot{font-size:13px;color:var(--texto2)}.av-tot b{font-family:var(--titulo);font-weight:400;font-size:30px;color:var(--gelo);margin-right:4px}
@@ -420,6 +421,11 @@ main{overflow-y:auto;padding:26px 32px 80px;overflow-anchor:none;overflow-x:hidd
 .nome2{font-weight:400;color:var(--texto3);font-size:.86em}
 .cr-desc{display:block;font-size:11.5px;margin-top:2px;max-width:560px}
 .pares-h{display:flex;gap:8px;flex-wrap:wrap}.pares-h button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 14px;border:1px solid var(--linha2);background:none;color:var(--texto2);text-align:left;cursor:pointer;font:inherit}
+/* Tamanho do app / Tamanho do HUD (Ajustes): botões de tamanho, quebram linha em telas estreitas */
+.tam-opcoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:100%}.tam-app{justify-content:flex-start;margin-top:10px}
+.tam-opcoes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:54px;padding:7px 10px;border:1px solid var(--linha2);border-radius:6px;background:none;color:var(--texto2);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.tam-opcoes button:hover{color:var(--gelo);border-color:var(--texto3)}.tam-opcoes button b{font-size:13px;color:var(--gelo)}.tam-opcoes button small{font-size:10.5px;font-weight:400;color:var(--texto3)}
+.tam-opcoes button.on{border-color:var(--vermelho);background:rgba(255,0,55,.1);color:var(--gelo)}
 .pares-h button b{font-size:14px;color:var(--gelo)}.pares-h button small{font-size:11px;color:var(--texto3)}.pares-h button.on{border-color:var(--vermelho);background:rgba(255,0,55,.1)}.pares-h button.on small{color:var(--texto2)}
 .pares-campo{flex-wrap:wrap;gap:10px}
 
@@ -665,7 +671,7 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 .builder textarea{resize:vertical;font:12px Consolas,monospace;margin:6px 0 8px}
 .builder textarea:focus,.db-linha select:focus,.db-linha input:focus{outline:none;border-color:var(--vermelho)}
 .db-itens,.db-grupos{list-style:none;margin:8px 0 0;padding:0}
-.db-itens li{display:grid;grid-template-columns:118px 1fr auto;cursor:default;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--linha);font-size:12px;color:var(--texto3)}
+.db-itens li{display:grid;grid-template-columns:142px minmax(0,1fr) 22px;cursor:default;align-items:center;gap:8px;padding:5px 8px;border-top:1px solid var(--linha);font-size:12px;color:var(--texto3)}   /* minmax(0,1fr): nome comprido não empurra o ✕; 8px: ícone longe da borda */
 .db-itens li b{font-weight:600;color:var(--gelo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .db-itens li.r-magic b{color:#8888ff}.db-itens li.r-rare b{color:#ffff77}.db-itens li.r-unique b{color:#d68a3c}
 .db-itens li.vazio,.db-grupos li.vazio{display:block;color:var(--texto3)}
@@ -844,7 +850,7 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 .jogo-cab em{display:block;width:max-content;margin-top:2px;font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.1em;color:var(--texto3);border:1px solid var(--linha2);padding:0 4px;line-height:1.5}
 .jogo-cab:hover{color:var(--texto);border-color:var(--linha2)}
 .jogo-cab.on{border-color:var(--acento);color:var(--gelo);background:var(--sup)}.jogo-cab.on img{filter:none}
-.grupo-itens{display:flex;flex-direction:column;gap:2px;margin:4px 0 0 12px;padding-left:8px;border-left:1px solid var(--linha);overflow:hidden;max-height:400px;transition:max-height .25s var(--ease,ease),opacity .2s,margin .25s}
+.grupo-itens{display:flex;flex-direction:column;gap:2px;margin:4px 0 0 12px;padding-left:8px;border-left:1px solid var(--linha);overflow:hidden;max-height:900px;transition:max-height .25s var(--ease,ease),opacity .2s,margin .25s}
 .grupo-itens.recolhido{max-height:0;opacity:0;margin-top:0;pointer-events:none}
 .grupo-jogo:has(.jogo-cab.on) .grupo-itens{border-left-color:rgba(255,0,55,.45)}
 .nav-breve{color:var(--texto3);font-size:13px}
@@ -904,6 +910,10 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 .db-mb-lista li>div{flex:1;min-width:0}.db-mb-lista li b{display:block;color:var(--gelo);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .db-mb-lista li small{color:var(--texto3);font-size:11px}.db-mb-lista li small i{color:var(--vermelho);font-style:normal}
 .db-mb-lista li:hover{background:rgba(255,0,55,.05)}.db-mb-lista li.on{border-left-color:var(--vermelho);background:rgba(255,0,55,.08);cursor:default}
+/* build que já existia (jogada de novo das Builds Importadas): pisca rápido na lista em vez de duplicar */
+.db-mb-lista li.db-mb-pisca{animation:dbMbPisca .55s ease-in-out 4}
+@keyframes dbMbPisca{0%,100%{background:rgba(255,0,55,.08);box-shadow:inset 0 0 0 1px rgba(255,0,55,0)}50%{background:rgba(255,0,55,.32);box-shadow:inset 0 0 0 1px #FF0037}}
+@media (prefers-reduced-motion:reduce){.db-mb-lista li.db-mb-pisca{animation:none;box-shadow:inset 0 0 0 1px #FF0037}}
 /* Crafting: ligar o equipamento a uma build */
 .cf-ligar{margin:0 0 12px}.cf-ligar label{display:flex;flex-direction:column;gap:4px;max-width:360px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto3)}
 .cf-ligar .desc{margin:6px 0 0;font-size:12px}
@@ -994,6 +1004,14 @@ img[src$="mecanicas/Abyss.webp"]{transform:scale(1.9)}
 .cf-soq-campo button{min-width:30px;padding:4px 8px;background:var(--sup);border:1px solid var(--linha2);color:var(--texto);font:inherit;cursor:pointer}
 .cf-soq-campo button.on{background:#FF0037;border-color:#FF0037;color:#0b0b0b;font-weight:700}.cf-soq-campo button:disabled{opacity:.3;cursor:default}
 .cf-soq-campo small{color:var(--texto3);font-size:11px;margin-left:4px}
+/* cartão: cada soquete numa linha com o que está engastado (runa / núcleo de alma) */
+.cf-soq .cf-soq-it{display:flex;align-items:flex-start;gap:8px;margin-top:5px;color:var(--texto2)}
+.cf-soq-it .cf-soq-b{flex:none;font-size:10px;color:#7fb6ff}
+.cf-soq-it span{display:flex;flex-direction:column;min-width:0;line-height:1.35}.cf-soq-it span b{font-size:12px;font-weight:600;color:var(--gelo)}
+.cf-soq-it span em{font-style:normal;color:#8888ff;font-size:12px}.cf-soq-it span.vazio{color:var(--texto3);font-size:12px;padding-top:3px}
+/* item colado: linhas do único sem itálico; afixo sem modificador nos dados; botão Vincular ao slot */
+.cf-mod.cf-uni-l,.cf-mod.cf-mod-txt{color:#8888ff;font-style:normal}
+.cf-vinc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed #3d322f}.cf-vinc small{flex:1;min-width:180px;color:var(--texto3);font-size:11.5px;line-height:1.4}
 /* Ajustes: seta vermelha para encolher/abrir cada seção */
 .secao.cartao[id]>h2{position:relative;cursor:pointer;padding-right:40px;user-select:none}
 .secao.cartao[id]>h2::after{content:'';position:absolute;right:4px;top:50%;width:11px;height:11px;margin-top:-9px;border-right:3px solid #FF0037;border-bottom:3px solid #FF0037;transform:rotate(45deg);transition:transform .2s ease}
@@ -1206,6 +1224,13 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .da-dif-c b{font-size:24px;color:#FF0037}.da-dif small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#ff6b86}
 .da-rar{border-left:3px solid #ffb020;background:linear-gradient(90deg,rgba(255,176,32,.07),rgba(0,0,0,0) 60%)}.da-rar .rot{color:#ffb020}.da-rar p{margin:6px 0 0;font-size:12.5px;line-height:1.55;color:var(--texto2)}
 .da-arv-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.da-arv-top .rot{margin:0 10px 0 0}
+.da-vars{order:3;flex:1 1 100%;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}   /* as variantes ficam numa fileira própria embaixo do título: 1 a 40 quebram linha sem apertar */
+.da-var{display:inline-flex;align-items:stretch;max-width:100%}.da-var .aba-b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.da-var .aba-b:has(+.da-var-x){border-right:0;padding-right:8px}
+.da-var-x{flex:none;min-width:26px;padding:0 7px;border:1px solid var(--linha);border-left:1px solid rgba(255,255,255,.06);background:none;color:var(--texto3);font:600 14px Poppins,sans-serif;line-height:1;cursor:pointer;transition:color .15s,background .15s,border-color .15s}
+.da-var.on .da-var-x{border-color:var(--vermelho);border-left-color:rgba(255,0,55,.35);background:rgba(255,0,55,.08)}
+.da-var-x:hover{color:#FF0037}
+.da-var-x.conf{color:#fff;background:#FF0037;border-color:#FF0037;font-size:11.5px;letter-spacing:.02em}
 .da-q{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--texto3);margin-right:4px}.da-q b{color:var(--gelo);margin-left:4px}
 .da-tg{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--texto2);cursor:pointer}
 .da-tg input{display:none}.da-tg span{width:30px;height:16px;border-radius:9px;background:#2a2321;position:relative;transition:background .2s}
@@ -1251,6 +1276,7 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .cf-patua span{font-size:22px;line-height:1;color:var(--texto3)}.cf-patua small{font-size:9.5px;letter-spacing:.04em;color:var(--texto3);text-align:center;padding:0 3px;line-height:1.15;max-height:2.3em;overflow:hidden}
 .cf-patua.cheio{border:1px solid #FF0037;box-shadow:0 0 0 1px rgba(255,0,55,.3),0 0 12px rgba(255,0,55,.35);background:radial-gradient(circle,rgba(255,0,55,.12),rgba(0,0,0,0) 70%)}
 .cf-patua.cheio img{width:56%;height:auto;object-fit:contain}.cf-patua.cheio small{color:var(--gelo)}
+.cf-patua small{box-sizing:border-box;max-width:100%;overflow-wrap:anywhere}   /* nome comprido (Descongelamento) não sai da caixa */
 .cf-patua .cf-x,.cf-gsoq .cf-x{position:absolute;top:-6px;right:-6px;opacity:0;transition:opacity .15s}.cf-patua:hover .cf-x,.cf-gsoq:hover .cf-x{opacity:1}
 .cf-q{font-size:11px;color:var(--texto3);letter-spacing:.06em;margin-left:6px}
 .cf-gemas-wrap{overflow-x:auto;padding:6px 4px 4px}
@@ -1312,6 +1338,7 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .trad-info.velha{border-left-color:#FF0037}.trad-info.velha b{color:#ff6b86}
 .trad-credito{margin:8px 0 0;font-size:11.5px;color:var(--texto3)}.trad-credito a{color:var(--gelo)}
 .da-cam li b small.da-en{font-weight:400;font-size:10.5px;color:var(--texto3)}
+.da-cam li b:has(.da-en){white-space:normal;line-height:1.3}   /* "Nome PT (Name EN)": quebra a linha em vez de cortar o inglês */
 /* Mestres do Atlas: 3 cartões com a arte do mestre + painel com as 12 habilidades (4 fileiras de 3), até 4 acesas */
 .da-m-palco{display:flex;gap:18px;align-items:stretch;flex-wrap:wrap;margin:10px 0 12px;padding:14px;background:radial-gradient(ellipse at 30% 40%,rgba(255,0,55,.1),rgba(0,0,0,0) 60%),#0b0808;border:1px solid var(--linha)}
 .da-m-cartoes{display:flex;gap:10px}
@@ -1594,7 +1621,7 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .linha-btn>kbd{display:inline-flex;align-items:center;min-height:28px}
 .pad.vazio{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 /* Controle no modelo "mapa de botões": a linha do comando também é clicável; sem contorno na área de clique */
-.ctl-mapa{max-width:980px}
+.ctl-mapa{max-width:1240px;overflow:visible}
 .ctl .bt rect.leg,.ctl .bt:hover rect.leg{stroke:none!important}
 .ctl .bt:hover text{fill:#F2F2F2}
 .ctl .bt.sel text{fill:#FF0037}
@@ -1643,6 +1670,27 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 @keyframes dmPainel{0%{opacity:0;transform:translateX(-46px) scaleX(.2);clip-path:inset(0 100% 0 0)}60%{opacity:1}100%{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
 .da-m-palco.anim .da-mp{transform-origin:left center;animation:dmPainel .55s cubic-bezier(.2,.8,.2,1) .08s both}
 .da-mestre{margin-bottom:14px}
+/* Drop Atlas · Mestres: o bloco inteiro cabe sem rolagem interna. A lista das habilidades escolhidas cresce com o
+   texto (nada de caixa com barra de rolagem) e se divide em colunas quando a janela é larga (ultrawide, 2K) */
+.da-m-lcol{display:flex;min-width:0}
+.da-m-lcol>.da-m-lista,.da-m-lcol>.da-m-lista.vazia,.da-m-palco .da-m-lista{position:static;inset:auto;height:auto;max-height:none;overflow:visible;padding-right:0}
+.da-m-lcol>.da-m-lista:not(.vazia){flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-content:start;gap:8px}
+.da-m-lcol>.da-m-lista.vazia{flex:1;min-height:120px}
+.da-m-lcol>.da-m-lista li{padding:7px 8px}
+.da-m-lcol>.da-m-lista img{width:38px;height:38px}
+@media (max-width:1250px){.da-m-lcol>.da-m-lista{height:auto;max-height:none}}
+/* a quebra segue a largura do próprio cartão (o zoom do painel e a coluna da lista mudam a conta, não a janela):
+   estreito = mestres + habilidades na 1ª fileira e as descrições embaixo, em colunas */
+.da-mestre{container:dam / inline-size}
+@container dam (min-width:1151px){.da-m-palco{flex-wrap:nowrap}.da-m-cartoes{flex:0 1 572px}}
+@container dam (max-width:1150px){
+  .da-m-palco{flex-wrap:wrap;padding:10px;gap:12px;margin:6px 0 4px}
+  .da-mp-n small{max-width:170px;text-align:center;line-height:1.3}
+  .da-m-cartoes{flex:1 1 300px;max-width:440px;min-width:0}
+  .da-m-lcol{flex:1 1 100%}
+  .da-mp-grade{grid-template-columns:repeat(3,46px);gap:8px}.da-mh{width:46px;height:46px}
+}
+@container dam (max-width:620px){.da-mestre .da-mp{flex:1 1 100%}.da-m-cartoes{flex:1 1 100%;max-width:none}}
 /* Crafting · engastes de joia em linha reta (o lugar dos antigos soquetes de gema) */
 #craft .cf-joias-arv{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #craft .cf-joias-arv .cf-slot{width:52px;height:52px;min-height:0;flex:0 0 52px;padding:0}
