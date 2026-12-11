@@ -696,25 +696,25 @@ console.log('ok: escala da tela (1080p, 2K, 4K, ultrawide), leitor do log, cron�
     global.fetch = async url => {
       pedidosSite.push(url);
       if (/\/db\/icons\//.test(url)) return { status: 200, ok: true, headers: new Map([['content-type', 'image/webp']]), arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer };
-      if (/\/db\/item\/cobra-lash\//.test(url)) return { status: 200, ok: true, headers: new Map(), text: async () => ficha };
+      if (/\/db\/item\/teste-chicote\//.test(url)) return { status: 200, ok: true, headers: new Map(), text: async () => ficha };
       const m = /\/db\/([a-z-]+)\/(pt-BR|en)$/.exec(url);
       if (!m) return { status: 404, ok: false, headers: new Map() };
       const pt = m[2] === 'pt-BR';
-      const rows = m[1] === 'skill-gems' ? [linha('cobra-lash', pt ? 'Bote da Naja' : 'Cobra Lash', pt ? 'Cobra Lash' : 'Skill Gems')] : [linha(m[1] + '-x', pt ? 'Item ' + m[1] : 'Item EN ' + m[1], 'Item EN ' + m[1])];
+      const rows = m[1] === 'skill-gems' ? [linha('teste-chicote', pt ? 'Chicote de Teste' : 'Teste Chicote', pt ? 'Teste Chicote' : 'Skill Gems')] : [linha(m[1] + '-x', pt ? 'Item ' + m[1] : 'Item EN ' + m[1], 'Item EN ' + m[1])];
       return { status: 200, ok: true, headers: new Map(), text: async () => pagina(rows) };
     };
     const r2 = await banco.atualizar({ traducao: false });
     assert.ok(!r2.erro, r2.erro); assert.strictEqual(r2.fontes.poe2way.estado, 'parcial');   // o crafting de mentira não veio: fica o de antes
     assert.ok(pedidosSite.every(u => u.startsWith('https://www.poe2way.com/')), 'pediu fora do POE2WAY');
     const tags = JSON.parse(fs.readFileSync(banco.arq('gemas-tags.json'), 'utf8'));
-    assert.deepStrictEqual(tags['Cobra Lash'].tg, ['Attack', 'Chaos']); assert.strictEqual(tags['Cobra Lash'].np, 'Bote da Naja'); assert.ok(/^dq-ico:[0-9a-f]{16}\.webp$/.test(tags['Cobra Lash'].i));
+    assert.deepStrictEqual(tags['Teste Chicote'].tg, ['Attack', 'Chaos']); assert.strictEqual(tags['Teste Chicote'].np, 'Chicote de Teste'); assert.ok(/^dq-ico:[0-9a-f]{16}\.webp$/.test(tags['Teste Chicote'].i));
     // o app troca "dq-ico:<arquivo>" pelo arquivo baixado (lerDado); o catálogo não guarda link da Wiki (a tela bloqueia)
     const tagsLidas = banco.lerDado('gemas-tags.json');
-    assert.ok(/^file:/.test(tagsLidas['Cobra Lash'].i) && fs.existsSync(require('url').fileURLToPath(tagsLidas['Cobra Lash'].i)), 'ícone da gema nova não foi baixado');
+    assert.ok(/^file:/.test(tagsLidas['Teste Chicote'].i) && fs.existsSync(require('url').fileURLToPath(tagsLidas['Teste Chicote'].i)), 'ícone da gema nova não foi baixado');
     assert.ok(!JSON.stringify(banco.catalogo()).includes('poe2wiki.net'), 'ícone da Wiki no catálogo');
     const catB = JSON.parse(fs.readFileSync(banco.arq('catalogo.json'), 'utf8'));
-    assert.ok(catB.categorias.gemas.some(g => g.nome.en === 'Cobra Lash') && catB.categorias.gemas.length > 900, 'catálogo perdeu gemas ou não ganhou a nova');
-    assert.strictEqual(JSON.parse(fs.readFileSync(banco.arq('descricoes-pt.json'), 'utf8'))['Cobra Lash'], 'Resumo de Bote da Naja');
+    assert.ok(catB.categorias.gemas.some(g => g.nome.en === 'Teste Chicote') && catB.categorias.gemas.length > 900, 'catálogo perdeu gemas ou não ganhou a nova');
+    assert.strictEqual(JSON.parse(fs.readFileSync(banco.arq('descricoes-pt.json'), 'utf8'))['Teste Chicote'], 'Resumo de Chicote de Teste');
     assert.strictEqual(banco.arq('catalogo.json'), path.join(pasta, 'banco', 'catalogo.json'));
     assert.strictEqual(banco.arq('craft.json'), path.join(__dirname, '..', 'data', 'craft.json'));   // o que não veio continua o do app
   } finally { global.fetch = fetchReal; fs.rmSync(pasta, { recursive: true, force: true }); }
