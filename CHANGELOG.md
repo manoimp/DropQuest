@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.4.1
+
+- Cartões do Intermediário e do Avançado: Jarvimp centralizado na coluna (vertical e horizontal), com o balão e a dica alinhados.
+
 ## 1.4.0
 
 Varredura completa de interações e resoluções (testado em 1920x1080, 2560x1440, 3440x1440 e 1366x768, nos três níveis).

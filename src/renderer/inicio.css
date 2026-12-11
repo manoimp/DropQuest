@@ -195,11 +195,11 @@ body.tela-farm #lanterninha,body.tela-farm #jarvimp-balao{display:none!important
 
 /* ---------- cartão "Modo Avançado ativado" ---------- */
 .avc-cartao{width:min(1000px,100%);display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;padding:22px 26px;max-height:calc(100vh - 40px);overflow:auto}
-.avc-esq{display:flex;flex-direction:column;justify-content:flex-end;border-right:1px solid var(--linha);padding-right:18px}
-.avc-palco{position:relative;height:330px}
-.avc-lant{position:absolute;left:10px;bottom:0;width:150px;height:180px}
+.avc-esq{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-right:1px solid var(--linha);padding-right:18px}
+.avc-palco{position:relative;height:330px;width:100%}   /* o Jarvimp fica no meio da coluna (vertical e horizontal) */
+.avc-lant{position:absolute;left:calc(50% - 75px);bottom:0;width:150px;height:180px}
 .avc-lant canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(255,122,26,.3))}
-.avc-cb{left:56px;bottom:178px;width:236px}
+.avc-cb{left:calc(50% - 118px);bottom:178px;width:236px}
 .avc-cb .in-bal{font-size:12.5px}.avc-cb.longo .in-bal{font-size:11.5px}
 .avc-sub{font-size:12.5px;color:var(--texto3);margin:8px 0 0}
 .avc-txt{font-size:13.5px;color:var(--texto2);margin:0 0 12px}
