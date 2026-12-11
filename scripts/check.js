@@ -711,6 +711,15 @@ console.log('ok: escala da tela (1080p, 2K, 4K, ultrawide), leitor do log, cron�
   // as telas leem pelo arqDado (o banco do usuário vale mais que o do app)
   const mj = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
   assert.ok(!/path\.join\(RAIZ, 'data', '(craft|gemas|unicos-icones|descricoes-pt|tags-pt)\.json'\)/.test(mj), 'tela lendo direto de data/ sem passar pelo banco');
+  // pesquisa do Pergunte ao Jarvimp: só POE2WAY (item do catálogo no idioma do app ou a página do termo)
+  const PQ = require('../src/pesquisa-poe2way');
+  const catP = { categorias: { gemas: [{ nome: { en: 'Cobra Lash', pt: 'Bote da Naja' }, desc: { en: 'Fires a snake.', pt: 'Dispara uma serpente.' } }], unicos: [{ nome: { en: 'Headhunter', pt: 'Caça-cabeças' }, base: { en: 'Heavy Belt', pt: 'Cinto Pesado' }, linhas: { en: ['+50 Life'], pt: ['+50 de vida'] } }] } };
+  const rq = PQ.respostaDoItem(PQ.acharNoCatalogo(catP, 'bote da naja'), 'pt');
+  assert.deepStrictEqual([rq.titulo, rq.texto, rq.pt, rq.link], ['Bote da Naja', 'Dispara uma serpente.', true, 'https://www.poe2way.com/db/item/cobra-lash/pt-BR']);
+  assert.strictEqual(PQ.respostaDoItem(PQ.acharNoCatalogo(catP, 'headhunter'), 'en').link, 'https://www.poe2way.com/db/unique/headhunter/en');
+  assert.deepStrictEqual(PQ.lerTermo('<h1 x>Poison</h1><p class="m-0 whitespace-pre-line">Poison is an <span><a>Ailment</a><span role="tooltip" c><b c>Ailments</b><span lang="en">Ailments are bad.</span></span></span> that hurts.</p>'), { titulo: 'Poison', texto: 'Poison is an Ailment that hurts.' });
+  const mj2 = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
+  assert.ok(!/poe2wiki\.net\/api\.php\?format=json&'/.test(mj2) && !/poe2db\.tw\/pt\/' \+ encodeURIComponent\(w\.titulo/.test(mj2), 'a pesquisa do Jarvimp voltou para Wiki/poe2db');
   console.log('ok: banco de dados (POE2WAY em PT-BR e inglês, gemas novas com tags e ícone, catálogo sem perder itens, rede com pausa e cache, o que não vem mantém os dados)');
 })().catch(e => { console.error('ERRO no banco de dados:', e); process.exit(1); });
 

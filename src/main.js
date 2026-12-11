@@ -359,36 +359,15 @@ ${manual}`;
   let out = {}; try { out = JSON.parse(j.choices[0].message.content); } catch { out = { resposta: (j.choices && j.choices[0] && j.choices[0].message.content) || '' }; }
   return { resposta: String(out.resposta || '').slice(0, 1200), intencao: String(out.intencao || '') };
 }
-// Pesquisa sem chave, só em sites de confiança do Path of Exile 2:
-//   wiki do PoE2 (poe2wiki.net, MediaWiki: busca + resumo da página) · poe2db.tw (link da mesma coisa) ·
-//   notícias oficiais da GGG (RSS do pathofexile.com: liga nova, patch, anúncios). Resultados guardados por 1 h.
+// Pesquisa sem chave: o que é X? pelo POE2WAY (src/pesquisa-poe2way.js: o item do catálogo do app ou a página do termo)
+// e as notícias oficiais da GGG (RSS do pathofexile.com: liga nova, patch, anúncios). Resultados guardados por 1 h.
 const UA_GUIA = { 'User-Agent': 'DropQuest (github.com/manoimp/DropQuest)' };
 const cachePesq = new Map();
 const pegarJson = async (url, ms = 8000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(url, { headers: UA_GUIA, signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(t); } };
 const pegarTexto = async (url, ms = 8000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(url, { headers: UA_GUIA, signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.text(); } finally { clearTimeout(t); } };
-function resumoWiki(titulo, extract) {
-  // o primeiro parágrafo que fala da coisa (a wiki às vezes abre com a fala do personagem); no máximo 3 frases
-  const pars = String(extract || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
-  const nome = String(titulo).toLowerCase().split(' ')[0];
-  const par = pars.find(x => x.toLowerCase().includes(nome) && / (is|are|was) /i.test(x)) || pars[0] || '';
-  const frases = par.match(/[^.!?]+[.!?]+/g) || [par];
-  return frases.slice(0, 3).join(' ').replace(/\s+/g, ' ').trim().slice(0, 600);
-}
-async function pesquisarWiki(q) {
-  const k = 'w:' + q.toLowerCase(); const c = cachePesq.get(k); if (c && Date.now() - c.t < 3600e3) return c.v;
-  const api = 'https://www.poe2wiki.net/api.php?format=json&';
-  // 1) a página com esse nome exato (redireciona variações) · 2) senão, a busca da wiki
-  let pag = null;
-  const direto = await pegarJson(api + 'action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=' + encodeURIComponent(q));
-  pag = Object.values((direto.query || {}).pages || {}).find(x => x.extract && !x.missing);
-  if (!pag) {
-    const b = await pegarJson(api + 'action=query&list=search&srlimit=1&srsearch=' + encodeURIComponent(q));
-    const t = (((b.query || {}).search || [])[0] || {}).title;
-    if (t) { const e = await pegarJson(api + 'action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=' + encodeURIComponent(t)); pag = Object.values((e.query || {}).pages || {}).find(x => x.extract); }
-  }
-  const v = pag ? { titulo: pag.title, texto: resumoWiki(pag.title, pag.extract), wiki: 'https://www.poe2wiki.net/wiki/' + encodeURIComponent(pag.title.replace(/ /g, '_')), poe2db: 'https://poe2db.tw/us/' + encodeURIComponent(pag.title.replace(/'/g, '').replace(/ /g, '_')) } : null;
-  cachePesq.set(k, { t: Date.now(), v }); return v;
-}
+let termosPt = null;   // palavra em PT-BR → termo em inglês (tags das gemas: Veneno → Poison)
+const termoEn = q => { if (!termosPt) { termosPt = {}; try { for (const g of Object.values(JSON.parse(fs.readFileSync(arqDado('gemas-tags.json'), 'utf8')))) (g.tp || []).forEach((t, i) => { if (g.tg && g.tg[i]) termosPt[t.toLowerCase()] = g.tg[i]; }); } catch {} } return termosPt[String(q).toLowerCase().trim()] || ''; };
+const pesquisarPoe2way = require('./pesquisa-poe2way').criarPesquisa({ catalogo: () => banco().catalogo(), pegarTexto: u => pegarTexto(u), termoEn });
 async function noticiasOficiais() {
   const c = cachePesq.get('rss'); if (c && Date.now() - c.t < 3600e3) return c.v;
   const xml = await pegarTexto('https://www.pathofexile.com/news/rss');
@@ -407,13 +386,7 @@ ipcMain.handle('guia', async (_, acao, d = {}) => {
     if (acao === 'boasVindas') return { mostrar: !!cfg.boasVindasPendente };
     if (acao === 'boasVindasFeita') { delete cfg.boasVindasPendente; salvarCfg(); return { ok: true }; }
     if (acao === 'pesquisar') {
-      const w = await pesquisarWiki(String(d.q || '').slice(0, 120)); if (!w) return { nada: true };
-      if (d.L !== 'en') {
-        // a mesma coisa no poe2db em português: o texto oficial do jogo em PT-BR (quando a página tem descrição)
-        const html = await pegarTexto('https://poe2db.tw/pt/' + encodeURIComponent(w.titulo.replace(/'/g, '').replace(/ /g, '_'))).catch(() => '');
-        const m = /<meta property="og:description" content="([^"]*)"/.exec(html);
-        if (m && m[1].trim()) return { ...w, texto: m[1].replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&').trim(), pt: true };
-      }
+      const w = await pesquisarPoe2way(String(d.q || '').slice(0, 120), d.L === 'en' ? 'en' : 'pt'); if (!w) return { nada: true };
       return w;
     }
     if (acao === 'noticias') return { itens: await noticiasOficiais() };
