@@ -15,7 +15,8 @@
       desfazer: '↶ Desfazer', limpar: 'Limpar este ato', todas: 'Todas', arma: n => `Arma ${n === 1 ? 'I' : 'II'}`, busca: 'Buscar passiva (ex.: Crítico, Life)', pega: 'pega', novaAto: 'nova neste ato',
       ajuda: 'Clique: pega o caminho até a passiva · clique numa pega: tira<br>Botão direito no "+5 atributo": Força › Destreza › Inteligência · roda: zoom · arraste: mover',
       pegar: n => `Clique para pegar · ${n} ponto${n > 1 ? 's' : ''}`, tirar: 'Clique para tirar (e o que depender dela)', tirarAsc: 'Clique para tirar', pegarAsc: 'Clique para pegar', limiteAsc: 'A ascendência tem 8 pontos (4 Provações).',
-      salva: n => `Árvore salva na build ${n}.`, encaixe: 'no encaixe de joia', carregando: 'Carregando a árvore…' },
+      salva: n => `Árvore salva na build ${n}.`, encaixe: 'no encaixe de joia', carregando: 'Carregando a árvore…',
+      lev: 'Caminho de leveling', levLigar: 'Ligar', levDesligar: 'Desligar', levDica: 'Mostra em que ordem pegar cada passiva, ponto a ponto, com o número em cima de cada uma (estilo Maxroll).', levPonto: (n, t) => `Ponto ${n} de ${t}`, levProx: 'Próxima', levFim: 'Árvore completa neste ato.', levTodos: 'Ver tudo', levSem: 'Pegue passivas para montar o caminho.', levDeduz: 'Ordem deduzida pela árvore de cada ato (a build não guardou a ordem dos cliques); os cliques novos já ficam na ordem certa.', levPeq: n => `+${n} passiva${n > 1 ? 's' : ''} pequena${n > 1 ? 's' : ''}` },
     en: { fases: [['a1', 'Act 1'], ['a2', 'Act 2'], ['a3', 'Act 3'], ['a4', 'Act 4'], ['a5', 'Act 5'], ['a6', 'Act 6'], ['eg1', 'Endgame']], pontos: 'points', vazio: 'empty', dicaFase: 'Each act starts with the previous act’s tree: just keep clicking.',
       pontosArv: 'points in the tree', maisAto: n => `+${n} this act`, forca: 'Strength', destreza: 'Dexterity', intel: 'Intelligence', livre: n => `+${n} in "any attribute" not chosen: right-click the node to choose.`,
       escolhaAsc: 'Pick the ascendancy', semAsc: c => `${c} has no ascendancy released in 1.0 yet.`, asc: 'Ascendancy', novos: 'New notables this act', nenhumNovo: 'No new notable this act yet.',
@@ -23,7 +24,8 @@
       desfazer: '↶ Undo', limpar: 'Clear this act', todas: 'All', arma: n => `Weapon ${n === 1 ? 'I' : 'II'}`, busca: 'Search passive (e.g. Critical, Life)', pega: 'taken', novaAto: 'new this act',
       ajuda: 'Click: takes the path to the passive · click a taken one: removes it<br>Right-click "+5 attribute": Str › Dex › Int · wheel: zoom · drag: move',
       pegar: n => `Click to take · ${n} point${n > 1 ? 's' : ''}`, tirar: 'Click to remove (and what depends on it)', tirarAsc: 'Click to remove', pegarAsc: 'Click to take', limiteAsc: 'The ascendancy has 8 points (4 Trials).',
-      salva: n => `Tree saved to the build ${n}.`, encaixe: 'in the jewel socket', carregando: 'Loading the tree…' }
+      salva: n => `Tree saved to the build ${n}.`, encaixe: 'in the jewel socket', carregando: 'Loading the tree…',
+      lev: 'Leveling path', levLigar: 'Turn on', levDesligar: 'Turn off', levDica: 'Shows the order to take each passive, point by point, with the number on top of each one (Maxroll style).', levPonto: (n, t) => `Point ${n} of ${t}`, levProx: 'Next', levFim: 'Tree complete for this act.', levTodos: 'Show all', levSem: 'Take passives to build the path.', levDeduz: 'Order worked out from each act’s tree (the build did not keep the click order); new clicks are kept in the right order.', levPeq: n => `+${n} small passive${n > 1 ? 's' : ''}` }
   };
   const tx = (k, ...a) => { const v = (T[window.L] || T.pt)[k]; return typeof v === 'function' ? v(...a) : v; };
   const CLS = window.CLASSES_PT || {};
@@ -68,7 +70,7 @@
     if (direito) { if (m[h] && /any Attribute/.test(n[4].join(' '))) { guardar(); const ord = [null, 's', 'd', 'i']; m[h].e = ord[(ord.indexOf(m[h].e || null) + 1) % 4]; tudo(); } return; }
     guardar();
     if (m[h]) { delete m[h]; semSoltos(m, viz, inicio()); }
-    else { const c = menorCaminho(h, m, viz, inicio(), outroInicio); if (!c) { desfazer.pop(); return; } for (const x of c) m[x] = { ws: st.ws }; }
+    else { const c = menorCaminho(h, m, viz, inicio(), outroInicio); if (!c) { desfazer.pop(); return; } let o = maxOrdem(); for (const x of c.slice().reverse()) m[x] = { ws: st.ws, o: ++o }; lev.ate = null; }
     caminho = []; tudo();
   }
   const inicioAsc = () => Object.keys(D.nos).find(h => D.nos[h][6] === st.asc && D.nos[h][2] === 7);
@@ -78,11 +80,65 @@
     guardar();
     const so = Object.fromEntries(Object.entries(m).filter(([k]) => D.nos[k] && D.nos[k][6] === st.asc));
     if (m[h]) { delete so[h]; semSoltos(so, vizA, r); for (const k of Object.keys(m)) if (D.nos[k][6] && !so[k]) delete m[k]; }
-    else { const c = menorCaminho(h, so, vizA, r); if (!c || pontosAsc(m) + c.length > 8) { desfazer.pop(); if (c) avisar(tx('limiteAsc')); return; } for (const x of c) m[x] = { ws: 0 }; }
+    else { const c = menorCaminho(h, so, vizA, r); if (!c || pontosAsc(m) + c.length > 8) { desfazer.pop(); if (c) avisar(tx('limiteAsc')); return; } let o = maxOrdem(); for (const x of c.slice().reverse()) m[x] = { ws: 0, o: ++o }; }
     tudo();
   }
   function avisar(t) { aviso = t; const o = raiz && raiz.querySelector('.ae-ok'); if (o) { o.hidden = !t; o.textContent = t; } }
   window.avisoArvore = avisar;
+
+  // ---------- caminho de leveling (estilo Maxroll): a ordem em que cada passiva foi pega ----------
+  // cada passiva pega no editor guarda "o" (a ordem do clique, seguindo o caminho a partir da árvore); a build que não
+  // tem (importada, ou feita antes) tem a ordem deduzida ato por ato: as passivas novas de cada ato saem do que já
+  // estava pego, sempre ligadas (seguindo o galho mais novo, como quem sobe de nível indo até um notável)
+  const lev = { on: localStorage.getItem('dq-leveling') === '1', ate: null, num: {}, lista: [], deduzida: false };
+  function maxOrdem() { let x = 0; for (const m of Object.values(st.atos)) for (const v of Object.values(m || {})) if (v && v.o > x) x = v.o; return x; }
+  function calcularLeveling() {
+    const F = fases().map(f => f[0]), iAt = F.indexOf(st.ato), atualM = atual(), feito = new Set([String(inicio())]), lista = [];
+    let deduz = false;
+    for (let i = 0; i <= iAt; i++) {
+      const k = F[i], m = st.atos[k]; if (!m || !Object.keys(m).length) continue;
+      const novos = new Set(Object.keys(m).filter(h => D.nos[h] && !D.nos[h][6] && D.nos[h][2] !== 4 && !feito.has(h)));
+      const desc = new Map(), disp = []; let sd = 0;
+      const abrir = h => { for (const y of viz[h] || []) if (novos.has(y) && !desc.has(y)) { desc.set(y, sd++); disp.push(y); } };
+      for (const h of feito) abrir(h);
+      while (disp.length) {
+        let bi = 0;
+        for (let j = 1; j < disp.length; j++) { const a = disp[j], b = disp[bi], oa = m[a].o ?? Infinity, ob = m[b].o ?? Infinity; if (oa < ob || (oa === ob && desc.get(a) > desc.get(b))) bi = j; }
+        const h = disp.splice(bi, 1)[0]; if (m[h].o == null) deduz = true; novos.delete(h); feito.add(h); lista.push({ h, ato: k }); abrir(h);
+      }
+      for (const h of novos) { feito.add(h); lista.push({ h, ato: k }); }   // solta da árvore (não devia acontecer)
+    }
+    lev.lista = lista.filter(x => atualM[x.h]); lev.num = {}; lev.lista.forEach((x, i) => { lev.num[x.h] = i + 1; }); lev.deduzida = deduz;
+    if (lev.ate != null && lev.ate > lev.lista.length) lev.ate = null;
+  }
+  const levAte = () => lev.ate == null ? lev.lista.length : lev.ate;
+  function cartaoLeveling() {
+    const el = q('.ae-lev'); if (!el) return;
+    const bt = q('[data-ae="lev"]'); if (bt) { bt.textContent = lev.on ? tx('levDesligar') : tx('levLigar'); bt.classList.toggle('prim', !lev.on); }
+    if (!lev.on) { el.innerHTML = `<p class="desc">${tx('levDica')}</p>`; return; }
+    const T = lev.lista.length, N = levAte();
+    if (!T) { el.innerHTML = `<p class="desc">${tx('levSem')}</p>`; return; }
+    // os controles ficam (a barra não perde o arraste); o resto é refeito a cada ponto
+    if (!el.querySelector('.ae-lev-r')) el.innerHTML = `<div class="ae-lev-ctl"><button class="btn" data-ae="levMenos" aria-label="-1">◀</button><input type="range" class="ae-lev-r" min="0" aria-label="${esc(tx('lev'))}"><button class="btn" data-ae="levMais" aria-label="+1">▶</button></div><div class="ae-lev-info"></div>`;
+    const r = el.querySelector('.ae-lev-r'); r.max = T; if (document.activeElement !== r) r.value = N;
+    el.querySelector('[data-ae="levMenos"]').disabled = !N; el.querySelector('[data-ae="levMais"]').disabled = N >= T;
+    const prox = lev.lista[N], F = fases(), rotAto = k => (F.find(a => a[0] === k) || [])[1] || k;
+    // a lista: cada ato com os notáveis, pedras angulares e encaixes na ordem; as pequenas viram "+N passivas pequenas"
+    let h = '', atoAt = '', peq = 0;
+    const fechaPeq = () => { if (peq) { h += `<li class="peq">${tx('levPeq', peq)}</li>`; peq = 0; } };
+    lev.lista.forEach((x, i) => {
+      if (x.ato !== atoAt) { fechaPeq(); atoAt = x.ato; h += `<li class="ato">${esc(rotAto(x.ato))}</li>`; }
+      const n = D.nos[x.h]; if (![1, 2, 3].includes(n[2])) { peq++; return; }
+      fechaPeq();
+      h += `<li data-ae-lev="${i + 1}" class="${i + 1 <= N ? 'feito' : ''} ${i === N ? 'prox' : ''}"><em>${i + 1}</em><b>${esc(nomeNo(x.h))}</b></li>`;
+    });
+    fechaPeq();
+    const info = el.querySelector('.ae-lev-info'), lst = info.querySelector('.ae-lev-lista'), rolou = lst ? lst.scrollTop : 0;
+    info.innerHTML = `<div class="ae-lev-n"><b>${esc(tx('levPonto', N, T))}</b>${N < T ? `<button class="aba-b" data-ae="levTodos">${tx('levTodos')}</button>` : ''}</div>
+      <p class="ae-lev-prox">${prox ? `${tx('levProx')}: <b>${N + 1} · ${esc(nomeNo(prox.h))}</b>` : tx('levFim')}</p>
+      <ol class="ae-lev-lista">${h}</ol>${lev.deduzida ? `<p class="desc ae-lev-obs">${tx('levDeduz')}</p>` : ''}`;
+    const l2 = info.querySelector('.ae-lev-lista'); if (l2) l2.scrollTop = rolou;
+  }
 
   // ---------- desenho ----------
   let cv = null, ctx = null, W = 0, H = 0, dpr = 1, pedido = false, acv = null, actx = null, ascT = null, ro = null;
@@ -98,7 +154,7 @@
     if (!D || !W || !ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     const m = atual(), ant = anterior(), nos = D.nos, ini = String(inicio()), T2 = tela; T2.s = cam.s;
-    const pego = h => h === ini || !!m[h], cam1 = new Set(caminho);
+    const LV = lev.on && D.nos, Nlv = levAte(), pego = h => h === ini || (!!m[h] && (!LV || (lev.num[h] || 0) <= Nlv)), cam1 = new Set(caminho);
     const achou = busca.length > 1 ? new Set(Object.keys(nos).filter(h => !nos[h][6] && (nos[h][3] + ' ' + ((D.pt && D.pt[h] && D.pt[h][0]) || '') + ' ' + nos[h][4].join(' ') + ' ' + ((D.pt && D.pt[h] && D.pt[h][1]) || []).join(' ')).toLowerCase().includes(busca))) : null;
     const fora = (x, y) => x < -60 || y < -60 || x > W + 60 || y > H + 60;
     ctx.lineCap = 'round';
@@ -123,6 +179,22 @@
       if (jo) { const r = Math.max(5, 30 * cam.s); ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillStyle = { rare: '#ffd45a', unique: '#e6823c', magic: '#8db4ff' }[jo.rar] || '#F2F2F2'; ctx.fillRect(-r / 2, -r / 2, r, r); ctx.restore(); }
       if (achou && achou.has(h)) { ctx.beginPath(); ctx.arc(x, y, Math.max(7, (RAIO[n[2]] + 26) * cam.s), 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = '#FF0037'; ctx.stroke(); }
       if (h === hover) { ctx.beginPath(); ctx.arc(x, y, Math.max(6, (RAIO[n[2]] + 14) * cam.s), 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = '#F2F2F2'; ctx.stroke(); }
+    }
+    // caminho de leveling: o número de cada passiva por cima (as que ainda não chegaram, apagadas; a próxima com anel vermelho)
+    if (LV) {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (const [hh, k] of Object.entries(lev.num)) {
+        const n = nos[hh]; if (!n) continue; const [x, y] = T2(n[0], n[1]); if (fora(x, y)) continue;
+        if (cam.s < 0.075 && ![1, 2, 3].includes(n[2]) && k !== Nlv + 1) continue;   // de longe, só os números dos grandes
+        const fs = Math.max(10, Math.min(20, 30 * cam.s)), txt = String(k), w = Math.max(fs * 1.25, ctx.measureText(txt).width + fs * .7);
+        if (k === Nlv + 1) { ctx.beginPath(); ctx.arc(x, y, Math.max(8, (RAIO[n[2]] + 22) * cam.s), 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = '#FF0037'; ctx.stroke(); }
+        ctx.font = `700 ${fs}px Poppins`;
+        ctx.globalAlpha = k <= Nlv ? 1 : .45;
+        ctx.fillStyle = k === Nlv + 1 ? '#FF0037' : 'rgba(5,4,3,.88)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - fs * .62, w, fs * 1.24, fs * .62) : ctx.rect(x - w / 2, y - fs * .62, w, fs * 1.24); ctx.fill();
+        ctx.fillStyle = k === Nlv + 1 ? '#F2F2F2' : '#E9C46A'; ctx.fillText(txt, x, y + 1);
+        ctx.globalAlpha = 1;
+      }
+      ctx.textBaseline = 'alphabetic';
     }
   }
   // o quadro da ascendência no layout do jogo: a arte redonda ao fundo e as passivas com os ícones e molduras
@@ -174,6 +246,7 @@
     q('.ae-asc-nome').textContent = st.asc ? ascNome(st.asc, AP) : '—'; q('.ae-asc-pts').textContent = pontosAsc(m) + '/8';
     const novos = Object.keys(m).filter(h => !ant[h] && [1, 2, 6].includes(D.nos[h][2]));
     q('.ae-novos').innerHTML = novos.length ? novos.map(h => `<li data-ae-ir="${h}" title="${esc(bonusNo(h).join(' · '))}"><b>${esc(nomeNo(h))}</b><small>${esc(bonusNo(h).join(' · '))}</small></li>`).join('') : `<p class="desc">${tx('nenhumNovo')}</p>`;
+    calcularLeveling(); cartaoLeveling();
     const sel = q('.ae-classe'); if (sel && sel.value !== st.classe) sel.value = st.classe;
     const sa = q('.ae-asc'); if (sa) { sa.innerHTML = ascs.length ? (st.asc ? '' : `<option value="" selected>—</option>`) + ascs.map(a => `<option value="${esc(a)}" ${a === st.asc ? 'selected' : ''}>${esc(ascNome(a, AP))}</option>`).join('') : `<option value="">—</option>`; sa.disabled = !ascs.length; }
     q('.ae-desfazer').disabled = !desfazer.length;
@@ -214,6 +287,7 @@
       <aside class="ae-lado">
         <div class="cartao"><div class="rot"><span class="los"></span><span class="ae-rot-ato"></span></div><div class="ae-num"><b class="ae-pontos">0</b><span>${tx('pontosArv')}</span><em class="ae-mais"></em></div>
           <div class="ae-atr"><div style="border-color:#e0524f">${tx('forca')}<b class="ae-f">0</b></div><div style="border-color:#4fbf6f">${tx('destreza')}<b class="ae-d">0</b></div><div style="border-color:#4f8de0">${tx('intel')}<b class="ae-i">0</b></div></div><p class="desc ae-livre" hidden></p></div>
+        <div class="cartao ae-lev-c"><div class="rot"><span class="los"></span>${tx('lev')}<button class="btn" data-ae="lev" style="margin-left:auto"></button></div><div class="ae-lev"></div></div>
         <div class="cartao"><div class="rot"><span class="los"></span>${tx('escolhaAsc')}</div><div class="ae-asc-lista"></div></div>
         <div class="cartao"><div class="rot"><span class="los"></span><span class="ae-asc-tit">${tx('asc')} · <span class="ae-asc-nome"></span></span><span class="ae-asc-pts">0/8</span></div><canvas class="ae-asc-cv" aria-label="${tx('asc')}"></canvas></div>
         <div class="cartao"><div class="rot"><span class="los"></span>${tx('novos')}</div><ul class="ae-novos"></ul></div>
@@ -274,10 +348,14 @@
       if ((el = c('[data-ae-ato]'))) { const k = el.dataset.aeAto; if (k !== st.ato) { const vz = !st.atos[k] || !Object.keys(st.atos[k]).length; st.ato = k; if (vz && window.DQB && DQB.editando) { const a = anterior(); if (Object.keys(a).length) st.atos[k] = JSON.parse(JSON.stringify(a)); } } return tudo(); }
       if ((el = c('[data-ae-ws]'))) { st.ws = +el.dataset.aeWs; raiz.querySelectorAll('[data-ae-ws]').forEach(b => b.classList.toggle('on', b === el)); return; }
       if ((el = c('[data-ae-ir]'))) { const n = D.nos[el.dataset.aeIr]; if (n && !n[6]) { cam.x = n[0]; cam.y = n[1]; cam.s = Math.max(cam.s, 0.2); pedir(); } return; }
+      if ((el = c('[data-ae-lev]'))) { lev.ate = +el.dataset.aeLev; irLev(true); return tudo(); }
       if ((el = c('[data-ae-asc]'))) return trocarAsc(el.dataset.aeAsc);
       if ((el = c('[data-ae]'))) {
         const a = el.dataset.ae;
         if (a === 'desfazer') { if (!pode()) return; const s = desfazer.pop(); if (s) { st.atos = JSON.parse(s); tudo(); } return; }
+        if (a === 'lev') { lev.on = !lev.on; lev.ate = null; localStorage.setItem('dq-leveling', lev.on ? '1' : '0'); return tudo(); }
+        if (a === 'levMenos' || a === 'levMais') { lev.ate = Math.max(0, Math.min(lev.lista.length, levAte() + (a === 'levMais' ? 1 : -1))); irLev(); return tudo(); }
+        if (a === 'levTodos') { lev.ate = null; return tudo(); }
         if (a === 'limpar') { if (!pode()) return; guardar(); st.atos[st.ato] = {}; return tudo(); }
         if (a === 'salvar' && window.DQB) { await DQB.salvarParte(['geral', 'arvore']); avisar(tx('salva', (DQB.ativa() || {}).nome || '')); return tudo(); }
       }
@@ -285,8 +363,13 @@
     });
     raiz.querySelector('.ae-classe').addEventListener('change', e => { if (!pode()) { e.target.value = st.classe; return; } guardar(); st.mexeuGeral = true; st.classe = e.target.value; st.asc = ascsDa(st.classe)[0] || ''; st.atos = {}; st.ato = 'a1'; centrar(); tudo(); });
     raiz.querySelector('.ae-asc').addEventListener('change', e => trocarAsc(e.target.value));
+    raiz.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('ae-lev-r')) { lev.ate = +e.target.value; cartaoLevSo(); pedir(); } });
     raiz.querySelector('.ae-busca-in').addEventListener('input', e => { busca = e.target.value.trim().toLowerCase(); pedir(); });
   }
+  // leva a câmera até a passiva do ponto atual do caminho (ou a próxima), sem sair do zoom de quem está olhando
+  function irLev(naPropria) { const x = lev.lista[Math.max(0, levAte() - (naPropria ? 1 : 0))] || lev.lista[levAte() - 1]; const n = x && D.nos[x.h]; if (n) { cam.x = n[0]; cam.y = n[1]; cam.s = Math.max(cam.s, 0.12); pedir(); } }
+  // a barra arrastando: redesenha só o cartão (sem perder o arraste do controle)
+  function cartaoLevSo() { cartaoLeveling(); }
   function trocarAsc(a) { if (a === st.asc) return; if (!pode()) return tudo(); guardar(); st.mexeuGeral = true; st.asc = a; for (const m of Object.values(st.atos)) for (const k of Object.keys(m)) if (D.nos[k] && D.nos[k][6]) delete m[k]; tudo(); }
   document.addEventListener('keydown', e => { if (raiz && raiz.isConnected && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); const b = raiz.querySelector('[data-ae="desfazer"]'); if (b) b.click(); } });
   window.addEventListener('dq-build', () => { if (raiz && raiz.isConnected && D) tudo(); });

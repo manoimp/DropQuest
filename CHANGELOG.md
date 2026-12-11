@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.6.5
+
+- Árvore (CRIAR) do Drop Builder: Caminho de leveling (arvore-editor.js): passivas guardam "o" (ordem do clique, caminho do início para o alvo); calcularLeveling() deduz a ordem ato a ato (sempre ligada, prioridade pelo "o", depois o galho mais novo); números no canvas, barra ponto a ponto, próxima em vermelho, lista por ato; liga/desliga em localStorage dq-leveling. build-unificada normalizarArvore mantém o "o".
+
 ## 1.6.4
 
 - Dados baixados só valem na versão do app que os baixou: campanha (meta.app em dados/meta.json) e banco de itens (banco-meta.json app); versão nova usa os embutidos e o Atualizar automático roda de novo. Corrige atos antigos/Interlúdios.

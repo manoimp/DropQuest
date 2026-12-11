@@ -88,9 +88,10 @@ function normalizarEquip(e) {
   const gemas = (Array.isArray(e.gemas) ? e.gemas : []).filter(g => g && typeof g.hab === 'string' && g.hab).map(g => ({ hab: g.hab, sups: (Array.isArray(g.sups) ? g.sups : []).filter(x => typeof x === 'string' && x).slice(0, 5), principal: !!g.principal }));
   return { itens, joias, gemas };
 }
+// cada passiva: ws (conjunto de arma), e (atributo escolhido) e o (ordem do clique, para o Caminho de leveling)
 function normalizarArvore(a) {
   const r = {}; if (!a || typeof a !== 'object') return r;
-  for (const [k, m] of Object.entries(a)) { if (!FASES.includes(k) || !m || typeof m !== 'object') continue; const f = {}; for (const [h, v] of Object.entries(m)) if (/^\d+$/.test(h)) f[h] = { ws: v && +v.ws || 0, e: (v && v.e) || null }; r[k] = f; }
+  for (const [k, m] of Object.entries(a)) { if (!FASES.includes(k) || !m || typeof m !== 'object') continue; const f = {}; for (const [h, v] of Object.entries(m)) if (/^\d+$/.test(h)) f[h] = { ws: v && +v.ws || 0, e: (v && v.e) || null, ...(v && +v.o > 0 ? { o: Math.floor(+v.o) } : {}) }; r[k] = f; }
   return r;
 }
 

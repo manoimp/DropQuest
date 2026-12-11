@@ -1965,3 +1965,22 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 #builder .ae-asc-op{border-radius:8px}
 .cf-ligar [data-cf-ligar-atualizar]{margin-left:10px;align-self:flex-end}
 .db-mb-nomeed{display:block;margin:8px 0 0}.db-mb-nomeed input{margin-bottom:0}
+/* Árvore (CRIAR) › Caminho de leveling: barra ponto a ponto e a lista dos notáveis na ordem */
+.ae-lev-c .rot .btn{padding:4px 12px;min-height:0;font-size:12px}
+.ae-lev{margin-top:6px}
+.ae-lev-ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.ae-lev-ctl .btn{padding:4px 10px;min-height:0}
+.ae-lev-r{width:100%;accent-color:#FF0037}
+.ae-lev-n{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.ae-lev-n b{color:var(--gelo);font-size:13px}.ae-lev-n .aba-b{font-size:11px;padding:3px 8px}
+.ae-lev-prox{margin:4px 0 6px;font-size:12.5px;color:var(--texto2);overflow-wrap:anywhere}.ae-lev-prox b{color:#FF0037}
+.ae-lev-lista{list-style:none;margin:0;padding:0;max-height:240px;overflow-y:auto}
+.ae-lev-lista li{display:flex;gap:8px;align-items:baseline;padding:3px 4px;font-size:12.5px;color:var(--texto2);border-radius:4px}
+.ae-lev-lista li[data-ae-lev]{cursor:pointer}.ae-lev-lista li[data-ae-lev]:hover{background:rgba(255,255,255,.05)}
+.ae-lev-lista li em{font-style:normal;font-weight:700;color:#E9C46A;min-width:26px;text-align:right;flex:none}
+.ae-lev-lista li b{font-weight:500;overflow-wrap:anywhere;min-width:0}
+.ae-lev-lista li.feito b{color:var(--gelo)}
+.ae-lev-lista li.prox{background:rgba(255,0,55,.12)}.ae-lev-lista li.prox em,.ae-lev-lista li.prox b{color:#FF0037}
+.ae-lev-lista li.ato{margin-top:6px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--texto3,#8a7f7a);font-weight:700}
+.ae-lev-lista li.peq{padding-left:38px;font-size:11.5px;color:var(--texto3,#8a7f7a)}
+.ae-lev-obs{margin-top:6px;font-size:11.5px}
