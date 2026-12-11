@@ -550,7 +550,7 @@ async function atualizarTraducaoFn(idioma) {
       tradAtual.emDia = true; tradAtual.fim = { bases: Object.keys(atual.bases || {}).length, linhas: Object.keys(atual.moldes || {}).length, data: atual.gerado, versao };
       cfg.traducaoVista = Date.now(); salvarCfg(); tradAtual.rodando = false; avisar(); return { ...tradAtual };
     }
-    const craft = JSON.parse(fs.readFileSync(arqDado('craft.json'), 'utf8'));
+    const craft = banco().lerDado('craft.json') || JSON.parse(fs.readFileSync(arqDado('craft.json'), 'utf8'));
     const r = await gerarTraducaoItens({ craft, pausa: 1500, aviso: a => { if (a.feito) { tradAtual.feito = a.feito; tradAtual.total = a.total; avisar(); } } });
     r.versao = versao;
     fs.mkdirSync(PASTA_DADOS(), { recursive: true });
@@ -566,7 +566,7 @@ ipcMain.handle('atualizarTraducao', (_, idioma) => atualizarTraducaoFn(idioma));
 ipcMain.handle('craft', () => {
   if (!craftCache) {
     try {
-      craftCache = JSON.parse(fs.readFileSync(arqDado('craft.json'), 'utf8'));
+      craftCache = banco().lerDado('craft.json') || JSON.parse(fs.readFileSync(arqDado('craft.json'), 'utf8'));
       // a descrição em PT-BR de cada currency e presságio vem do texto oficial do jogo em português
       const pt = lerDescricoes().pt, trSite = lerItensPt(true).bases || {};
       for (const o of [...(craftCache.acoes || []), ...(craftCache.omens || []), ...(craftCache.runas || [])]) if (o.nome && trSite[o.nome.en]) o.nome = { ...o.nome, pt: trSite[o.nome.en] };
@@ -2040,7 +2040,7 @@ ipcMain.handle('gemasLista', () => {
     try { for (const g of Object.values(JSON.parse(fs.readFileSync(arqDado('gemas.json'), 'utf8')))) if (g.n && g.n !== 'Coming Soon' && !/[{}[]|DNT|UNUSED|^Test|Unknown|Monster|Player Default/i.test(g.n) && !m.has(g.n)) m.set(g.n, { n: g.n, i: /^Art\//.test(g.i || '') ? g.i : '', s: g.s ? 1 : 0 }); } catch {}
     // cor, tier e tags (inglês e PT-BR) do poe2db (data/gemas-tags.json) e a descrição de cada gema, para a janela de escolher gema
     const ler = f => { try { return JSON.parse(fs.readFileSync(arqDado(f), 'utf8')); } catch { return {}; } };
-    const tags = ler('gemas-tags.json'), dPt = ler('descricoes-pt.json'), dEn = ler('descricoes-en.json');
+    const tags = banco().lerDado('gemas-tags.json') || {}, dPt = ler('descricoes-pt.json'), dEn = ler('descricoes-en.json');
     for (const [n, x] of Object.entries(tags)) { const g = m.get(n) || { n, i: x.i || '', s: x.s }; if (x.i) g.i = x.i; Object.assign(g, { c: x.c, t: x.t, tg: x.tg, tp: x.tp, np: x.np, sec: x.sec, st: x.st || null, dp: dPt[n] || '', de: dEn[n] || '' }); m.set(n, g); }
     for (const x of gemasDoCatalogo()) { const g = m.get(x.n); if (!g) m.set(x.n, { n: x.n, i: x.i, s: x.s, np: x.pt || undefined, dp: x.dp, de: x.de }); else { if (!g.i && x.i) g.i = x.i; if (!g.dp && x.dp) g.dp = x.dp; if (!g.de && x.de) g.de = x.de; if (!g.np && x.pt) g.np = x.pt; } }
     gemasListaCache = [...m.values()].sort((a, b) => a.n.localeCompare(b.n));

@@ -25,7 +25,7 @@
   };
   const tx = k => (T[raiz.L === 'en' ? 'en' : 'pt'])[k];
   const LG = () => raiz.L === 'en' ? 'en' : 'pt';
-  const ICONE = p => p ? 'https://cdn.poe2db.tw/image/' + p + '.webp' : '';
+  const ICONE = p => p ? (/^(file|https?):/.test(p) ? p : 'https://cdn.poe2db.tw/image/' + p + '.webp') : '';
   const CHAVE = 'receitasCriadas', DQR = 'DQR1-';
 
   // ---------- guardar ----------

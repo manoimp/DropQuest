@@ -87,7 +87,7 @@
   // idioma do TEXTO dos itens: o do app, ou PT-BR quando o jogo está em PT-BR (visto no item copiado) — mesma regra do LJ() do i18n.js
   const LG = () => (window.IDIOMA_ITEM === 'pt' || window.L !== 'en' ? 'pt' : 'en');
   const nmTxt = o => window.duploTxt(o.en, o.pt);
-  const ICONE = p => p ? 'https://cdn.poe2db.tw/image/' + p + '.webp' : '';
+  const ICONE = p => p ? (/^(file|https?):/.test(p) ? p : 'https://cdn.poe2db.tw/image/' + p + '.webp') : '';
   const MEC = n => '../../assets/mecanicas/' + n + '.webp';    // ícones originais das mecânicas (poe2db)
   // categorias do baú; as de mecânica usam o ícone original dela
   const CATS = [['orb', 'Orbs', 'Orbes', null], ['essence', 'Essences', 'Essências', 'Essence'], ['omen', 'Ritual Omens', 'Presságios (Ritual)', 'RitualRune'], ['abyss', 'Abyss', 'Abismo', 'Abyss'],

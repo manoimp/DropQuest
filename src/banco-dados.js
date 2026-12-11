@@ -149,6 +149,7 @@ const classe = c => ({ en: ent(c), pt: CLASSES_PT[ent(c)] || ent(c) });
 // ================================================================================================================
 const P2W = 'https://www.poe2way.com';
 const P2W_DB = P2W + '/db/';
+const ICO = 'dq-ico:';
 // páginas de equipamento (bases e únicos), com o nome da classe de cada uma
 const TIPOS_EQUIP = ['amulets', 'belts', 'body-armours', 'boots', 'bows', 'bucklers', 'charms', 'crossbows', 'daggers', 'flails', 'foci', 'gloves', 'helmets',
   'jewels', 'life-flasks', 'mana-flasks', 'one-hand-axes', 'one-hand-maces', 'one-hand-swords', 'quarterstaves', 'quivers', 'rings', 'sceptres', 'shields',
@@ -359,7 +360,8 @@ function montarCatalogo(ctx) {
   const porNome = lista => { const m = new Map(); for (const x of lista || []) { const k = x.nome && x.nome.en; if (k && !m.has(k)) m.set(k, x); } return m; };
   const acoes = porNome(craft.acoes), omens = porNome(craft.omens), runas = porNome(Array.isArray(craft.runas) ? craft.runas : Object.values(craft.runas || {}));
   const basesCraft = new Map((craft.bases || []).map(b => [b.nome && b.nome.en, b]));
-  const arte = (velho, ...outros) => [velho && velho.icone, ...outros].find(ic => /^Art\//.test(ic || '')) || outros.find(Boolean) || (velho && velho.icone) || '';
+  // ícone: arte do jogo (CDN) > ícone já baixado (dq-ico:) > o do site > o que havia (um link da Wiki nunca vence: a tela bloqueia)
+  const arte = (velho, ...outros) => { const tudo = [velho && velho.icone, ...outros].filter(Boolean); return tudo.find(ic => /^Art\//.test(ic)) || tudo.find(ic => ic.startsWith(ICO)) || outros.find(ic => ic && !/poe2wiki/.test(ic)) || tudo.find(ic => !/poe2wiki/.test(ic)) || ''; };
   const site = rel => (rel ? P2W + rel : '');
   const efeitosDe = cr => (cr && cr.efeitos ? cr.efeitos.map(ef => ({ grupo: { en: grupoClasses(ef.classes || [], 'en'), pt: grupoClasses(ef.classes || [], 'pt') }, en: linhasEfeito(ef, 'en'), pt: linhasEfeito(ef, 'pt') })).filter(ef => ef.en.length) : null);
 
@@ -507,7 +509,7 @@ function criarBancoDados({ pastaApp, pastaUsuario, versao = '', pausaMs = 1500 }
           if (!/^image\//.test(r.tipo) || r.dados.length > 2e6) throw new Error('não é imagem');
           fs.writeFileSync(destino, r.dados); nIcones++;
         }
-        url = require('url').pathToFileURL(path.join(PASTA, 'icones', nome)).href;
+        url = ICO + nome;   // "dq-ico:<arquivo>": o app acha o arquivo (banco do usuário ou o que vem com o app)
       } catch (e) { if (e.message === 'cancelado') throw e; }
       icoFeitos.set(rel, url);
       return url;
@@ -540,11 +542,11 @@ function criarBancoDados({ pastaApp, pastaUsuario, versao = '', pausaMs = 1500 }
         // ícone de item novo que só existe no site: baixado para a pasta do banco
         for (const k of CATEGORIAS) for (const x of catalogo.categorias[k]) {
           if (!/^https?:/.test(x.icone || '')) continue;
-          const conhecido = conhecidos.porCat ? conhecidos.porCat[k].has(x.nome.en) : conhecidos.todos.has(x.nome.en);
-          x.icone = x.icone.startsWith(P2W + '/db/icons/') && !conhecido ? await baixarIcone(x.icone.slice(P2W.length)) : conhecido ? x.icone : '';
+          x.icone = x.icone.startsWith(P2W + '/db/icons/') ? await baixarIcone(x.icone.slice(P2W.length)) : '';   // link da Wiki: a tela bloqueia
         }
         novos['catalogo.json'] = catalogo;
         resumoCat = compararCatalogo(conhecidos, catalogo);
+        for (const k of CATEGORIAS) for (const x of resumoCat.novos[k]) if ((x.icone || '').startsWith(ICO)) x.icone = require('url').pathToFileURL(path.join(PASTA, 'icones', x.icone.slice(ICO.length))).href;
         resumoCat.totais = Object.fromEntries(CATEGORIAS.map(k => [k, catalogo.categorias[k].length]));
         resumoCat.icones = nIcones;
       }
@@ -575,7 +577,18 @@ function criarBancoDados({ pastaApp, pastaUsuario, versao = '', pausaMs = 1500 }
   }
   // volta para os dados que vêm com o app (apaga só a pasta do banco do usuário)
   function restaurar() { if (estado.rodando) return false; fs.rmSync(PASTA, { recursive: true, force: true }); metaMemo = undefined; estado.resumo = null; estado.erro = ''; return true; }
-  return { atualizar, cancelar: () => { cancelar = true; }, estado: () => ({ ...estado, meta: meta() }), arq, meta, restaurar, catalogo: () => lerJson(arq('catalogo.json')), PASTA };
+  // arquivo de dados com os ícones "dq-ico:<arquivo>" trocados pelo endereço do arquivo: o baixado pelo usuário
+  // (<userData>/banco/icones) ou o que vem com o app (data/icones-banco). Sem o arquivo, fica sem ícone.
+  const icoMemo = new Map();
+  const icoUrl = nome => {
+    if (!icoMemo.has(nome)) { const u = [path.join(PASTA, 'icones', nome), path.join(pastaApp, 'data', 'icones-banco', nome)].find(f => fs.existsSync(f)); icoMemo.set(nome, u ? require('url').pathToFileURL(u).href : ''); }
+    return icoMemo.get(nome);
+  };
+  function lerDado(nome) {
+    try { return JSON.parse(fs.readFileSync(arq(nome), 'utf8').replace(/"dq-ico:([0-9a-f]{16}\.webp)"/g, (m, n) => JSON.stringify(icoUrl(n)))); } catch { return null; }
+  }
+  const restaurar2 = () => { icoMemo.clear(); return restaurar(); };
+  return { atualizar: async op => { const r = await atualizar(op); icoMemo.clear(); return r; }, cancelar: () => { cancelar = true; }, estado: () => ({ ...estado, meta: meta() }), arq, meta, restaurar: restaurar2, catalogo: () => lerDado('catalogo.json'), lerDado, icoUrl, PASTA };
 }
 
 module.exports = { criarBancoDados, criarRede, montarCatalogo, fichaPt, linhaPt, pareceIngles, compararCatalogo, nomesConhecidos, linhasDb, tagsDaGema, juntarPaginas, rscDe, linhasEfeito, FONTES, CATEGORIAS, ARQUIVOS, PAGINAS };

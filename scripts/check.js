@@ -707,8 +707,11 @@ console.log('ok: escala da tela (1080p, 2K, 4K, ultrawide), leitor do log, cron�
     assert.ok(!r2.erro, r2.erro); assert.strictEqual(r2.fontes.poe2way.estado, 'parcial');   // o crafting de mentira não veio: fica o de antes
     assert.ok(pedidosSite.every(u => u.startsWith('https://www.poe2way.com/')), 'pediu fora do POE2WAY');
     const tags = JSON.parse(fs.readFileSync(banco.arq('gemas-tags.json'), 'utf8'));
-    assert.deepStrictEqual(tags['Cobra Lash'].tg, ['Attack', 'Chaos']); assert.strictEqual(tags['Cobra Lash'].np, 'Bote da Naja'); assert.ok(/^file:/.test(tags['Cobra Lash'].i));
-    assert.ok(fs.existsSync(require('url').fileURLToPath(tags['Cobra Lash'].i)), 'ícone da gema nova não foi baixado');
+    assert.deepStrictEqual(tags['Cobra Lash'].tg, ['Attack', 'Chaos']); assert.strictEqual(tags['Cobra Lash'].np, 'Bote da Naja'); assert.ok(/^dq-ico:[0-9a-f]{16}\.webp$/.test(tags['Cobra Lash'].i));
+    // o app troca "dq-ico:<arquivo>" pelo arquivo baixado (lerDado); o catálogo não guarda link da Wiki (a tela bloqueia)
+    const tagsLidas = banco.lerDado('gemas-tags.json');
+    assert.ok(/^file:/.test(tagsLidas['Cobra Lash'].i) && fs.existsSync(require('url').fileURLToPath(tagsLidas['Cobra Lash'].i)), 'ícone da gema nova não foi baixado');
+    assert.ok(!JSON.stringify(banco.catalogo()).includes('poe2wiki.net'), 'ícone da Wiki no catálogo');
     const catB = JSON.parse(fs.readFileSync(banco.arq('catalogo.json'), 'utf8'));
     assert.ok(catB.categorias.gemas.some(g => g.nome.en === 'Cobra Lash') && catB.categorias.gemas.length > 900, 'catálogo perdeu gemas ou não ganhou a nova');
     assert.strictEqual(JSON.parse(fs.readFileSync(banco.arq('descricoes-pt.json'), 'utf8'))['Cobra Lash'], 'Resumo de Bote da Naja');
