@@ -48,7 +48,7 @@ async function main() {
     const asc = n.ascendancyId ? nomeAsc[n.ascendancyId] : '';
     const tipo = asc ? (n.isAscendancyStart ? 7 : n.isNotable ? 6 : 5)
       : n.classStartIndex != null ? 4 : n.isKeystone ? 2 : n.isNotable ? 1 : n.isJewelSocket ? 3 : 0;
-    nos[k] = [r1(n.x), r1(n.y), tipo, n.name || '', (n.stats || []).map(limpar), (n.icon || '').replace(/\.(png|dds)$/i, ''), asc];
+    nos[k] = [r1(n.x), r1(n.y), tipo, limpar(n.name || ''), (n.stats || []).map(limpar), (n.icon || '').replace(/\.(png|dds)$/i, ''), asc];
     if (n.id) ids[n.id] = +k;
   }
 
