@@ -308,6 +308,10 @@
     const a = id ? await window.imp.builder('atlasVer', { id }).catch(() => null) : null;
     atual = a && !a.erro ? a : null; sel = 0; passo = null; msg = ''; desenhar(); return true;
   };
+  // a mesma tela vive em dois lugares (Drop Atlas › Passivas e a aba ATLAS do Drop Builder) e o estado é um só: quem
+  // volta a ser mostrado chama atlasUsar(seção) para a tela desenhar nele de novo (senão o Editar desenhava na outra,
+  // escondida). Troca de lugar descarta o rascunho do outro. Devolve true quando trocou (aí é preciso abrir de novo).
+  window.atlasUsar = sec => { if (!sec || raiz === sec) return false; raiz = sec; rasc = null; passo = null; msg = ''; return true; };
   window.montarAtlasPassivas = async el => {
     raiz = document.createElement('section'); raiz.id = 'atlas-passivas'; raiz.dataset.l = window.L;
     raiz.addEventListener('click', cliques);

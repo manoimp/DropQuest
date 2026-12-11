@@ -209,7 +209,7 @@
         ${minhas.length ? `<ul class="db-mb-lista">${lista}</ul>` : `<p class="desc">${tx('mbVazio')}</p>`}</div>`;
     return `${minhasHtml}<div class="db-bloco"><div class="rot">${tx('importar')}</div><p class="desc">${tx('importarDica')}</p>
         <textarea id="db-codigo" spellcheck="false" rows="3" placeholder="${esc(tx('campoImportar'))}">${esc(codigo)}</textarea>
-        <div class="linha-btn db-grupo"><button class="btn prim" data-db="calcular">${tx('bCalcular')}</button><button class="btn prim" data-db="hud">➜ ${tx('hud')}</button><button class="btn" data-db="codigoDQ" title="${esc(tx('codigoDQDica'))}">${tx('bGerarDQ')}</button></div></div>
+        <div class="linha-btn db-grupo"><button class="btn prim" data-db="calcular">${tx('bCalcular')}</button><button class="btn prim" data-db="hud">➜ ${tx('hud')}</button><button class="btn" data-db="codigoDQ" title="${esc(tx('codigoDQDica'))}">${tx('bGerarDQ')}</button></div>${msg ? `<div class="cf-msg ${msgErro ? 'erro' : ''}">${esc(msg)}</div>` : ''}</div>
       <div class="db-bloco"><div class="rot">${tx('itens')}</div><button class="btn" data-db="crafting" title="${esc(tx('doCraftingDica'))}">${tx('doCrafting')}</button>
         <ul class="db-itens">${itens || `<li class="vazio">${tx('semItens')}</li>`}</ul></div>`;
   }
@@ -320,7 +320,7 @@
       <p class="sub">${tx('sub')}</p><div id="db-motor-c">${htmlMotor()}</div>
       ${pronto ? `<div class="db-topo-abas">${htmlSelo()}</div><div class="db-abas">${[['build', 'abaBuild'], ['passivas', 'abaPassivas'], ['atlas', 'abaAtlasB']].map(([k, r]) => `<button data-aba="${k}" class="${aba === k ? 'on' : ''}">${tx(r)}${k === 'passivas' ? `<em class="db-criar">${tx('criar')}</em>` : ''}</button>`).join('')}</div>
       ${aba === 'build' ? `<div class="db-corpo ${ocupado ? 'ocupado' : ''}"><div class="db-col">${htmlLado()}</div><div class="db-col db-calc"><div class="rot">${tx('calculos')}</div>${htmlCalculos()}</div></div>` : aba === 'atlas' ? htmlAtlasAba() : window.htmlEditorArvore ? window.htmlEditorArvore() : htmlPassivas()}
-      <div class="cf-msg ${msgErro ? 'erro' : ''}">${esc(msg)}</div>` : ''}`;
+      ${aba === 'build' ? '' : `<div class="cf-msg ${msgErro ? 'erro' : ''}">${esc(msg)}</div>`}` : ''}`;   // na aba Build a mensagem sai logo abaixo dos botões (Usar no HUD, Calcular…)
     linksPob(raiz);
     if (pronto && aba === 'atlas') ligarAtlasAba();
     if (pronto && aba === 'passivas') { if (window.ligarEditorArvore) window.ligarEditorArvore(raiz); else ligarPassivas(); }
@@ -441,6 +441,7 @@
     const host = raiz.querySelector('.db-atlas-host'); if (!host) return; host.appendChild(atlasBox);
     if (!atlasBox.querySelector('#atlas-passivas') && window.montarAtlasPassivas) { await window.montarAtlasPassivas(atlasBox); atlasMostrado = null; }
     const l = await window.imp.builder('atlasLista').catch(() => null); if (l && !l.erro) { const mudou = JSON.stringify(l.lista.map(x => x.id)) !== JSON.stringify(atlasL.lista.map(x => x.id)); atlasL = l; if (mudou && aba === 'atlas') { const sel = raiz.querySelector('#db-at-escolha'); if (sel) sel.innerHTML = `<option value="">${tx('atNenhuma')}</option>` + atlasL.lista.map(a => `<option value="${esc(a.id)}" ${atlasSel && atlasSel.id === a.id ? 'selected' : ''}>${esc(tx('atLista')(a.nome, a.propria))}</option>`).join(''); } }
+    const sec = atlasBox.querySelector('#atlas-passivas'); if (sec && window.atlasUsar && window.atlasUsar(sec)) atlasMostrado = null;   // o Drop Atlas usou a tela no meio tempo
     const quer = atlasSel ? atlasSel.id : '';
     if (atlasMostrado !== quer) abrirEstrategia(quer);
   }

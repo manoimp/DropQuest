@@ -39,7 +39,11 @@
   const anterior = () => { const F = fases(), i = F.findIndex(a => a[0] === st.ato); for (let j = i - 1; j >= 0; j--) { const m = st.atos[F[j][0]]; if (m && Object.keys(m).length) return m; } return {}; };
   const inicio = () => (D.classes[st.classe] || {}).inicio;
   const ascsDa = c => ((D.classes || {})[c] || {}).asc || [];
-  const nomeNo = h => { const n = D.nos[h], pt = window.L !== 'en' && D.pt && D.pt[h] && D.pt[h][0]; return pt && pt !== n[3] ? `${n[3]} (${pt})` : n[3]; };
+  // PT-BR: nome principal em português e o inglês entre parênteses; bônus em português (poe2db, árvore oficial)
+  const ptDe = h => window.L !== 'en' && D.pt && D.pt[h] || null;
+  const nomeNo = h => { const n = D.nos[h], pt = (ptDe(h) || [])[0]; return pt && pt !== n[3] ? `${pt} (${n[3]})` : n[3]; };
+  const bonusNo = h => ((ptDe(h) || [])[1]) || D.nos[h][4];
+  const ascNome = (a, AP) => window.L !== 'en' && AP[a] && AP[a] !== a ? `${AP[a]} (${a})` : a;
   const limpo = t => Object.fromEntries(Object.entries(t || {}).filter(([, m]) => m && Object.keys(m).length).sort());
   const joiaNo = h => { const s = window.DQB && DQB.salva; return s && s.equip && (s.equip.joias || []).find(j => String(j.no) === String(h)) || null; };
 
@@ -95,7 +99,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     const m = atual(), ant = anterior(), nos = D.nos, ini = String(inicio()), T2 = tela; T2.s = cam.s;
     const pego = h => h === ini || !!m[h], cam1 = new Set(caminho);
-    const achou = busca.length > 1 ? new Set(Object.keys(nos).filter(h => !nos[h][6] && (nos[h][3] + ' ' + ((D.pt && D.pt[h] && D.pt[h][0]) || '') + ' ' + nos[h][4].join(' ')).toLowerCase().includes(busca))) : null;
+    const achou = busca.length > 1 ? new Set(Object.keys(nos).filter(h => !nos[h][6] && (nos[h][3] + ' ' + ((D.pt && D.pt[h] && D.pt[h][0]) || '') + ' ' + nos[h][4].join(' ') + ' ' + ((D.pt && D.pt[h] && D.pt[h][1]) || []).join(' ')).toLowerCase().includes(busca))) : null;
     const fora = (x, y) => x < -60 || y < -60 || x > W + 60 || y > H + 60;
     ctx.lineCap = 'round';
     for (const l of D.lig) {
@@ -165,13 +169,13 @@
     const t = somar(m); q('.ae-f').textContent = '+' + t.s; q('.ae-d').textContent = '+' + t.d; q('.ae-i').textContent = '+' + t.i;
     const lv = q('.ae-livre'); lv.hidden = !t.livre; lv.textContent = tx('livre', t.livre);
     const ascs = ascsDa(st.classe), AP = D.ascPt || {};
-    q('.ae-asc-lista').innerHTML = ascs.length ? ascs.map(a => `<button class="ae-asc-op ${a === st.asc ? 'on' : ''}" data-ae-asc="${esc(a)}" title="${esc(a)}"><img src="${esc(window.retratoDe ? window.retratoDe(a, st.classe) : '')}" alt=""><b>${esc(a)}</b>${window.L !== 'en' && AP[a] ? `<small>${esc(AP[a])}</small>` : ''}</button>`).join('')
+    q('.ae-asc-lista').innerHTML = ascs.length ? ascs.map(a => `<button class="ae-asc-op ${a === st.asc ? 'on' : ''}" data-ae-asc="${esc(a)}" title="${esc(a)}"><img src="${esc(window.retratoDe ? window.retratoDe(a, st.classe) : '')}" alt=""><b>${esc(window.L !== 'en' && AP[a] ? AP[a] : a)}</b>${window.L !== 'en' && AP[a] && AP[a] !== a ? `<small>${esc(a)}</small>` : ''}</button>`).join('')
       : `<div class="ae-asc-sem"><img src="${esc(window.retratoDe ? window.retratoDe('', st.classe) : '')}" alt=""><p class="desc">${esc(tx('semAsc', (window.L !== 'en' && CLS[st.classe]) || st.classe))}</p></div>`;
-    q('.ae-asc-nome').textContent = st.asc ? (window.L !== 'en' && AP[st.asc] ? `${st.asc} (${AP[st.asc]})` : st.asc) : '—'; q('.ae-asc-pts').textContent = pontosAsc(m) + '/8';
+    q('.ae-asc-nome').textContent = st.asc ? ascNome(st.asc, AP) : '—'; q('.ae-asc-pts').textContent = pontosAsc(m) + '/8';
     const novos = Object.keys(m).filter(h => !ant[h] && [1, 2, 6].includes(D.nos[h][2]));
-    q('.ae-novos').innerHTML = novos.length ? novos.map(h => `<li data-ae-ir="${h}" title="${esc(D.nos[h][4].join(' · '))}"><b>${esc(nomeNo(h))}</b><small>${esc(D.nos[h][4].join(' · '))}</small></li>`).join('') : `<p class="desc">${tx('nenhumNovo')}</p>`;
+    q('.ae-novos').innerHTML = novos.length ? novos.map(h => `<li data-ae-ir="${h}" title="${esc(bonusNo(h).join(' · '))}"><b>${esc(nomeNo(h))}</b><small>${esc(bonusNo(h).join(' · '))}</small></li>`).join('') : `<p class="desc">${tx('nenhumNovo')}</p>`;
     const sel = q('.ae-classe'); if (sel && sel.value !== st.classe) sel.value = st.classe;
-    const sa = q('.ae-asc'); if (sa) { sa.innerHTML = ascs.length ? (st.asc ? '' : `<option value="" selected>—</option>`) + ascs.map(a => `<option value="${esc(a)}" ${a === st.asc ? 'selected' : ''}>${esc(window.L !== 'en' && AP[a] ? `${a} (${AP[a]})` : a)}</option>`).join('') : `<option value="">—</option>`; sa.disabled = !ascs.length; }
+    const sa = q('.ae-asc'); if (sa) { sa.innerHTML = ascs.length ? (st.asc ? '' : `<option value="" selected>—</option>`) + ascs.map(a => `<option value="${esc(a)}" ${a === st.asc ? 'selected' : ''}>${esc(ascNome(a, AP))}</option>`).join('') : `<option value="">—</option>`; sa.disabled = !ascs.length; }
     q('.ae-desfazer').disabled = !desfazer.length;
     // Salvar na build
     const b = window.DQB && DQB.ativa(), ed = window.DQB && DQB.editando, sujo = window.DQB && DQB.sujoLista().some(k => k === 'arvore' || k === 'geral');
@@ -243,9 +247,9 @@
   function dica(h, e, acao) {
     const t = document.getElementById('ae-tip') || Object.assign(document.body.appendChild(document.createElement('div')), { id: 'ae-tip', className: 'ae-tip' });
     if (!h) { t.hidden = true; return; }
-    const n = D.nos[h], pt = window.L !== 'en' && D.pt && D.pt[h] && D.pt[h][0], jo = n[2] === 3 && joiaNo(h);
+    const n = D.nos[h], pt = (ptDe(h) || [])[0], jo = n[2] === 3 && joiaNo(h), bon = bonusNo(h);
     t.innerHTML = jo ? `<b>${esc(jo.nome)}</b><div class="pt">${esc(jo.base)} · ${tx('encaixe')}</div><ul>${(jo.linhas || []).map(l => `<li>${esc(l.t)}</li>`).join('')}</ul>`
-      : `<b>${esc(n[3])}</b>${pt && pt !== n[3] ? `<div class="pt">${esc(pt)}</div>` : ''}${n[4].length ? `<ul>${n[4].map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${acao ? `<div class="acao">${esc(acao)}</div>` : ''}`;
+      : `<b>${esc(pt || n[3])}</b>${pt && pt !== n[3] ? `<div class="pt">${esc(n[3])}</div>` : ''}${bon.length ? `<ul>${bon.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${acao ? `<div class="acao">${esc(acao)}</div>` : ''}`;
     t.hidden = false; t.style.left = Math.min(e.clientX + 16, innerWidth - t.offsetWidth - 8) + 'px'; t.style.top = Math.min(e.clientY + 16, innerHeight - t.offsetHeight - 8) + 'px';
   }
   function eventos() {
