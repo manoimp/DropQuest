@@ -688,3 +688,39 @@ console.log('ok: escala da tela (1080p, 2K, 4K, ultrawide), leitor do log, cron�
   assert.ok(!/path\.join\(RAIZ, 'data', '(craft|gemas|unicos-icones|descricoes-pt|tags-pt)\.json'\)/.test(mj), 'tela lendo direto de data/ sem passar pelo banco');
   console.log('ok: banco de dados (fontes, catálogo, novidades, rede com pausa e cache, fonte que falha mantém os dados)');
 })().catch(e => { console.error('ERRO no banco de dados:', e); process.exit(1); });
+
+// Drop Builder · BUILD UNIFICADA (src/build-unificada.js): código do PoB, DQB1, DQB2, migração e o formato do HUD
+{
+  const BU = require('../src/build-unificada');
+  const A = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'arvore.json'), 'utf8'));
+  const existe = h => !!A.nos[h], idDe = {}; for (const [id, h] of Object.entries(A.ids)) idDe[h] = id;
+  const dqb1 = fs.readFileSync(path.join(__dirname, 'testes', 'fixtures', 'gemling-dqb1.txt'), 'utf8');
+  const p = BU.lerDQB1(dqb1);
+  assert.strictEqual(p.nome, 'Gemling Legionnaire · Twister'); assert.strictEqual(p.classe, 'Mercenary'); assert.strictEqual(p.asc, 'Gemling Legionnaire'); assert.strictEqual(p.nivel, 100);
+  assert.strictEqual(Object.keys(p.equip.itens).length, 16, 'itens do Gemling'); assert.strictEqual(p.equip.joias.length, 3, 'joias'); assert.strictEqual(p.equip.gemas.length, 17, 'grupos de gemas');
+  assert.strictEqual(p.equip.itens['Weapon 1'].nome, 'Armageddon Edge'); assert.strictEqual(p.equip.itens['Weapon 1'].base, 'Soaring Spear');
+  assert.ok(p.equip.joias.every(j => j.no && A.nos[j.no] && A.nos[j.no][2] === 3), 'joia no encaixe de joia da árvore');
+  assert.strictEqual(p.equip.gemas.filter(g => g.principal).length, 1); assert.strictEqual(p.equip.gemas.find(g => g.principal).hab, 'Twister');
+  assert.ok(p.equip.gemas.every(g => g.sups.length <= 5), 'até 5 suportes');
+  const sp = BU.lerCodigoPob(p.codigo); assert.strictEqual(sp.nome, p.nome);   // o código do PoB puro dá o mesmo
+  // migração: a build antiga (só o código do PoB) ganha árvore Endgame e equipamento; as novas ficam iguais
+  const cfg0 = { dropBuilds: [{ id: 'b1', nome: 'Antiga', classe: 'Mercenary', ascendencia: 'Gemling Legionnaire', nivel: 100, codigo: p.codigo, craft: true }, { id: 'b2', nome: 'None · Glacial Cascade', classe: 'Monk', ascendencia: 'None', codigo: '' }] };
+  const { cfg: cfg1, mudou } = BU.migrar(cfg0, existe);
+  assert.ok(mudou); assert.strictEqual(cfg1.versaoBuilds, BU.VERSAO);
+  const m1 = cfg1.dropBuilds[0]; assert.ok(Object.keys(m1.arvore.eg1).length > 140 && Object.keys(m1.arvore.eg1).every(existe), 'árvore Endgame só com nós da árvore atual');
+  assert.strictEqual(m1.equip.gemas.length, 17); assert.strictEqual(m1.equipDe, 'codigo'); assert.strictEqual(m1.craft, true, 'ligação do Crafting mantida');
+  assert.strictEqual(cfg1.dropBuilds[1].nome, 'Monk · Glacial Cascade'); assert.strictEqual(cfg1.dropBuilds[1].ascendencia, '');
+  assert.strictEqual(BU.migrar(cfg1, existe).mudou, false, 'migra uma vez só');
+  // DQB2 leva a build inteira e volta igual
+  const b = { ...m1, atlas: { id: 'ex', nome: 'Farm de Breach' }, arvore: { a1: { [Object.keys(m1.arvore.eg1)[0]]: { ws: 1, e: 's' } }, eg1: m1.arvore.eg1 } };
+  const c2 = BU.codigoDQB2(b), v = BU.lerDQB2(c2);
+  assert.ok(/^DQB2-/.test(c2)); assert.strictEqual(v.nome, b.nome); assert.deepStrictEqual(v.atlas, b.atlas); assert.strictEqual(v.codigo, b.codigo);
+  assert.deepStrictEqual(Object.keys(v.arvore).sort(), ['a1', 'eg1']); assert.strictEqual(Object.values(v.arvore.a1)[0].e, 's'); assert.strictEqual(v.equip.joias.length, 3);
+  assert.throws(() => BU.lerDQB2('DQB2-xx'), /codigo-invalido/);
+  // formato do HUD / Builds Importadas
+  const at = BU.paraAtos(b, h => idDe[h]);
+  assert.strictEqual(at.formato, 'atos'); assert.strictEqual(at.id, 'db-b1'); assert.ok(at.arvore.eg1.length > 140 && at.arvore.eg1.every(x => typeof x[0] === 'string'));
+  assert.strictEqual(at.atos.eg1.length, 17); assert.ok(at.atos.eg1.find(g => g.principal).suportes.length);
+  assert.strictEqual(BU.hashTxt('a b'), BU.hashTxt('ab'), 'hash ignora espaços');
+  console.log('ok: build unificada (PoB, DQB1, DQB2, migração, HUD)');
+}
