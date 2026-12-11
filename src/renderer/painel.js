@@ -71,10 +71,26 @@ function cartaoNivel(n) {
   setTimeout(() => fundo.querySelector('[data-nvc="farm"]')?.focus(), 50);
 }
 window.liberarTela = async g => { liberadasAgora.add(g); try { await window.imp.nivel({ liberar: g }); } catch {} window.irGuia(g); };
+// Voltar e Avançar como numa janela: os botões laterais do mouse (e Alt+← / Alt+→) andam pelas telas que a pessoa abriu
+const HIST = { pilha: [], pos: -1, andando: false };
+function andarHistorico(passo) {
+  let p = HIST.pos + passo;
+  while (p >= 0 && p < HIST.pilha.length && (HIST.pilha[p] === guia || !telaLiberada(HIST.pilha[p]))) p += passo;   // pula tela trancada ou repetida
+  if (p < 0 || p >= HIST.pilha.length) return;
+  HIST.pos = p; HIST.andando = true;
+  try { window.irGuia(HIST.pilha[p]); } finally { HIST.andando = false; }
+}
+window.addEventListener('mousedown', ev => { if (ev.button === 3 || ev.button === 4) ev.preventDefault(); });
+window.addEventListener('mouseup', ev => { if (ev.button === 3) { ev.preventDefault(); andarHistorico(-1); } else if (ev.button === 4) { ev.preventDefault(); andarHistorico(1); } });
+window.addEventListener('keydown', ev => { if (ev.altKey && !ev.ctrlKey && !ev.shiftKey && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) { ev.preventDefault(); andarHistorico(ev.key === 'ArrowLeft' ? -1 : 1); } });
 window.irGuia = (g, secao) => {
   if (!telaLiberada(g)) return avisarTrancada(g);
   if (g !== 'craft' && window.fecharGuiaCraft) window.fecharGuiaCraft();
   if (g !== 'builder' && window.fecharDialogoBuilder) window.fecharDialogoBuilder();
+  if (!HIST.andando) {   // tela nova: entra no histórico (e o "avançar" de antes deixa de valer, como num navegador)
+    if (HIST.pos < 0) { HIST.pilha = [guia]; HIST.pos = 0; }
+    if (HIST.pilha[HIST.pos] !== g) { HIST.pilha = HIST.pilha.slice(0, HIST.pos + 1); HIST.pilha.push(g); if (HIST.pilha.length > 60) HIST.pilha.shift(); HIST.pos = HIST.pilha.length - 1; }
+  }
   guia = g; window.__tela = g; desenhar(true);
   if (window.imp.telaAtual) window.imp.telaAtual(g);
   if (secao) setTimeout(() => { const el = document.getElementById(secao); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); el.classList.remove('realce'); void el.offsetWidth; el.classList.add('realce'); } }, 60);

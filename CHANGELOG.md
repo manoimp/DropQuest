@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.6.3
+
+- Voltar/Avançar entre telas (painel.js, HIST + andarHistorico): botões laterais do mouse (button 3/4) e Alt+←/→; pilha de até 60 telas, pula trancada/repetida, tela nova corta o avançar.
+
 ## 1.6.2
 
 - Filtro de itens: o fundo do Lumerius não se repete mais em telas largas; quadro 16:9 preso no canto direito (aspect-ratio, no-repeat), arte ampliada (auto 150%) e no mesmo lugar em qualquer resolução.

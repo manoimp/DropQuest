@@ -1,13 +1,13 @@
-# DROP QUEST v1.6.2 · Beta · Impstudio
+# DROP QUEST v1.6.3 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.6.2
+## O que mudou na 1.6.3
 
-- **Filtro de itens:** a arte do Lumerius no topo da tela aparecia duplicada em telas largas. Agora ela aparece uma vez só, ampliada e sempre no canto direito, em qualquer resolução (1080p, 2K, 4K e ultrawide).
-- A 1.6.1 trouxe as árvores de passivas e do Atlas todas em português; o que mudou em cada versão está no [CHANGELOG.md](https://github.com/manoimp/DropQuest/blob/main/CHANGELOG.md).
+- **Voltar e Avançar com o mouse:** os botões laterais do mouse agora voltam e avançam entre as telas do DropQuest, igual numa janela do navegador. **Alt+←** e **Alt+→** fazem o mesmo. Se você voltar e abrir outra tela, o "avançar" de antes some, como no navegador.
+- Da 1.6.2: a arte do Lumerius no Filtro de itens aparece uma vez só, ampliada e no canto direito, em qualquer resolução. O que mudou em cada versão está no [CHANGELOG.md](https://github.com/manoimp/DropQuest/blob/main/CHANGELOG.md).
 
 ## Da 1.6.0
 
@@ -60,10 +60,10 @@ O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.6.2.exe` | **Versão principal** (Beta), completa |
-| Linux (64 bits) | `DropQuest-1.6.2-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.6.2-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.6.2-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.6.3.exe` | **Versão principal** (Beta), completa |
+| Linux (64 bits) | `DropQuest-1.6.3-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.6.3-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.6.3-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 
