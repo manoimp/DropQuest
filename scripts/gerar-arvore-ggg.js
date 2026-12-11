@@ -26,7 +26,8 @@ const baixar = url => new Promise((ok, erro) => https.get(url, { headers: { 'Use
 }).on('error', erro));
 
 // "[Minion|Minions] deal 15%..." → "Minions deal 15%..." (o texto do jogo marca palavras-chave assim)
-const limpar = s => String(s).replace(/\[([^\]|]+)\|([^\]]+)\]/g, '$2').replace(/\[([^\]]+)\]/g, '$1');
+// e "Grants Skill: <underline>{Scapegoat}" → "Grants Skill: Scapegoat" (marcação de estilo do jogo)
+const limpar = s => String(s).replace(/\[([^\]|]+)\|([^\]]+)\]/g, '$2').replace(/\[([^\]]+)\]/g, '$1').replace(/<[^>]*>/g, '').replace(/\{([^}]*)\}/g, '$1');
 const r1 = v => Math.round(v * 10) / 10;
 
 async function main() {
