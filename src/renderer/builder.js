@@ -361,7 +361,9 @@
     else if (r && r.saida) { res = r; arvB = null; arvPedida = false; semBuild = false; }
     desenhar(); return r;
   }
+  let gemasVer = null;   // banco de dados atualizado (bancoVer): ícones e nomes PT-BR das gemas são pedidos de novo
   async function preparar() {
+    const bv = window.__bancoVer || 1; if (gemasVer !== bv) { gemasVer = bv; icones = {}; ptGemas = {}; }
     if (!Object.keys(icones).length) icones = (await window.imp.iconesGemas()) || {};
     if (!Object.keys(ptGemas).length) { try { ptGemas = (await window.imp.dados()).ptGemas || {}; } catch {} }
     if (!Object.keys(descricoes.en).length) { try { descricoes = (await window.imp.descricoes()) || descricoes; } catch {} }

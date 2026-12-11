@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.6.7
+
+- gemasDoCatalogo(): gemas do catalogo.json (banco) que não estão no gemas.json entram em gemasLista, iconesGemas, lerGemasInfo, ptGemas e na base do guia; caches limpos ao atualizar o banco; Drop Builder recarrega ícones e nomes PT-BR pelo bancoVer.
+
 ## 1.6.6
 
 - banco-dados: arquivo do banco vale quando banco-meta.quando > data do arquivo do app (gerado/extraido), por arquivo; campanha baixada vale se meta.quando > campanha.json "gerado". limparCachesBanco() relê tudo e sobe bancoVer (Crafting/Drop Builder recarregam). data/ com catalogo.json (475 únicos) e novidades-patch.json.

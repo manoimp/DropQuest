@@ -335,6 +335,7 @@ function lerGuia() {
   if (!guiaBase) {
     const g = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', 'guia.json'), 'utf8')), vistos = new Set(), gemas = [];
     for (const x of Object.values(JSON.parse(fs.readFileSync(arqDado('gemas.json'), 'utf8')))) if (x.n && !vistos.has(x.n)) { vistos.add(x.n); gemas.push(x); }
+    for (const x of gemasDoCatalogo()) if (!vistos.has(x.n)) { vistos.add(x.n); gemas.push({ n: x.n, i: x.i, s: x.s }); }   // gemas do patch novo (banco de dados)
     guiaBase = { guia: g, gemas };
   }
   return guiaBase;
@@ -754,7 +755,7 @@ function estadoCompleto() {
 // a parte grande (atos, áreas, chefes, builds) só vai para as telas quando muda
 function pacoteDados() {
   const c = dados.campanha;
-  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, meta: dados.meta, builds: buildsCache.filter(b => !(cfg.buildsOcultas || []).includes(b.id)), ptGemas: { ...lerTraducoes().gemas, ...(lerItensPt(true).bases || {}) }, ascPt: lerTraducoes().asc, pastaBuilds: PASTA_BUILDS(), pastaBuildsUrl: pathToFileURL(PASTA_BUILDS()).href };
+  return { ver: dadosVer, atos: c.atos, versao: c.versao, fonte: c.fonte, fonteEn: c.fonte_en, areas: dados.areas, chefes: dados.chefes, pastaDadosUrl: pathToFileURL(PASTA_DADOS()).href, meta: dados.meta, builds: buildsCache.filter(b => !(cfg.buildsOcultas || []).includes(b.id)), ptGemas: { ...Object.fromEntries(gemasDoCatalogo().filter(x => x.pt).map(x => [x.n, x.pt])), ...lerTraducoes().gemas, ...(lerItensPt(true).bases || {}) }, ascPt: lerTraducoes().asc, pastaBuilds: PASTA_BUILDS(), pastaBuildsUrl: pathToFileURL(PASTA_BUILDS()).href };
 }
 // quest importante concluída (passiva, espírito, resistência, vida, mana): vira um sinal no HUD e no menu
 const PREMIO_IMPORTANTE = /passiva|passive skill point|esp[ií]rito|spirit|resist|vida m[aá]xima|maximum life|mana m[aá]xima|maximum mana/i;
@@ -1080,7 +1081,7 @@ async function levarParaHud(salvar, nome) {
 // ícone de cada habilidade pelo nome (data/gemas.json, ícones do poe2db): o Drop Builder mostra no DPS e nas habilidades
 let iconesGemas = null;
 ipcMain.handle('iconesGemas', () => {
-  if (!iconesGemas) { iconesGemas = {}; try { for (const g of Object.values(JSON.parse(fs.readFileSync(arqDado('gemas.json'), 'utf8')))) if (g.n && g.i && /^Art\//.test(g.i) && !iconesGemas[g.n]) iconesGemas[g.n] = g.i; } catch {} }
+  if (!iconesGemas) { iconesGemas = {}; try { for (const g of Object.values(JSON.parse(fs.readFileSync(arqDado('gemas.json'), 'utf8')))) if (g.n && g.i && /^Art\//.test(g.i) && !iconesGemas[g.n]) iconesGemas[g.n] = g.i; } catch {} for (const x of gemasDoCatalogo()) if (x.i && !iconesGemas[x.n]) iconesGemas[x.n] = x.i; }
   return iconesGemas;
 });
 // Builds Importadas → Drop Builder: a build do canal/Mobalytics vira build do PoB (com o código, se veio do Drop Builder;
@@ -1200,6 +1201,7 @@ let gemasInfoCache = null;
 function lerGemasInfo() {
   if (gemasInfoCache) return gemasInfoCache; gemasInfoCache = {};
   try { const g = JSON.parse(fs.readFileSync(arqDado('gemas.json'), 'utf8')); for (const [id, x] of Object.entries(g)) if (x && x.n) gemasInfoCache[x.n] = { id, icone: x.i || '' }; } catch {}
+  for (const x of gemasDoCatalogo()) if (!gemasInfoCache[x.n]) gemasInfoCache[x.n] = { id: '', icone: x.i };
   return gemasInfoCache;
 }
 function recarregarBuilds() { buildsCache = lerBuilds(); dadosVer++; enviar(); }
@@ -2026,6 +2028,14 @@ ipcMain.handle('telaErro', (_, msg) => { if (!painelOk) modoResgate('erro na tel
 ipcMain.handle('dados', () => pacoteDados());
 ipcMain.on('telaAtual', (_, g) => { if (painel && !painel.isDestroyed() && painel.isVisible() && vivo.telaApp !== 'jarvimp') marcarTela(String(g || '')); });
 // gemas para os soquetes de gema do Crafting: nome, ícone e se é suporte (uma por nome)
+// gemas do catálogo do banco de dados (Atualizar Banco de Dados: poe2db, Wiki, RePoE): as do patch novo que ainda
+// não estão no gemas.json entram em todas as listas de gemas (Crafting, Drop Builder, nomes em PT-BR e ícones)
+let gemasCatCache = null;
+function gemasDoCatalogo() {
+  if (gemasCatCache) return gemasCatCache;
+  try { gemasCatCache = (((banco().catalogo() || {}).categorias || {}).gemas || []).filter(g => g && g.nome && g.nome.en).map(g => ({ n: g.nome.en, pt: g.nome.pt && g.nome.pt !== g.nome.en ? g.nome.pt : '', i: /^Art\//.test(g.icone || '') ? g.icone : '', s: /support/i.test((g.classe && g.classe.en) || '') ? 1 : 0, dp: (g.desc && g.desc.pt) || '', de: (g.desc && g.desc.en) || '' })); } catch { gemasCatCache = []; }
+  return gemasCatCache;
+}
 let gemasListaCache = null;
 ipcMain.handle('gemasLista', () => {
   if (!gemasListaCache) {
@@ -2035,6 +2045,7 @@ ipcMain.handle('gemasLista', () => {
     const ler = f => { try { return JSON.parse(fs.readFileSync(arqDado(f), 'utf8')); } catch { return {}; } };
     const tags = ler('gemas-tags.json'), dPt = ler('descricoes-pt.json'), dEn = ler('descricoes-en.json');
     for (const [n, x] of Object.entries(tags)) { const g = m.get(n) || { n, i: x.i || '', s: x.s }; if (x.i) g.i = x.i; Object.assign(g, { c: x.c, t: x.t, tg: x.tg, tp: x.tp, np: x.np, sec: x.sec, st: x.st || null, dp: dPt[n] || '', de: dEn[n] || '' }); m.set(n, g); }
+    for (const x of gemasDoCatalogo()) { const g = m.get(x.n); if (!g) m.set(x.n, { n: x.n, i: x.i, s: x.s, np: x.pt || undefined, dp: x.dp, de: x.de }); else { if (!g.i && x.i) g.i = x.i; if (!g.dp && x.dp) g.dp = x.dp; if (!g.de && x.de) g.de = x.de; if (!g.np && x.pt) g.np = x.pt; } }
     gemasListaCache = [...m.values()].sort((a, b) => a.n.localeCompare(b.n));
   }
   return gemasListaCache;
@@ -2047,7 +2058,7 @@ function avisarBanco(e) { if (painel && !painel.isDestroyed()) painel.webContent
 // únicos, descrições, ícones), e as telas abertas (Crafting, Drop Builder, Builds) recarregam pelo bancoVer
 function limparCachesBanco() {
   craftCache = null; descCache = null; icoUniMapa = null; iconesGemas = null; itensPtCache = null;
-  gemasIco = null; gemasInfoCache = null; gemasListaCache = null;
+  gemasIco = null; gemasInfoCache = null; gemasListaCache = null; gemasCatCache = null; guiaBase = null;
   buildsCache = lerBuilds(); bancoVer++; dadosVer++; enviar();
 }
 async function rodarBancoDados() {
