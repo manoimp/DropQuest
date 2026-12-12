@@ -1054,7 +1054,10 @@ async function levarParaHud(salvar, nome) {
 // ícone de cada habilidade pelo nome (data/gemas.json, ícones do poe2db): o Drop Builder mostra no DPS e nas habilidades
 let iconesGemas = null;
 ipcMain.handle('iconesGemas', () => {
-  if (!iconesGemas) { iconesGemas = {}; try { for (const g of Object.values(JSON.parse(fs.readFileSync(arqDado('gemas.json'), 'utf8')))) if (g.n && g.i && /^Art\//.test(g.i) && !iconesGemas[g.n]) iconesGemas[g.n] = g.i; } catch {} for (const x of gemasDoCatalogo()) if (x.i && !iconesGemas[x.n]) iconesGemas[x.n] = x.i; }
+  if (!iconesGemas) { iconesGemas = {}; try { for (const g of Object.values(JSON.parse(fs.readFileSync(arqDado('gemas.json'), 'utf8')))) if (g.n && g.i && /^Art\//.test(g.i) && !iconesGemas[g.n]) iconesGemas[g.n] = g.i; } catch {} for (const x of gemasDoCatalogo()) if (x.i && !iconesGemas[x.n]) iconesGemas[x.n] = x.i;
+    // habilidades que as passivas dão ("Grants Skill: Bloodstalker" do Assassin): não são gema, o ícone é o da passiva.
+    // Sem isso a habilidade perdia o ícone quando o motor do PoB já a trazia como grupo de gemas (ao voltar para a tela)
+    try { for (const n of Object.values(JSON.parse(fs.readFileSync(arqDado('arvore.json'), 'utf8')).nos || {})) for (const l of (n && n[4]) || []) { const r = /^Grants Skill:\s*(.+)$/i.exec(l); if (r && n[5] && /^Art\//.test(n[5]) && !iconesGemas[r[1].trim()]) iconesGemas[r[1].trim()] = String(n[5]).replace(/\.dds$/i, ''); } } catch {} }
   return iconesGemas;
 });
 // Builds Importadas → Drop Builder: a build do canal/Mobalytics vira build do PoB (com o código, se veio do Drop Builder;
@@ -1715,7 +1718,7 @@ ipcMain.handle('janela', (_, qual, acao, valor) => {
 // ==============================================================================================================
 // ---------- dentro do jogo: quem está na frente? ----------
 // 'jogo' = PoE2 ou Diablo IV na frente (casado pelo executável); 'app' = o próprio DropQuest; 'outro' = qualquer outro programa
-let painelSobreJogo = false, abertoEm = 0, altTab = null;
+let painelSobreJogo = false, abertoEm = 0;
 function vigiarFoco() {
   let f = null; try { f = janelaNaFrente(); } catch {}
   if (!f) return;
@@ -1736,17 +1739,15 @@ function vigiarFoco() {
   vivo.foco = foco;
   if (foco === 'jogo' && antes !== 'jogo') setTimeout(repintar, 120);   // voltou para o jogo: HUD e barra pintam de novo
   if (PRINT && mudou) process.stderr.write('[foco] ' + foco + ' ' + f.exe + String.fromCharCode(10));
-  // clicou de volta no jogo (saiu do DropQuest e voltou para o jogo): o painel que estava por cima some.
-  // Logo depois de abrir (1,5 s) não esconde, para dar tempo do Windows passar o foco para o painel.
-  if (foco === 'jogo' && painelSobreJogo && antes === 'app' && Date.now() - abertoEm > 1500) esconderSobreJogo();
-  // Alt+Tab com o jogo aberto: saiu do jogo/painel para outro programa → o painel vai para a bandeja (guardando
-  // como estava); voltou para o jogo → o painel volta do mesmo jeito (por cima do jogo ou janela normal)
-  if (foco === 'outro' && antes !== 'outro' && vivo.jogo && painel && !painel.isDestroyed() && painel.isVisible() && !painel.isMinimized()) {
-    altTab = { sobre: painelSobreJogo }; if (painelSobreJogo) esconderSobreJogo(); else painel.hide();
-  } else if (foco === 'jogo' && altTab) {
-    const a = altTab; altTab = null;
-    if (a.sobre) abrirSobreJogo(); else { criarPainel(); painel.show(); }
-  } else if (foco === 'app') altTab = null;
+  // Alt+Tab e clique em outra janela (pedido do Imp, 12/12/2026): o painel é uma janela comum do Windows. Nada de
+  // esconder na bandeja, sumir ao clicar no jogo ou voltar sozinho: só minimiza/fecha/maximiza pelos botões dele.
+  // O painel aberto por cima do jogo (segurar ESC) deixa de ficar "sempre no topo" assim que o foco sai dele, para o
+  // Alt+Tab trocar de janela de verdade (o jogo ou o outro programa vem para a frente e o painel fica atrás, aberto).
+  // Logo depois de abrir (1,5 s) não mexe, para dar tempo do Windows passar o foco para o painel.
+  if (foco !== 'app' && antes === 'app' && painelSobreJogo && Date.now() - abertoEm > 1500) {
+    painelSobreJogo = false;
+    try { if (painel && !painel.isDestroyed()) painel.setAlwaysOnTop(false); } catch {}
+  }
   if (mudou) { aplicarVisibilidade(); ajustarAtalhos(); enviar(); }
 }
 // atalhos do teclado só valem dentro do jogo (fora dele, Ctrl+F1 etc. ficam livres para os outros programas)

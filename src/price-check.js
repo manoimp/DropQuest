@@ -45,6 +45,18 @@ const ehItem = t => /^(Item Class|Classe d[oe] Item|Rarity|Raridade)\s*:/m.test(
 // limpa a marcação do trade: "[ItemRarity|Rarity of Items]" → "Rarity of Items", "[Chaos]" → "Chaos"
 const semMarcas = s => String(s == null ? '' : s).replace(/\[([^\]|]+)\|([^\]]+)\]/g, '$2').replace(/\[([^\]]+)\]/g, '$1');
 
+// o vendedor anuncia em qualquer moeda (Regal, Alquimia, Aumento, Espelho…), mas o "core" do servidor de preços só
+// traz Exaltado, Divino e Caos: junta as moedas da categoria Currency (mesmo id curto do trade) para todo preço ter
+// o ícone da orbe. O Espelho não entra no poe.ninja: arte do jogo no poe2db.
+const MOEDAS_FIXAS = [{ id: 'mirror', nome: 'Mirror of Kalandra', icone: 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/CurrencyDuplicate.webp' }];
+function comTodasMoedas(d) {
+  const core = { ...(d.core || {}) }, lista = [...(core.moedas || [])], tem = new Set(lista.map(m => m.id));
+  const cur = ((d.categorias || {}).Currency || {}).itens || [];
+  for (const m of [...cur, ...MOEDAS_FIXAS]) if (m && m.id && m.icone && !tem.has(m.id)) { tem.add(m.id); lista.push({ id: m.id, nome: m.nome, icone: m.icone }); }
+  core.moedas = lista;
+  return core;
+}
+
 function criarPriceCheck({ precos, cfg, preload, abrirEconomia, abrirConta, conta, pastaApp, trade, listaLigas, ligaInfo, definirLiga, aoChecar, aoLer, arqDado }) {
   // arquivo de dados: o do Banco de Dados do usuário (Ajustes → Atualizar Banco de Dados), se houver, senão o do app
   const dado = arqDado || (nome => path.join(pastaApp, 'data', nome));
@@ -173,7 +185,7 @@ function criarPriceCheck({ precos, cfg, preload, abrirEconomia, abrirConta, cont
     const lidos = Filtros.lerFiltros(item);
     // a liga escolhida pelo jogador manda; se o poe.ninja não tem preço dela, o preço vem da primeira liga com preço
     const escolhida = liga || d.liga;
-    const base = { item, liga: escolhida, ligaPreco: d.liga, ligas, semTrade: !!(inf && !inf.trade), semStats, gerado: d.gerado, core: d.core, nomesPt: precos.nomes(), filtros: { lidos, escolha: Filtros.escolhaPadrao(item, lidos) } };
+    const base = { item, liga: escolhida, ligaPreco: d.liga, ligas, semTrade: !!(inf && !inf.trade), semStats, gerado: d.gerado, core: comTodasMoedas(d), nomesPt: precos.nomes(), filtros: { lidos, escolha: Filtros.escolhaPadrao(item, lidos) } };
     if (!r.achado) return { ...base, achado: null };
     return { ...base, achado: { cat: r.achado.tipo, tipo: r.achado.c.tipo, it: r.achado.it }, outros: (r.outros || []).map(o => ({ cat: o.tipo, it: o.it })) };
   }

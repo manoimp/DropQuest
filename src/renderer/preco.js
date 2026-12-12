@@ -21,7 +21,7 @@
       achados: n => `${n} ${n === 1 ? 'anúncio parecido' : 'anúncios parecidos'}`, nenhum: 'Nenhum anúncio com esses filtros. Desmarque um ou baixe o mínimo.', maisBarato: 'Mais barato', media: n => `Média dos ${n} primeiros`,
       abrirBusca: 'Abrir esta busca no trade', espera: s => `O trade pediu uma pausa: tente de novo em ${s} s.`, tempo: 'O trade demorou demais para responder. Tente de novo.', erroTrade: m => `Não deu para buscar agora (${m}).`,
       filtros: 'Filtros', busca: 'Busca', parecido: 'Parecido', igual: 'Igual', anuncio: 'Anúncio', qualquer: 'Qualquer', instantanea: 'Instantânea', soOnline: 'Só online',
-      moeda: 'Moeda', moedas: { '': 'Qualquer (em Exaltado)', exalted_divine: 'Exaltado ou Divino', exalted: 'Orbe Exaltado', divine: 'Orbe Divino', chaos: 'Orbe do Caos' },
+      moeda: 'Moeda', emDivino: 'Em Divino', numTit: 'Números do item', numDica: 'Clique num número para usar na busca (mínimo de 90% do valor)', hibrido: d => `Híbrido: ${d}`, faixaDano: 'Dano por golpe', mediaB: q => `Média de ${q}`, afixosUsados: (a, t) => `Afixos usados <b>${a} de ${t}</b>`, filtrosAb: n => `Filtros${n ? ` <b>${n} ligados</b>` : ''}`, buscarDeNovo: 'Buscar de novo', verPreco: 'Ver preço', semBuscaB: 'Marque os afixos que importam e veja o preço.', faixaDica: 'Cada risco é um anúncio: onde estão os preços, do mais barato ao mais caro', moedas: { '': 'Qualquer (em Exaltado)', exalted_divine: 'Exaltado ou Divino', exalted: 'Orbe Exaltado', divine: 'Orbe Divino', chaos: 'Orbe do Caos' },
       base: 'Base', estaBase: 'Esta base', mesmoTipo: 'Qualquer do tipo', raridadeRot: 'Raridade', raridades: { nonunique: 'Qualquer não-único', rare: 'Raro', magic: 'Mágico', normal: 'Normal', unique: 'Único', '': 'Qualquer' },
       corrRot: 'Corrompido', tantoFaz: 'Tanto faz', sim: 'Sim', nao: 'Não',
       q20: 'Com 20% de qualidade (o máximo), como nos outros price checks',
@@ -51,7 +51,7 @@
       achados: n => `${n} similar ${n === 1 ? 'listing' : 'listings'}`, nenhum: 'No listing with these filters. Untick one or lower a minimum.', maisBarato: 'Cheapest', media: n => `Average of the first ${n}`,
       abrirBusca: 'Open this search on trade', espera: s => `The trade site asked for a pause: try again in ${s} s.`, tempo: 'The trade site took too long to answer. Try again.', erroTrade: m => `Could not search right now (${m}).`,
       filtros: 'Filters', busca: 'Search', parecido: 'Similar', igual: 'Exact', anuncio: 'Listing', qualquer: 'Any', instantanea: 'Instant buyout', soOnline: 'Online only',
-      moeda: 'Currency', moedas: { '': 'Any (in Exalted)', exalted_divine: 'Exalted or Divine', exalted: 'Exalted Orb', divine: 'Divine Orb', chaos: 'Chaos Orb' },
+      moeda: 'Currency', emDivino: 'In Divine', numTit: 'Item numbers', numDica: 'Click a number to use it in the search (minimum 90% of the value)', hibrido: d => `Hybrid: ${d}`, faixaDano: 'Damage per hit', mediaB: q => `Average of ${q}`, afixosUsados: (a, t) => `Affixes used <b>${a} of ${t}</b>`, filtrosAb: n => `Filters${n ? ` <b>${n} on</b>` : ''}`, buscarDeNovo: 'Search again', verPreco: 'Check price', semBuscaB: 'Tick the affixes that matter and check the price.', faixaDica: 'Each tick is a listing: where the prices sit, cheapest to most expensive', moedas: { '': 'Any (in Exalted)', exalted_divine: 'Exalted or Divine', exalted: 'Exalted Orb', divine: 'Divine Orb', chaos: 'Chaos Orb' },
       base: 'Base', estaBase: 'This base', mesmoTipo: 'Any of the type', raridadeRot: 'Rarity', raridades: { nonunique: 'Any non-unique', rare: 'Rare', magic: 'Magic', normal: 'Normal', unique: 'Unique', '': 'Any' },
       corrRot: 'Corrupted', tantoFaz: 'Any', sim: 'Yes', nao: 'No',
       q20: 'At 20% quality (the maximum), like other price checks',
@@ -74,7 +74,11 @@
   const img = (src, cls) => src ? `<img class="${cls}" src="${esc(/^https?:/.test(src) ? src : CDN + src)}" alt="">` : '';
   const pt = nome => L === 'en' ? '' : ((D && D.nomesPt) || {})[nome] || '';
   const moeda = id => ((D.core && D.core.moedas) || []).find(m => m.id === id) || { nome: id, icone: '' };
+  // ícone da orbe do preço; moeda sem ícone conhecido mostra o nome curto (nunca o número solto)
+  const icM = (id, cls) => moeda(id).icone ? img(moeda(id).icone, cls) : (id ? `<span class="pc-mt">${esc(id)}</span>` : '');
   const nomeMoeda = id => { const x = moeda(id).nome; return pt(x) || x; };   // "Orbe Exaltado" no app em PT
+  // valor em qualquer moeda → Divino (a base do servidor pode ser Divino ou Exaltado)
+  const paraDiv = (v, m) => { const c = (D && D.core) || {}, t = c.taxas || {}, base = c.primaria || 'divine'; const emBase = m === base ? v : t[m] ? v / t[m] : null; if (emBase == null) return null; return base === 'divine' ? emBase : t.divine ? emBase * t.divine : null; };
   const taxa = id => id === 'divine' ? 1 : ((D.core && D.core.taxas) || {})[id];
   const conectado = () => !!(D && D.conta && D.conta.conectado);
   // ícones do app (traço gelo, sem emoji): casinha = ir ao hideout; olho = ver o item do vendedor
@@ -112,22 +116,22 @@
     // a moeda principal: Divine se vale 1+, senão Exalted
     const principal = v >= 1 || it.id === 'exalted' ? (it.id === 'divine' ? 'exalted' : 'divine') : 'exalted';
     const vp = v * taxa(principal);
-    const outras = ['divine', 'exalted', 'chaos'].filter(m => m !== principal && m !== it.id).map(m => `<span>${n(v * taxa(m))}${img(moeda(m).icone, 'pc-mi')}</span>`).join('<i>·</i>');
+    const outras = ['divine', 'exalted', 'chaos'].filter(m => m !== principal && m !== it.id).map(m => `<span>${n(v * taxa(m))}${icM(m, 'pc-mi')}</span>`).join('<i>·</i>');
     const qt = D.item.pilha && D.item.pilha > 1 ? D.item.pilha : null;
     return `<section class="pc-preco"><div class="rot">${tx('preco')}${qt ? ' · ' + tx('cada') : ''}</div>
-        <div class="pc-valor"><b class="cont" data-alvo="${vp}">${n(vp)}</b>${img(moeda(principal).icone, 'pc-mi g')}<span class="pc-moeda">${esc(nomeMoeda(principal))}</span></div>
+        <div class="pc-valor"><b class="cont" data-alvo="${vp}">${n(vp)}</b>${icM(principal, 'pc-mi g')}<span class="pc-moeda">${esc(nomeMoeda(principal))}</span></div>
         <div class="pc-outras">= ${outras}</div>
         ${qt ? `<div class="pc-pilha">${esc(tx('pilha', qt, n(vp * qt) + ' ' + nomeMoeda(principal)))}</div>` : ''}
       </section>
       <section class="pc-info">
         ${it.d7t != null ? `<div><span class="rot">${tx('d7')}</span>${spark(it.d7)}<b class="${it.d7t >= 0 ? 'sobe' : 'desce'}">${it.d7t > 0 ? '+' : ''}${Math.round(it.d7t)}%</b></div>` : ''}
-        ${it.vol != null ? `<div><span class="rot">${tx('vol')}</span><b>${curto(it.vol)}</b>${img(moeda('divine').icone, 'pc-mi')}</div>` : ''}
+        ${it.vol != null ? `<div><span class="rot">${tx('vol')}</span><b>${curto(it.vol)}</b>${icM('divine', 'pc-mi')}</div>` : ''}
         ${it.anuncios != null ? `<div><span class="rot">${esc(tx('anuncios', it.anuncios))}</span></div>` : ''}
       </section>
       ${a.tipo === 'cambio' && it.par && it.parTaxa ? `<section class="pc-troca"><span class="rot">${tx('troca')}</span>${it.parTaxa >= 1
-        ? `<b>1</b>${img(moeda(it.par).icone || '', 'pc-mi')}<i>⇆</i><b>${n(it.parTaxa)}</b>${img(it.icone, 'pc-mi')}`
-        : `<b>${n(1 / it.parTaxa)}</b>${img(moeda(it.par).icone || '', 'pc-mi')}<i>⇆</i><b>1</b>${img(it.icone, 'pc-mi')}`}</section>` : ''}
-      ${(D.outros || []).length ? `<section class="pc-outros"><span class="rot">${tx('outras')}</span>${D.outros.map(o => `<div>${esc(o.it.var || o.it.nome)} <b>${n(o.it.v)}</b>${img(moeda('divine').icone, 'pc-mi')}</div>`).join('')}</section>` : ''}`;
+        ? `<b>1</b>${icM(it.par, 'pc-mi')}<i>⇆</i><b>${n(it.parTaxa)}</b>${img(it.icone, 'pc-mi')}`
+        : `<b>${n(1 / it.parTaxa)}</b>${icM(it.par, 'pc-mi')}<i>⇆</i><b>1</b>${img(it.icone, 'pc-mi')}`}</section>` : ''}
+      ${(D.outros || []).length ? `<section class="pc-outros"><span class="rot">${tx('outras')}</span>${D.outros.map(o => `<div>${esc(o.it.var || o.it.nome)} <b>${n(o.it.v)}</b>${icM('divine', 'pc-mi')}</div>`).join('')}</section>` : ''}`;
   }
 
   // propriedade do item: nome em PT e o "(cold)" do tipo de dano traduzido (ou tirado, quando o nome já diz o tipo)
@@ -226,7 +230,7 @@
     const a = AVISO, c = a.cartao, v = esc(a.vendedor || '');
     const onde = a.stash ? tx('onde', a.stash.name || '?', (a.stash.x | 0) + 1, (a.stash.y | 0) + 1) : tx('ondeSem');
     if (a.tipo === 'indo') return `<section class="pc-aviso-h ok"><div class="pc-aviso-t">${ICO.casa}<b>${a.teste ? esc(tx('indoTeste', a.vendedor || '')) : esc(tx('indo', a.vendedor || ''))}</b></div>
-      ${c ? `<div class="pc-aviso-it"><span class="pc-aviso-nome r-${esc((c.raridade || '').toLowerCase())}">${esc(c.nome ? c.nome + ' · ' : '')}${esc((L !== 'en' && c.basePt) || c.base)}</span><span class="pc-aviso-preco"><b>${n(a.valor)}</b>${img(moeda(a.moeda).icone, 'pc-mi')}</span></div>` : ''}
+      ${c ? `<div class="pc-aviso-it"><span class="pc-aviso-nome r-${esc((c.raridade || '').toLowerCase())}">${esc(c.nome ? c.nome + ' · ' : '')}${esc((L !== 'en' && c.basePt) || c.base)}</span><span class="pc-aviso-preco"><b>${n(a.valor)}</b>${icM(a.moeda, 'pc-mi')}</span></div>` : ''}
       <div class="pc-aviso-onde"><span class="los"></span>${esc(onde)}</div>${a.stash ? `<small>${tx('indoDica')}</small>` : ''}</section>`;
     if (a.tipo === 'disputado') return `<section class="pc-aviso-h"><div class="pc-aviso-t">${ICO.casa}<b>${tx('disputado')}</b></div><div class="pc-bts"><button class="btn prim" data-a="irAssim" data-id="${esc(a.id)}">${tx('irAssim')}</button></div></section>`;
     if (a.tipo === 'semConta') return `<section class="pc-aviso-h"><div class="pc-aviso-t">${ICO.casa}<b>${tx('semConta')}</b></div><div class="pc-bts"><button class="btn prim" data-a="abrirConta">${tx('contaPara')}</button></div></section>`;
@@ -240,12 +244,12 @@
     const emDiv = p => p.moeda === 'divine' ? p.valor : taxa(p.moeda) ? p.valor / taxa(p.moeda) : null;
     const vals = RES.precos.map(emDiv).filter(v => v != null), med = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
     const p0 = RES.precos[0];
-    const linha = (p, i) => `<li class="${VER === p.id ? 'ver' : ''}"><span class="pc-li-n">${i + 1}.</span><b>${n(p.valor)}</b>${img(moeda(p.moeda).icone, 'pc-mi')}
+    const linha = (p, i) => `<li class="${VER === p.id ? 'ver' : ''}"><span class="pc-li-n">${i + 1}.</span><b>${n(p.valor)}</b>${icM(p.moeda, 'pc-mi')}
         <span class="pc-li-v"><span>${esc(p.personagem || p.vendedor)}</span><small>${p.instantanea ? `<i class="pc-inst">${tx('instTag')}</i>` : ''}${esc(ha(p.indexado))}</small></span>
         <button class="pc-ib ${VER === p.id ? 'on' : ''}" data-ver="${esc(p.id)}" title="${esc(tx('verItem'))}" aria-label="${esc(tx('verItem'))}">${ICO.olho}</button>
         ${p.instantanea ? `<button class="pc-ib casa ${conectado() ? '' : 'sem-conta'}" data-ir="${esc(p.id)}" title="${esc(conectado() ? tx('irHideout') : tx('semConta'))}" aria-label="${esc(tx('irHideout'))}" ${AVISO && AVISO.indo === p.id ? 'disabled' : ''}>${ICO.casa}</button>` : `<span class="pc-ib vazio" title="${esc(tx('soPessoa'))}"></span>`}</li>`;
     return `<section class="pc-res"><div class="rot">${tx('achados', RES.total)}</div>
-      <div class="pc-res-top"><div><small>${tx('maisBarato')}</small><b>${n(p0.valor)}</b>${img(moeda(p0.moeda).icone, 'pc-mi g')}</div>${med != null ? `<div><small>${tx('media', vals.length)}</small><b>${n(med >= 1 ? med : med * taxa('exalted'))}</b>${img(moeda(med >= 1 ? 'divine' : 'exalted').icone, 'pc-mi g')}</div>` : ''}</div>
+      <div class="pc-res-top"><div><small>${tx('maisBarato')}</small><b>${n(p0.valor)}</b>${icM(p0.moeda, 'pc-mi g')}</div>${med != null ? `<div><small>${tx('media', vals.length)}</small><b>${n(med >= 1 ? med : med * taxa('exalted'))}</b>${icM(med >= 1 ? 'divine' : 'exalted', 'pc-mi g')}</div>` : ''}</div>
       ${htmlAviso()}
       <ol class="pc-lista">${RES.precos.slice(0, 8).map(linha).join('')}</ol></section>`;
   }
@@ -263,13 +267,14 @@
         ${htmlGrupos(c.mods, c.raridade, false)}
         ${c.corrompido ? `<div class="cf-flag">${tx('corrompido')}</div>` : ''}
       </div>
-      <div class="pc-vend-pe"><div><small>${tx('preco')}</small><b>${n(p.valor)}</b>${img(moeda(p.moeda).icone, 'pc-mi g')}<span class="pc-moeda">${esc(nomeMoeda(p.moeda))}</span></div>
+      <div class="pc-vend-pe"><div><small>${tx('preco')}</small><b>${n(p.valor)}</b>${icM(p.moeda, 'pc-mi g')}<span class="pc-moeda">${esc(nomeMoeda(p.moeda))}</span></div>
         <div><small>${tx('vendedor')}</small><span>${esc(p.personagem || p.vendedor)}${p.personagem && p.vendedor ? ` <i>· ${esc(p.vendedor)}</i>` : ''}</span></div>
         <div><small>${tx('listado')}</small><span>${esc(ha(p.indexado))}${p.instantanea ? ` · <i class="pc-inst">${tx('instTag')}</i>` : ''}</span></div></div></section>`;
   }
 
   // faixa da liga, logo abaixo do topo: escolher aqui muda a liga do app todo e refaz o preço
   let addPriv = false;
+  const ABRE = { afixos: true, filtros: false };   // seções dobráveis do visual B (ficam como a pessoa deixou)
   function htmlLiga() {
     const ls = (D.ligas && D.ligas.length ? D.ligas : [{ id: D.liga, nome: D.liga, grupo: 'trade' }]);
     const grupos = ['trade', 'ssf', 'privada'].map(g => { const x = ls.filter(l => (l.grupo || 'trade') === g); return x.length ? `<optgroup label="${esc(tx('grupos')[g])}">${x.map(l => `<option value="${esc(l.id)}" ${l.id === D.liga ? 'selected' : ''}>${esc(l.nome || l.id)}</option>`).join('')}</optgroup>` : ''; }).join('');
@@ -277,6 +282,74 @@
       : D.ligaPreco && D.liga && D.ligaPreco !== D.liga && D.achado ? `<p class="pc-liga-aviso">${esc(tx('ligaSemPreco', D.liga, D.ligaPreco))}</p>` : '';
     return `<div class="pc-liga" title="${esc(tx('ligaDica'))}"><span class="rot"><span class="los"></span>${tx('liga')}</span><select id="pc-liga">${grupos}<option value="__privada">${esc(tx('addPrivada'))}</option></select></div>
       ${addPriv ? `<div class="pc-liga pc-priv"><input id="pc-priv" type="text" placeholder="${esc(tx('privadaPh'))}"><button class="btn prim" data-a="addPrivada">${tx('ok')}</button></div>` : ''}${aviso}`;
+  }
+  // ---------- visual B (preço primeiro): topo do item, preço, vendedores, afixos e filtros dobrados ----------
+  function htmlCabB() {
+    const it = D.item, bi = it.baseInfo, r = (it.raridade || 'normal').toLowerCase();
+    const ic = bi && bi.icone ? CDN2 + bi.icone + '.webp' : '';
+    const basePt = bi && L !== 'en' ? bi.pt : '', cls = bi ? (L === 'en' ? bi.classe.en : bi.classe.pt) : (L === 'en' ? (it.classeEn || it.classe) : it.classePt || it.classe);
+    const nomeUnico = it.raridade === 'Unique' && pt(it.nomeEn || it.nome);
+    const nome = nomeUnico && nomeUnico !== it.nome ? nomeUnico : it.raridade === 'Rare' || it.raridade === 'Unique' || (it.raridade === 'Magic' && it.nome !== it.base) ? it.nome : '';
+    const gema = it.raridade === 'Gem' && L !== 'en' && it.nomePt ? it.nomePt : '';
+    const base = gema || basePt || it.base || it.nome;
+    const sub = [cls, tx('raridade')[it.raridade] || it.raridade, it.nivelItem ? tx('nivelItem', it.nivelItem) : '', it.nivelGema ? tx('nivelGema', it.nivelGema) : '', it.corrompido ? tx('corrompido') : ''].filter(Boolean).join(' · ');
+    return `<header class="pcb-cab r-${r}">${ic ? `<span class="pcb-ic"><img src="${esc(ic)}" alt=""></span>` : ''}<div class="pcb-nomes">${nome ? `<b>${esc(nome)}</b>` : ''}<b>${esc(base)}</b><small>${esc(sub)}</small></div><button class="pc-x" data-a="fechar" title="${esc(tx('fechar'))}">✕</button></header>`;
+  }
+  function htmlHero() {
+    if (D.semTrade) return '';
+    if (!RES) return `<section class="pcb-hero vazio"><p>${tx('semBuscaB')}</p></section>`;
+    if (RES.carregando) return `<section class="pcb-hero"><div class="pcb-cards carr">${['maisBarato', 'mediaB', 'emDivino'].map(k => `<div><small>${esc(typeof tx(k) === 'function' ? tx(k, 10) : tx(k))}</small><i class="pcb-giro"></i></div>`).join('')}</div><p class="pc-carr">${tx('buscando')}</p></section>`;
+    if (!RES.ok) return `<section class="pcb-hero"><p class="pc-aviso">${esc(RES.espera ? tx('espera', RES.espera) : RES.tempo ? tx('tempo') : tx('erroTrade', RES.msg))}</p></section>`;
+    if (!RES.precos.length) return `<section class="pcb-hero"><div class="rot">${tx('achados', RES.total)}</div><p class="pc-aviso">${tx('nenhum')}</p></section>`;
+    const vals = RES.precos.map(p => paraDiv(p.valor, p.moeda)).filter(v => v != null), med = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+    const exPorDiv = paraDiv(1, 'exalted') ? 1 / paraDiv(1, 'exalted') : null;
+    const p0 = RES.precos[0], pN = RES.precos[RES.precos.length - 1];
+    const card = (rot, v, m) => `<div><small>${esc(rot)}</small><span><b>${n(v)}</b>${icM(m, 'pc-mi g')}</span></div>`;
+    // faixa: cada anúncio é um risco entre o mais barato e o mais caro (em Divino, para comparar moedas diferentes)
+    const mn = Math.min(...vals), mx = Math.max(...vals), amp = mx - mn || 1;
+    const riscos = vals.map(v => `<i style="left:${(((v - mn) / amp) * 100).toFixed(1)}%"></i>`).join('');
+    return `<section class="pcb-hero"><div class="rot">${tx('achados', RES.total)}</div>
+      <div class="pcb-cards">${card(tx('maisBarato'), p0.valor, p0.moeda)}${med != null ? card(tx('mediaB', vals.length), med >= 1 || !exPorDiv ? med : med * exPorDiv, med >= 1 || !exPorDiv ? 'divine' : 'exalted') : ''}${med != null ? card(tx('emDivino'), med, 'divine') : ''}</div>
+      ${vals.length > 1 ? `<div class="pcb-faixa" title="${esc(tx('faixaDica'))}"><div class="pcb-trilho">${riscos}</div><span>${n(p0.valor)}${icM(p0.moeda, 'pc-mi')}</span><span>${n(pN.valor)}${icM(pN.moeda, 'pc-mi')}</span></div>` : ''}
+      ${htmlAviso()}${htmlLista()}</section>`;
+  }
+  function htmlLista() {
+    const linha = (p, i) => `<li class="${VER === p.id ? 'ver' : ''}"><span class="pc-li-n">${i + 1}</span><span class="pcb-v"><b>${n(p.valor)}</b>${icM(p.moeda, 'pc-mi')}</span>
+        <span class="pc-li-v"><span>${esc(p.personagem || p.vendedor)}</span><small>${p.instantanea ? `<i class="pc-inst">${tx('instTag')}</i>` : ''}${esc(ha(p.indexado))}</small></span>
+        <button class="pc-ib ${VER === p.id ? 'on' : ''}" data-ver="${esc(p.id)}" title="${esc(tx('verItem'))}" aria-label="${esc(tx('verItem'))}">${ICO.olho}</button>
+        ${p.instantanea ? `<button class="pc-ib casa ${conectado() ? '' : 'sem-conta'}" data-ir="${esc(p.id)}" title="${esc(conectado() ? tx('irHideout') : tx('semConta'))}" aria-label="${esc(tx('irHideout'))}" ${AVISO && AVISO.indo === p.id ? 'disabled' : ''}>${ICO.casa}</button>` : `<span class="pc-ib vazio" title="${esc(tx('soPessoa'))}"></span>`}</li>`;
+    return `<ol class="pc-lista pcb-lista">${RES.precos.slice(0, 8).map(linha).join('')}</ol>`;
+  }
+  const NUM_CHAVES = ['dps', 'pdps', 'edps', 'aps', 'crit', 'ar', 'ev', 'es', 'block', 'spirit'];
+  function htmlNumeros() {
+    if (!FX || !PF) return '';
+    const it = D.item, lidos = (D.filtros && D.filtros.lidos) || { valores: {} }, V = lidos.valores || {};
+    const ks = NUM_CHAVES.filter(k => V[k] != null && FX.f[k]);
+    // faixa de dano de cada tipo (ex.: Dano físico 12–25), lida das propriedades do item: só leitura
+    const faixas = (it.props || []).filter(p => /damage/i.test(p.nome) && /\d+\s*-\s*\d+/.test(p.valor || '')).map(p => `<div class="pcb-num leitura"><small>${esc((L === 'en' ? null : tx('props')[p.nome]) || p.nome)}</small><b>${esc(valorProp(p.nome, p.valor).replace(/\s*-\s*/g, '–'))}</b></div>`);
+    if (!ks.length && !faixas.length) return '';
+    const defs = ['ar', 'ev', 'es'].filter(k => V[k]);
+    const card = k => { const on = FX.f[k].on, v = V[k], q = lidos.q20 && /^(pdps|dps|ar|ev|es)$/.test(k);
+      return `<button class="pcb-num ${on ? 'on' : ''} ${k === 'dps' ? 'destaque' : ''}" data-fn="${k}" title="${esc(tx('numDica'))}"><small>${esc(tx('f')[k] || k)}${q ? ` <i class="pc-q20" title="${esc(tx('q20'))}">Q20</i>` : ''}</small><b>${esc(fmtValor(k, v))}</b>${on ? `<em>≥ ${esc(fmtValor(k, FX.f[k].min ?? v))}</em>` : ''}</button>`; };
+    return `<div class="pcb-nums"><div class="pcb-nums-cab"><span>${tx('numTit')}</span>${defs.length > 1 ? `<i>${esc(tx('hibrido', defs.map(k => tx('f')[k]).join(' + ')))}</i>` : ''}</div>
+      <div class="pcb-nums-g">${ks.map(card).join('')}${faixas.join('')}</div></div>`;
+  }
+  function htmlAfixosB() {
+    const it = D.item, clic = it.mods.map((m, i) => [m, i]).filter(([m]) => m.trade);
+    const usados = clic.filter(([, i]) => SEL[i]).length;
+    const props = htmlReq(it.req);
+    return `<details class="pcb-sec" data-sec="afixos" ${ABRE.afixos ? 'open' : ''}><summary>${tx('afixosUsados', usados, clic.length)}</summary>
+      <div class="cf-item pcb-mods r-${(it.raridade || 'normal').toLowerCase()}">${htmlGrupos(it.mods, it.raridade, true)}${htmlNumeros()}${props ? `<div class="pcb-props">${props}</div>` : ''}</div></details>`;
+  }
+  function htmlFiltrosB() {
+    if (D.semTrade || !FX || !PF) return '';
+    const n = Object.values(FX.f).filter(f => f.on).length;
+    return `<details class="pcb-sec" data-sec="filtros" ${ABRE.filtros ? 'open' : ''}><summary>${tx('filtrosAb', n)}</summary>${htmlFiltros()}</details>`;
+  }
+  function htmlPeB() {
+    if (D.semTrade) return '';
+    const temBusca = D.item.mods.some(m => m.trade) || (FX && Object.keys(FX.f).length) || D.item.raridade === 'Unique';
+    return `<footer class="pcb-pe">${temBusca ? `<button class="btn prim" data-a="buscar">${RES ? tx('buscarDeNovo') : tx('verPreco')}</button>` : ''}${RES && RES.link ? `<button class="btn" data-a="abrirBusca">${tx('abrirBusca')}</button>` : `<button class="btn" data-a="trade">${tx('buscarTrade')}</button>`}</footer>`;
   }
   const barra = () => `<header class="pc-barra"><span class="los"></span>Price check<button class="pc-x" data-a="fechar" title="${esc(tx('fechar'))}">✕</button></header>`;
   function desenhar() {
@@ -292,7 +365,7 @@
       el.innerHTML = D.achado ? htmlCab() + htmlLiga() + htmlPreco() +
         `<footer class="pc-pe"><div class="pc-bts">${D.semTrade ? '' : `<button class="btn prim" data-a="trade">${tx('trade')}</button>`}<button class="btn" data-a="economia">${tx('economia')}</button></div>
           <small>${esc(tx('fonte', hora, D.liga || ''))}</small></footer>`
-        : barra() + htmlLiga() + `<section class="pc-slot">${htmlCartao()}${D.semTrade ? '' : htmlFiltros()}${htmlBusca()}${htmlResultado()}</section>`;
+        : htmlCabB() + htmlLiga() + htmlHero() + `<section class="pcb-corpo">${D.semStats ? `<p class="pc-dica">${tx('semStats')}</p>` : ''}${htmlAfixosB()}${htmlFiltrosB()}</section>` + htmlPeB();
     }
     const v = document.getElementById('pc-vend'), raiz = document.getElementById('pc-raiz');
     const hv = VER && LADO ? htmlVendedor() : '';
@@ -371,7 +444,8 @@
     const li = ev.target.closest('[data-mod]');
     if (li && li.classList.contains('clicavel')) { const i = li.dataset.mod; SEL[i] = !SEL[i]; return redesenhar(); }
     const fn = ev.target.closest('[data-fn]');
-    if (fn && FX && FX.f[fn.dataset.fn]) { const f = FX.f[fn.dataset.fn]; f.on = !f.on; return redesenhar(); }
+    // número do item (quadro Números do item): liga/desliga o filtro e já busca o preço de novo
+    if (fn && FX && FX.f[fn.dataset.fn]) { const f = FX.f[fn.dataset.fn]; f.on = !f.on; redesenhar(); if (fn.classList.contains('pcb-num')) buscar(); return; }
     const fx = ev.target.closest('button[data-fx]');
     if (fx && FX && !fx.disabled) {
       const k = fx.dataset.fx, v = fx.dataset.v;
@@ -404,6 +478,7 @@
     if (d.fmin && FX && FX.f[d.fmin]) FX.f[d.fmin].min = v;
     if (d.fmax && FX && FX.f[d.fmax]) FX.f[d.fmax].max = v;
   });
+  document.addEventListener('toggle', ev => { const d = ev.target; if (d && d.dataset && d.dataset.sec) { ABRE[d.dataset.sec] = d.open; medir(); } }, true);
   function redesenhar() { desenhar.parado = true; desenhar(); }
   // afixos marcados → stats do trade (afixo de várias linhas: um por linha, só o primeiro com mínimo/máximo)
   function statsMarcados() {
@@ -425,7 +500,7 @@
     redesenhar(); rolarRes();
   }
   // item comprido (a janelinha rola): o resultado aparece na tela sem a pessoa ter de rolar
-  function rolarRes() { setTimeout(() => { const r = document.querySelector('#pc .pc-res'); if (r) r.scrollIntoView({ block: 'nearest' }); }, 60); }
+  function rolarRes() { setTimeout(() => { const r = document.querySelector('#pc .pcb-hero') || document.querySelector('#pc .pc-res'); if (r) r.scrollIntoView({ block: 'nearest' }); }, 60); }
   // teclas da janelinha (Ajustes → Mapeamentos → UI Mapeamento Price Check) e os mesmos comandos pelo controle
   function comandoPc(a) {
     if (a === 'pcFechar') return window.imp.precos('pcAcao', 'fechar');
@@ -450,7 +525,12 @@
     D = d; RES = null; AVISO = null; VER = null; LADO = null;   // a janela voltou ao tamanho normal (main.js fecha o painel do 👁)
     if (!mesmo) { MIN = {}; MAX = {}; SEL = {}; FX = d.filtros ? JSON.parse(JSON.stringify(d.filtros.escolha)) : null; }
     else if (!FX && d.filtros) FX = JSON.parse(JSON.stringify(d.filtros.escolha));
-    if (!mesmo) ((d.item && d.item.mods) || []).forEach((m, i) => { if (m.trade && m.tier && m.tier <= 2 && m.tipo !== 'implicito') SEL[i] = true; });
+    if (!mesmo) {
+      const ms = ((d.item && d.item.mods) || []).map((m, i) => [m, i]).filter(([m]) => m.trade && m.tier && (m.tipo === 'prefixo' || m.tipo === 'sufixo'));
+      const bons = ms.filter(([m]) => m.tier <= 2);
+      for (const [, i] of (bons.length ? bons : ms.sort((a, b) => a[0].tier - b[0].tier).slice(0, 3))) SEL[i] = true;
+    }
     L = d.idioma === 'en' ? 'en' : 'pt'; document.documentElement.lang = L === 'en' ? 'en' : 'pt-BR'; desenhar();
+    if (!d.carregando && !d.erro && d.item && !d.achado && !d.semTrade) buscar();
   });
 })();
