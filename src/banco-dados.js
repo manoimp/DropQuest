@@ -200,6 +200,39 @@ function tagsDaGema(html) {
   for (const m of s.slice(ini - 10, fim).matchAll(/"\/db\/keyword\/([a-z0-9-]+)\/pt-BR"[^{}]*?"children":"([^"]+)"/g)) if (!out.some(t => t.slug === m[1])) out.push({ slug: m[1], pt: ent(m[2]).trim() });
   return out;
 }
+// ficha completa de uma gema (/db/item/<gema>/<idioma>): tier, propriedades, linhas da skill, qualidade e atributos
+function fichaGema(html) {
+  let h = String(html || '');
+  const i = h.indexOf('<h1'); if (i < 0) return null;
+  const fimM = h.search(/Skills can be managed|Habilidades podem ser gerenciadas|Onde obter e usar|Sources &amp; Uses|Sources & Uses/);
+  h = h.slice(i, fimM > i ? fimM + 2000 : i + 60000).replace(/<span role="tooltip"[^>]*>[\s\S]*?<\/span><\/span>/g, '');
+  // cada <div> vira uma linha marcada com a classe do bloco em que está
+  const linhas = []; let cls = '';
+  for (const m of h.matchAll(/<div(?:\s+class="([^"]*)")?[^>]*>|<\/div>|([^<]+)|<[^>]+>/g)) {
+    if (m[0].startsWith('<div')) { if (m[1] != null) cls = m[1]; linhas.push({ cls, t: '' }); continue; }
+    if (m[0] === '</div>') { linhas.push({ cls, t: '' }); continue; }
+    if (m[2] != null) { const l = linhas[linhas.length - 1] || (linhas.push({ cls, t: '' }), linhas[0]); l.t += ent(m[2]); }
+  }
+  const L = linhas.map(l => ({ cls: l.cls, t: l.t.replace(/[\u3164\u00a0]/g, ' ').replace(/\s+/g, ' ').trim() })).filter(l => l.t);
+  const r = { t: null, p: [], m: [], q: [], atr: {} };
+  let fase = 'cab';
+  for (const { cls, t } of L) {
+    if (/^(Requires|Requer):?/i.test(t)) { fase = 'req'; continue; }
+    if (/^(Additional Effects From Quality|Efeitos adicionais da qualidade):?$/i.test(t)) { fase = 'q'; continue; }
+    if (/^(With |Com )/.test(t) && /:$/.test(t)) { fase = 'fim'; continue; }
+    if (/Drop level|Nível de obtenção/.test(t)) { for (const a of t.matchAll(/(Str|Dex|Int|For|Des)\s+(\d+)%/g)) r.atr[{ For: 'Str', Des: 'Dex' }[a[1]] || a[1]] = +a[2]; fase = 'fim'; continue; }
+    if (/8888ff/.test(cls) && (fase === 'cab' || fase === 'req')) { r.m.push(t); fase = 'req'; continue; }   // linhas da skill (suporte não tem "Requer")
+    if (fase === 'cab') {
+      const tier = /(?:^|[a-z,\s])(Tier|Nível):\s*(\d+)$/i.exec(t);
+      if (tier && r.t == null) { r.t = +tier[2]; continue; }
+      if (/^(Level|Nível):\s*\(/i.test(t)) continue;
+      if (/:\s/.test(t) && !/^(Skill Gems|Support Gems|Gemas)/.test(t)) r.p.push(t);
+      continue;
+    }
+    if (fase === 'q' && /8888ff/.test(cls)) r.q.push(t);
+  }
+  return r;
+}
 const tituloSlug = s => String(s).split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 // texto que ficou em inglês no lugar do PT-BR (palavras que não existem em português)
 const pareceIngles = s => /\b(to|of|the|increased|reduced|Gain|Adds|with|your|per|while|has|have|you|are|is|when|which)\b/.test(s || '');
@@ -291,17 +324,31 @@ async function fontePoe2way(rede, ctx, aviso, { anterior, baixarIcone = async ()
   const tagsAntes = anterior('gemas-tags.json') || {};
   const ptParaEn = {};
   for (const g of Object.values(tagsAntes)) (g.tp || []).forEach((t, i) => { if (g.tg && g.tg[i] && !ptParaEn[t]) ptParaEn[t] = g.tg[i]; });
-  const novas = db.filter(r => r.tipo === 'i' && r.pagina in PAGINAS_GEMAS && !tagsAntes[r.en] && !/^Coming Soon/i.test(r.en)).slice(0, 250);
+  // gema nova ou sem a ficha completa (linhas da skill, qualidade, cor): lê a ficha em PT-BR e em inglês
+  const novas = db.filter(r => r.tipo === 'i' && r.pagina in PAGINAS_GEMAS && !/^Coming Soon/i.test(r.en) && !(tagsAntes[r.en] && tagsAntes[r.en].st)).slice(0, 400);
   const tags = { ...tagsAntes };
   for (let i = 0; i < novas.length; i++) {
     const r = novas[i], tipo = PAGINAS_GEMAS[r.pagina];
     av(i / novas.length);
-    let lt = [];
-    try { lt = tagsDaGema(await rede.texto(P2W_DB + 'item/' + r.key + '/pt-BR', { validade: 30 * 86400e3 })); } catch (e) { if (e.message === 'cancelado') throw e; }
-    const g = { i: (await baixarIcone(r.icone)) || '', s: tipo === 1 ? 1 : 0, tg: lt.map(t => ptParaEn[t.pt] || tituloSlug(t.slug)), tp: lt.map(t => t.pt) };
-    if (tipo === 1 && !g.tg.includes('Support')) { g.tg.unshift('Support'); g.tp.unshift('Suporte'); }
-    if (tipo === 2 && !g.tg.includes('Meta')) { g.tg.unshift('Meta'); g.tp.unshift('Meta'); }
-    if (r.pt && r.pt !== r.en) g.np = r.pt;
+    let lt = [], fPt = null, fEn = null;
+    try {
+      const hPt = await rede.texto(P2W_DB + 'item/' + r.key + '/pt-BR', { validade: 30 * 86400e3 });
+      lt = tagsDaGema(hPt); fPt = fichaGema(hPt);
+      fEn = fichaGema(await rede.texto(P2W_DB + 'item/' + r.key + '/en', { validade: 30 * 86400e3 }));
+    } catch (e) { if (e.message === 'cancelado') throw e; }
+    const velha = tagsAntes[r.en] || {};
+    const g = { ...velha, i: velha.i || (await baixarIcone(r.icone)) || '', s: tipo === 1 ? 1 : 0 };
+    if (!(velha.tg && velha.tg.length)) { g.tg = lt.map(t => ptParaEn[t.pt] || tituloSlug(t.slug)); g.tp = lt.map(t => t.pt); }
+    if (tipo === 1 && !g.tg.includes('Support')) { g.tg = ['Support', ...g.tg]; g.tp = ['Suporte', ...(g.tp || [])]; }
+    if (tipo === 2 && !g.tg.includes('Meta')) { g.tg = ['Meta', ...g.tg]; g.tp = ['Meta', ...(g.tp || [])]; }
+    if (r.pt && r.pt !== r.en && !g.np) g.np = r.pt;
+    // ficha completa: tier, propriedades (custo, dano, tempo…), linhas da skill e efeitos da qualidade, nos dois idiomas
+    const fE = fEn || fPt, fP = fPt || fEn;
+    if (fE && (fE.p.length || fE.m.length || fE.q.length)) g.st = { en: { p: fE.p, m: fE.m, q: fE.q }, pt: { p: fP.p, m: fP.m, q: fP.q } };
+    if (fE && fE.t != null && g.t == null) g.t = fE.t;
+    // cor pelo atributo da gema (o maior; empate: o primeiro da ficha)
+    const atr = (fE && fE.atr) || {}, maior = Object.entries(atr).sort((a, b) => b[1] - a[1])[0];
+    if (!g.c) g.c = maior ? { Str: 'r', Dex: 'g', Int: 'b' }[maior[0]] : 'w';
     tags[r.en] = g;
   }
   if (novas.length) arquivos['gemas-tags.json'] = tags;
@@ -591,4 +638,4 @@ function criarBancoDados({ pastaApp, pastaUsuario, versao = '', pausaMs = 1500 }
   return { atualizar: async op => { const r = await atualizar(op); icoMemo.clear(); return r; }, cancelar: () => { cancelar = true; }, estado: () => ({ ...estado, meta: meta() }), arq, meta, restaurar: restaurar2, catalogo: () => lerDado('catalogo.json'), lerDado, icoUrl, PASTA };
 }
 
-module.exports = { criarBancoDados, criarRede, montarCatalogo, fichaPt, linhaPt, pareceIngles, compararCatalogo, nomesConhecidos, linhasDb, tagsDaGema, juntarPaginas, rscDe, linhasEfeito, FONTES, CATEGORIAS, ARQUIVOS, PAGINAS };
+module.exports = { criarBancoDados, criarRede, montarCatalogo, fichaGema, fichaPt, linhaPt, pareceIngles, compararCatalogo, nomesConhecidos, linhasDb, tagsDaGema, juntarPaginas, rscDe, linhasEfeito, FONTES, CATEGORIAS, ARQUIVOS, PAGINAS };

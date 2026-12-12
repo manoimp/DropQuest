@@ -661,6 +661,11 @@ console.log('ok: escala da tela (1080p, 2K, 4K, ultrawide), leitor do log, cron�
   assert.deepStrictEqual(BD.fichaPt('<meta property="og:description" content="Desespero — Path of Exile 2: Gemas de Habilidade. Você amaldiçoa os alvos..">'), { nome: 'Desespero', desc: 'Você amaldiçoa os alvos.' });
   assert.strictEqual(BD.fichaPt('<meta property="og:description" content="Essência — Path of Exile 2: Moedas. Texto cortado…">').desc, '');
   assert.ok(BD.pareceIngles('+10 to Strength') && !BD.pareceIngles('+10 à Força'));
+  // ficha completa da gema (regra: item do banco vem com tudo): tier, propriedades, linhas da skill, qualidade e atributos
+  const fg = BD.fichaGema('<h1>Cobra Lash</h1><div class="mb-2 flex"><div>Skill Gems</div><div>Tier: 5</div><div>Level: (5–20)</div><div>Cost: (10–42) Mana</div></div><div class="sep"><div>Requires: Level 14</div></div>'
+    + '<div class="whitespace-pre-line text-[#7f7f7f]">Throw a serpentine Projectile.</div><div class="text-[#8888ff]"><div>Chains +(4–6) times when Ambushing</div><div>Cannot otherwise inflict Poison</div></div>'
+    + '<div class="text-white">Additional Effects From Quality:</div><div class="text-[#8888ff]"><div>(0–20)% increased Poison Duration</div></div><div class="flex">Skill GemsDrop level 15AttributesDex 50% · Int 50%</div>Skills can be managed');
+  assert.deepStrictEqual(fg, { t: 5, p: ['Cost: (10–42) Mana'], m: ['Chains +(4–6) times when Ambushing', 'Cannot otherwise inflict Poison'], q: ['(0–20)% increased Poison Duration'], atr: { Dex: 50, Int: 50 } });
   const catPt = BD.montarCatalogo({ db: [], nomesPt: { Despair: 'Desespero' }, descPt: { Despair: 'Você amaldiçoa os alvos.' },
     catalogoAntes: { categorias: { gemas: [{ nome: { en: 'Despair', pt: 'Despair' }, desc: { en: 'You curse', pt: 'You curse' } }] } } }).categorias;
   assert.deepStrictEqual([catPt.gemas[0].nome.pt, catPt.gemas[0].desc.pt], ['Desespero', 'Você amaldiçoa os alvos.']);
