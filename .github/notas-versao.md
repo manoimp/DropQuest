@@ -1,10 +1,14 @@
-# DROP QUEST v1.7.1 · Beta · Impstudio
+# DROP QUEST v1.7.2 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.7.1
+## O que mudou na 1.7.2
+
+- **Price Check com qualidade máxima (Q20):** o DPS físico, o DPS total, a Armadura, a Evasão e o Escudo de energia agora aparecem com o valor que a peça terá com **20% de qualidade**, como nos outros price checks (selo **Q20** ao lado do filtro). Item corrompido fica com o valor atual.
+
+## Da 1.7.1
 
 - **Gemas da 1.0 completas já ao instalar:** o app agora vem com os dados do POE2WAY prontos. As gemas novas (ex.: **Facas Etéreas / Ethereal Knives**, **Bote da Naja / Cobra Lash** e mais de 200) aparecem no Crafting com **ícone, tags e descrição em PT-BR**, sem precisar apertar o Atualizar Banco de Dados.
 - **Ícones:** nenhum ícone depende mais de site de fora; os novos vêm junto com o app ou são baixados pelo Atualizar Banco de Dados.

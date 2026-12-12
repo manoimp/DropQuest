@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.7.2
+
+- pc-filtros: Q20 (fatorQ = (100+inc+20)/(100+inc+q)) no DPS físico e nas defesas, com o "% increased" local (mods e linhas soltas do Ctrl+C simples: item.outras); corrompido não sobe. preco.js: selo Q20.
+
 ## 1.7.1
 
 - data/ regerado pelo Atualizar Banco de Dados (POE2WAY): catálogo, gemas-tags (1.207), descrições PT/EN, itens-pt, unicos-icones; 329 ícones em data/icones-banco.
