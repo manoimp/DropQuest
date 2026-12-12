@@ -9,8 +9,8 @@
   const esc = window.esc;
   const T = {
     pt: { fases: [['a1', 'Ato 1'], ['a2', 'Ato 2'], ['a3', 'Ato 3'], ['a4', 'Ato 4'], ['a5', 'Ato 5'], ['a6', 'Ato 6'], ['eg1', 'Endgame']], pontos: 'pontos', vazio: 'vazio', dicaFase: 'Cada ato começa com a árvore do ato anterior: é só continuar clicando.',
-      pontosArv: 'pontos na árvore', maisAto: n => `+${n} neste ato`, forca: 'Força', destreza: 'Destreza', intel: 'Inteligência', livre: n => `+${n} em "qualquer atributo" sem escolha: botão direito no nó para escolher.`,
-      escolhaAsc: 'Escolha a ascendência', semAsc: c => `${c} ainda não tem ascendência lançada na 1.0.`, asc: 'Ascendência', novos: 'Notáveis novos neste ato', nenhumNovo: 'Nenhum notável novo neste ato ainda.',
+      pontosArv: 'pontos na árvore', maisAto: n => `+${n} neste ato`, forca: 'Força', destreza: 'Destreza', intel: 'Inteligência', livre: n => `+${n} em "qualquer atributo" sem escolha: clique no nó para escolher Força, Destreza ou Inteligência.`, atrTit: 'Escolha o atributo', atrQual: 'Qualquer (sem escolha)', atrTirar: 'Tirar esta passiva', atrDica: 'Clique para escolher Força, Destreza ou Inteligência',
+      escolhaAsc: 'Escolha a ascendência', ascMeio: 'As passivas da ascendência ficam no meio da árvore, como no jogo.', ascSkills: 'Habilidades que a ascendência dá', semAsc: c => `${c} ainda não tem ascendência lançada na 1.0.`, asc: 'Ascendência', novos: 'Notáveis novos neste ato', nenhumNovo: 'Nenhum notável novo neste ato ainda.',
       salvarNa: 'Salvar na build', daBuild: n => `Esta árvore é da build ${n}.`, paraMudar: ' Para mudar, clique em ✎ Editar em Minhas builds.', salvarArv: 'Salvar árvore', editarBuild: '✎ Editar build', naoSalva: '● árvore não salva', semBuild: 'Nenhuma build aberta. Crie ou abra uma em Build › Minhas builds.',
       desfazer: '↶ Desfazer', limpar: 'Limpar este ato', todas: 'Todas', arma: n => `Arma ${n === 1 ? 'I' : 'II'}`, busca: 'Buscar passiva (ex.: Crítico, Life)', pega: 'pega', novaAto: 'nova neste ato',
       ajuda: 'Clique: pega o caminho até a passiva · clique numa pega: tira<br>Botão direito no "+5 atributo": Força › Destreza › Inteligência · roda: zoom · arraste: mover',
@@ -19,8 +19,8 @@
       jTit: 'Joia neste encaixe', jDoCraft: 'Suas joias do Crafting', jNenhuma: 'Nenhuma joia no Crafting ainda: crie uma joia lá (tipo Joias) e ela aparece aqui.', jTirar: 'Tirar a joia do encaixe', jTirarNo: 'Tirar a passiva (e o que depender dela)', jAqui: 'neste encaixe', jPosta: n => `${n} encaixada. Clique em Salvar tudo para guardar na build.`, jFechar: 'Fechar', jSoBuild: 'Abra uma build no Drop Builder para encaixar joias.', jClique: 'Clique para escolher a joia',
       lev: 'Caminho de leveling', levLigar: 'Ligar', levDesligar: 'Desligar', levDica: 'Mostra em que ordem pegar cada passiva, ponto a ponto, com o número em cima de cada uma (estilo Maxroll).', levPonto: (n, t) => `Ponto ${n} de ${t}`, levProx: 'Próxima', levFim: 'Árvore completa neste ato.', levTodos: 'Ver tudo', levSem: 'Pegue passivas para montar o caminho.', levDeduz: 'Ordem deduzida pela árvore de cada ato (a build não guardou a ordem dos cliques); os cliques novos já ficam na ordem certa.', levPeq: n => `+${n} passiva${n > 1 ? 's' : ''} pequena${n > 1 ? 's' : ''}` },
     en: { fases: [['a1', 'Act 1'], ['a2', 'Act 2'], ['a3', 'Act 3'], ['a4', 'Act 4'], ['a5', 'Act 5'], ['a6', 'Act 6'], ['eg1', 'Endgame']], pontos: 'points', vazio: 'empty', dicaFase: 'Each act starts with the previous act’s tree: just keep clicking.',
-      pontosArv: 'points in the tree', maisAto: n => `+${n} this act`, forca: 'Strength', destreza: 'Dexterity', intel: 'Intelligence', livre: n => `+${n} in "any attribute" not chosen: right-click the node to choose.`,
-      escolhaAsc: 'Pick the ascendancy', semAsc: c => `${c} has no ascendancy released in 1.0 yet.`, asc: 'Ascendancy', novos: 'New notables this act', nenhumNovo: 'No new notable this act yet.',
+      pontosArv: 'points in the tree', maisAto: n => `+${n} this act`, forca: 'Strength', destreza: 'Dexterity', intel: 'Intelligence', livre: n => `+${n} in "any attribute" not chosen: click the node to pick Strength, Dexterity or Intelligence.`, atrTit: 'Pick the attribute', atrQual: 'Any (not chosen)', atrTirar: 'Remove this passive', atrDica: 'Click to pick Strength, Dexterity or Intelligence',
+      escolhaAsc: 'Pick the ascendancy', ascMeio: 'The ascendancy passives sit in the middle of the tree, like in the game.', ascSkills: 'Skills granted by the ascendancy', semAsc: c => `${c} has no ascendancy released in 1.0 yet.`, asc: 'Ascendancy', novos: 'New notables this act', nenhumNovo: 'No new notable this act yet.',
       salvarNa: 'Save to the build', daBuild: n => `This tree belongs to the build ${n}.`, paraMudar: ' To change it, click ✎ Edit in My builds.', salvarArv: 'Save tree', editarBuild: '✎ Edit build', naoSalva: '● tree not saved', semBuild: 'No build open. Create or open one in Build › My builds.',
       desfazer: '↶ Undo', limpar: 'Clear this act', todas: 'All', arma: n => `Weapon ${n === 1 ? 'I' : 'II'}`, busca: 'Search passive (e.g. Critical, Life)', pega: 'taken', novaAto: 'new this act',
       ajuda: 'Click: takes the path to the passive · click a taken one: removes it<br>Right-click "+5 attribute": Str › Dex › Int · wheel: zoom · drag: move',
@@ -70,6 +70,12 @@
   function clicar(h, direito) {
     const m = atual(), n = D.nos[h]; if (!n || n[2] === 4 || !pode()) return;
     if (n[6]) return clicarAsc(h);
+    // "+5 to any Attribute": o clique pega a passiva (se ainda não estiver) e abre a escolha Força / Destreza / Inteligência
+    if (!direito && ehAtr(n) && ultimoClique) {
+      const ev = ultimoClique;
+      if (!m[h]) { const c = menorCaminho(h, m, viz, inicio(), outroInicio); if (!c) return; guardar(); let o = maxOrdem(); for (const x of c.slice().reverse()) m[x] = { ws: st.ws, o: ++o }; lev.ate = null; caminho = []; tudo(); }
+      return abrirAtr(h, ev);
+    }
     if (direito) { if (m[h] && /any Attribute/.test(n[4].join(' '))) { guardar(); const ord = [null, 's', 'd', 'i']; m[h].e = ord[(ord.indexOf(m[h].e || null) + 1) % 4]; tudo(); } return; }
     // encaixe de joia: pega o caminho (se ainda não está pego) e abre a lista das joias do Crafting para pôr nele
     if (n[2] === 3 && !direito && ultimoClique) { const ev = ultimoClique; if (!m[h]) { const c = menorCaminho(h, m, viz, inicio(), outroInicio); if (!c) return; guardar(); let o = maxOrdem(); for (const x of c.slice().reverse()) m[x] = { ws: st.ws, o: ++o }; lev.ate = null; caminho = []; tudo(); } escolherJoia(h, ev); return; }
@@ -90,6 +96,25 @@
   }
   // ---------- a lista de joias do encaixe ----------
   let ultimoClique = null;
+  const ehAtr = n => /^\+\d+ to any Attributes?$/.test((n[4] || []).join(' ').trim());
+  // janelinha do atributo, no mesmo lugar da escolha de joia
+  function abrirAtr(h, ev) {
+    const pk = document.getElementById('ae-jpick') || Object.assign(document.body.appendChild(document.createElement('div')), { id: 'ae-jpick', className: 'ae-jpick' });
+    const m = atual(), e = m[h] && m[h].e, op = (k, rot, cor) => `<button class="btn ae-atr-op ${e === k ? 'on' : ''}" data-atr="${k}" style="border-color:${cor}">${rot}</button>`;
+    pk.innerHTML = `<div class="ae-jp-cab"><b>${tx('atrTit')}</b><button data-jp="fechar" aria-label="✕">✕</button></div>
+      <div class="ae-atr-ops">${op('s', tx('forca'), '#e0524f')}${op('d', tx('destreza'), '#4fbf6f')}${op('i', tx('intel'), '#4f8de0')}</div>
+      <div class="ae-jp-acoes">${op('', tx('atrQual'), 'var(--linha2)')}<button class="btn" data-atr-tirar="1">${tx('atrTirar')}</button></div>`;
+    pk.hidden = false;
+    pk.style.left = Math.min(ev.clientX + 12, innerWidth - pk.offsetWidth - 8) + 'px'; pk.style.top = Math.min(ev.clientY + 12, innerHeight - pk.offsetHeight - 8) + 'px';
+    pk.onclick = e2 => {
+      const b = e2.target.closest('[data-atr], [data-atr-tirar], [data-jp]'); if (!b) return;
+      pk.hidden = true; if (b.dataset.jp) return;
+      const mm = atual(); guardar();
+      if (b.dataset.atrTirar) { delete mm[h]; semSoltos(mm, viz, inicio()); }
+      else if (mm[h]) { if (b.dataset.atr) mm[h].e = b.dataset.atr; else delete mm[h].e; }
+      tudo();
+    };
+  }
   async function escolherJoia(h, ev) {
     dica(null);
     const pk = document.getElementById('ae-jpick') || Object.assign(document.body.appendChild(document.createElement('div')), { id: 'ae-jpick', className: 'ae-jpick' });
@@ -239,26 +264,62 @@
   // o quadro da ascendência no layout do jogo: a arte redonda ao fundo e as passivas com os ícones e molduras
   const RET = {};
   const retrato = src => { if (!src) return null; if (!RET[src]) { const im = new Image(); im.onload = () => pedir(); im.src = src; RET[src] = im; } return RET[src]; };
-  function desenharAsc() {
-    if (!D || !acv || !actx) return; const d = devicePixelRatio || 1, w = acv.clientWidth, h = acv.clientHeight; actx.setTransform(d, 0, 0, d, 0, 0); actx.clearRect(0, 0, w, h);
-    const hs = Object.keys(D.nos).filter(k => D.nos[k][6] === st.asc); if (!hs.length) { ascT = null; return; }
+  // a ascendência no MEIO da árvore (como no jogo): as passivas dela, encolhidas para caber no círculo vazio do centro,
+  // com a arte redonda ao fundo. Clique pega/tira, igual à árvore.
+  const RAIO_CENTRO = 1240;
+  let ascGeo = null, hoverAsc = null;
+  function geoAsc() {
+    if (ascGeo && ascGeo.asc === st.asc) return ascGeo;
+    const hs = Object.keys(D.nos).filter(k => D.nos[k][6] === st.asc); if (!hs.length) return (ascGeo = { asc: st.asc, hs: [] });
     const xs = hs.map(k => D.nos[k][0]), ys = hs.map(k => D.nos[k][1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-    const R = Math.max(...hs.map(k => Math.hypot(D.nos[k][0] - cx, D.nos[k][1] - cy))) + 130, s = Math.min(w, h) / (2 * R);
-    const T2 = (x, y) => [(x - cx) * s + w / 2, (y - cy) * s + h / 2]; T2.s = s; ascT = { T: T2, hs };
-    const im = retrato(window.retratoDe ? window.retratoDe(st.asc, st.classe) : ''), rp = R * s;
-    actx.save(); actx.beginPath(); actx.arc(w / 2, h / 2, rp, 0, 7); actx.clip();
-    if (im && im.complete && im.naturalWidth) { actx.globalAlpha = .62; actx.drawImage(im, w / 2 - rp, h / 2 - rp, rp * 2, rp * 2); actx.globalAlpha = 1; }
-    const vg = actx.createRadialGradient(w / 2, h / 2, rp * .35, w / 2, h / 2, rp); vg.addColorStop(0, 'rgba(11,8,7,.15)'); vg.addColorStop(1, 'rgba(11,8,7,.85)'); actx.fillStyle = vg; actx.fillRect(0, 0, w, h); actx.restore();
+    const R = Math.max(...hs.map(k => Math.hypot(D.nos[k][0] - cx, D.nos[k][1] - cy))) + 130;
+    return (ascGeo = { asc: st.asc, hs, cx, cy, R, k: RAIO_CENTRO / R });
+  }
+  function telaAsc(x, y) { const g = geoAsc(); return tela((x - g.cx) * g.k, (y - g.cy) * g.k); }
+  function acharAsc(mx, my) {
+    if (!D || !st.asc) return null; const g = geoAsc(); let melhor = null, md = Infinity;
+    for (const k of g.hs) { const n = D.nos[k], [x, y] = telaAsc(n[0], n[1]), d = Math.hypot(x - mx, y - my), lim = Math.max(9, ((TAM[n[2]] || [0, 50])[1] || 50) * 1.5 * cam.s * g.k + 4); if (d < lim && d < md) { md = d; melhor = k; } }
+    return melhor;
+  }
+  function desenharAsc() {
+    if (!D || !ctx || !st.asc) return; const g = geoAsc(); if (!g.hs.length) return;
+    const [ox, oy] = tela(0, 0), s = cam.s * g.k, rp = g.R * s, T2 = (x, y) => telaAsc(x, y); T2.s = s;
+    if (ox + rp < 0 || oy + rp < 0 || ox - rp > W || oy - rp > H) return;
+    const im = retrato(window.retratoDe ? window.retratoDe(st.asc, st.classe) : '');
+    ctx.save(); ctx.beginPath(); ctx.arc(ox, oy, rp, 0, 7); ctx.clip();
+    ctx.fillStyle = '#0e0a09'; ctx.fillRect(ox - rp, oy - rp, rp * 2, rp * 2);
+    if (im && im.complete && im.naturalWidth) { ctx.globalAlpha = .62; ctx.drawImage(im, ox - rp, oy - rp, rp * 2, rp * 2); ctx.globalAlpha = 1; }
+    const vg = ctx.createRadialGradient(ox, oy, rp * .35, ox, oy, rp); vg.addColorStop(0, 'rgba(11,8,7,.15)'); vg.addColorStop(1, 'rgba(11,8,7,.85)'); ctx.fillStyle = vg; ctx.fillRect(ox - rp, oy - rp, rp * 2, rp * 2); ctx.restore();
+    ctx.beginPath(); ctx.arc(ox, oy, rp, 0, 7); ctx.lineWidth = Math.max(1.5, 6 * cam.s); ctx.strokeStyle = 'rgba(233,196,106,.45)'; ctx.stroke();
     const m = atual(), pego = k => D.nos[k][2] === 7 || !!m[k];
-    actx.lineCap = 'round';
-    for (const l of D.ligAsc) { if (!D.nos[l[0]] || D.nos[l[0]][6] !== st.asc) continue; const on = pego(String(l[0])) && pego(String(l[1])); actx.strokeStyle = on ? '#E9C46A' : 'rgba(150,132,124,.55)'; actx.lineWidth = on ? 3 : 2; traco(actx, D.nos[l[0]], D.nos[l[1]], l, T2); }
-    const e = s * 1.5;
-    for (const k of hs) {
+    ctx.lineCap = 'round';
+    for (const l of D.ligAsc) { if (!D.nos[l[0]] || D.nos[l[0]][6] !== st.asc) continue; const on = pego(String(l[0])) && pego(String(l[1])); ctx.strokeStyle = on ? '#E9C46A' : 'rgba(150,132,124,.55)'; ctx.lineWidth = Math.max(on ? 2 : 1.2, (on ? 9 : 5) * s); traco(ctx, D.nos[l[0]], D.nos[l[1]], l, T2); }
+    const e = s * 1.5, arte = s > 0.03 && window.desenharNoJogo;
+    for (const k of g.hs) {
       const n = D.nos[k], [x, y] = T2(n[0], n[1]), on = pego(k);
-      if (!(window.desenharNoJogo && window.desenharNoJogo(actx, x, y, e, k, n, on))) { actx.beginPath(); actx.arc(x, y, n[2] === 6 ? 10 : 6, 0, 7); actx.fillStyle = on ? '#E9C46A' : '#2a201e'; actx.fill(); }
-      if (k === acv.dataset.h) { actx.beginPath(); actx.arc(x, y, (TAM[n[2]][1] || 50) * e + 4, 0, 7); actx.strokeStyle = '#FF0037'; actx.lineWidth = 2; actx.stroke(); }
+      if (!(arte && window.desenharNoJogo(ctx, x, y, e, k, n, on))) { ctx.beginPath(); ctx.arc(x, y, Math.max(3, (n[2] === 6 ? 40 : 24) * s), 0, 7); ctx.fillStyle = on ? '#E9C46A' : '#2a201e'; ctx.fill(); }
+      if (k === hoverAsc) { ctx.beginPath(); ctx.arc(x, y, Math.max(8, ((TAM[n[2]] || [0, 50])[1] || 50) * e + 4), 0, 7); ctx.strokeStyle = '#FF0037'; ctx.lineWidth = 2; ctx.stroke(); }
     }
   }
+  // habilidades que as passivas pegas dão ("Grants Skill: X"), com o ícone da passiva: aba Build, Crafting e o painel
+  function skillsDoMapa(m) {
+    const out = [];
+    for (const h of Object.keys(m || {})) { const n = D && D.nos[h]; if (!n) continue; for (const l of n[4] || []) { const r = /^Grants Skill:\s*(.+)$/i.exec(l); if (r && !out.some(x => x.nome === r[1].trim())) out.push({ nome: r[1].trim(), no: h, ic: n[5] || '', asc: n[6] || '' }); } }
+    return out;
+  }
+  // para as outras telas: as skills da árvore que está aberta (ou da build salva: o ato com mais passivas)
+  window.dqSkillsDaArvore = async arv => {
+    if (!D) D = await window.carregarArvore();
+    let m = arv;
+    if (!m) { if (raiz && raiz.isConnected) m = atual(); else { const b = window.DQB && (DQB.salva || DQB.ativa && DQB.ativa()); const atos = (b && b.arvore) || {}; m = Object.values(atos).sort((a, b2) => Object.keys(b2 || {}).length - Object.keys(a || {}).length)[0] || {}; } }
+    return skillsDoMapa(m);
+  };
+  // todas as habilidades que alguma ascendência pode dar (Crafting: escolher a gema mesmo sem build)
+  window.dqSkillsAscTodas = async () => {
+    const A = D || await window.carregarArvore(), out = [];
+    for (const [h, n] of Object.entries(A.nos)) { if (!n[6]) continue; for (const l of n[4] || []) { const r = /^Grants Skill:\s*(.+)$/i.exec(l); if (r && !out.some(x => x.nome === r[1].trim())) out.push({ nome: r[1].trim(), no: h, ic: n[5] || '', asc: n[6], passiva: n[3] }); } }
+    return out;
+  };
 
   // ---------- painel ao lado ----------
   function somar(m) {
@@ -283,6 +344,7 @@
     q('.ae-asc-lista').innerHTML = ascs.length ? ascs.map(a => `<button class="ae-asc-op ${a === st.asc ? 'on' : ''}" data-ae-asc="${esc(a)}" title="${esc(a)}"><img src="${esc(window.retratoDe ? window.retratoDe(a, st.classe) : '')}" alt=""><b>${esc(window.L !== 'en' && AP[a] ? AP[a] : a)}</b>${window.L !== 'en' && AP[a] && AP[a] !== a ? `<small>${esc(a)}</small>` : ''}</button>`).join('')
       : `<div class="ae-asc-sem"><img src="${esc(window.retratoDe ? window.retratoDe('', st.classe) : '')}" alt=""><p class="desc">${esc(tx('semAsc', (window.L !== 'en' && CLS[st.classe]) || st.classe))}</p></div>`;
     q('.ae-asc-nome').textContent = st.asc ? ascNome(st.asc, AP) : '—'; q('.ae-asc-pts').textContent = pontosAsc(m) + '/8';
+    const sk = skillsDoMapa(m); q('.ae-asc-skills').innerHTML = sk.length ? sk.map(x => `<li><img src="https://cdn.poe2db.tw/image/${esc(String(x.ic || '').replace(/\.dds$/i, ''))}.webp" alt=""><b>${esc(x.nome)}</b><small>${esc(nomeNo(x.no))}</small></li>`).join('') : '';
     const novos = Object.keys(m).filter(h => !ant[h] && [1, 2, 6].includes(D.nos[h][2]));
     q('.ae-novos').innerHTML = novos.length ? novos.map(h => `<li data-ae-ir="${h}" title="${esc(bonusNo(h).join(' · '))}"><b>${esc(nomeNo(h))}</b><small>${esc(bonusNo(h).join(' · '))}</small></li>`).join('') : `<p class="desc">${tx('nenhumNovo')}</p>`;
     calcularLeveling(); cartaoLeveling();
@@ -339,8 +401,8 @@
         <div class="cartao"><div class="rot"><span class="los"></span><span class="ae-rot-ato"></span></div><div class="ae-num"><b class="ae-pontos">0</b><span>${tx('pontosArv')}</span><em class="ae-mais"></em></div>
           <div class="ae-atr"><div style="border-color:#e0524f">${tx('forca')}<b class="ae-f">0</b></div><div style="border-color:#4fbf6f">${tx('destreza')}<b class="ae-d">0</b></div><div style="border-color:#4f8de0">${tx('intel')}<b class="ae-i">0</b></div></div><p class="desc ae-livre" hidden></p></div>
         <div class="cartao ae-lev-c"><div class="rot"><span class="los"></span>${tx('lev')}<button class="btn" data-ae="lev" style="margin-left:auto"></button></div><div class="ae-lev"></div></div>
-        <div class="cartao"><div class="rot"><span class="los"></span>${tx('escolhaAsc')}</div><div class="ae-asc-lista"></div></div>
-        <div class="cartao"><div class="rot"><span class="los"></span><span class="ae-asc-tit">${tx('asc')} · <span class="ae-asc-nome"></span></span><span class="ae-asc-pts">0/8</span></div><canvas class="ae-asc-cv" aria-label="${tx('asc')}"></canvas></div>
+        <div class="cartao"><div class="rot"><span class="los"></span>${tx('escolhaAsc')}</div><div class="ae-asc-lista"></div>
+          <div class="rot ae-asc-rot2"><span class="ae-asc-tit">${tx('asc')} · <span class="ae-asc-nome"></span></span><span class="ae-asc-pts">0/8</span></div><p class="desc ae-asc-dica">${tx('ascMeio')}</p><ul class="ae-asc-skills"></ul></div>
         <div class="cartao"><div class="rot"><span class="los"></span>${tx('novos')}</div><ul class="ae-novos"></ul></div>
         <div class="cartao"><div class="rot"><span class="los"></span>${tx('salvarNa')}</div><div class="ae-reg"></div><div class="ae-ok" hidden></div></div>
       </aside>
@@ -350,10 +412,10 @@
     const minha = el.querySelector('.ae'); if (!minha || minha.dataset.ligado) return; minha.dataset.ligado = '1';
     raiz = minha;
     registrar();
-    cv = raiz.querySelector('.ae-cv'); ctx = cv.getContext('2d'); acv = raiz.querySelector('.ae-asc-cv'); actx = acv.getContext('2d');
+    cv = raiz.querySelector('.ae-cv'); ctx = cv.getContext('2d'); acv = raiz.querySelector('.ae-asc-cv'); actx = acv && acv.getContext('2d');
     if (ro) ro.disconnect();
-    ro = new ResizeObserver(() => { dpr = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; acv.width = acv.clientWidth * dpr; acv.height = acv.clientHeight * dpr; pedir(); });
-    ro.observe(cv); ro.observe(acv);
+    ro = new ResizeObserver(() => { dpr = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; if (acv) { acv.width = acv.clientWidth * dpr; acv.height = acv.clientHeight * dpr; } pedir(); });
+    ro.observe(cv); if (acv) ro.observe(acv);
     if (!D) {
       const [A] = await Promise.all([window.carregarArvore(), window.carregarArteJogo ? window.carregarArteJogo() : null]);
       D = A; viz = {}; vizA = {}; idDe = {};
@@ -384,16 +446,20 @@
       if (arr) { const dx = e.clientX - arr.x, dy = e.clientY - arr.y; if (Math.abs(dx) + Math.abs(dy) > 4) arr.moveu = true; if (arr.moveu) { cam.x = arr.cx - dx / cam.s; cam.y = arr.cy - dy / cam.s; pedir(); return; } }
       const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let melhor = null, md = Infinity;
       for (const h in D.nos) { const n = D.nos[h]; if (n[6]) continue; const [x, y] = tela(n[0], n[1]); const d = Math.hypot(x - mx, y - my), lim = Math.max(8, (RAIO[n[2]] + 8) * cam.s); if (d < lim && d < md) { md = d; melhor = h; } }
+      // a ascendência no meio da árvore tem prioridade (fica por cima)
+      const ha = acharAsc(mx, my); if (ha) melhor = null;
+      if (ha !== hoverAsc) { hoverAsc = ha; pedir(); }
       if (melhor !== hover) { hover = melhor; caminho = hover && !atual()[hover] ? menorCaminho(hover, atual(), viz, inicio(), outroInicio) || [] : []; pedir(); }
-      dica(hover, e, hover ? (D.nos[hover][2] === 3 && atual()[hover] ? tx('jClique') : atual()[hover] ? tx('tirar') : caminho.length ? tx('pegar', caminho.length) : '') : '');
+      if (!hover && hoverAsc) { dica(hoverAsc, e, D.nos[hoverAsc][2] !== 7 ? (atual()[hoverAsc] ? tx('tirarAsc') : tx('pegarAsc')) : ''); return; }
+      dica(hover, e, hover ? (D.nos[hover][2] === 3 && atual()[hover] ? tx('jClique') : ehAtr(D.nos[hover]) ? tx('atrDica') : atual()[hover] ? tx('tirar') : caminho.length ? tx('pegar', caminho.length) : '') : '');
     });
-    cv.addEventListener('pointerup', e => { if (arr && !arr.moveu && hover && e.button === 0) { ultimoClique = { clientX: e.clientX, clientY: e.clientY }; clicar(hover); ultimoClique = null; } arr = null; });
-    cv.addEventListener('pointerleave', () => { hover = null; caminho = []; dica(null); pedir(); });
+    cv.addEventListener('pointerup', e => { if (arr && !arr.moveu && hoverAsc && !hover && e.button === 0) { clicarAsc(hoverAsc); arr = null; return; } if (arr && !arr.moveu && hover && e.button === 0) { ultimoClique = { clientX: e.clientX, clientY: e.clientY }; clicar(hover); ultimoClique = null; } arr = null; });
+    cv.addEventListener('pointerleave', () => { hover = null; hoverAsc = null; caminho = []; dica(null); pedir(); });
     cv.addEventListener('contextmenu', e => { e.preventDefault(); if (hover) clicar(hover, true); });
     cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(), mx = e.clientX - r.left - W / 2, my = e.clientY - r.top - H / 2, wx = cam.x + mx / cam.s, wy = cam.y + my / cam.s; cam.s = Math.min(0.6, Math.max(0.02, cam.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); cam.x = wx - mx / cam.s; cam.y = wy - my / cam.s; pedir(); }, { passive: false });
-    acv.addEventListener('mousemove', e => { if (!ascT) return; const r = acv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = ascT.hs.find(k => { const [x, y] = ascT.T(D.nos[k][0], D.nos[k][1]); return Math.hypot(x - mx, y - my) < 16; }); if ((k || '') !== acv.dataset.h) { acv.dataset.h = k || ''; pedir(); } dica(k, e, k && D.nos[k][2] !== 7 ? (atual()[k] ? tx('tirarAsc') : tx('pegarAsc')) : ''); });
-    acv.addEventListener('mouseleave', () => { dica(null); acv.dataset.h = ''; pedir(); });
-    acv.addEventListener('click', () => { if (acv.dataset.h) clicarAsc(acv.dataset.h); });
+    if (acv) acv.addEventListener('mousemove', e => { if (!ascT) return; const r = acv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = ascT.hs.find(k => { const [x, y] = ascT.T(D.nos[k][0], D.nos[k][1]); return Math.hypot(x - mx, y - my) < 16; }); if ((k || '') !== acv.dataset.h) { acv.dataset.h = k || ''; pedir(); } dica(k, e, k && D.nos[k][2] !== 7 ? (atual()[k] ? tx('tirarAsc') : tx('pegarAsc')) : ''); });
+    if (acv) acv.addEventListener('mouseleave', () => { dica(null); acv.dataset.h = ''; pedir(); });
+    if (acv) acv.addEventListener('click', () => { if (acv.dataset.h) clicarAsc(acv.dataset.h); });
     raiz.addEventListener('click', async ev => {
       const c = s => ev.target.closest(s); let el;
       if ((el = c('[data-ae-ato]'))) { const k = el.dataset.aeAto; if (k !== st.ato) { const vz = !st.atos[k] || !Object.keys(st.atos[k]).length; st.ato = k; if (vz && window.DQB && DQB.editando) { const a = anterior(); if (Object.keys(a).length) st.atos[k] = JSON.parse(JSON.stringify(a)); } } return tudo(); }
