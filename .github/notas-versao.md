@@ -1,10 +1,14 @@
-# DROP QUEST v1.7.6 · Beta · Impstudio
+# DROP QUEST v1.7.7 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.7.6
+## O que mudou na 1.7.7
+
+- **Imagens do Price Check e da Economia de volta:** o poe.ninja mudou o endereço dos ícones e as moedas, essências, runas, núcleos, ídolos e gemas apareciam quebrados. Agora cada ícone usa a mesma arte oficial do jogo pelo poe2db.
+
+## Da 1.7.6
 
 - **Gemas do Crafting por build:** cada build do Drop Builder tem as suas gemas. Trocou de build, o Crafting mostra só as gemas dela (a da Shadow só as da Shadow, a da Ranger só as da Ranger). **Build nova começa sem gemas**, sem vínculo com outras classes. O que você encaixa no Crafting fica gravado na própria build.
 
@@ -126,10 +130,10 @@ O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.7.6.exe` | **Versão principal** (Beta), completa |
-| Linux (64 bits) | `DropQuest-1.7.6-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.7.6-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.7.6-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.7.7.exe` | **Versão principal** (Beta), completa |
+| Linux (64 bits) | `DropQuest-1.7.7-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.7.7-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.7.7-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 

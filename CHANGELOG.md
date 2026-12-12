@@ -4,6 +4,10 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.7.7
+
+- src/icones-ninja.js: ícone do assets.poe.ninja (bloqueado pelo CSP e o app não chama o poe.ninja) vira a arte no poe2db pelo nome do arquivo (mapa de craft.json, catalogo.json, gemas.json + Uncut Gems); aplicado em precos.js (todo arquivo lido) e em scripts/precos/coletar.js (arquivos novos).
+
 ## 1.7.6
 
 - craft.js: linhas de gemas por build (sincronizarGemasBuild: lidas de equip.gemas da build ativa; gravarGemasNaBuild grava de volta com debounce; build nova = vazia; sem build = só na sessão); habilidades da ascendência marcadas por build. builder.js: suportes da ascendência lidos da build (equip.gemas).

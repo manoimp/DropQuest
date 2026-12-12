@@ -119,6 +119,8 @@ async function main() {
   for (const l of ligas) {
     const dados = await coletarLiga(l, etags);
     const arq = 'liga-' + l.id.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json';
+    // ícones do assets.poe.ninja → a mesma arte no poe2db (o app não carrega imagens do poe.ninja; ver src/icones-ninja.js)
+    try { const Icones = require('../../src/icones-ninja'); const raizApp = path.join(__dirname, '..', '..', 'data'); Icones.consertar(dados, Icones.criarMapa({ craft: path.join(raizApp, 'craft.json'), catalogo: path.join(raizApp, 'catalogo.json'), gemas: path.join(raizApp, 'gemas.json') })); } catch (e) { console.log('icones:', e.message); }
     fs.writeFileSync(path.join(saida, arq), JSON.stringify(dados));
     const arqH = arq.replace('liga-', 'hist-');
     let antigo = null; try { antigo = JSON.parse(fs.readFileSync(path.join(saida, arqH), 'utf8')); } catch {}

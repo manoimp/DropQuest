@@ -17,6 +17,10 @@ function criarPrecos({ pastaUsuario, pastaApp, arqDado }) {
   let nomesPt = null;
 
   const lerJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
+  // ícones que vêm do assets.poe.ninja viram a mesma arte no poe2db (ver src/icones-ninja.js)
+  const Icones = require('./icones-ninja');
+  let mapaIcones = null;
+  const comIcones = r => { if (r && r.json) { if (!mapaIcones) mapaIcones = Icones.criarMapa({ craft: dado('craft.json'), catalogo: dado('catalogo.json'), gemas: dado('gemas.json') }); Icones.consertar(r.json, mapaIcones); } return r; };
 
   async function baixar(arq) {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
@@ -31,7 +35,8 @@ function criarPrecos({ pastaUsuario, pastaApp, arqDado }) {
   }
 
   // forcar = botão "Atualizar agora" (ainda respeita 5 min, para não martelar o servidor)
-  async function arquivo(arq, forcar) {
+  async function arquivo(arq, forcar) { return comIcones(await arquivoBruto(arq, forcar)); }
+  async function arquivoBruto(arq, forcar) {
     const m = mem[arq], agora = Date.now();
     if (m && agora - m.quando < (forcar ? 5 * 60 * 1000 : VALIDADE)) return m;
     const noPc = path.join(cache, arq);
