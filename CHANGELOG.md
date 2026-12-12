@@ -2,6 +2,11 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.7.3
+
+- banco-dados: fichaGema (ficha /db/item/<gema> PT-BR+EN: tier, propriedades, linhas da skill, qualidade, atributos→cor), também para gemas antigas sem st e suportes; data/gemas-tags.json com 1.200 de 1.207 completas.
+- main: posicionarHud só chama setBounds quando muda; hudAltura cresce na hora e encolhe após 700 ms parado (piscar no Trial das Sekhemas).
+
 ## 1.7.2
 
 - pc-filtros: Q20 (fatorQ = (100+inc+20)/(100+inc+q)) no DPS físico e nas defesas, com o "% increased" local (mods e linhas soltas do Ctrl+C simples: item.outras); corrompido não sobe. preco.js: selo Q20.
