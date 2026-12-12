@@ -1,10 +1,17 @@
-# DROP QUEST v1.7.9 · Beta · Impstudio
+# DROP QUEST v1.8.0 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.7.9
+## O que mudou na 1.8.0
+
+- **Passivas da ascendência voltam a aceitar clique:** no Drop Builder, a Árvore de passivas abria pela metade quando a aba Build era aberta antes, e nenhuma passiva (da ascendência e da árvore) aceitava clique. Corrigido em todas as classes.
+- **Importar pelo JSON ou pelo arquivo no Drop Builder:** cole o JSON do planejador (poe.ninja: **Export Build Planner file**) na caixa de importar, ou use o botão novo **Abrir arquivo .build** (.build, .builder, .json ou o .zip do Mobalytics). A build abre com a árvore e as gemas, com o nome dela.
+- **Builds Importadas → Drop Builder:** a build importada em Builds Importadas também entra em **Minhas builds** do Drop Builder, já com o nome.
+- **Gemas novas sem troca errada:** gemas que o Path of Building ainda não tem ficam fora do cálculo (com aviso na tela, e completas em Builds Importadas), em vez de virarem outra gema parecida.
+
+## Da 1.7.9
 
 - **Builds do poe.ninja pelo arquivo:** o arquivo do botão **Export Build Planner file** do poe.ninja (e qualquer .build, .builder ou .json do planejador do jogo) entra em **Builds Importadas** com a árvore (Arma I e II separadas), a ascendência e todas as habilidades com os suportes.
 - **Gemas novas com nome e ícone:** habilidades e suportes da 1.0 (ex.: **Lâmina da Noite**, **Ataque das Sombras**, **Eclipse**, **Ocultar**) e as habilidades da ascendência (ex.: **Bloodstalker**) agora aparecem com ícone e nome em PT-BR nas builds importadas, também nas que já estavam no app.

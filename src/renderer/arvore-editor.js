@@ -38,7 +38,7 @@
   // passivas de ESCOLHA da ascendência (como no jogo): Lessons in War / Manifold Master (Master at Arms), Smith's
   // Masterwork (Smith of Kitava)… A passiva-mãe gasta 1 ponto e abre a lista; a opção escolhida não gasta ponto e não
   // aparece no círculo (antes as opções ficavam empilhadas no mesmo lugar e travavam o clique)
-  let OPC = {}, EH_OPC = new Set();
+  let OPC = {}, EH_OPC = new Set(), prontoPara = null;
   function acharOpcoes() {
     OPC = {}; EH_OPC = new Set();
     for (const [h, n] of Object.entries(D.nos)) {
@@ -345,17 +345,17 @@
     }
   }
   // habilidades que as passivas pegas dão ("Grants Skill: X"), com o ícone da passiva: aba Build, Crafting e o painel
-  function skillsDoMapa(m) {
+  function skillsDoMapa(m, A = D) {
     const out = [];
-    for (const h of Object.keys(m || {})) { const n = D && D.nos[h]; if (!n) continue; for (const l of n[4] || []) { const r = /^Grants Skill:\s*(.+)$/i.exec(l); if (r && !out.some(x => x.nome === r[1].trim())) out.push({ nome: r[1].trim(), no: h, ic: n[5] || '', asc: n[6] || '' }); } }
+    for (const h of Object.keys(m || {})) { const n = A && A.nos[h]; if (!n) continue; for (const l of n[4] || []) { const r = /^Grants Skill:\s*(.+)$/i.exec(l); if (r && !out.some(x => x.nome === r[1].trim())) out.push({ nome: r[1].trim(), no: h, ic: n[5] || '', asc: n[6] || '' }); } }
     return out;
   }
   // para as outras telas: as skills da árvore que está aberta (ou da build salva: o ato com mais passivas)
   window.dqSkillsDaArvore = async arv => {
-    if (!D) D = await window.carregarArvore();
+    const A0 = D || await window.carregarArvore();   // não guarda em D: o editor prepara as ligações quando abre
     let m = arv;
     if (!m) { if (raiz && raiz.isConnected) m = atual(); else { const b = window.DQB && (DQB.salva || DQB.ativa && DQB.ativa()); const atos = (b && b.arvore) || {}; m = Object.values(atos).sort((a, b2) => Object.keys(b2 || {}).length - Object.keys(a || {}).length)[0] || {}; } }
-    return skillsDoMapa(m);
+    return skillsDoMapa(m, A0);
   };
   // todas as habilidades que alguma ascendência pode dar (Crafting: escolher a gema mesmo sem build)
   window.dqSkillsAscTodas = async () => {
@@ -459,9 +459,11 @@
     if (ro) ro.disconnect();
     ro = new ResizeObserver(() => { dpr = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; if (acv) { acv.width = acv.clientWidth * dpr; acv.height = acv.clientHeight * dpr; } pedir(); });
     ro.observe(cv); if (acv) ro.observe(acv);
-    if (!D) {
-      const [A] = await Promise.all([window.carregarArvore(), window.carregarArteJogo ? window.carregarArteJogo() : null]);
-      D = A; viz = {}; vizA = {}; idDe = {};
+    // as ligações (árvore, ascendência e passivas de escolha) são montadas uma vez por árvore carregada, mesmo que
+    // outra parte do app tenha lido a árvore antes (antes disso a ascendência e a árvore não aceitavam clique)
+    if (!D || prontoPara !== D) {
+      const [A] = await Promise.all([D || window.carregarArvore(), window.carregarArteJogo ? window.carregarArteJogo() : null]);
+      D = A; prontoPara = D; viz = {}; vizA = {}; idDe = {};
       for (const [id, h] of Object.entries(D.ids || {})) idDe[h] = id;
       for (const l of D.lig) { (viz[l[0]] = viz[l[0]] || []).push(String(l[1])); (viz[l[1]] = viz[l[1]] || []).push(String(l[0])); }
       for (const l of D.ligAsc) { (vizA[l[0]] = vizA[l[0]] || []).push(String(l[1])); (vizA[l[1]] = vizA[l[1]] || []).push(String(l[0])); }

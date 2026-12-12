@@ -673,7 +673,18 @@ function ligar() {
   on('#pasta-builds', () => window.imp.abrirPastaBuilds());
   on('#importar-build', async () => {
     const r = await window.imp.importarBuild();
-    if (r.ok) { verBuild = r.id; window.__importMsg = t('importOk', r.nome, r.atos.map(rotAtoBuild).join(', ')); }
+    if (r.ok) {
+      verBuild = r.id; window.__importMsg = t('importOk', r.nome, r.atos.map(rotAtoBuild).join(', '));
+      // a build importada também entra em Minhas builds do Drop Builder, com o nome dela (precisa do motor do PoB instalado)
+      try {
+        const e = await window.imp.builder('estado');
+        if (e && e.ativa) {
+          const p = await window.imp.builder('daBuildImportada', { id: r.id });
+          const d = p && p.codigo ? await window.imp.dropBuilds('importar', { texto: p.codigo, nome: r.nome }) : null;
+          if (d && d.ok) window.__importMsg += ' ' + t('importNoBuilder', r.nome);
+        }
+      } catch {}
+    }
     else if (r.erro) window.__importMsg = t('importErro', r.erro);
     desenhar(true);
   });

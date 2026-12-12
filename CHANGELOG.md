@@ -4,6 +4,12 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.8.0
+
+- arvore-editor.js: dqSkillsDaArvore não guarda mais a árvore em D (o editor pulava viz/vizA/opções); ligações montadas por árvore carregada (prontoPara); skillsDoMapa(m, A).
+- main.js: importarBuildTexto (JSON colado → Builds Importadas → buildParaPob) e lerArquivoBuild (.build/.builder/.json/.zip); dropBuilds importar aceita nome; buildParaPob devolve gemasFora. ponte.lua: dq_daBuild só manda ao PoB gemas que o motor conhece (nome exato) e devolve gemasFora.
+- builder.js: caixa de importar aceita JSON do planejador, botão Abrir arquivo .build, aviso das gemas fora. painel.js: build importada entra em Minhas builds do Drop Builder.
+
 ## 1.7.9
 
 - main.js: completarGemas acha gemas pelo id (SkillGemBladeOfNight, SupportGem…Two → II, SkillGemAscendancy…) no catálogo do banco de dados e no mapa de ícones (mapaIconesGemas, com os "Grants Skill" da árvore); ícone dq-ico copiado para builds/icones (dq/<arquivo>); importarBuild baixa os ícones achados; janela de importar aceita .builder e .json.

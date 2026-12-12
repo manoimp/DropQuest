@@ -207,6 +207,24 @@ function dq_daBuild(entrada)
 	end
 	if not classId then error("classe desconhecida: " .. tostring(p.classe)) end
 	local ver = build.spec.treeVersion or latestTreeVersion
+	-- só vão para o PoB as gemas que ESTE motor conhece (nome exato): uma gema nova que ele ainda não tem era trocada
+	-- por outra parecida (ex.: Shroud virava Electrocuting…). As que ficam de fora voltam em gemasFora para o aviso
+	local conhecidas, fora, jaFora = { }, { }, { }
+	for _, gd in pairs(data.gems or { }) do if gd.name then conhecidas[gd.name:lower()] = true end end
+	local function conhece(n) return conhecidas[tostring(n or ""):lower()] end
+	for _, g in ipairs(p.gemas or { }) do
+		local limpos = { }
+		for _, grupo in ipairs(g.grupos or { }) do
+			local ok = { }
+			for j, nome in ipairs(grupo) do
+				if conhece(nome) then ok[#ok + 1] = nome
+				elseif not jaFora[nome] then jaFora[nome] = true fora[#fora + 1] = nome end
+				if j == 1 and not conhece(nome) then ok = nil break end   -- sem a habilidade, os suportes não têm onde ir
+			end
+			if ok and #ok > 0 then limpos[#limpos + 1] = ok end
+		end
+		g.grupos = limpos
+	end
 	-- habilidade principal: na última fase (a que abre), o grupo com mais suportes
 	local principal, ultimo = 1, (p.gemas or { })[#(p.gemas or { })]
 	if ultimo then local mais = -1 for i, g in ipairs(ultimo.grupos or { }) do if #g > mais then mais = #g principal = i end end end
@@ -227,7 +245,9 @@ function dq_daBuild(entrada)
 	end
 	t[#t + 1] = '</Skills>'
 	t[#t + 1] = '</PathOfBuilding2>'
-	return dq_calcular(table.concat(t, "\n"))
+	local r = json.decode(dq_calcular(table.concat(t, "\n")))
+	if #fora > 0 then r.gemasFora = fora end
+	return json.encode(r)
 end
 -- build vazia (só a classe no nível 1): para conferir que o motor abriu
 function dq_vazia()

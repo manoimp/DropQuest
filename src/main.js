@@ -681,6 +681,33 @@ async function importarBuild(caminhos) {
   const bb = buildsCache.find(x => x.id === b.id); if (bb) require('./importar-build').baixarIcones({ atos: bb.atos || {}, endgame: [], arvore: {} }, path.join(PASTA_BUILDS(), 'icones'), null).then(() => { dadosVer++; enviar(); }).catch(() => {});
   return { ok: true, id: b.id, nome: b.nome, atos: Object.keys(b.atos) };
 }
+// JSON do planejador do jogo COLADO (poe.ninja "Export Build Planner file", Mobalytics…): o mesmo arquivo .build,
+// só que em texto. Entra em Builds Importadas e vira código do PoB (árvore e gemas) para o Drop Builder
+// Drop Builder: botão "Abrir arquivo .build" — escolhe o arquivo do planejador (.build/.builder/.json, ou o .zip do
+// Mobalytics com vários) e devolve o texto; a tela segue o mesmo caminho do JSON colado
+ipcMain.handle('lerArquivoBuild', async () => {
+  const r = await dialog.showOpenDialog(painel, { title: 'Abrir arquivo de build (.build, .builder, .json ou .zip)', filters: [{ name: 'Build', extensions: ['build', 'builder', 'json', 'zip'] }], properties: ['openFile'] });
+  if (r.canceled || !r.filePaths.length) return { cancelado: true };
+  try {
+    const c = r.filePaths[0], buf = fs.readFileSync(c);
+    if (/\.zip$/i.test(c)) { const a = require('./importar-build').lerZip(buf); if (!a.length) return { erro: 'zip-sem-build' }; return { texto: a[a.length - 1].texto, nome: path.basename(c) }; }
+    return { texto: buf.toString('utf8').replace(/^\uFEFF/, ''), nome: path.basename(c) };
+  } catch (e) { return { erro: String(e.message || e) }; }
+});
+ipcMain.handle('importarBuildTexto', async (_, texto) => {
+  try {
+    const t = String(texto || '').trim(); let j; try { j = JSON.parse(t); } catch { return { erro: 'json-invalido' }; }
+    if (!j || !(Array.isArray(j.passives) || Array.isArray(j.skills))) return { erro: 'json-sem-build' };
+    const nome = String(j.name || 'Build').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) || 'Build';
+    const pasta = path.join(app.getPath('temp'), 'dropquest-json'); fs.mkdirSync(pasta, { recursive: true });
+    const arq = path.join(pasta, nome + '.build'); fs.writeFileSync(arq, t);
+    const r = await importarBuild([arq]); try { fs.unlinkSync(arq); } catch {}
+    if (!r || !r.ok) return { erro: (r && r.erro) || 'falhou' };
+    if (!builder) return { ok: true, id: r.id, nome: r.nome, semMotor: true };
+    const p = await buildParaPob(r.id);
+    return { ok: true, id: r.id, nome: p.nome, codigo: p.codigo, gemasFora: p.gemasFora || [] };
+  } catch (e) { return { erro: String(e && e.message || e).slice(0, 300) }; }
+});
 ipcMain.handle('importarBuild', async () => {
   const r = await dialog.showOpenDialog(painel, { title: 'Importar build (.zip ou .build)', filters: [{ name: 'Build', extensions: ['zip', 'build', 'builder', 'json'] }], properties: ['openFile', 'multiSelections'] });
   if (r.canceled || !r.filePaths.length) return { ok: false };
@@ -1114,8 +1141,8 @@ async function buildParaPob(id) {
   const grupo = g => [g.nome, ...(g.suportes || []).map(s => s.nome)].filter(Boolean);
   const gemas = fases.filter(k => (b.atos || {})[k] && b.atos[k].length).map(k => ({ titulo: NOME_FASE[k] || k, grupos: b.atos[k].map(grupo) }));
   for (const e of Array.isArray(b.endgame) ? b.endgame : []) if ((e.grupos || []).length) gemas.push({ titulo: e.titulo || 'Endgame', grupos: e.grupos.map(grupo) });
-  await builder.acao('daBuild', { entrada: JSON.stringify({ classe: b.classe, ascendencia: b.ascendencia || 'None', nivel: gemas.length > arvores.length ? 90 : 60, arvores, gemas }) });
-  return { codigo: await builder.exportar(), nome: b.nome };
+  const rb = await builder.acao('daBuild', { entrada: JSON.stringify({ classe: b.classe, ascendencia: b.ascendencia || 'None', nivel: gemas.length > arvores.length ? 90 : 60, arvores, gemas }) });
+  return { codigo: await builder.exportar(), nome: b.nome, gemasFora: (rb && rb.gemasFora) || [] };
 }
 // Código DropQuest da build ("DQB1-…"): leva a build inteira (o código do Path of Building com itens, árvore e gemas)
 // e o nome dado no DropQuest. Funciona em qualquer PC, sem internet e sem conta: o código É a build.
@@ -1287,6 +1314,7 @@ ipcMain.handle('dropBuilds', async (_, acao, d = {}) => {
       if (/^DQB2-/.test(txt)) nb = BU.lerDQB2(txt);
       else { const p = /^DQB1-/.test(txt) ? BU.lerDQB1(txt) : BU.lerCodigoPob(txt); nb = BU.normalizar({ nome: p.nome, classe: p.classe, ascendencia: p.asc, nivel: p.nivel, codigo: p.codigo, arvore: BU.arvoreDosNos(p.nos, existe), equip: p.equip, equipDe: 'codigo', fora: p.nos.length - Object.keys(BU.arvoreDosNos(p.nos, existe).eg1).length }); }
       Object.assign(nb, { id: 'b' + Date.now().toString(36), codigoHash: h, data: Date.now(), craft: false });
+      if (d.nome) nb.nome = String(d.nome).slice(0, 60);
       L.unshift(nb); cfg.dropBuildAtiva = nb.id; salvarCfg(); espelharBuild(nb); recarregarBuilds();
       return { ok: true, id: nb.id, nome: nb.nome, fora: nb.fora || 0, itens: nb.equip ? Object.keys(nb.equip.itens).length : 0, joias: nb.equip ? nb.equip.joias.length : 0, gemas: nb.equip ? nb.equip.gemas.length : 0, temPob: !!nb.codigo, lista: listaDropBuilds() };
     }
