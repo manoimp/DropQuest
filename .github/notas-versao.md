@@ -1,10 +1,14 @@
-# DROP QUEST v1.7.5 · Beta · Impstudio
+# DROP QUEST v1.7.6 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.7.5
+## O que mudou na 1.7.6
+
+- **Gemas do Crafting por build:** cada build do Drop Builder tem as suas gemas. Trocou de build, o Crafting mostra só as gemas dela (a da Shadow só as da Shadow, a da Ranger só as da Ranger). **Build nova começa sem gemas**, sem vínculo com outras classes. O que você encaixa no Crafting fica gravado na própria build.
+
+## Da 1.7.5
 
 - **Suportes nas habilidades da ascendência:** quando a build tem uma passiva da ascendência que dá habilidade (ex.: **Forma Oca** do Artista Marcial, **Bloodstalker**), ela entra sozinha nas gemas do **Crafting**, com os 5 espaços de suporte para encaixar e o selo **da ascendência**. Na aba **Build** a habilidade mostra esses suportes e tem o botão **Suportes no Crafting**. Os nomes aparecem em PT-BR.
 
@@ -122,10 +126,10 @@ O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 | Sistema | Arquivo | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.7.5.exe` | **Versão principal** (Beta), completa |
-| Linux (64 bits) | `DropQuest-1.7.5-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.7.5-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.7.5-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.7.6.exe` | **Versão principal** (Beta), completa |
+| Linux (64 bits) | `DropQuest-1.7.6-linux-x86_64.AppImage` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.7.6-mac-arm64.zip` | ⚠️ **Teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.7.6-mac-x64.zip` | ⚠️ **Teste**: pode apresentar bugs |
 
 Quem já tem o DropQuest no Windows recebe esta versão pelo botão **Atualizar**.
 

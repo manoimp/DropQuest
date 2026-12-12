@@ -3,6 +3,11 @@
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
 
+
+## 1.7.6
+
+- craft.js: linhas de gemas por build (sincronizarGemasBuild: lidas de equip.gemas da build ativa; gravarGemasNaBuild grava de volta com debounce; build nova = vazia; sem build = só na sessão); habilidades da ascendência marcadas por build. builder.js: suportes da ascendência lidos da build (equip.gemas).
+
 ## 1.7.5
 
 - Crafting: trazerSkillsAsc() põe cada habilidade da ascendência da build (dqSkillsDaArvore) numa linha de gemas (uma vez por sessão), com o selo "da ascendência". Drop Builder: a linha da ascendência mostra os suportes do Crafting (craftInv gemas.linhas) e o botão Suportes no Crafting; nomeG usa também o nome PT da lista de gemas.

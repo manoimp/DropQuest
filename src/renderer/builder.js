@@ -226,10 +226,12 @@
   let skAsc = [], skAscChave = '';
   // suportes que o jogador encaixou no Crafting para cada habilidade da ascendência (a linha de gemas com essa habilidade)
   let supsAsc = {}, supsAscChave = '';
+  // (as gemas são da build: lidas da build aberta, em equip.gemas, que o Crafting grava)
   function lerSupsAsc() {
-    window.imp.craftInv('ler').then(inv => {
-      const m = {}; for (const l of ((inv && inv.gemas && inv.gemas.linhas) || [])) if (l && l.h) m[l.h] = (l.s || []).filter(Boolean);
-      const k = JSON.stringify(m); if (k !== supsAscChave) { supsAscChave = k; supsAsc = m; if (aba === 'build') desenhar(); }
+    const b = DQB.ativa(); if (!b) { supsAsc = {}; supsAscChave = ''; return; }
+    window.imp.dropBuilds('ler', { id: b.id }).then(x => {
+      const m = {}; for (const g of ((x && !x.erro && x.equip && x.equip.gemas) || [])) if (g && g.hab) m[g.hab] = (g.sups || []).filter(Boolean);
+      const k = b.id + JSON.stringify(m); if (k !== supsAscChave) { supsAscChave = k; supsAsc = m; if (aba === 'build') desenhar(); }
     }).catch(() => {});
   }
   function lerSkillsAsc() {

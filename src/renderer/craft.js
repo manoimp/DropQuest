@@ -196,6 +196,7 @@
       const ser = it => it && { ...it, base: D.bases[it.base].id };
       const itens = {};
       for (const [uid, r] of Object.entries(st.inv.itens)) itens[uid] = { item: ser(r.item), original: ser(r.original), hist: r.hist.slice(-60).map(h => ({ ...h, item: ser(h.item) })) };
+      gravarGemasNaBuild();
       window.imp.craftInv('gravar', { v: 1, itens, equip: st.inv.equip, bau: st.inv.bau, swap: st.inv.swap, atual: st.inv.atual, prox: st.inv.prox, patuas: st.inv.patuas, gemas: st.inv.gemas, nJoias: st.inv.nJoias });
     };
     if (agora) gravar(); else tGrava = setTimeout(() => { tGrava = null; gravar(); }, 500);
@@ -762,11 +763,43 @@
   // linha de gemas, com os 5 suportes livres para encaixar. Cada uma entra uma vez só por sessão (se o jogador tirar a
   // linha, ela não volta sozinha)
   let ascAtuais = [];
+  // ---------- gemas de cada build: as linhas de gemas são da build aberta no Drop Builder ----------
+  // Trocou de build: as linhas passam a ser as dela (guardadas na própria build, em equip.gemas). Build nova = sem gemas.
+  // Mexeu nas gemas aqui: elas são gravadas na build aberta (sem build aberta, ficam só nesta sessão)
+  const vazia = () => [{ h: null, s: new Array(5).fill(null) }];
+  function idBuildAtiva() { const a = (window.DQB && DQB.ativa && DQB.ativa()) || ((st && st.dropBuilds) || []).find(b => b.ativa); return (a && a.id) || ''; }
+  async function sincronizarGemasBuild() {
+    if (!st) return false;
+    const id = idBuildAtiva(); if (st.gemasDe === id) return false;
+    let linhas = null;
+    if (id) { try { const b = await window.imp.dropBuilds('ler', { id }); const gs = (b && !b.erro && b.equip && b.equip.gemas) || [];
+      if (gs.length) linhas = gs.slice(0, GEMAS_MAX).map(g => ({ h: g.hab || null, s: Array.from({ length: 5 }, (_, i) => (g.sups || [])[i] || null) })); } catch {} }
+    else linhas = st.gemasSemBuild || null;
+    if (st.gemasDe === '' ) st.gemasSemBuild = st.inv.gemas.linhas;
+    st.inv.gemas.linhas = linhas && linhas.length ? linhas : vazia();
+    st.gemasDe = id; st.gemasGravadas = JSON.stringify(st.inv.gemas.linhas);
+    salvarInv(); return true;
+  }
+  let tGemasBuild = 0;
+  function gravarGemasNaBuild() {
+    if (!st || !st.gemasDe) return;
+    const k = JSON.stringify(st.inv.gemas.linhas); if (k === st.gemasGravadas) return;
+    st.gemasGravadas = k; const id = st.gemasDe, linhas = JSON.parse(k);
+    clearTimeout(tGemasBuild);
+    tGemasBuild = setTimeout(async () => {
+      try {
+        const b = await window.imp.dropBuilds('ler', { id }); if (!b || b.erro) return;
+        const v = b.equip || { itens: {}, joias: [], gemas: [] };
+        const gemas = linhas.filter(l => l.h).map((l, i) => ({ hab: l.h, sups: l.s.filter(Boolean).slice(0, 5), principal: ((v.gemas || []).find(g => g.hab === l.h) || {}).principal ?? i === 0 }));
+        await window.imp.dropBuilds('salvarParte', { id, parte: 'equip', dados: { ...v, gemas }, de: b.equipDe === 'craft' ? 'craft' : 'codigo' });
+      } catch {}
+    }, 800);
+  }
   async function trazerSkillsAsc() {
     if (!st || !window.dqSkillsDaArvore) return false;
     let sk = []; try { sk = (await window.dqSkillsDaArvore()) || []; } catch {}
     ascAtuais = sk.map(x => x.nome);
-    st.ascPostas = st.ascPostas || new Set();
+    st.ascPostasPB = st.ascPostasPB || {}; const pb = st.gemasDe || '_'; st.ascPostas = st.ascPostasPB[pb] = st.ascPostasPB[pb] || new Set();
     const L = st.inv.gemas.linhas; let mudou = false;
     for (const x of sk) {
       if (st.ascPostas.has(x.nome) || L.some(l => l.h === x.nome)) { st.ascPostas.add(x.nome); continue; }
@@ -778,7 +811,7 @@
     if (mudou) salvarInv();
     return mudou;
   }
-  window.addEventListener('dq-build', () => { if (raiz && raiz.isConnected && st) trazerSkillsAsc().then(m => { if (m) desenhar(); }); });
+  window.addEventListener('dq-build', () => { if (!st) return; (async () => { const a = await sincronizarGemasBuild(), b = await trazerSkillsAsc(); if ((a || b) && raiz && raiz.isConnected) desenhar(); })(); });
   const gemaDe = n => (GEMAS || []).find(g => g.n === n);
   const icoGema = g => g && g.i ? (/^(file|https?):/.test(g.i) ? g.i : 'https://cdn.poe2db.tw/image/' + g.i + '.webp') : '';   // gema nova do banco: ícone baixado (file:)
   const nomeGema = n => { if (window.L === 'en') return n; const g = gemaDe(n); return ptG[n] || (g && g.np) || n; };
@@ -1365,6 +1398,7 @@
       return;
     }
     try { const l = await window.imp.dropBuilds('listar'); if (Array.isArray(l)) st.dropBuilds = l; } catch {}
+    await sincronizarGemasBuild();
     await trazerSkillsAsc();
     lerPob();   // para o Alt (comparar com a build do Drop Builder): a build pode ter mudado
     desenhar();
