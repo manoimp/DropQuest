@@ -141,6 +141,7 @@ body{padding:12px}
 .pc-fn.on .pc-ck{background:var(--vermelho);border-color:var(--vermelho)}
 .pc-fn .pc-ck{margin:0}
 .pc-fn-rot{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-q20{font-size:9px;font-weight:700;letter-spacing:.06em;color:var(--vermelho,#FF0037);border:1px solid currentColor;border-radius:2px;padding:0 3px;margin-left:4px;vertical-align:1px}
 .pc-fn-v{font-weight:600;color:var(--gelo);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pc-fn:not(.on) input{opacity:.55}
 .pc-fn.pc-fn-cab{cursor:default;padding-top:4px;border-top:1px solid var(--linha);border-radius:0;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--texto3)}

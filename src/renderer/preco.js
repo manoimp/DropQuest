@@ -24,6 +24,7 @@
       moeda: 'Moeda', moedas: { '': 'Qualquer (em Exaltado)', exalted_divine: 'Exaltado ou Divino', exalted: 'Orbe Exaltado', divine: 'Orbe Divino', chaos: 'Orbe do Caos' },
       base: 'Base', estaBase: 'Esta base', mesmoTipo: 'Qualquer do tipo', raridadeRot: 'Raridade', raridades: { nonunique: 'Qualquer não-único', rare: 'Raro', magic: 'Mágico', normal: 'Normal', unique: 'Único', '': 'Qualquer' },
       corrRot: 'Corrompido', tantoFaz: 'Tanto faz', sim: 'Sim', nao: 'Não',
+      q20: 'Com 20% de qualidade (o máximo), como nos outros price checks',
       f: { map_tier: 'Tier da Pedra-guia', gem_level: 'Nível da gema', pdps: 'DPS físico', edps: 'DPS elemental', dps: 'DPS total', aps: 'Ataques por segundo', crit: 'Chance de crítico', ar: 'Armadura', ev: 'Evasão', es: 'Escudo de energia', block: 'Bloqueio', spirit: 'Espírito', quality: 'Qualidade', ilvl: 'Nível do item', lvl: 'Nível requerido', rune_sockets: 'Soquetes (runas)', gem_sockets: 'Soquetes da gema' },
       instTag: 'Instantânea', verItem: 'Ver o item do vendedor', irHideout: 'Ir ao hideout do vendedor (compra instantânea)', semConta: 'Entre com a conta do Path of Exile em Ajustes → Conta do trade para ir ao hideout',
       soPessoa: 'Anúncio para combinar com o vendedor (sem compra instantânea)', listado: 'Listado', vendedor: 'Vendedor', agora: 'agora',
@@ -53,6 +54,7 @@
       moeda: 'Currency', moedas: { '': 'Any (in Exalted)', exalted_divine: 'Exalted or Divine', exalted: 'Exalted Orb', divine: 'Divine Orb', chaos: 'Chaos Orb' },
       base: 'Base', estaBase: 'This base', mesmoTipo: 'Any of the type', raridadeRot: 'Rarity', raridades: { nonunique: 'Any non-unique', rare: 'Rare', magic: 'Magic', normal: 'Normal', unique: 'Unique', '': 'Any' },
       corrRot: 'Corrupted', tantoFaz: 'Any', sim: 'Yes', nao: 'No',
+      q20: 'At 20% quality (the maximum), like other price checks',
       f: { map_tier: 'Waystone tier', gem_level: 'Gem level', pdps: 'Physical DPS', edps: 'Elemental DPS', dps: 'Total DPS', aps: 'Attacks per second', crit: 'Critical chance', ar: 'Armour', ev: 'Evasion', es: 'Energy shield', block: 'Block', spirit: 'Spirit', quality: 'Quality', ilvl: 'Item level', lvl: 'Required level', rune_sockets: 'Sockets (runes)', gem_sockets: 'Gem sockets' },
       instTag: 'Instant', verItem: "See the seller's item", irHideout: "Travel to the seller's hideout (instant buyout)", semConta: 'Log in with your Path of Exile account in Settings → Trade account to travel to hideouts',
       soPessoa: 'In-person listing (no instant buyout)', listado: 'Listed', vendedor: 'Seller', agora: 'now',
@@ -192,7 +194,7 @@
     const linha = (rot, corpo) => `<div class="pc-fl"><span class="rot"><span class="los"></span>${esc(rot)}</span>${corpo}</div>`;
     const sel = (nome, val, ops) => `<select class="pc-sel" data-fx="${nome}">${ops.map(([v, rot]) => `<option value="${esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(rot)}</option>`).join('')}</select>`;
     const chaves = PF.ORDEM.filter(k => FX.f[k]);
-    const nums = chaves.map(k => { const f = FX.f[k]; return `<div class="pc-fn ${f.on ? 'on' : ''}" data-fn="${k}"><span class="pc-ck">${f.on ? '✓' : ''}</span><span class="pc-fn-rot">${esc(tx('f')[k] || k)}</span><b class="pc-fn-v">${esc(fmtValor(k, lidos.valores[k]))}</b>
+    const nums = chaves.map(k => { const f = FX.f[k]; return `<div class="pc-fn ${f.on ? 'on' : ''}" data-fn="${k}"><span class="pc-ck">${f.on ? '✓' : ''}</span><span class="pc-fn-rot">${esc(tx('f')[k] || k)}${lidos.q20 && /^(pdps|dps|ar|ev|es)$/.test(k) ? ' <small class="pc-q20" title="' + esc(tx('q20')) + '">Q20</small>' : ''}</span><b class="pc-fn-v">${esc(fmtValor(k, lidos.valores[k]))}</b>
       <input type="number" step="any" data-fmin="${k}" value="${f.min ?? ''}" placeholder="${esc(tx('min'))}" ${f.on ? '' : 'tabindex="-1"'}><input type="number" step="any" data-fmax="${k}" value="${f.max ?? ''}" placeholder="${esc(tx('max'))}" ${f.on ? '' : 'tabindex="-1"'}></div>`; }).join('');
     const cat = lidos.categoria;
     return `<section class="pc-filtros"><div class="pc-filtros-cab"><span class="rot"><span class="los"></span>${tx('filtros')}</span>${seg('modo', FX.modo, [['parecido', tx('parecido')], ['igual', tx('igual')]])}</div>

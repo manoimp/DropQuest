@@ -80,7 +80,9 @@ function ler(texto) {
     if ((m = MARCA_FIM.exec(l))) {   // sem cabeçalho: runa/núcleo do soquete, encantamento ou implícito do Ctrl+C simples
       const k = m[1].toLowerCase(), tipo = /^imp/.test(k) ? 'implicito' : /^(rune|runa)/.test(k) ? 'runa' : 'encanto';
       item.mods.push({ texto: limpar(l), tipo, nomeMod: '', tier: null });
+      continue;
     }
+    if (!(m = PROP.exec(l))) (item.outras = item.outras || []).push(limpar(l));   // linha solta do Ctrl+C simples (afixo sem cabeçalho): o cálculo de qualidade 20% lê
   } }
   item.mods.forEach(x => delete x._de);
   // mágico: o jogo junta prefixo + base + sufixo num nome só ("Thawing Ruby Charm of the Owl"); com o avançado, os nomes

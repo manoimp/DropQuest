@@ -58,6 +58,22 @@ function mediaFaixas(s) {
   return achou ? soma : null;
 }
 const r1 = v => Math.round(v * 10) / 10;
+// qualidade máxima (20%), como os outros price checks: o DPS físico e as defesas valem o que a peça terá com 20% de
+// qualidade. A qualidade soma com o "% increased" local do próprio item (arma: dano físico; armadura: a defesa).
+const QMAX = 20;
+const INC_FIS = [/(\d+)% increased Physical Damage/i, /dano f[ií]sico aumentado em (\d+)%/i];
+const INC_DEF = {
+  ar: [/(\d+)% increased Armour\b/i, /armadura(?: e (?:evas[aã]o|escudo de energia))? aumentad[oa]s? em (\d+)%/i],
+  ev: [/(\d+)% increased (?:Armour and )?Evasion/i, /(?:armadura e )?evas[aã]o(?: e escudo de energia)? aumentad[oa]s? em (\d+)%/i, /(\d+)% increased Evasion and Energy Shield/i],
+  es: [/(\d+)% increased (?:(?:Armour|Evasion) and )?Energy Shield/i, /(?:(?:armadura|evas[aã]o) e )?escudo de energia aumentad[oa]s? em (\d+)%/i]
+};
+// soma do "% increased" do item que bate com algum dos padrões (cada linha conta uma vez)
+function incDe(mods, padroes) {
+  let soma = 0;
+  for (const m of mods || []) { const t = String(m.texto || m || ''); for (const re of padroes) { const x = re.exec(t); if (x) { soma += +x[1]; break; } } }
+  return soma;
+}
+const fatorQ = (q, inc) => (100 + inc + QMAX) / (100 + inc + q);
 
 // item lido (src/item-texto.js) → { categoria, tipo: 'arma'|'armadura'|'pedra'|'gema'|'outro', valores: { chave: número } }
 function lerFiltros(item) {
@@ -72,6 +88,11 @@ function lerFiltros(item) {
   }
   const tipo = /^weapon\./.test(categoria || '') ? 'arma' : /^armour\./.test(categoria || '') ? 'armadura' : categoria === 'map.waystone' ? 'pedra'
     : /^gem\./.test(categoria || '') || it.raridade === 'Gem' ? 'gema' : 'outro';
+  // qualidade máxima: sem qualidade ainda vale 0%; item corrompido não muda mais a qualidade
+  const q = valores.quality || 0, sobeQ = q < QMAX && !it.corrompido && (tipo === 'arma' || tipo === 'armadura');
+  let q20 = false;
+  if (sobeQ && tipo === 'arma' && bruto.fis) { bruto.fis *= fatorQ(q, incDe([...(it.mods || []), ...(it.outras || [])], INC_FIS)); q20 = true; }
+  if (sobeQ && tipo === 'armadura') for (const k of ['ar', 'ev', 'es']) if (valores[k]) { valores[k] = Math.round(valores[k] * fatorQ(q, incDe([...(it.mods || []), ...(it.outras || [])], INC_DEF[k]))); q20 = true; }
   if (tipo === 'arma' && valores.aps) {
     const aps = valores.aps;
     if (bruto.fis) valores.pdps = r1(bruto.fis * aps);
@@ -85,7 +106,7 @@ function lerFiltros(item) {
   if (bruto.soquetes && tipo !== 'gema') valores.rune_sockets = bruto.soquetes;
   if (it.nivelItem && tipo !== 'gema') valores.ilvl = it.nivelItem;
   const lv = /(?:level|n[ií]vel)\s*(\d+)/i.exec(it.req || ''); if (lv) valores.lvl = +lv[1];
-  return { categoria, tipo, valores };
+  return { categoria, tipo, valores, q20 };
 }
 
 // mínimo sugerido: 90% (parecido) ou o próprio valor (igual); inteiro a partir de 10
@@ -138,5 +159,5 @@ function montarConsulta(item, escolha, stats) {
 }
 
 // no app (src/renderer/preco.html) vira window.PcFiltros; no Node, module.exports
-const api = { lerFiltros, escolhaPadrao, montarConsulta, minDe, CATEGORIA, GRUPO, ORDEM, numero, mediaFaixas };
+const api = { QMAX, lerFiltros, escolhaPadrao, montarConsulta, minDe, CATEGORIA, GRUPO, ORDEM, numero, mediaFaixas };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.PcFiltros = api;

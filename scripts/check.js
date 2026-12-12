@@ -523,7 +523,14 @@ for (const t of ['teste-guia.js', 'teste-glossario.js']) {
   // armadura em português (vírgula decimal, milhar com ponto) e Pedra-guia (tier pela base quando a linha não veio)
   const pt = ler(['Classe do Item: Escudos', 'Raridade: Raro', 'X', 'Y', '--------', 'Chance de Bloqueio: 26%', 'Armadura: 1.210 (aumentado)', 'Escudo de Energia: 40', '--------', 'Requer: Nível 45, 70 For', '--------', 'Nível do Item: 75'].join('\n'));
   pt.classeEn = 'Shields';
-  assert.deepStrictEqual(PF.lerFiltros(pt).valores, { block: 26, ar: 1210, es: 40, ilvl: 75, lvl: 45 });
+  // sem qualidade: as defesas valem o que a peça terá com 20% (como os outros price checks)
+  assert.deepStrictEqual(PF.lerFiltros(pt).valores, { block: 26, ar: 1452, es: 48, ilvl: 75, lvl: 45 }); assert.strictEqual(PF.lerFiltros(pt).q20, true);
+  // arma sem qualidade com "% increased Physical Damage": DPS físico com 20% somado ao aumento do item (Moon Dagger do print)
+  const adaga = ler(['Item Class: Daggers', 'Rarity: Rare', 'Ghoul Gutter', 'Moon Dagger', '--------', 'Physical Damage: 11-25 (augmented)', 'Lightning Damage: 2-23 (lightning)', 'Critical Hit Chance: 15.00%', 'Attacks per Second: 1.95', '--------', 'Item Level: 20', '--------', 'Adds 2 to 23 Lightning Damage', '24% increased Physical Damage', '+41 to Accuracy Rating'].join('\n'));
+  const ld = PF.lerFiltros(adaga).valores; assert.deepStrictEqual([ld.pdps, ld.edps, ld.dps], [40.8, 24.4, 65.1], 'Q20 da adaga: ' + JSON.stringify(ld));
+  // corrompido não muda mais a qualidade: fica o valor de agora
+  const adagaC = ler(['Item Class: Daggers', 'Rarity: Rare', 'G', 'Moon Dagger', '--------', 'Physical Damage: 11-25 (augmented)', 'Attacks per Second: 1.95', '--------', 'Corrupted'].join('\n'));
+  assert.strictEqual(PF.lerFiltros(adagaC).valores.pdps, 35.1);
   assert.strictEqual(PF.numero('1,20'), 1.2); assert.strictEqual(PF.mediaFaixas('13-16, 20-30 (cold)'), 39.5);
   const way = ler(['Item Class: Waystones', 'Rarity: Rare', 'A', 'Waystone (Tier 15)', '--------', 'Item Level: 79'].join('\n')); way.baseEn = way.base;
   assert.strictEqual(PF.lerFiltros(way).valores.map_tier, 15);
