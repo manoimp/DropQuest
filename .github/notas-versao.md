@@ -1,10 +1,16 @@
-# DROP QUEST v1.7.3 · Beta · Impstudio
+# DROP QUEST v1.7.4 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.7.3
+## O que mudou na 1.7.4
+
+- **Ascendência no meio da árvore:** na Árvore de passivas do Drop Builder, a ascendência agora fica no círculo do centro, com a arte e as passivas, como no jogo.
+- **Escolha de atributo:** clicar em "+5 to any Attribute" abre a escolha **Força / Destreza / Inteligência**.
+- **Skills da ascendência:** as habilidades que as passivas da ascendência dão (ex.: **First Blood → Bloodstalker**) aparecem na aba **Build** e no **Crafting**, na nova categoria **Da ascendência**, mesmo antes do Path of Building conhecer a ascendência nova.
+
+## Da 1.7.3
 
 - **Gemas com a ficha completa:** as gemas novas da 1.0 agora mostram tudo no Crafting: tier, custo, dano e velocidade, as linhas da skill, os efeitos da qualidade, a descrição e a cor (ex.: **Facas Etéreas**). São 1.200 gemas completas, suportes incluídos, em PT-BR e em inglês.
 - **HUD não pisca mais nos Trials:** o HUD só muda de tamanho quando precisa de verdade, em vez de se redesenhar a cada mudança do conteúdo.

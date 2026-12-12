@@ -2,6 +2,11 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.7.4
+
+- arvore-editor: ascendência desenhada no centro da árvore (geoAsc/telaAsc, RAIO_CENTRO 1240), hover/clique no canvas principal; quadro lateral removido. Escolha de atributo (abrirAtr). window.dqSkillsDaArvore / dqSkillsAscTodas ("Grants Skill").
+- builder: skills da ascendência na aba Build (db-hab-asc) quando o PoB não traz. craft: categoria "asc" na janela de gemas.
+
 ## 1.7.3
 
 - banco-dados: fichaGema (ficha /db/item/<gema> PT-BR+EN: tier, propriedades, linhas da skill, qualidade, atributos→cor), também para gemas antigas sem st e suportes; data/gemas-tags.json com 1.200 de 1.207 completas.
