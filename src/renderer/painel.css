@@ -2021,3 +2021,8 @@ body.cf-arrastando .cf-item[data-solta="atual"]{outline:2px dashed rgba(255,0,55
 .ae-jp-lista div{display:flex;flex-direction:column;min-width:0}.ae-jp-lista b{font-weight:600;overflow-wrap:anywhere}
 .ae-jp-lista small{color:var(--texto3)}.ae-jp-lista span{color:var(--texto2);font-size:11.5px;overflow-wrap:anywhere}
 .ae-jp-acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ae-jp-acoes .btn{font-size:12px;padding:5px 10px;min-height:0}
+/* habilidade da ascendência: suportes vindos do Crafting e o botão para encaixar lá */
+.db-hab-asc .db-sups2{align-items:center;flex-wrap:wrap}
+.db-asc-craft{font-size:11.5px;padding:3px 10px;min-height:0;margin-left:auto}
+.cf-gl-hab:has(.cf-gl-asc){flex-wrap:wrap;row-gap:2px;padding:6px 0}
+.cf-gl-asc{flex-basis:100%;padding-left:44px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#E9C46A;line-height:1.1}

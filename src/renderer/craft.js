@@ -40,7 +40,7 @@
       resists: 'Resistências · no máximo', defesas: 'Vida e defesas', atributos: 'Atributos', corBrasa: 'Cor da brasa = raridade', abismoCor: 'Abismo', corrCor: 'Corrompido',
       apagarItem: 'Apagar o item', apagado: 'Item apagado.', bauCheio: 'O inventário está cheio (40 itens): apague ou equipe um item antes de criar outro.', naoCabe: 'Este item não vai nesse slot.', atual: 'Na bancada',
       fac: { ulaman: 'Ulaman', amanamu: 'Amanamu', kurgal: 'Kurgal' }, abismoDica: 'O que cada facção pode trazer nesta base (o osso põe o profano escondido; o Poço das Almas revela 3 opções).', semAbismo: 'Esta base não tem modificadores profanos.',
-      slots: { arma: 'Arma', sec: 'Mão secundária', elmo: 'Elmo', corpo: 'Peitoral', luvas: 'Luvas', botas: 'Botas', cinto: 'Cinto', amuleto: 'Amuleto', anel: 'Anel', joia: 'Joia' }, joiasArvore: 'Engastes de joia (Jewels)', gpk: { mostrar: 'Mostrar', cor: 'Cor', tag: 'Tag', ordenar: 'Ordenar', todas: 'Todas', cats: { hab: 'Habilidades', esp: 'Espírito', meta: 'Meta-gemas', item: 'De itens e armas', asc: 'Da ascendência', sup: 'Suportes' }, cores: { r: 'Vermelha', g: 'Verde', b: 'Azul', w: 'Sem cor' }, tier: 'Tier', nome: 'Nome A–Z', res: n => n + (n === 1 ? ' resultado' : ' resultados'), fonte: 'Dados: poe2db.tw (PT-BR)', tipoHab: 'Gema de Habilidade', tipoSup: 'Gema de Suporte', qual: 'Efeitos da qualidade', nivel: 'Valores do nível 1 ao 20', atr: { r: 'Vermelha · Força', g: 'Verde · Destreza', b: 'Azul · Inteligência', w: 'Sem cor' }, buscar: 'Buscar gema pelo nome ou tag' }, gemasTit: 'Gemas', gemasHabT: 'Habilidades', gemasSupT: 'Suportes', gemaCriar: 'criar', gemaCriarDica: 'Liberar uma linha nova de gema (até 15)', gemaTirarLinha: 'Tirar esta linha', gemaVazia: 'Escolher habilidade', supVazio: 'Escolher suporte', gemasDica: 'Clique num círculo para escolher a gema; cada habilidade tem 5 suportes.', joiaMais: 'Liberar mais um encaixe de joia (a árvore tem 18)', joiaMenos: 'Tirar o último encaixe (a joia dele volta para o inventário)', joiaDica: 'Arraste uma joia do inventário até um encaixe, ou clique com o botão direito na joia.',
+      slots: { arma: 'Arma', sec: 'Mão secundária', elmo: 'Elmo', corpo: 'Peitoral', luvas: 'Luvas', botas: 'Botas', cinto: 'Cinto', amuleto: 'Amuleto', anel: 'Anel', joia: 'Joia' }, joiasArvore: 'Engastes de joia (Jewels)', gpk: { mostrar: 'Mostrar', cor: 'Cor', tag: 'Tag', ordenar: 'Ordenar', todas: 'Todas', cats: { hab: 'Habilidades', esp: 'Espírito', meta: 'Meta-gemas', item: 'De itens e armas', asc: 'Da ascendência', sup: 'Suportes' }, cores: { r: 'Vermelha', g: 'Verde', b: 'Azul', w: 'Sem cor' }, tier: 'Tier', nome: 'Nome A–Z', res: n => n + (n === 1 ? ' resultado' : ' resultados'), fonte: 'Dados: poe2db.tw (PT-BR)', tipoHab: 'Gema de Habilidade', tipoSup: 'Gema de Suporte', qual: 'Efeitos da qualidade', nivel: 'Valores do nível 1 ao 20', atr: { r: 'Vermelha · Força', g: 'Verde · Destreza', b: 'Azul · Inteligência', w: 'Sem cor' }, buscar: 'Buscar gema pelo nome ou tag' }, gemasTit: 'Gemas', gemaDaAsc: 'da ascendência', gemaDaAscDica: 'Habilidade que a passiva da ascendência da build dá: coloque os suportes aqui', gemasHabT: 'Habilidades', gemasSupT: 'Suportes', gemaCriar: 'criar', gemaCriarDica: 'Liberar uma linha nova de gema (até 15)', gemaTirarLinha: 'Tirar esta linha', gemaVazia: 'Escolher habilidade', supVazio: 'Escolher suporte', gemasDica: 'Clique num círculo para escolher a gema; cada habilidade tem 5 suportes.', joiaMais: 'Liberar mais um encaixe de joia (a árvore tem 18)', joiaMenos: 'Tirar o último encaixe (a joia dele volta para o inventário)', joiaDica: 'Arraste uma joia do inventário até um encaixe, ou clique com o botão direito na joia.',
       erros: { 'precisa-normal': 'Precisa de um item normal.', 'precisa-magico': 'Precisa de um item mágico.', 'precisa-raro': 'Precisa de um item raro.', 'precisa-normal-magico': 'Precisa de um item normal ou mágico.', 'precisa-magico-raro': 'Precisa de um item mágico ou raro.',
         cheio: 'Não há espaço para outro modificador.', 'sem-mod': 'Nenhum modificador pode sair neste item.', 'nada-remover': 'Nada para remover.', 'sem-mods': 'O item não tem modificadores.', 'precisa-4-mods': 'Precisa de um raro com pelo menos 4 modificadores.',
         'ja-fraturado': 'O item já tem um modificador fraturado.', 'base-errada': 'Não serve para esta base.', 'sem-espaco': 'Sem espaço para o modificador garantido.', 'qualidade-max': 'A qualidade já está no máximo.', 'soquetes-max': 'Já tem o máximo de soquetes.',
@@ -76,7 +76,7 @@
       resists: 'Resistances · at max', defesas: 'Life and defences', atributos: 'Attributes', corBrasa: 'Glow colour = rarity', abismoCor: 'Abyss', corrCor: 'Corrupted',
       apagarItem: 'Delete the item', apagado: 'Item deleted.', bauCheio: 'The inventory is full (40 items): delete or equip an item before making another.', naoCabe: 'This item does not go in that slot.', atual: 'On the bench',
       fac: { ulaman: 'Ulaman', amanamu: 'Amanamu', kurgal: 'Kurgal' }, abismoDica: 'What each faction can bring on this base (the bone adds the hidden desecrated modifier; the Well of Souls reveals 3 options).', semAbismo: 'This base has no desecrated modifiers.',
-      slots: { arma: 'Weapon', sec: 'Off hand', elmo: 'Helmet', corpo: 'Body armour', luvas: 'Gloves', botas: 'Boots', cinto: 'Belt', amuleto: 'Amulet', anel: 'Ring', joia: 'Jewel' }, joiasArvore: 'Jewel sockets', gpk: { mostrar: 'Show', cor: 'Colour', tag: 'Tag', ordenar: 'Sort', todas: 'All', cats: { hab: 'Skills', esp: 'Spirit', meta: 'Meta gems', item: 'From items and weapons', asc: 'From ascendancy', sup: 'Supports' }, cores: { r: 'Red', g: 'Green', b: 'Blue', w: 'No colour' }, tier: 'Tier', nome: 'Name A–Z', res: n => n + (n === 1 ? ' result' : ' results'), fonte: 'Data: poe2db.tw', tipoHab: 'Skill Gem', tipoSup: 'Support Gem', qual: 'Additional effects from quality', nivel: 'Values from level 1 to 20', atr: { r: 'Red · Strength', g: 'Green · Dexterity', b: 'Blue · Intelligence', w: 'No colour' }, buscar: 'Search a gem by name or tag' }, gemasTit: 'Gems', gemasHabT: 'Skills', gemasSupT: 'Supports', gemaCriar: 'create', gemaCriarDica: 'Unlock a new gem row (up to 15)', gemaTirarLinha: 'Remove this row', gemaVazia: 'Pick a skill', supVazio: 'Pick a support', gemasDica: 'Click a circle to pick the gem; each skill has 5 supports.', joiaMais: 'Unlock one more jewel socket (the tree has 18)', joiaMenos: 'Remove the last socket (its jewel goes back to the inventory)', joiaDica: 'Drag a jewel from the inventory to a socket, or right-click the jewel.',
+      slots: { arma: 'Weapon', sec: 'Off hand', elmo: 'Helmet', corpo: 'Body armour', luvas: 'Gloves', botas: 'Boots', cinto: 'Belt', amuleto: 'Amulet', anel: 'Ring', joia: 'Jewel' }, joiasArvore: 'Jewel sockets', gpk: { mostrar: 'Show', cor: 'Colour', tag: 'Tag', ordenar: 'Sort', todas: 'All', cats: { hab: 'Skills', esp: 'Spirit', meta: 'Meta gems', item: 'From items and weapons', asc: 'From ascendancy', sup: 'Supports' }, cores: { r: 'Red', g: 'Green', b: 'Blue', w: 'No colour' }, tier: 'Tier', nome: 'Name A–Z', res: n => n + (n === 1 ? ' result' : ' results'), fonte: 'Data: poe2db.tw', tipoHab: 'Skill Gem', tipoSup: 'Support Gem', qual: 'Additional effects from quality', nivel: 'Values from level 1 to 20', atr: { r: 'Red · Strength', g: 'Green · Dexterity', b: 'Blue · Intelligence', w: 'No colour' }, buscar: 'Search a gem by name or tag' }, gemasTit: 'Gems', gemaDaAsc: 'from the ascendancy', gemaDaAscDica: 'Skill the build’s ascendancy passive grants: socket the supports here', gemasHabT: 'Skills', gemasSupT: 'Supports', gemaCriar: 'create', gemaCriarDica: 'Unlock a new gem row (up to 15)', gemaTirarLinha: 'Remove this row', gemaVazia: 'Pick a skill', supVazio: 'Pick a support', gemasDica: 'Click a circle to pick the gem; each skill has 5 supports.', joiaMais: 'Unlock one more jewel socket (the tree has 18)', joiaMenos: 'Remove the last socket (its jewel goes back to the inventory)', joiaDica: 'Drag a jewel from the inventory to a socket, or right-click the jewel.',
       erros: { 'precisa-normal': 'Needs a normal item.', 'precisa-magico': 'Needs a magic item.', 'precisa-raro': 'Needs a rare item.', 'precisa-normal-magico': 'Needs a normal or magic item.', 'precisa-magico-raro': 'Needs a magic or rare item.',
         cheio: 'No room for another modifier.', 'sem-mod': 'No modifier can roll on this item.', 'nada-remover': 'Nothing to remove.', 'sem-mods': 'The item has no modifiers.', 'precisa-4-mods': 'Needs a rare with at least 4 modifiers.',
         'ja-fraturado': 'The item already has a fractured modifier.', 'base-errada': 'Not for this base.', 'sem-espaco': 'No room for the guaranteed modifier.', 'qualidade-max': 'Quality is already at maximum.', 'soquetes-max': 'Already at maximum sockets.',
@@ -758,6 +758,27 @@
     } } catch {}
     return lista;
   }
+  // habilidades da ascendência da build aberta no Drop Builder ("Grants Skill" de uma passiva pega): entram sozinhas numa
+  // linha de gemas, com os 5 suportes livres para encaixar. Cada uma entra uma vez só por sessão (se o jogador tirar a
+  // linha, ela não volta sozinha)
+  let ascAtuais = [];
+  async function trazerSkillsAsc() {
+    if (!st || !window.dqSkillsDaArvore) return false;
+    let sk = []; try { sk = (await window.dqSkillsDaArvore()) || []; } catch {}
+    ascAtuais = sk.map(x => x.nome);
+    st.ascPostas = st.ascPostas || new Set();
+    const L = st.inv.gemas.linhas; let mudou = false;
+    for (const x of sk) {
+      if (st.ascPostas.has(x.nome) || L.some(l => l.h === x.nome)) { st.ascPostas.add(x.nome); continue; }
+      let l = L.find(l2 => !l2.h && !l2.s.some(Boolean));
+      if (!l && L.length < GEMAS_MAX) { l = { h: null, s: new Array(5).fill(null) }; L.push(l); }
+      if (!l) continue;
+      l.h = x.nome; st.ascPostas.add(x.nome); mudou = true;
+    }
+    if (mudou) salvarInv();
+    return mudou;
+  }
+  window.addEventListener('dq-build', () => { if (raiz && raiz.isConnected && st) trazerSkillsAsc().then(m => { if (m) desenhar(); }); });
   const gemaDe = n => (GEMAS || []).find(g => g.n === n);
   const icoGema = g => g && g.i ? (/^(file|https?):/.test(g.i) ? g.i : 'https://cdn.poe2db.tw/image/' + g.i + '.webp') : '';   // gema nova do banco: ícone baixado (file:)
   const nomeGema = n => { if (window.L === 'en') return n; const g = gemaDe(n); return ptG[n] || (g && g.np) || n; };
@@ -767,7 +788,7 @@
     const bola = (n, i, s) => { const g = n && gemaDe(n);
       return '<button class="cf-gb ' + (s < 0 ? 'hab' : 'sup') + (n ? ' cheio' : '') + (linhagem(n) ? ' lin' : '') + '" data-gema-pos="' + i + ':' + s + '" title="' + esc(n ? nomeGema(n) : tx(s < 0 ? 'gemaVazia' : 'supVazio')) + '">' + (g && g.i ? '<img src="' + icoGema(g) + '" alt="">' : n ? '' : '<span>+</span>') + '</button>'
         + (n ? '<b class="cf-gn">' + esc(nomeGema(n)) + '</b>' : ''); };
-    const linhas = L.map((l, i) => '<div class="cf-gl ' + (l.h ? 'tem' : '') + '"><i class="cf-gl-n">' + (i + 1) + '</i><div class="cf-gl-hab">' + bola(l.h, i, -1) + '</div><div class="cf-gl-sups">'
+    const linhas = L.map((l, i) => '<div class="cf-gl ' + (l.h ? 'tem' : '') + '"><i class="cf-gl-n">' + (i + 1) + '</i><div class="cf-gl-hab">' + bola(l.h, i, -1) + (l.h && ascAtuais.includes(l.h) ? '<small class="cf-gl-asc" title="' + esc(tx('gemaDaAscDica')) + '">' + esc(tx('gemaDaAsc')) + '</small>' : '') + '</div><div class="cf-gl-sups">'
       + l.s.map((n, k) => '<span class="cf-gs">' + bola(n, i, k) + '</span>').join('') + '</div>' + (L.length > 1 ? '<button class="cf-x cf-gl-x" data-gema-linha-tirar="' + i + '" title="' + esc(tx('gemaTirarLinha')) + '">✕</button>' : '') + '</div>').join('');
     const criar = L.length < GEMAS_MAX ? '<div class="cf-gcriar"><button data-gema-criar="1" title="' + esc(tx('gemaCriarDica')) + '">+</button><small>(' + tx('gemaCriar') + ')</small></div>' : '';
     return '<div class="cf-gemas2"><div class="cf-g-cab"><span>' + tx('gemasHabT') + '</span><span>' + tx('gemasSupT') + '</span><em>' + L.filter(l => l.h).length + '/' + L.length + ' · ' + tx('gemasTit') + '</em></div>' + linhas + criar + '<p class="desc cf-g-dica">' + tx('gemasDica') + '</p></div>';
@@ -1344,6 +1365,7 @@
       return;
     }
     try { const l = await window.imp.dropBuilds('listar'); if (Array.isArray(l)) st.dropBuilds = l; } catch {}
+    await trazerSkillsAsc();
     lerPob();   // para o Alt (comparar com a build do Drop Builder): a build pode ter mudado
     desenhar();
   };

@@ -2,6 +2,11 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+
+## 1.7.5
+
+- Crafting: trazerSkillsAsc() põe cada habilidade da ascendência da build (dqSkillsDaArvore) numa linha de gemas (uma vez por sessão), com o selo "da ascendência". Drop Builder: a linha da ascendência mostra os suportes do Crafting (craftInv gemas.linhas) e o botão Suportes no Crafting; nomeG usa também o nome PT da lista de gemas.
+
 ## 1.7.4
 
 - arvore-editor: ascendência desenhada no centro da árvore (geoAsc/telaAsc, RAIO_CENTRO 1240), hover/clique no canvas principal; quadro lateral removido. Escolha de atributo (abrirAtr). window.dqSkillsDaArvore / dqSkillsAscTodas ("Grants Skill").

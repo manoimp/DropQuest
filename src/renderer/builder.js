@@ -28,7 +28,7 @@
       wFis: 'Dano físico', wEle: 'Dano elemental', wCaos: 'Dano de caos', wCrit: 'Chance de crítico', wAps: 'Ataques por segundo', wDps: 'DPS da arma', dArm: 'Armadura', dEva: 'Evasão', dEs: 'Escudo de energia', dWard: 'Runic Ward', dBloq: 'Chance de bloqueio',
       erros: { 'codigo-invalido': 'Isso não parece um código do Path of Building. Copie o código inteiro (no PoB: Importar/Exportar → Gerar) ou cole o link da build.', 'link-desconhecido': 'Esse link não é de um site de builds conhecido. Use pobb.in, poe.ninja, Maxroll ou Pastebin, ou cole o código.', 'link-falhou': 'Não deu para baixar a build desse link (sem internet ou o link saiu do ar).', 'motor fechado': 'O motor ainda está abrindo: tente de novo em alguns segundos.' }, calcular: 'Calcular', exportar: 'Copiar código do PoB', copiado: 'Código copiado.',
       itens: 'Equipamento', doCrafting: 'Usar meu equipamento do Crafting', doCraftingDica: 'Os itens equipados no Inventário do Crafting vão para a build.', semItens: 'Nada equipado.', tirar: 'Tirar',
-      habilidades: 'Habilidades', daAsc: 'da ascendência', daAscDica: 'Habilidade que a passiva da ascendência dá (Grants Skill)', principal: 'Principal', semGemas: 'Sem gemas: importe um código do PoB para ver as habilidades.',
+      habilidades: 'Habilidades', ascSups: 'Suportes no Crafting', ascSupsDica: 'Abre o Crafting com esta habilidade para encaixar os suportes', daAsc: 'da ascendência', daAscDica: 'Habilidade que a passiva da ascendência dá (Grants Skill)', principal: 'Principal', semGemas: 'Sem gemas: importe um código do PoB para ver as habilidades.',
       calculos: 'Cálculos', custoAndando: (f, t) => `Lendo ${f} de ${t}…`, custoVazioCurto: 'Sem itens para precificar', custoVazio: 'Esta build não tem itens mágicos, raros ou únicos para calcular. Importe a build com os itens ou ligue o equipamento do Crafting.', custoItens: 'Por item', custoPouco: 'só 1 anúncio, pode estar fora do preço', custoNada: 'sem anúncio parecido', semPrecoTit: 'Não encontrado na busca', semPrecoTx: 'O trade não tem nenhum anúncio parecido com este item. Procure manualmente no site do trade (pathofexile.com/trade2), afrouxando os afixos.', custoTit: 'Custo total estimado da build', custoBtn: 'Calcular custo', custoLendo: 'Lendo os preços…', custoDe: (q, l) => `Média do trade de ${q} itens · liga ${l}`, custoSem: q => `${q} sem anúncio parecido`, custoErro: 'Não deu para ler os preços agora. Tente de novo em 1 minuto.', custoDica: 'Estimativa: a média do que itens parecidos com os da build custam no trade agora. Não é o preço exato.', lembrete: 'Lembrete: estes números são um rumo, não a verdade absoluta. Uma troca que mostra MENOS DPS aqui pode AUMENTAR o dano da build no conjunto (penetração, mais dano contra inimigo com debuff, efeitos que dependem de chance ou de outra habilidade). Entenda o que cada mudança faz antes de decidir.', dps: 'DPS', habilidade: 'Habilidade', media: 'Dano médio por acerto', vel: 'Ataques/​conjurações por segundo', crit: 'Chance de crítico', mult: 'Multiplicador de crítico', acerto: 'Chance de acertar',
       vida: 'Vida', es: 'Escudo de energia', mana: 'Mana', espirito: 'Espírito', ward: 'Runic Ward', ehp: 'Vida efetiva', armadura: 'Armadura', evasao: 'Evasão', bloqueio: 'Bloqueio', deflexao: 'Deflexão',
       maxHit: 'Maior golpe que você aguenta', fisico: 'Físico', fogo: 'Fogo', frio: 'Frio', raio: 'Raio', caos: 'Caos', resist: 'Resistências', atributos: 'Atributos', forca: 'Força', destreza: 'Destreza', inteligencia: 'Inteligência',
@@ -62,7 +62,7 @@
       wFis: 'Physical damage', wEle: 'Elemental damage', wCaos: 'Chaos damage', wCrit: 'Critical hit chance', wAps: 'Attacks per second', wDps: 'Weapon DPS', dArm: 'Armour', dEva: 'Evasion', dEs: 'Energy shield', dWard: 'Runic Ward', dBloq: 'Block chance',
       erros: { 'codigo-invalido': 'That does not look like a Path of Building code. Copy the whole code (in PoB: Import/Export → Generate) or paste the build link.', 'link-desconhecido': 'That link is not from a known build site. Use pobb.in, poe.ninja, Maxroll or Pastebin, or paste the code.', 'link-falhou': 'Could not download the build from that link (no internet or the link is gone).', 'motor fechado': 'The engine is still opening: try again in a few seconds.' }, calcular: 'Calculate', exportar: 'Copy PoB code', copiado: 'Code copied.',
       itens: 'Equipment', doCrafting: 'Use my Crafting equipment', doCraftingDica: 'The items equipped in the Crafting Inventory go into the build.', semItens: 'Nothing equipped.', tirar: 'Remove',
-      habilidades: 'Skills', daAsc: 'from the ascendancy', daAscDica: 'Skill granted by the ascendancy passive (Grants Skill)', principal: 'Main', semGemas: 'No gems: import a PoB code to see the skills.',
+      habilidades: 'Skills', ascSups: 'Supports in Crafting', ascSupsDica: 'Opens Crafting with this skill to socket the supports', daAsc: 'from the ascendancy', daAscDica: 'Skill granted by the ascendancy passive (Grants Skill)', principal: 'Main', semGemas: 'No gems: import a PoB code to see the skills.',
       calculos: 'Calculations', custoAndando: (f, t) => `Reading ${f} of ${t}…`, custoVazioCurto: 'No items to price', custoVazio: 'This build has no magic, rare or unique items to price. Import the build with its items or link the Crafting gear.', custoItens: 'Per item', custoPouco: 'only 1 listing, may be off', custoNada: 'no similar listing', semPrecoTit: 'Not found in the search', semPrecoTx: 'The trade has no listing similar to this item. Search for it manually on the trade site (pathofexile.com/trade2), loosening the affixes.', custoTit: 'Estimated total build cost', custoBtn: 'Estimate cost', custoLendo: 'Reading prices…', custoDe: (q, l) => `Trade average of ${q} items · ${l} league`, custoSem: q => `${q} with no similar listing`, custoErro: 'Could not read prices right now. Try again in a minute.', custoDica: 'Estimate: the average price of items like the build’s on the trade right now. Not an exact price.', lembrete: 'Reminder: these numbers are a guide, not the absolute truth. A change that shows LESS DPS here can INCREASE the build’s overall damage (penetration, more damage against debuffed enemies, effects that depend on chance or another skill). Understand what each change does before deciding.', dps: 'DPS', habilidade: 'Skill', media: 'Average hit', vel: 'Attacks/​casts per second', crit: 'Crit chance', mult: 'Crit multiplier', acerto: 'Hit chance',
       vida: 'Life', es: 'Energy shield', mana: 'Mana', espirito: 'Spirit', ward: 'Runic Ward', ehp: 'Effective HP', armadura: 'Armour', evasao: 'Evasion', bloqueio: 'Block', deflexao: 'Deflection',
       maxHit: 'Maximum hit taken', fisico: 'Physical', fogo: 'Fire', frio: 'Cold', raio: 'Lightning', caos: 'Chaos', resist: 'Resistances', atributos: 'Attributes', forca: 'Strength', destreza: 'Dexterity', inteligencia: 'Intelligence',
@@ -217,12 +217,23 @@
   }
   // nome da gema no idioma do app (PT-BR do POE2WAY; sem tradução, o inglês)
   let ptGemas = {};
-  const nomeG = nm => window.L === 'en' ? nm : (ptGemas[nm] || nm);
+  // nome PT-BR: a tradução das gemas; senão o nome PT da lista completa de gemas (gemas novas e as da ascendência)
+  let npGemas = {}; window.imp.gemasLista().then(l => { for (const g of l || []) if (g && g.np) npGemas[g.n] = g.np; }).catch(() => {});
+  const nomeG = nm => window.L === 'en' ? nm : (ptGemas[nm] || npGemas[nm] || nm);
   // habilidades: uma linha por habilidade, a principal com as suportes na frente; passar o mouse mostra a gema
   // habilidades que as passivas da ascendência dão ("Grants Skill"), lidas da própria árvore: aparecem mesmo quando o
   // motor do PoB ainda não conhece a passiva (ascendência nova da 1.0)
   let skAsc = [], skAscChave = '';
+  // suportes que o jogador encaixou no Crafting para cada habilidade da ascendência (a linha de gemas com essa habilidade)
+  let supsAsc = {}, supsAscChave = '';
+  function lerSupsAsc() {
+    window.imp.craftInv('ler').then(inv => {
+      const m = {}; for (const l of ((inv && inv.gemas && inv.gemas.linhas) || [])) if (l && l.h) m[l.h] = (l.s || []).filter(Boolean);
+      const k = JSON.stringify(m); if (k !== supsAscChave) { supsAscChave = k; supsAsc = m; if (aba === 'build') desenhar(); }
+    }).catch(() => {});
+  }
   function lerSkillsAsc() {
+    lerSupsAsc();
     if (!window.dqSkillsDaArvore) return;
     window.dqSkillsDaArvore().then(l => { const k = JSON.stringify((l || []).map(x => x.nome)); if (k !== skAscChave) { skAscChave = k; skAsc = l || []; if (aba === 'build') desenhar(); } }).catch(() => {});
   }
@@ -237,7 +248,7 @@
         ${chip(ativa, ativaI, true)}<div class="db-sups2">${g.gemas.map((x, j) => x.suporte ? chip(x, j, false) : '').join('')}</div></li>`;
     }).join('');
     const temNome = n => gs.some(g => g.gemas.some(x => x.nome === n));
-    const daAsc = skAsc.filter(x => !temNome(x.nome)).map(x => `<li class="db-hab-asc" title="${esc(tx('daAscDica'))}"><span class="db-g ativa"><span class="db-gi"><img src="https://cdn.poe2db.tw/image/${esc(String(x.ic || '').replace(/\.dds$/i, ''))}.webp" alt=""></span><b>${esc(nomeG(x.nome))}</b></span><div class="db-sups2"><small class="db-asc-de">${esc(tx('daAsc'))}</small></div></li>`).join('');
+    const daAsc = skAsc.filter(x => !temNome(x.nome)).map(x => `<li class="db-hab-asc" title="${esc(tx('daAscDica'))}"><span class="db-g ativa"><span class="db-gi"><img src="https://cdn.poe2db.tw/image/${esc(String(x.ic || '').replace(/\.dds$/i, ''))}.webp" alt=""></span><b>${esc(nomeG(x.nome))}</b></span><div class="db-sups2">${(supsAsc[x.nome] || []).map(n => `<span class="db-g">${icoHtml(n, 'db-gi s')}<b>${esc(nomeG(n))}</b></span>`).join('')}<small class="db-asc-de">${esc(tx('daAsc'))}</small><button class="btn db-asc-craft" data-db="ascCraft" title="${esc(tx('ascSupsDica'))}">＋ ${esc(tx('ascSups'))}</button></div></li>`).join('');
     // cabeçalho alinhado às colunas: HABILIDADES em cima das habilidades, SUPORTES em cima dos suportes
     return `<div class="rot db-hab-cab" style="margin-top:16px"><span>${tx('habilidades')}</span><span>${tx('suportes')}</span></div><ul class="db-hab">${linhas || (daAsc ? '' : `<li class="vazio">${tx('semGemas')}</li>`)}${daAsc}</ul>`;
   }
@@ -854,6 +865,7 @@
       }
       if (a === 'exportar') { const c = await window.imp.builder('exportar'); if (typeof c === 'string') { await navigator.clipboard.writeText(c).catch(() => {}); msg = tx('copiado'); msgErro = false; desenhar(); } return; }
       if (a === 'crafting') return usarCrafting();
+      if (a === 'ascCraft') { if (window.irGuia) window.irGuia('craft'); return; }   // suportes da habilidade da ascendência: no Crafting
       if (a === 'hud') {   // a build aberta (árvore de cada fase + gemas) vai para o HUD
         const b = DQB.ativa(); if (!b) { msg = tx('bSemBuild'); msgErro = true; return desenhar(); }
         if (DQB.editando) { msg = tx('bSalveAntes'); msgErro = true; return desenhar(); }
