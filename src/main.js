@@ -1375,7 +1375,10 @@ function posicionarHud(altura) {
   const x = Math.max(tela.x, Math.min(l.x, tela.x + tela.width - l.w)), y = Math.max(tela.y, Math.min(l.y, tela.y + tela.height - Math.min(h, tela.height)));
   movendoPorCodigo = true;
   const kz = zoomHud(); if (Math.abs(hud.webContents.getZoomFactor() - kz) > 0.005) hud.webContents.setZoomFactor(kz);   // a área da tela mudou (ex.: barra de tarefas sumiu no jogo) ou o tamanho do HUD mudou
-  hud.setBounds({ x, y, width: l.w, height: Math.min(h, tela.height) });
+  // só mexe na janela quando muda de verdade: redimensionar uma janela transparente por cima do jogo faz ela piscar
+  const nb = { x, y, width: l.w, height: Math.min(h, tela.height) }, ab = hud.getBounds();
+  if (ab.x !== nb.x || ab.y !== nb.y || ab.width !== nb.width || ab.height !== nb.height) hud.setBounds(nb);
+  hudAlturaAtual = Math.round(h);   // a altura que o HUD tem agora (para o hudAltura comparar)
   clearTimeout(posicionarHud.t); posicionarHud.t = setTimeout(() => { movendoPorCodigo = false; }, 300);
 }
 function medirHud() { if (hud && !hud.isDestroyed()) hud.webContents.executeJavaScript('window.medir && window.medir()').catch(() => {}); }
@@ -2230,7 +2233,16 @@ ipcMain.handle('escolherLog', async () => {
   cfg.logPath = r.filePaths[0]; salvarCfg(); log.iniciar(cfg.logPath); return cfg.logPath;
 });
 ipcMain.handle('abrirPastaBuilds', () => { fs.mkdirSync(PASTA_BUILDS(), { recursive: true }); shell.openPath(PASTA_BUILDS()); });
-ipcMain.handle('hudAltura', (_, h) => { const k = zoomHud(); posicionarHud(Math.max(60 * k, Math.min(980 * k, Math.round(h * k)))); });   // h vem em px de CSS da tela do HUD (× zoom = escala × tamanho)
+// altura do HUD: cresce na hora (nada fica cortado) e só encolhe depois de 700 ms sem mudar (o conteúdo que sobe e
+// desce a cada segundo, como no Trial das Sekhemas, não fica redimensionando a janela e piscando); diferença de até 2 px fica
+let hudAlturaAtual = 0, hudEncolher = null;
+ipcMain.handle('hudAltura', (_, h) => {
+  const k = zoomHud(), alvo = Math.max(60 * k, Math.min(980 * k, Math.round(h * k)));
+  if (Math.abs(alvo - hudAlturaAtual) <= 2) { clearTimeout(hudEncolher); return; }
+  clearTimeout(hudEncolher);
+  if (alvo > hudAlturaAtual) { hudAlturaAtual = alvo; posicionarHud(alvo); return; }
+  hudEncolher = setTimeout(() => { hudAlturaAtual = alvo; posicionarHud(alvo); }, 700);
+});   // h vem em px de CSS da tela do HUD (× zoom = escala × tamanho)
 ipcMain.handle('posicao', (_, p) => escolherPosicao(p));
 // Ajustes → Tamanho do app: 'auto' (pela tela) ou 0,8 a 2. Vale na hora para o painel, o HUD e a barra no jogo; a introdução,
 // o Price Check e o Comparar item usam a mesma escala (Escala.escalaPerto) na próxima vez que abrirem.
