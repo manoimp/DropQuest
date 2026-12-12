@@ -1,10 +1,19 @@
-# DROP QUEST v1.7.7 · Beta · Impstudio
+# DROP QUEST v1.7.8 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.7.7
+## O que mudou na 1.7.8
+
+- **Price Check de cara nova:** o preço aparece primeiro, já buscado ao abrir: **mais barato**, **média** e o valor **em Divino**, com uma faixa mostrando onde estão os anúncios. Embaixo, os vendedores; os afixos (com **P/S e tier** na frente) e os filtros ficam em seções que abrem e fecham.
+- **Orbe em todo preço:** anúncio em Regal, Alquimia, Aumento, Espelho ou qualquer outra moeda agora mostra o ícone da orbe.
+- **Números do item:** DPS total, físico e elemental (o total e o físico já com qualidade 20), velocidade, crítico, armadura, evasão, escudo de energia e **híbrido**. Clique num número para buscar o preço por ele.
+- **Ascendências com escolha:** Master at Arms, Smith of Kitava e Disciple of Varashta agora funcionam na árvore: a passiva de escolha abre a lista de opções, e a opção não gasta ponto. O círculo da ascendência ficou sem a borda dourada.
+- **Ícones das habilidades da ascendência:** habilidades como **Bloodstalker** não perdem mais o ícone ao trocar de tela.
+- **Alt+Tab normal:** a janela do DropQuest agora se comporta como qualquer janela do Windows: não some nem volta sozinha, só minimiza ou fecha pelos botões.
+
+## Da 1.7.7
 
 - **Imagens do Price Check e da Economia de volta:** o poe.ninja mudou o endereço dos ícones e as moedas, essências, runas, núcleos, ídolos e gemas apareciam quebrados. Agora cada ícone usa a mesma arte oficial do jogo pelo poe2db.
 

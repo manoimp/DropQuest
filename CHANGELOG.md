@@ -4,6 +4,12 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.7.8
+
+- preco.js/preco.css: visual B (pcb-*): cards de preço, faixa, lista, afixos e filtros em <details>, busca automática ao abrir, quadro Números do item (data-fn liga o filtro e busca), paraDiv() pela moeda base do servidor; price-check.js: comTodasMoedas() junta as moedas da categoria Currency + Espelho ao core.
+- arvore-editor.js: passivas de escolha da ascendência (OPC/EH_OPC, abrirEscolhaAsc), opções fora do círculo e da contagem de pontos; sem o contorno dourado.
+- main.js: iconesGemas inclui "Grants Skill" da árvore; vigiarFoco não esconde/mostra mais o painel no Alt+Tab (só tira o sempre-no-topo quando o foco sai).
+
 ## 1.7.7
 
 - src/icones-ninja.js: ícone do assets.poe.ninja (bloqueado pelo CSP e o app não chama o poe.ninja) vira a arte no poe2db pelo nome do arquivo (mapa de craft.json, catalogo.json, gemas.json + Uncut Gems); aplicado em precos.js (todo arquivo lido) e em scripts/precos/coletar.js (arquivos novos).
