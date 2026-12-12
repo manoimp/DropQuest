@@ -1,10 +1,15 @@
-# DROP QUEST v1.7.8 · Beta · Impstudio
+# DROP QUEST v1.7.9 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.7.8
+## O que mudou na 1.7.9
+
+- **Builds do poe.ninja pelo arquivo:** o arquivo do botão **Export Build Planner file** do poe.ninja (e qualquer .build, .builder ou .json do planejador do jogo) entra em **Builds Importadas** com a árvore (Arma I e II separadas), a ascendência e todas as habilidades com os suportes.
+- **Gemas novas com nome e ícone:** habilidades e suportes da 1.0 (ex.: **Lâmina da Noite**, **Ataque das Sombras**, **Eclipse**, **Ocultar**) e as habilidades da ascendência (ex.: **Bloodstalker**) agora aparecem com ícone e nome em PT-BR nas builds importadas, também nas que já estavam no app.
+
+## Da 1.7.8
 
 - **Price Check de cara nova:** o preço aparece primeiro, já buscado ao abrir: **mais barato**, **média** e o valor **em Divino**, com uma faixa mostrando onde estão os anúncios. Embaixo, os vendedores; os afixos (com **P/S e tier** na frente) e os filtros ficam em seções que abrem e fecham.
 - **Orbe em todo preço:** anúncio em Regal, Alquimia, Aumento, Espelho ou qualquer outra moeda agora mostra o ícone da orbe.

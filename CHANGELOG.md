@@ -4,6 +4,10 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.7.9
+
+- main.js: completarGemas acha gemas pelo id (SkillGemBladeOfNight, SupportGem…Two → II, SkillGemAscendancy…) no catálogo do banco de dados e no mapa de ícones (mapaIconesGemas, com os "Grants Skill" da árvore); ícone dq-ico copiado para builds/icones (dq/<arquivo>); importarBuild baixa os ícones achados; janela de importar aceita .builder e .json.
+
 ## 1.7.8
 
 - preco.js/preco.css: visual B (pcb-*): cards de preço, faixa, lista, afixos e filtros em <details>, busca automática ao abrir, quadro Números do item (data-fn liga o filtro e busca), paraDiv() pela moeda base do servidor; price-check.js: comTodasMoedas() junta as moedas da categoria Currency + Espelho ao core.

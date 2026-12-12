@@ -260,8 +260,46 @@ function variantesEndgame(b) {
 let gemasIco = null, icoBuildsFeito = false;
 function completarGemas(b) {
   if (!gemasIco) { try { gemasIco = JSON.parse(fs.readFileSync(arqDado('gemas.json'), 'utf8')); } catch { gemasIco = {}; } }
-  const fix = g => { const x = g && gemasIco[g.id]; if (!x) return; if (!g.icone && x.i) g.icone = x.i; if (x.n && (!g.nome || g.nome === g.id.replace(/^(SkillGem|SupportGem)/, '').replace(/([a-z])([A-Z])/g, '$1 $2'))) g.nome = x.n; };
+  const doId = g => g.id.replace(/^(SkillGem|SupportGem)/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
+  const fix = g => {
+    if (!g || !g.id) return;
+    const x = gemasIco[g.id];
+    if (x) { if (!g.icone && x.i) g.icone = x.i; if (x.n && (!g.nome || g.nome === doId(g))) g.nome = x.n; }
+    if (g.icone && g.nome !== doId(g)) return;
+    // gema nova da 1.0 que o gemas.json ainda não tem (Blade of Night, Conceal, Eclipse…) ou habilidade que a
+    // ascendência dá (SkillGemAscendancyBloodstalker): acha pelo nome no catálogo do POE2WAY e na árvore
+    const c = gemaPeloId(g.id); if (!c) return;
+    if (!g.nome || g.nome === doId(g)) g.nome = c.n;
+    if (!g.icone && c.ic) g.icone = c.ic;
+  };
   for (const gs of [...Object.values(b.atos || {}), ...(b.endgame || []).map(e => e.grupos || [])]) for (const g of gs || []) { fix(g); (g.suportes || []).forEach(fix); }
+}
+// "SkillGemBladeOfNight" / "SupportGemPersistenceTwo" / "SkillGemAscendancyBloodstalker" → nome e ícone da gema.
+// Ícone do catálogo baixado pelo banco de dados (dq-ico) é copiado para a pasta de ícones das builds (a tela das
+// builds lê os ícones de lá); arte do jogo (Art/...) é baixada do poe2db como as outras.
+let gemasNomeIdx = null;
+const chaveNomeGema = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function gemaPeloId(id) {
+  if (!gemasNomeIdx) {
+    gemasNomeIdx = new Map();
+    try { for (const g of (((banco().catalogo() || {}).categorias || {}).gemas || [])) if (g && g.nome && g.nome.en && !gemasNomeIdx.has(chaveNomeGema(g.nome.en))) gemasNomeIdx.set(chaveNomeGema(g.nome.en), { n: g.nome.en, ic: g.icone || '' }); } catch {}
+    try { for (const [n, ic] of Object.entries(mapaIconesGemas())) if (!gemasNomeIdx.has(chaveNomeGema(n))) gemasNomeIdx.set(chaveNomeGema(n), { n, ic }); } catch {}
+  }
+  const ROM = { One: 'I', Two: 'II', Three: 'III', Four: 'IV' };
+  const base = String(id || '').replace(/^(SkillGem|SupportGem)/, '');
+  const cands = [base, base.replace(/^Ascendancy/, '')].map(k => k.replace(/(One|Two|Three|Four)$/, m => ROM[m]));
+  for (const k of cands) { const c = gemasNomeIdx.get(chaveNomeGema(k)); if (c) return { n: c.n, ic: iconeParaBuild(c.ic) }; }
+  return null;
+}
+function iconeParaBuild(ic) {
+  if (!ic) return '';
+  if (/^Art\//.test(ic)) return ic;
+  if (/^file:/.test(ic)) {   // ícone do banco de dados no PC: copia para a pasta das builds (uma vez)
+    try { const src = require('url').fileURLToPath(ic), nome = path.basename(src), pasta = path.join(PASTA_BUILDS(), 'icones'), dst = path.join(pasta, nome);
+      if (!fs.existsSync(dst)) { fs.mkdirSync(pasta, { recursive: true }); fs.copyFileSync(src, dst); }
+      return 'dq/' + nome.replace(/\.webp$/i, ''); } catch { return ''; }
+  }
+  return '';
 }
 function baixarIconesBuilds(lista) {
   if (icoBuildsFeito) return; icoBuildsFeito = true;
@@ -639,10 +677,12 @@ async function importarBuild(caminhos) {
   // a árvore do Atlas que veio no arquivo (cada variante com os nós pegos): aparece na aba Árvore do Atlas
   try { const at = atlasDosArquivos(caminhos); if (at.variantes.length) { b.atlas = at.variantes; gravarJson(path.join(PASTA_BUILDS(), b.id + '.json'), b, 1); } } catch {}
   buildsCache = lerBuilds(); dadosVer++; enviar();
+  // ícones que só se acharam ao completar as gemas (gemas novas, habilidades da ascendência): baixa agora
+  const bb = buildsCache.find(x => x.id === b.id); if (bb) require('./importar-build').baixarIcones({ atos: bb.atos || {}, endgame: [], arvore: {} }, path.join(PASTA_BUILDS(), 'icones'), null).then(() => { dadosVer++; enviar(); }).catch(() => {});
   return { ok: true, id: b.id, nome: b.nome, atos: Object.keys(b.atos) };
 }
 ipcMain.handle('importarBuild', async () => {
-  const r = await dialog.showOpenDialog(painel, { title: 'Importar build (.zip ou .build)', filters: [{ name: 'Build', extensions: ['zip', 'build'] }], properties: ['openFile', 'multiSelections'] });
+  const r = await dialog.showOpenDialog(painel, { title: 'Importar build (.zip ou .build)', filters: [{ name: 'Build', extensions: ['zip', 'build', 'builder', 'json'] }], properties: ['openFile', 'multiSelections'] });
   if (r.canceled || !r.filePaths.length) return { ok: false };
   try { return await importarBuild(r.filePaths); } catch (e) { return { ok: false, erro: e.message }; }
 });
@@ -1053,13 +1093,14 @@ async function levarParaHud(salvar, nome) {
 // Drop Builder: estado, instalar/atualizar o motor, calcular e as ações na build (classe, nível, itens, habilidade)
 // ícone de cada habilidade pelo nome (data/gemas.json, ícones do poe2db): o Drop Builder mostra no DPS e nas habilidades
 let iconesGemas = null;
-ipcMain.handle('iconesGemas', () => {
+ipcMain.handle('iconesGemas', () => mapaIconesGemas());
+function mapaIconesGemas() {
   if (!iconesGemas) { iconesGemas = {}; try { for (const g of Object.values(JSON.parse(fs.readFileSync(arqDado('gemas.json'), 'utf8')))) if (g.n && g.i && /^Art\//.test(g.i) && !iconesGemas[g.n]) iconesGemas[g.n] = g.i; } catch {} for (const x of gemasDoCatalogo()) if (x.i && !iconesGemas[x.n]) iconesGemas[x.n] = x.i;
     // habilidades que as passivas dão ("Grants Skill: Bloodstalker" do Assassin): não são gema, o ícone é o da passiva.
     // Sem isso a habilidade perdia o ícone quando o motor do PoB já a trazia como grupo de gemas (ao voltar para a tela)
     try { for (const n of Object.values(JSON.parse(fs.readFileSync(arqDado('arvore.json'), 'utf8')).nos || {})) for (const l of (n && n[4]) || []) { const r = /^Grants Skill:\s*(.+)$/i.exec(l); if (r && n[5] && /^Art\//.test(n[5]) && !iconesGemas[r[1].trim()]) iconesGemas[r[1].trim()] = String(n[5]).replace(/\.dds$/i, ''); } } catch {} }
   return iconesGemas;
-});
+}
 // Builds Importadas → Drop Builder: a build do canal/Mobalytics vira build do PoB (com o código, se veio do Drop Builder;
 // senão a classe, a árvore e as gemas de cada fase), e o código vai para a tela do Drop Builder
 const NOME_FASE = { a1: 'Ato 1', a2: 'Ato 2', a3: 'Ato 3', a4: 'Ato 4', a5: 'Ato 5', a6: 'Ato 6', endgame: 'Endgame' };
