@@ -4,6 +4,10 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.8.1
+
+- arvore-editor.js: passiva "+5 to any Attribute" com escolha desenha o ícone oficial (ICO_ATR: plusstrength/plusdexterity/plusintelligence) no lugar da letra F/D/I; window.dqArvorePonto(h) para os testes de tela.
+
 ## 1.8.0
 
 - arvore-editor.js: dqSkillsDaArvore não guarda mais a árvore em D (o editor pulava viz/vizA/opções); ligações montadas por árvore carregada (prontoPara); skillsDoMapa(m, A).

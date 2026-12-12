@@ -1,10 +1,14 @@
-# DROP QUEST v1.8.0 · Beta · Impstudio
+# DROP QUEST v1.8.1 · Beta · Impstudio
 
 O companheiro gratuito do canal Mano Imp para **Path of Exile 2**.
 
 > **Versão Beta.** O DropQuest segue em Beta até o lançamento oficial, o **DropQuest 2.0**. Tudo já funciona, e cada atualização continua chegando pelo botão **Atualizar**.
 
-## O que mudou na 1.8.0
+## O que mudou na 1.8.1
+
+- **Atributo com o ícone do jogo:** na Árvore de passivas do Drop Builder, a passiva **+5 em qualquer atributo** com o atributo escolhido agora mostra o ícone original do jogo de **Força**, **Destreza** ou **Inteligência**, no lugar da letrinha preta.
+
+## Da 1.8.0
 
 - **Passivas da ascendência voltam a aceitar clique:** no Drop Builder, a Árvore de passivas abria pela metade quando a aba Build era aberta antes, e nenhuma passiva (da ascendência e da árvore) aceitava clique. Corrigido em todas as classes.
 - **Importar pelo JSON ou pelo arquivo no Drop Builder:** cole o JSON do planejador (poe.ninja: **Export Build Planner file**) na caixa de importar, ou use o botão novo **Abrir arquivo .build** (.build, .builder, .json ou o .zip do Mobalytics). A build abre com a árvore e as gemas, com o nome dela.

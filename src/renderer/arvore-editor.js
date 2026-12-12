@@ -31,6 +31,9 @@
   };
   const tx = (k, ...a) => { const v = (T[window.L] || T.pt)[k]; return typeof v === 'function' ? v(...a) : v; };
   const CLS = window.CLASSES_PT || {};
+  // "+5 to any Attribute" escolhido: a passiva mostra o ícone OFICIAL do atributo (o mesmo das passivas +Força,
+  // +Destreza e +Inteligência do jogo), no lugar do ícone de atributo livre
+  const ICO_ATR = { s: 'Art/2DArt/SkillIcons/passives/plusstrength', d: 'Art/2DArt/SkillIcons/passives/plusdexterity', i: 'Art/2DArt/SkillIcons/passives/plusintelligence' };
   const TAM = { 0: [37, 54], 1: [54, 80, 380], 2: [82, 120, 380], 3: [0, 76], 4: [0, 0], 5: [37, 80], 6: [54, 100], 7: [0, 50] };
   const RAIO = { 0: 30, 1: 46, 2: 70, 3: 42, 4: 80, 5: 30, 6: 46, 7: 30 };
   const COR_WS = ['#E9C46A', '#FF0037', '#2ecc71'];
@@ -279,10 +282,10 @@
       const n = nos[h]; if (n[6]) continue; const [x, y] = T2(n[0], n[1]); if (fora(x, y)) continue;
       const on = pego(h);
       if (n[2] === 4) { ctx.beginPath(); ctx.arc(x, y, Math.max(6, 70 * cam.s), 0, 7); ctx.lineWidth = Math.max(2, 8 * cam.s); ctx.strokeStyle = h === ini ? '#E9C46A' : 'rgba(160,140,130,.4)'; ctx.stroke(); if (h === ini && cam.s > 0.05) { ctx.fillStyle = '#F2F2F2'; ctx.font = `600 ${Math.max(11, 26 * cam.s)}px Poppins`; ctx.textAlign = 'center'; ctx.fillText((window.L !== 'en' && CLS[st.classe]) || st.classe, x, y + 4); } continue; }
-      if (!(arte && window.desenharNoJogo(ctx, x, y, cam.s, h, n, on))) { ctx.beginPath(); ctx.arc(x, y, Math.max(1.6, RAIO[n[2]] * cam.s), 0, 7); ctx.fillStyle = on ? '#E9C46A' : n[2] === 2 ? 'rgba(170,150,140,.6)' : n[2] === 1 ? 'rgba(150,132,124,.5)' : 'rgba(120,104,98,.45)'; ctx.fill(); }
+      const nd = on && m[h] && ICO_ATR[m[h].e] ? Object.assign([...n], { 5: ICO_ATR[m[h].e] }) : n;
+      if (!(arte && window.desenharNoJogo(ctx, x, y, cam.s, h, nd, on))) { ctx.beginPath(); ctx.arc(x, y, Math.max(1.6, RAIO[n[2]] * cam.s), 0, 7); ctx.fillStyle = on ? '#E9C46A' : n[2] === 2 ? 'rgba(170,150,140,.6)' : n[2] === 1 ? 'rgba(150,132,124,.5)' : 'rgba(120,104,98,.45)'; ctx.fill(); }
       if (on && m[h] && m[h].ws) { ctx.beginPath(); ctx.arc(x, y, Math.max(4, (RAIO[n[2]] + 10) * cam.s), 0, 7); ctx.lineWidth = 2.5; ctx.strokeStyle = COR_WS[m[h].ws]; ctx.stroke(); }
       if (on && m[h] && !ant[h]) { ctx.beginPath(); ctx.arc(x, y, Math.max(5, (RAIO[n[2]] + 18) * cam.s), 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(242,242,242,.9)'; ctx.stroke(); }
-      if (on && m[h] && m[h].e && cam.s > 0.05) { ctx.fillStyle = '#050403'; ctx.font = `700 ${Math.max(10, 30 * cam.s)}px Poppins`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText({ s: 'F', d: 'D', i: 'I' }[m[h].e], x, y); ctx.textBaseline = 'alphabetic'; }
       const jo = n[2] === 3 && joiaNo(h);
       if (jo) { const r = Math.max(5, 30 * cam.s); ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillStyle = { rare: '#ffd45a', unique: '#e6823c', magic: '#8db4ff' }[jo.rar] || '#F2F2F2'; ctx.fillRect(-r / 2, -r / 2, r, r); ctx.restore(); }
       if (achou && achou.has(h)) { ctx.beginPath(); ctx.arc(x, y, Math.max(7, (RAIO[n[2]] + 26) * cam.s), 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = '#FF0037'; ctx.stroke(); }
@@ -351,6 +354,8 @@
     return out;
   }
   // para as outras telas: as skills da árvore que está aberta (ou da build salva: o ato com mais passivas)
+  // testes de tela (prints de conferência): onde a passiva está desenhada no canvas, em px da tela
+  window.dqArvorePonto = h => { const n = D && D.nos[h], cvr = cv && cv.getBoundingClientRect(); if (!n || !cvr) return null; const [x, y] = tela(n[0], n[1]); return [cvr.left + x, cvr.top + y]; };
   window.dqSkillsDaArvore = async arv => {
     const A0 = D || await window.carregarArvore();   // não guarda em D: o editor prepara as ligações quando abre
     let m = arv;
