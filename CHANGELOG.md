@@ -4,6 +4,15 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.9.7
+
+- **Controle de volta na hora:** ao fechar o Price Check, o Comparar item ou o app por cima do jogo, o Path of Exile 2 volta a ser a janela ativa sozinho. Não precisa mais clicar no jogo para o personagem andar.
+- **Fechar pelo controle:** o botão de fechar (View + B, ou Create + ○ no PlayStation) agora fecha também o Comparar item e o app, inclusive a Economia aberta pelo controle.
+- **Tábuas, mods para evitar:** os que deixam o mapa mais perigoso vêm primeiro, cada um com o motivo.
+- **Busca do Drop Atlas:** acha com ou sem acento e pelo nome que você usa (maldição, veneno, raio, boss). Se o mod é de Pedra-guia, a lista das Tábuas avisa e coloca lá com um clique.
+- **Listas completas:** os seletores de mods e de mapas do Drop Atlas mostram todos os itens; antes paravam em 80.
+- **Parceiros:** a foto do canal aparece na hora, mesmo sem internet.
+
 ## 1.9.6
 
 - **Guias:** menu novo em Ajuda com um guia para cada tela e submenu, com foto numerada e cada botão explicado, em português e inglês. Inclui o HUD, a barra no jogo e o Comparar item.
