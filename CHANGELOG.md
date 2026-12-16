@@ -4,6 +4,11 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.9.5
+
+- **Campos que não aceitavam digitação:** depois de confirmar uma exclusão, o Windows podia deixar o app sem teclado, e nenhum campo aceitava texto (nome da build, busca, notas). As confirmações agora são do próprio app, e clicar num campo devolve o teclado se isso acontecer.
+- **Nome da build:** um campo só na tela, com o botão **Salvar nome** ao criar, ao editar e no lápis. A tecla Enter também salva.
+
 ## 1.9.4
 
 - **Builds Importadas:** o centro da árvore mostra sempre a arte certa da classe. Assassin, Infiltrator, Knight e Master at Arms apareciam com um bonequinho genérico.
