@@ -4,6 +4,17 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.9.4
+
+- **Builds Importadas:** o centro da árvore mostra sempre a arte certa da classe. Assassin, Infiltrator, Knight e Master at Arms apareciam com um bonequinho genérico.
+- **Joias na árvore:** clicar numa joia da build leva até o encaixe dela. A aba **Árvore de passivas** agora lista as joias da build e desenha a imagem de cada uma.
+- **Encaixe de joia vazio:** puxe uma joia do Crafting. Se ainda não tiver nenhuma, o app avisa e leva você até lá para criar.
+- **Nome da build:** o lápis ao lado de cada build troca o nome a qualquer hora, e o que você digita não some mais.
+- **Atlas:** botão **Deletar estratégia**, com confirmação, e **Limpar árvore** no Editar. Vale no Drop Atlas e no Drop Builder.
+- **Pedras-guia:** a tela começa do zero, e a variação só é criada ao clicar em **Salvar variação**. Dá para trocar o nome e deletar cada uma.
+- **Crafting:** os afixos agora podem ser arrastados também para os itens do **Equipamento** e do inventário.
+- **Menu dos jogos:** clicar em Diablo IV ou No Rest for the Wicked troca a tela na hora, sem sobrepor a anterior.
+
 ## 1.9.3
 
 - **Price Check pelo total do item:** vida, resistência elemental, caos, velocidade de movimento, atributos, mana e escudo de energia são somados (afixos, implícitos e runas) e buscados pelo total. Itens que valem o mesmo com afixos diferentes agora entram na comparação.
