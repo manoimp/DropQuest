@@ -4,6 +4,15 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.9.6
+
+- **Guias:** menu novo em Ajuda com um guia para cada tela e submenu, com foto numerada e cada botão explicado, em português e inglês. Inclui o HUD, a barra no jogo e o Comparar item.
+- **Como funciona:** botão no topo do app que abre o guia da tela em que você está.
+- **Fazer Tour pelo Aplicativo:** botão no menu do Path of Exile 2. O tour passa por todos os pontos de cada guia e acende o botão certo na tela. Dá para pular uma tela, sair e continuar depois de onde parou. Na **primeira instalação**, ele abre sozinho para apresentar o app.
+- **Guia do Price Check:** em Ajustes e em Guias, com a janela explicada por números, os sinais, o teste de runas, as teclas e dicas para chegar no preço certo.
+- **Jarvimp:** responde como cada tela e botão funciona e leva você ao guia certo.
+- **Meu farm:** as palavras das etapas não quebram mais no meio.
+
 ## 1.9.5
 
 - **Campos que não aceitavam digitação:** depois de confirmar uma exclusão, o Windows podia deixar o app sem teclado, e nenhum campo aceitava texto (nome da build, busca, notas). As confirmações agora são do próprio app, e clicar num campo devolve o teclado se isso acontecer.
