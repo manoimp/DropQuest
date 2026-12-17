@@ -4,6 +4,13 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.9.16
+
+- **Drop Lab:** o laboratório de builds do DropQuest, no lugar do antigo menu Builds Importadas. São três menus dentro: Builds para Iniciar, Builds Favoritas e Builds Importadas.
+- **Builds para Iniciar:** vídeos recomendados para começar a liga, com a descrição ao lado. Um clique abre no YouTube.
+- **Builds Favoritas:** dê um nome, escolha a classe e cole o link de qualquer build que você gosta. Ela fica num cartão com a arte da classe, para abrir no navegador ou, se o link for de um código do PoB, direto no Drop Builder.
+- **Builds Importadas:** continua com as gemas e a árvore de cada ato no HUD. Os equipamentos agora ficam só no Drop Builder.
+
 ## 1.9.15
 
 - **Comparar com ALT, encaixe por encaixe:** no Crafting, segurar ALT num item equipado compara com o mesmo encaixe da build. Arma principal com principal e mão secundária com secundária, nos dois conjuntos de arma, e cada anel com o anel dele. O título mostra qual encaixe está sendo comparado.
