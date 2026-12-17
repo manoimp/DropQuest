@@ -4,6 +4,11 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.9.9
+
+- **Achar upgrades:** o preço máximo aceita as 10 orbes do trade, com ícone, e o app converte cada uma pelo valor do dia. Cada item também mostra o nome da orbe do preço.
+- **Só a mesma base da peça:** chave nova no Achar upgrades para procurar só itens com a mesma base do que você usa.
+
 ## 1.9.8
 
 - **Achar upgrades:** botão novo no Drop Builder que procura, no trade oficial, itens à venda que melhoram a sua build. Escolha o que importa (dano, defesa ou os dois) e quanto quer gastar: cada item mostra quanto a build ganha ou perde com ele. Dá para testar o item na build, desfazer, ir ao vendedor e conferir um link do trade. Um guia **Como usar** fica dentro da própria janela.
