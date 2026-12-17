@@ -4,6 +4,11 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.9.15
+
+- **Comparar com ALT, encaixe por encaixe:** no Crafting, segurar ALT num item equipado compara com o mesmo encaixe da build. Arma principal com principal e mão secundária com secundária, nos dois conjuntos de arma, e cada anel com o anel dele. O título mostra qual encaixe está sendo comparado.
+- **Jarvimp na barrinha de baixo:** a lanterninha saiu do canto e não cobre mais a tela. Clique nela, ou em "Pergunte ao Jarvimp", e ele aparece para conversar; clique de novo e ele volta.
+
 ## 1.9.14
 
 - **Link curto com as ascendências novas:** o pobb.in recusava builds de Master at Arms, Knight e Infiltrator. Agora o link sai, e a ascendência volta certinha ao importar no DropQuest ou no Path of Building.
