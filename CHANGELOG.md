@@ -4,6 +4,12 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.9.12
+
+- **Terceiro anel:** espaço novo acima do anel da esquerda, no Equipamento do Crafting, para quem tem a passiva que libera mais um anel (Ritualista). Arraste um anel para lá.
+- **Terceiro anel na build:** vale também na importação, no Drop Builder, no Comparar item e no Achar upgrades. No cálculo da build ele só conta com a passiva.
+- **Salvar árvore no alto:** na Árvore de passivas, o botão agora é o primeiro quadro do painel e fica sempre à vista. O aviso "Árvore salva" some quando você muda algo depois de salvar.
+
 ## 1.9.11
 
 - **Aviso de venda:** uma janelinha desce da barra do jogo quando alguém quer comprar um item seu, com o preço, a aba do baú e botões que copiam o convite e a resposta. Com a conta do trade conectada, ela também avisa o que vendeu sozinho no mercado (o app confere a cada 15 minutos).
