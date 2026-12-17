@@ -4,6 +4,16 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.9.10
+
+- **Unção do amuleto:** quadro novo na Árvore de passivas do Drop Builder. Monte a receita com três Emoções Líquidas ou veja as 960 passivas já ordenadas pelo quanto melhoram a **sua** build, com o ganho de dano em % e o custo. Dá para mostrar só o que você consegue fazer com as emoções que tem, aplicar no amuleto da build ou do Crafting e desfazer. O guia **Como usar** fica dentro da janela.
+- **Personalizado com os seus afixos:** no Achar upgrades, escolha os afixos que a peça aceita, com mínimo, máximo e o quanto cada um importa: Pouco, Normal, Muito ou Obrigatório. Cada item mostra quantos dos seus afixos tem, como "4 de 4", e o ganho na build.
+- **Achar upgrades, item no mouse:** passar o mouse num item mostra o cartão dele no visual do Crafting, com propriedades, afixos e tiers.
+- **Idioma certo:** com o app em inglês, os afixos dessa tela apareciam em português. Agora seguem sempre o idioma do app.
+- **De onde veio cada afixo:** o Price Check mostra etiquetas coloridas: Corrompido, Runa, Profanado, Fraturado, Criado, Marca da Forja, Santificado e Espelhado. Elas aparecem embaixo do nome do item e ao lado de cada afixo, também no item do vendedor.
+- **Crafting, equipamento com personagem:** um guerreiro escuro aparece atrás dos espaços, com cada parte do corpo no lugar dela.
+- **Esconder a barra do jogo:** botão novo na barra, no ícone perto do relógio e no atalho **Ctrl+F5**. O DropQuest fica só em segundo plano, com atalhos, controle e Price Check funcionando.
+
 ## 1.9.9
 
 - **Achar upgrades:** o preço máximo aceita as 10 orbes do trade, com ícone, e o app converte cada uma pelo valor do dia. Cada item também mostra o nome da orbe do preço.
