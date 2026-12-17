@@ -90,7 +90,7 @@ Conteúdo do site sob CC BY-NC-SA 3.0, salvo indicação em contrário.
 
 - **Maxroll** (https://maxroll.gg): quando o usuário cola o link de um planner, o app lê a estratégia de Atlas ou o SET-UP de Waystones e Tábuas daquele link. O set-up de Waystones do app segue o formato desse planner.
 - **Mobalytics** (https://mobalytics.gg): o app lê o arquivo de build que o usuário baixa no site (Download Build File) e a lista de passivas do Atlas da build.
-- **pobb.in**, **pob.codes** e **Pastebin**: o Drop Builder aceita links desses sites para importar um código do Path of Building.
+- **pobb.in**, **pob.codes** e **Pastebin**: o Drop Builder aceita links desses sites para importar um código do Path of Building. No **pobb.in** (https://pobb.in) o botão **Gerar link curto** também guarda a build, só quando o usuário pede e confirma, pelo mesmo envio que o Path of Building usa. Código: `src/link-build.js`.
 - **FilterBlade** (https://www.filterblade.xyz) e o **filtro NeverSink** (https://github.com/NeverSinkDev, Twitch https://www.twitch.tv/neversink): a aba Filtro de itens é só um guia que leva ao site. O DropQuest não cria, não baixa e não altera filtros. FilterBlade é um site de fã, sem vínculo com a Grinding Gear Games.
 - **DecAPI** (https://decapi.me): status ao vivo, jogo e foto dos canais da Twitch na aba Parceiros (só dados públicos, sem login).
 - **OpenAI** (https://openai.com, opcional): o Jarvimp só usa a API da OpenAI se o usuário colocar a própria chave em Ajustes.

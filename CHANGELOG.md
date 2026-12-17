@@ -4,6 +4,12 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.9.13
+
+- **Link curto da build:** no Drop Builder, o botão **Gerar link curto** guarda a build no pobb.in e copia um link como `pobb.in/AbC123`, que cabe no chat da live. Quem abre vê a build no navegador e copia o código de lá. O app pergunta antes de enviar, e o link leva o Endgame (árvore, gemas e itens).
+- **Importar pelo link curto:** dá para colar `pobb.in/AbC123` mesmo sem o `https://`.
+- **Código DQ grande:** builds com muita coisa geravam um código cortado na hora de copiar. Agora ele sai inteiro.
+
 ## 1.9.12
 
 - **Terceiro anel:** espaço novo acima do anel da esquerda, no Equipamento do Crafting, para quem tem a passiva que libera mais um anel (Ritualista). Arraste um anel para lá.
