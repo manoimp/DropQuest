@@ -4,6 +4,10 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.9.17
+
+- **Builds Favoritas:** o cartão da build voltava como um balão oval depois de abrir a Economia. Agora fica sempre retangular, com a arte da classe no fundo.
+
 ## 1.9.16
 
 - **Drop Lab:** o laboratório de builds do DropQuest, no lugar do antigo menu Builds Importadas. São três menus dentro: Builds para Iniciar, Builds Favoritas e Builds Importadas.
