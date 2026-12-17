@@ -4,6 +4,21 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.9.8
+
+- **Achar upgrades:** botão novo no Drop Builder que procura, no trade oficial, itens à venda que melhoram a sua build. Escolha o que importa (dano, defesa ou os dois) e quanto quer gastar: cada item mostra quanto a build ganha ou perde com ele. Dá para testar o item na build, desfazer, ir ao vendedor e conferir um link do trade. Um guia **Como usar** fica dentro da própria janela.
+- **Controle simples:** o mesmo botão abre a tela e, apertado de novo, fecha e volta para o jogo. Vale para o Price Check, o Comparar item, a Economia e o app. Fechar agora cancela a busca: nenhuma tela reabre sozinha. Só uma tela fica aberta por vez, um aperto conta uma vez só, e fora do jogo o controle não abre nada.
+- **Item lento:** pelo controle, o Price Check e o Comparar aparecem logo com "Lendo o item", enquanto o jogo ainda copia.
+- **Campanha com os 6 atos desde a primeira abertura:** os Atos 5 e 6 agora vêm no instalador. Antes, quem acabava de instalar via só até o Ato 4 até o app se atualizar com o jogo fechado.
+- **Passo certo nos Atos 5 e 6:** voltar para O Refúgio ou Tudo o que Resta não muda mais o passo em que você estava.
+- **Motor do Drop Builder:** a instalação não para mais no "GitHub respondeu 403". Se o GitHub limitar a sua internet, o app usa outro caminho; se nem assim der, explica o que fazer.
+- **Escolha a pasta:** o instalador do Windows agora pergunta onde instalar o DropQuest. O botão **Atualizar** continua usando a pasta escolhida.
+- **Top 5 mecânicas:** cada item conta na mecânica certa. Os Presságios de profanação (Omen of Light, Omen of Abyssal Echoes e outros 6) foram de Ritual para o Abismo, as Sagas para a Expedição, e os convites e chaves de chefe entram na mecânica deles.
+- **Price Check compacto:** a janela abre com o principal: o preço, os 3 anúncios mais baratos e o que a busca usou, em palavras. O botão **Mais infos** abre ao lado as abas **Afixos**, **E se…** e **Filtros**, e o app lembra se você deixou aberta.
+- **Nome das orbes:** todo preço do Price Check mostra o nome junto do desenho: Orbe Exaltado, Orbe Divino, Orbe do Caos.
+- **Arrastar o Price Check:** segure numa parte vazia da janela e puxe para onde quiser.
+- **Fechou, fica fechado:** fechar o Price Check enquanto o preço ainda carregava fazia a janela abrir de novo sozinha.
+
 ## 1.9.7
 
 - **Controle de volta na hora:** ao fechar o Price Check, o Comparar item ou o app por cima do jogo, o Path of Exile 2 volta a ser a janela ativa sozinho. Não precisa mais clicar no jogo para o personagem andar.

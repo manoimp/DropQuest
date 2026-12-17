@@ -12,7 +12,7 @@
 
 1. Abra a página da **[última versão](https://github.com/manoimp/DropQuest/releases/latest)** e, em **Assets**, baixe o arquivo **`DropQuest-Setup-<versão>.exe`**.
 2. Abra o arquivo baixado. Se o Windows mostrar **"O Windows protegeu o computador"**, clique em **Mais informações → Executar assim mesmo** (aparece porque o app é novo e não tem assinatura paga).
-3. Siga o instalador até o fim. O DropQuest abre sozinho com a tela de abertura do Impstudio e depois fica na **bandeja do Windows**, perto do relógio.
+3. Escolha a pasta (ou deixe a sugerida) e siga o instalador até o fim. O DropQuest abre sozinho com a tela de abertura do Impstudio e depois fica na **bandeja do Windows**, perto do relógio.
 4. Na primeira vez, escolha **como você joga** (Iniciante, Intermediário ou Avançado). O app acha sozinho o log do Path of Exile 2 na Steam; se não achar, aponte o arquivo `Client.txt` em **Ajustes**. Depois, o botão **Fazer Tour pelo Aplicativo** mostra cada tela, e o menu **Guias** explica botão por botão.
 5. Jogue em **janela** ou **tela cheia sem bordas** para o HUD aparecer por cima do jogo.
 
