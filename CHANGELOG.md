@@ -4,6 +4,11 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.9.14
+
+- **Link curto com as ascendências novas:** o pobb.in recusava builds de Master at Arms, Knight e Infiltrator. Agora o link sai, e a ascendência volta certinha ao importar no DropQuest ou no Path of Building.
+- **Aviso mais claro:** se o site recusar uma build, o app mostra o motivo.
+
 ## 1.9.13
 
 - **Link curto da build:** no Drop Builder, o botão **Gerar link curto** guarda a build no pobb.in e copia um link como `pobb.in/AbC123`, que cabe no chat da live. Quem abre vê a build no navegador e copia o código de lá. O app pergunta antes de enviar, e o link leva o Endgame (árvore, gemas e itens).
