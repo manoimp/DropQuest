@@ -4,6 +4,19 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 
 
 
+## 1.9.11
+
+- **Aviso de venda:** uma janelinha desce da barra do jogo quando alguém quer comprar um item seu, com o preço, a aba do baú e botões que copiam o convite e a resposta. Com a conta do trade conectada, ela também avisa o que vendeu sozinho no mercado (o app confere a cada 15 minutos).
+- **Sino na barra:** guarda as últimas vendas. Em **Ajustes → Avisos de venda** dá para ligar, desligar e ver um exemplo.
+- **Glossário:** as palavras aparecem só no idioma do app, com acento e sem repetição.
+- **Economia:** os nomes das categorias cabem inteiros, os Orbes do Sacrifício e o Verisium ganharam ícone, e as moedas aparecem em português.
+- **Drop Builder:** avisa quando a build é da árvore de uma temporada anterior, explicando por que os números caem. Ascendência, joias, Incêndio e Salvaguarda Rúnica em português.
+- **Builds Importadas:** os afixos dos itens de cada fase aparecem em português.
+- **Crafting:** porcentagens no formato do idioma, "Sem modificadores ainda" no item vazio e textos de ajuda corrigidos.
+- **Runas no item do vendedor:** linhas como "Can roll Marksman modifiers" e "Bonded" aparecem em português.
+- **HUD:** saiu a barra de rolagem que aparecia sem precisar.
+- **Correções de texto:** Ranger é Patrulheira, saíram os textos que falavam da árvore por cima do jogo (que não existe mais) e de mudanças da 1.0, e as listas laterais ficaram alinhadas.
+
 ## 1.9.10
 
 - **Unção do amuleto:** quadro novo na Árvore de passivas do Drop Builder. Monte a receita com três Emoções Líquidas ou veja as 960 passivas já ordenadas pelo quanto melhoram a **sua** build, com o ganho de dano em % e o custo. Dá para mostrar só o que você consegue fazer com as emoções que tem, aplicar no amuleto da build ou do Crafting e desfazer. O guia **Como usar** fica dentro da janela.
