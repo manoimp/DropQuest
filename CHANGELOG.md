@@ -2,6 +2,17 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.22
+
+- **Aviso ao abrir: entrar com o Discord.** Para quem ainda não entrou, o app mostra o que o login libera na Comunidade. Dá para escolher **Agora não** ou **Não avisar mais**; sem login, o resto funciona igual.
+- **Weapon Set 1 e 2 separados sozinhos:** quando a build importada traz as armas dos dois conjuntos, cada habilidade já aparece naquele em que a arma serve. O que serve nos dois continua I/II, e a sua marcação à mão não muda.
+- **Unção do amuleto:** depois de apagar uma build e importar outra, a tela dizia que a build não tinha amuleto. Corrigido.
+- **Barra do jogo cortada:** ao desligar e ligar o HUD rápido, o começo do DROP QUEST sumia na barra do jogo. Corrigido.
+- **Trocar o Weapon Set só no Editar:** fora do ✎ Editar, clicar no I/II não muda mais a build.
+- **A build leva o Atlas junto:** o código do DropQuest, o link curto e as Builds da Comunidade agora levam a estratégia do Atlas inteira. Quem importa recebe a estratégia na lista do Drop Atlas, já ligada à build. Arquivo de build com Atlas também entra ligado.
+- **Drop Builder no Linux:** corrigido o motor de cálculo, que não abria. Por causa disso, a versão de Linux não saiu na 1.9.20 nem na 1.9.21, e volta nesta. Ainda é versão de teste.
+- **Motor que não abria em alguns PCs com Windows ("Failed to load shared library"):** faltava um arquivo do Visual C++ da Microsoft. Agora ele vem junto com o motor, sem instalar nada à parte. Se algo ainda impedir, o app explica o que fazer.
+
 ## 1.9.21
 
 - **Builds da Comunidade:** veja as builds de outros jogadores, por classe, pelas mais recentes ou com mais estrelas, e copie qualquer uma para Minhas Builds. **Não precisa de login.**
@@ -12,7 +23,6 @@ O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. A
 ## 1.9.20
 
 - **Barra de baixo:** o botão do Glossário saiu de lá. A tela continua no app, no menu **Guias**.
-- **Drop Builder no Linux:** o motor de cálculo agora instala e abre no Linux de 64 bits, sem precisar instalar mais nada. Ainda é versão de teste: se aparecer um aviso na tela, mande a mensagem para o Mano Imp. No Mac o Drop Builder continua desligado.
 
 ## 1.9.19
 
