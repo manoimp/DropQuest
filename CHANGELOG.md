@@ -2,6 +2,11 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.20
+
+- **Barra de baixo:** o botão do Glossário saiu de lá. A tela continua no app, no menu **Guias**.
+- **Drop Builder no Linux:** o motor de cálculo agora instala e abre no Linux de 64 bits, sem precisar instalar mais nada. Ainda é versão de teste: se aparecer um aviso na tela, mande a mensagem para o Mano Imp. No Mac o Drop Builder continua desligado.
+
 ## 1.9.19
 
 - **Soquetes nos Equipamentos:** no Drop Builder, o boneco e a lista mostram os soquetes de cada item e a peça que está em cada um. Passe o mouse na peça para ver o efeito.

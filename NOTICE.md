@@ -18,7 +18,7 @@
 | **Electron** (https://www.electronjs.org) | A base do app: as janelas, o painel e o HUD | MIT |
 | **electron-updater** e **electron-builder** (https://www.electron.build) | O botão Atualizar e os instaladores de Windows, Linux e Mac | MIT |
 | **Path of Building Community PoE2** (https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), © David Gowor e colaboradores | O motor de cálculo do Drop Builder (DPS, vida, defesas, resistências). O app baixa o código do GitHub oficial na primeira vez que o Drop Builder é usado (e nas atualizações) e o roda sem alterações | MIT (texto em `data/LICENCA-PathOfBuilding.txt`) |
-| **LuaJIT** (lua51.dll) e **lua-utf8** | Rodam o código do Path of Building; vêm junto com ele | MIT |
+| **LuaJIT** (lua51.dll) e **lua-utf8** | Rodam o código do Path of Building. No Windows vêm junto com ele; no Linux o app leva o LuaJIT compilado pela conda-forge (https://anaconda.org/conda-forge/luajit, licença em src/builder/linux) | MIT |
 | **koffi** (https://koffi.dev) | Carrega o LuaJIT do Path of Building e diz ao app qual programa está na frente | MIT |
 | **three.js** (`src/renderer/lib/three`, https://threejs.org), © 2010-2024 three.js authors | Desenha o Jarvimp, o guia do app, em 3D | MIT |
 
