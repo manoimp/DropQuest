@@ -2,6 +2,15 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.24
+
+- **Janela Atualizar com o poe.ninja travada:** aberta pela aba Gemas, ela não fechava nem atualizava, e seguia você nas outras abas. Corrigido. Agora fecha no X, com Esc e ao trocar de aba.
+- **Weapon Set no Meu Personagem Atual:** o poe.ninja não manda essa informação, então no ✎ Editar dá para marcar à mão, no I/II de cada habilidade. A marca continua quando você atualizar o personagem.
+- **Trocar o Weapon Set não muda mais o nível das gemas** na conta do DPS.
+- **Página da build na Comunidade, organizada:** agora com a árvore de passivas desenhada. O equipamento fica em duas colunas ao lado do boneco, as gemas também em duas, e as caixas ficam alinhadas.
+- **Total da campanha:** embaixo do Ato 6, o app soma o tempo de todos os atos, no HUD e na tela Campanha. Ao terminar a campanha, o total e o tempo de cada ato ficam registrados, mesmo fechando o app, até você terminar outra.
+- **Tempo do ato ao voltar:** ao voltar para um ato anterior pelo waypoint, o tempo continua contando no ato certo. Antes ele parava de somar.
+
 ## 1.9.23
 
 - **Página da build na Comunidade:** agora mostra a build de verdade: o boneco com os itens, soquetes e joias, o cartão completo ao passar o mouse, as gemas com ícone e Weapon Set, as fases, os pontos da árvore e o Atlas. Se o autor pôs um vídeo, ele aparece à direita, com a capa, o título e o canal.
