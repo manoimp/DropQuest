@@ -2,6 +2,17 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.19
+
+- **Soquetes nos Equipamentos:** no Drop Builder, o boneco e a lista mostram os soquetes de cada item e a peça que está em cada um. Passe o mouse na peça para ver o efeito.
+- **Contador na Árvore de passivas:** três números que diminuem enquanto você monta: Pontos de Nível (99), Weapon Set 1 (24) e Weapon Set 2 (24). Clique em um deles para escolher de onde sai o ponto. Quando os de nível acabam, a passiva usa um ponto dos dois Weapon Sets, e o app avisa quando não há ponto suficiente.
+- **Runas com efeito vinculado:** quando duas runas somam o mesmo efeito, cada uma aparece com a parte dela. Antes podia surgir uma "Peça não identificada" ou uma runa que o item não tinha.
+- **Crafting mais direto:** a escolha da build agora fica ao lado do título Equipamento, em cima do boneco. As dicas de uso estão no botão **?**.
+- **Barra de baixo mais limpa:** as palavras-chave saíram; todas continuam no Glossário, ali ao lado.
+- **Skills do Weapon Set 2:** ao importar uma build do Path of Building, a habilidade que está nos dois conjuntos de arma aparece duas vezes, cada uma com a sua marca (I ou II). Antes a do segundo conjunto podia sumir da lista.
+- **Mouse piscando:** as janelinhas por cima do jogo não disputam mais o cursor com as outras janelas, o que podia fazer o mouse piscar com o app aberto.
+- **Drop Builder abrindo vazio:** quem usava o Comparar item antes de abrir o Drop Builder podia ver a build em branco. Ela agora aparece normalmente.
+
 ## 1.9.18
 
 - **Drop Builder novo, em cinco telas:** Visão geral, Equipamentos, Gemas, Árvore de passivas e Atlas. É por ele que você cria, importa e exporta as suas builds.
