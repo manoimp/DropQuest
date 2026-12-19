@@ -2,7 +2,34 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.18
 
+- **Drop Builder novo, em cinco telas:** Visão geral, Equipamentos, Gemas, Árvore de passivas e Atlas. É por ele que você cria, importa e exporta as suas builds.
+- **Uma build, todas as fases:** Ato 1 ao 6, Early, Mid e Endgame. A fase escolhida vale para todas as telas, e cada uma começa com o que a anterior tinha: você muda só o que troca. Os cálculos são feitos no nível de cada fase.
+- **Equipamentos por fase:** tela própria, com o boneco do inventário. O que é novo naquela fase aparece marcado. Na Visão geral, a arte da ascendência fica ao lado dos cálculos.
+- **Do encaixe vazio para o Crafting:** a bigorna no encaixe abre o Crafting já no tipo de item certo. Monte a peça e clique em **Usar neste encaixe** para ela voltar para a build.
+- **Notas ao lado de cada tela:** um bloco de notas à direita, geral ou só de uma fase. As notas e as fases vão junto no código do DropQuest; o link do PoB leva o Endgame.
+- **Wiki:** tela nova no menu do Path of Exile 2, em português e inglês, com mais de 6.500 páginas em 15 categorias: gemas, itens únicos, bases, moedas, áreas, classes, mecânicas e termos do jogo. A busca aceita nome em português, em inglês, sem acento e com erro de digitação.
+- **Gemas e únicos completos:** os números que faltavam nas gemas e a lista inteira de modificadores dos itens únicos. Uns poucos itens muito novos ainda podem aparecer sem todos os efeitos.
+- **Atualizar Banco de Dados:** não encurta mais a lista de modificadores dos itens únicos.
+- **Correções no Drop Builder:** mexer na árvore de um ato não muda mais a conta do Endgame, builds com mais de 15 grupos de gemas não perdem os que passavam disso, e a build importada abre na habilidade principal certa.
+- **Drop Lab por classe:** cinco menus, com um cartão grande para cada classe. Colorida, você tem build dela; em preto e branco, ainda não. Clique na classe para ver as builds, 20 por página. Templário e Bárbaro já aparecem, como Em breve.
+- **Minhas Builds no Drop Lab:** a lista saiu do Drop Builder e veio para cá, com editar, salvar, trocar o nome, deletar, gerar código DQ, gerar link PoB e usar no HUD. **Nova build** já nasce na classe que você escolheu.
+- **Builds de HUD:** escolha a build que vai para o jogo e o que aparece nele: a janela das gemas e o novo **quadradinho da árvore de passivas**, com zoom, para pôr onde quiser e travar no lugar.
+- **Importar build:** agora com PoB do poe.ninja, link do PoB e código do DropQuest. Arquivos `.build` não entram mais; as builds que você já importou continuam em Builds de HUD.
+- **Builds Favoritas:** os links salvos ficam separados por classe. **Builds da Comunidade** vem em breve.
+- **Menus nas barras:** a coluna da esquerda saiu e todas as telas usam a largura inteira da janela. Clique em **Path of Exile 2**, em cima, e as telas descem numa lista; o botão mostra em qual você está.
+- **Barra de cima por função:** os jogos logo depois da marca; à direita, a ajuda (Como funciona e Guias), Parceiros com o selo da Twitch, e o modo com os Ajustes.
+- **Barra de baixo por função:** a leitura do log, o Jarvimp e o Glossário à esquerda; idioma, atualização, redes sociais e Vale um Café à direita.
+- **Janela pequena:** os botões encolhem até sobrar só o ícone, e o nome aparece ao passar o mouse.
+- **Enquadramento:** Parceiros com as seções lado a lado e Guias com a explicação ao lado da foto, quando há espaço.
+- **Glossário** abre também com o Diablo IV ou o No Rest for the Wicked escolhidos.
+- **Price Check, filtro Moeda:** agora com todas as orbes que o trade aceita como preço: Espelho de Kalandra, Divino, Anulação, Caos, Vaal, Alquimia, Exaltado, Real, Ampliação e Transmutação, cada uma com o ícone. Antes só havia Exaltado, Divino e Caos.
+- **Crafting, orbes maiores:** no baú, os ícones de orbes, essências, presságios, runas e das outras abas cresceram mais de 50%, e a descrição da orbe também mostra um ícone maior. Nas telas grandes, o baú ficou mais largo.
+- **Itens Utilizados no Crafting:** a barrinha pequena que aparecia em cima das peças virou uma lista fixa entre o equipamento e as joias. Passe o mouse num item e ela mostra as orbes gastas nele, com ícones grandes, o nome e quantas vezes cada uma foi usada.
+- **HUD na direita:** puxar o tamanho não trava mais nem joga o HUD por cima da barra e do minimapa. Os dois lados têm a mesma largura e margem.
+- **Gemas no HUD:** quando a build usa a mesma habilidade duas vezes (Arma I e Arma II), cada uma tem a sua marcação. Quem já tinha marcado precisa marcar a segunda uma vez.
+- **Lista de vendas:** aparece inteira, com os botões, e abre para cima quando a barra está na parte de baixo da tela.
 
 ## 1.9.17
 

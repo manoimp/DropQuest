@@ -58,6 +58,7 @@ O que o DropQuest usa hoje são três coisas, todas com crédito. Nenhum código
    - Nomes e bônus em português das gemas, passivas e ascendências (`data/traducoes-pt.json`, `scripts/gerar-traducoes.js`); os bônus das passivas pequenas são traduzidos pelas mesmas frases.
    - Nomes das bases e linhas dos modificadores dos itens em português e inglês (`data/itens-pt.json`, `scripts/gerar-itens-pt.js`). O botão *Atualizar tradução* de Ajustes baixa de novo as mesmas páginas públicas.
    - Nomes e textos de únicos, patuás, Joias Atemporais e Waystones que faltavam em português.
+   - **Wiki**: nomes de áreas e personagens, com ato e nível (`data/wiki-mundo.json`, `scripts/gerar-wiki-mundo.js`), e as fichas de gemas e únicos que completam os dados do app (`scripts/calibrar-dados.js`). Os textos sobre termos, classes e mecânicas (`src/wiki-textos.js`) são nossos.
 3. **Guia dos atos**: os passos, prêmios e dicas da campanha. Os textos que vêm dentro do app (`data/campanha.json`) são um resumo feito a partir desse guia; o botão *Atualizar dados* lê o guia público de novo.
 
 ### poe2db (https://poe2db.tw)

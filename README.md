@@ -10,7 +10,7 @@
 
 ## ⬇️ Baixar para Windows
 
-### 👉 [**Baixar DropQuest-Setup-1.9.17.exe**](https://github.com/manoimp/DropQuest/releases/download/v1.9.17/DropQuest-Setup-1.9.17.exe)
+### 👉 [**Baixar DropQuest-Setup-1.9.18.exe**](https://github.com/manoimp/DropQuest/releases/download/v1.9.18/DropQuest-Setup-1.9.18.exe)
 
 **Usa Windows 10 ou 11? É só esse arquivo.** Clicou, baixou, abriu. Não precisa de mais nenhum outro da lista.
 
@@ -19,9 +19,9 @@
 
 | Sistema | Arquivo |
 |---|---|
-| Linux (64 bits) | [DropQuest-1.9.17-linux-x86_64.AppImage](https://github.com/manoimp/DropQuest/releases/download/v1.9.17/DropQuest-1.9.17-linux-x86_64.AppImage) |
-| Mac com chip Apple (M1 ou mais novo) | [DropQuest-1.9.17-mac-arm64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.17/DropQuest-1.9.17-mac-arm64.zip) |
-| Mac com processador Intel | [DropQuest-1.9.17-mac-x64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.17/DropQuest-1.9.17-mac-x64.zip) |
+| Linux (64 bits) | [DropQuest-1.9.18-linux-x86_64.AppImage](https://github.com/manoimp/DropQuest/releases/download/v1.9.18/DropQuest-1.9.18-linux-x86_64.AppImage) |
+| Mac com chip Apple (M1 ou mais novo) | [DropQuest-1.9.18-mac-arm64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.18/DropQuest-1.9.18-mac-arm64.zip) |
+| Mac com processador Intel | [DropQuest-1.9.18-mac-x64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.18/DropQuest-1.9.18-mac-x64.zip) |
 
 Ainda estão em teste e podem apresentar bugs.
 
@@ -29,13 +29,13 @@ Ainda estão em teste e podem apresentar bugs.
 
 ### Como instalar no Windows
 
-1. Baixe o **[DropQuest-Setup-1.9.17.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.17/DropQuest-Setup-1.9.17.exe)**, a versão mais nova.
+1. Baixe o **[DropQuest-Setup-1.9.18.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.18/DropQuest-Setup-1.9.18.exe)**, a versão mais nova.
 2. Abra o arquivo baixado. Se o Windows mostrar **"O Windows protegeu o computador"**, clique em **Mais informações → Executar assim mesmo** (aparece porque o app é novo e não tem assinatura paga).
 3. Escolha a pasta (ou deixe a sugerida) e siga o instalador até o fim. O DropQuest abre sozinho com a tela de abertura do Impstudio e depois fica na **bandeja do Windows**, perto do relógio.
 4. Na primeira vez, escolha **como você joga** (Iniciante, Intermediário ou Avançado). O app acha sozinho o log do Path of Exile 2 na Steam; se não achar, aponte o arquivo `Client.txt` em **Ajustes**. Depois, o botão **Fazer Tour pelo Aplicativo** mostra cada tela, e o menu **Guias** explica botão por botão.
 5. Jogue em **janela** ou **tela cheia sem bordas** para o HUD aparecer por cima do jogo.
 
-**Atualizar:** quando sair uma versão nova, o botão **Atualizar** (no menu ao lado) acende. É só clicar: o app baixa, instala e abre de novo, sem perder builds, notas e progresso.
+**Atualizar:** quando sair uma versão nova, o botão **Atualizar** (na barra de baixo) acende. É só clicar: o app baixa, instala e abre de novo, sem perder builds, notas e progresso.
 
 Linux e Mac têm **versões de teste**: veja o passo a passo em [Como instalar](#como-instalar), mais abaixo.
 
@@ -108,27 +108,32 @@ O ciclo do farm numa tela só: o **Top 5** do mercado com "Farmar esta", a **est
 
 O planejador com o **motor de cálculo do Path of Building PoE2** rodando dentro do app: DPS, vida, defesas, resistências e o maior golpe que você aguenta. Aceita código do PoB, link do pobb.in, poe.ninja, Maxroll ou Pastebin, e gera um código DropQuest para compartilhar.
 
-| Gemas por ato | Árvore de passivas |
+| Equipamentos por fase | Gemas por fase |
 |---|---|
-| ![Gemas por ato](docs/telas/07-builder-gemas.jpg) | ![Árvore de passivas](docs/telas/08-builder-arvore.jpg) |
+| ![Equipamentos por fase](docs/telas/23-builder-equipamentos.jpg) | ![Gemas por fase](docs/telas/07-builder-gemas.jpg) |
 
-- **Uma build, todas as fases:** gemas e árvore do **Ato 1 ao 6 e Endgame**.
+![Árvore de passivas](docs/telas/08-builder-arvore.jpg)
+
+- **Uma build, todas as fases:** equipamentos, gemas e árvore do **Ato 1 ao 6, Early, Mid e Endgame**. Cada fase começa com o que a anterior tinha.
+- **Do encaixe vazio para o Crafting:** a bigorna abre o Crafting no tipo certo, e a peça pronta volta para a build.
+- **Notas em cada tela**, gerais ou de uma fase, que vão junto no código do DropQuest.
 - **Presets de arma com cor:** **I** em vermelho, **II** em verde e **I/II** em amarelo.
 - **Árvore da 1.0** com a ascendência e os bônus de campanha no centro, como no jogo.
 
 ### Drop Lab
 
-O laboratório de builds do DropQuest, tudo em um só lugar:
+A casa das suas builds, com um cartão para cada classe: colorida se você tem build dela, em preto e branco se ainda não tem.
 
-- **Builds para Iniciar:** vídeos recomendados para começar a liga, com a descrição ao lado.
-- **Builds Favoritas:** guarde o link de qualquer build que você gosta, com nome e a arte da classe.
-- **Builds Importadas:** importe o arquivo de build do Mobalytics (Download Build File). O app separa as gemas e a árvore de cada fase, e o HUD mostra as gemas certas para o momento. Para ver os itens, jogue a build para o Drop Builder.
+- **Builds para Iniciar:** vídeos recomendados para começar a liga.
+- **Minhas Builds:** crie do zero, já na classe escolhida, ou importe um PoB do poe.ninja, um link do PoB ou um código do DropQuest. Dali você edita, salva, leva para o HUD e gera o código ou o link para dividir.
+- **Builds de HUD:** escolha o que aparece no jogo: a janela das gemas de cada ato e o quadradinho da árvore de passivas, com zoom.
+- **Builds Favoritas:** os links das builds que você gosta, por classe. A biblioteca **Builds da Comunidade** vem em breve.
 
-![Drop Lab, Builds para Iniciar](docs/telas/04-drop-lab.jpg)
+![Drop Lab, Minhas Builds](docs/telas/04-drop-lab.jpg)
 
-| Builds Importadas | Árvore de passivas |
+| A build aberta | Builds de HUD |
 |---|---|
-| ![Builds Importadas](docs/telas/04-builds.jpg) | ![Árvore da build](docs/telas/05-builds-arvore.jpg) |
+| ![A build aberta](docs/telas/04-builds.jpg) | ![Builds de HUD](docs/telas/05-builds-arvore.jpg) |
 
 ### Crafting
 
@@ -170,6 +175,12 @@ Os preços do câmbio do Path of Exile 2, atualizados de hora em hora: moedas, f
 
 As mecânicas do endgame onde o mercado está pagando mais agora: volume, tendência de 7 dias e os drops mais negociados de cada uma, com o guia de farm.
 
+### Wiki
+
+![Wiki](docs/telas/24-wiki.jpg)
+
+Mais de 6.500 páginas de Path of Exile 2 dentro do app, em português e inglês: gemas, itens únicos, bases, moedas, áreas, classes, mecânicas e termos. A busca aceita português, inglês, sem acento e com erro de digitação, e cada página leva às outras ligadas a ela.
+
 ### Filtro de itens e Glossário
 
 | Filtro de itens | Glossário |
@@ -200,19 +211,19 @@ O DropQuest ocupa a mesma proporção da tela em **1080p, 2K, 4K e ultrawide**: 
 
 | Sistema | Arquivo na página de Releases | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.9.17.exe` | **Versão principal** (Beta), completa |
-| Linux (64 bits) | `DropQuest-1.9.17-linux-x86_64.AppImage` | ⚠️ **Versão de teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.9.17-mac-arm64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.9.17-mac-x64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.9.18.exe` | **Versão principal** (Beta), completa |
+| Linux (64 bits) | `DropQuest-1.9.18-linux-x86_64.AppImage` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.9.18-mac-arm64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.9.18-mac-x64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
 
 ### Windows
 
-1. Baixe o **[DropQuest-Setup-1.9.17.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.17/DropQuest-Setup-1.9.17.exe)**.
+1. Baixe o **[DropQuest-Setup-1.9.18.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.18/DropQuest-Setup-1.9.18.exe)**.
 2. Rode o instalador. O Windows pode mostrar "O Windows protegeu o computador" porque o app é novo e não tem assinatura paga: clique em **Mais informações → Executar assim mesmo**.
 3. O DropQuest abre com a tela de abertura do Impstudio e fica na bandeja do Windows, perto do relógio. Ele acha sozinho o log do jogo na Steam (ou escolha o `Client.txt` em **Ajustes**).
 4. Jogue em **janela** ou **tela cheia sem bordas**, para o HUD aparecer por cima do jogo.
 
-Quando sair uma versão nova, o app avisa e o botão **Atualizar** (no menu ao lado) acende. Sem versão nova, ele fica travado. Também dá para atualizar pelo menu da bandeja. Se um dia o app não conseguir abrir direito, ele percebe sozinho e baixa e instala a versão corrigida (resgate).
+Quando sair uma versão nova, o app avisa e o botão **Atualizar** (na barra de baixo) acende. Sem versão nova, ele fica travado. Também dá para atualizar pelo menu da bandeja. Se um dia o app não conseguir abrir direito, ele percebe sozinho e baixa e instala a versão corrigida (resgate).
 
 ### Linux e Mac (versões de teste)
 
