@@ -2,6 +2,19 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.23
+
+- **Página da build na Comunidade:** agora mostra a build de verdade: o boneco com os itens, soquetes e joias, o cartão completo ao passar o mouse, as gemas com ícone e Weapon Set, as fases, os pontos da árvore e o Atlas. Se o autor pôs um vídeo, ele aparece à direita, com a capa, o título e o canal.
+- **Meu Personagem Atual:** no Drop Builder, o botão Atualizar com o poe.ninja traz o seu personagem de verdade para uma aba só dele, com a conta própria e o que falta para o Endgame da build. A build não muda. Entra o link do PoB do poe.ninja ou o código do Path of Building; a página de perfil não pode ser lida por programas.
+- **Atualizar a sua build na Comunidade:** o mesmo botão na sua publicação. As estrelas, o vídeo, a descrição e a build continuam os mesmos.
+- **Editar a publicação:** o botão Editar muda o vídeo e a descrição da sua build na Comunidade, de qualquer PC. A build e as estrelas continuam iguais.
+- **Link para compartilhar:** toda build da Comunidade tem o botão Copiar link. Quem abre vê a build no navegador e abre no DropQuest, ou cola o link em Importar build.
+- **Itens do poe.ninja com Ctrl+C e Ctrl+V:** o item copiado de lá agora entra no encaixe certo do Drop Builder e no Crafting. Antes o app só entendia o texto copiado do jogo.
+- **Comunidade sem espera:** a build publicada, ou atualizada, aparece para todos na hora. O botão Denunciar saiu.
+- **Price Check em vários itens seguidos:** o trade limita quantas buscas dá para fazer, e o app gastava esse limite rápido demais. Agora o item que você só passou não gasta busca, e o item já visto há pouco aparece na hora.
+- **Pausa do trade:** a contagem anda na tela e, no fim, o app busca sozinho.
+- **Preço do item errado:** ao checar dois itens de nome igual, um logo depois do outro, o segundo podia aparecer com o preço e os filtros do primeiro. Corrigido.
+
 ## 1.9.22
 
 - **Aviso ao abrir: entrar com o Discord.** Para quem ainda não entrou, o app mostra o que o login libera na Comunidade. Dá para escolher **Agora não** ou **Não avisar mais**; sem login, o resto funciona igual.
