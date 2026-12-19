@@ -2,6 +2,28 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.25
+
+- **A corrida da campanha não zera mais ao fechar o app:** ela volta pausada de onde parou, e o ▶ continua. Assim o total também vale para quem joga a campanha em vários dias.
+- **Visão geral do Drop Builder:** a arte da classe fica grande à esquerda e, embaixo dela, tudo o que está equipado no ato: os itens antigos continuam e os novos entram marcados. As notas ficam alinhadas à direita e só o meio rola.
+- **Equipamentos em grid:** o boneco de um lado e a lista em duas colunas do outro, com a mesma altura.
+- **Criar no Crafting:** botão novo em Equipamentos. Abre o Crafting já ligado à build e à fase; crie os itens, equipe no boneco e clique em Salvar: eles entram naquela fase e você volta para ela.
+- **Itens da build separados do Crafting:** o que você cria pela bigorna ou pelo Criar no Crafting vai só para a build. O inventário e o boneco do Crafting continuam seus, sem mudar.
+- **Prefixo, sufixo e tier em todos os itens:** o cartão do item fica como no jogo, com Prefixo e Sufixo de um lado e o tier do outro, também nos atos e nas builds da Comunidade. Na Visão geral, passe o mouse na lista para ver o item.
+- **@ nas notas da build:** digite @ e o nome para puxar uma skill, um suporte, um item único, uma base ou uma moeda, com o ícone. Clicar nele abre a página na Drop Wiki.
+- **Conquerors of Wraeclast no Crafting:** os ferros, couros, ouros e o heliotrópio das Marcas da Forja, os de melhorar o tier, os Frascos de Sangue, os fluxos de resistência e o Reforjar. Escolha o modificador que a marca troca e reforje para revelar.
+- **Árvore de passivas mais fluida:** arrastar e dar zoom não redesenha mais a árvore inteira a cada movimento.
+- **Live da Twitch na build da Comunidade:** se o link do autor é o canal dele e a live está no ar, o player aparece ali mesmo, no mudo. Fora do ar, aparece o botão para abrir o canal.
+- **Atos da build da Comunidade:** a borda do ato escolhido não é mais cortada.
+- **DPS total completo:** agora soma também o dano de execução e de reserva, como o Path of Building.
+- **Trocar de ato pela aba Gemas:** o clique não fazia nada. Corrigido.
+- **Atos sem trava:** no Ato 1 ao 6, Early e Mid, mexer nas gemas, na árvore ou nos itens já liga a edição. No Endgame, gemas e árvore continuam pedindo o ✎ Editar.
+- **Joias em cada ato:** embaixo do boneco, a bigorna cria a joia mesmo sem encaixe na árvore. Ela fica guardada no ato, passa para os seguintes e aparece na Árvore de passivas para equipar. Tirar do encaixe devolve para as guardadas.
+- **Off-hand:** o item copiado da Off-hand volta para a Off-hand, e a segunda arma de uma mão vai para ela quando está vazia.
+- **Colar item sem clicar em Editar:** Ctrl+V, Colar item, Pegar do Crafting e Copiar do Endgame já ligam a edição sozinhos. Nada é gravado até o Salvar tudo.
+- **Trocar o Weapon Set não escurece mais a tela:** os números ficam no lugar e mudam quando a conta termina.
+- **Arte das classes enquadrada:** no Drop Lab e na Visão geral do Drop Builder, a arte preenche o cartão inteiro, sem cantos pretos, com o personagem no meio. No Drop Lab, o cartão vai até o fim da página.
+
 ## 1.9.24
 
 - **Janela Atualizar com o poe.ninja travada:** aberta pela aba Gemas, ela não fechava nem atualizava, e seguia você nas outras abas. Corrigido. Agora fecha no X, com Esc e ao trocar de aba.
