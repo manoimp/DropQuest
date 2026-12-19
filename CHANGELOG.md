@@ -2,6 +2,13 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.21
+
+- **Builds da Comunidade:** veja as builds de outros jogadores, por classe, pelas mais recentes ou com mais estrelas, e copie qualquer uma para Minhas Builds. **Não precisa de login.**
+- **Publique as suas builds:** em Minhas Builds, abra uma build e clique em **Publicar na Comunidade**. Vai a build inteira, com todas as fases; as suas notas só vão se você marcar. Cada build é conferida antes de aparecer.
+- **Entrar com Discord, só para compartilhar:** o login serve para publicar, dar estrela e denunciar. O resto do app funciona igual sem ele. O DropQuest recebe só a sua identificação, o nome e a foto, nunca a senha ou o e-mail, e você pode apagar a conta quando quiser.
+- **Builds Favoritas:** as builds da Comunidade com a sua estrela aparecem lá, junto com os links salvos.
+
 ## 1.9.20
 
 - **Barra de baixo:** o botão do Glossário saiu de lá. A tela continua no app, no menu **Guias**.

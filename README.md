@@ -10,7 +10,7 @@
 
 ## ⬇️ Baixar para Windows
 
-### 👉 [**Baixar DropQuest-Setup-1.9.20.exe**](https://github.com/manoimp/DropQuest/releases/download/v1.9.20/DropQuest-Setup-1.9.20.exe)
+### 👉 [**Baixar DropQuest-Setup-1.9.21.exe**](https://github.com/manoimp/DropQuest/releases/download/v1.9.21/DropQuest-Setup-1.9.21.exe)
 
 **Usa Windows 10 ou 11? É só esse arquivo.** Clicou, baixou, abriu. Não precisa de mais nenhum outro da lista.
 
@@ -19,9 +19,9 @@
 
 | Sistema | Arquivo |
 |---|---|
-| Linux (64 bits) | [DropQuest-1.9.20-linux-x86_64.AppImage](https://github.com/manoimp/DropQuest/releases/download/v1.9.20/DropQuest-1.9.20-linux-x86_64.AppImage) |
-| Mac com chip Apple (M1 ou mais novo) | [DropQuest-1.9.20-mac-arm64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.20/DropQuest-1.9.20-mac-arm64.zip) |
-| Mac com processador Intel | [DropQuest-1.9.20-mac-x64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.20/DropQuest-1.9.20-mac-x64.zip) |
+| Linux (64 bits) | [DropQuest-1.9.19-linux-x86_64.AppImage](https://github.com/manoimp/DropQuest/releases/download/v1.9.19/DropQuest-1.9.19-linux-x86_64.AppImage) |
+| Mac com chip Apple (M1 ou mais novo) | [DropQuest-1.9.21-mac-arm64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.21/DropQuest-1.9.21-mac-arm64.zip) |
+| Mac com processador Intel | [DropQuest-1.9.21-mac-x64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.21/DropQuest-1.9.21-mac-x64.zip) |
 
 Ainda estão em teste e podem apresentar bugs.
 
@@ -29,7 +29,7 @@ Ainda estão em teste e podem apresentar bugs.
 
 ### Como instalar no Windows
 
-1. Baixe o **[DropQuest-Setup-1.9.20.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.20/DropQuest-Setup-1.9.20.exe)**, a versão mais nova.
+1. Baixe o **[DropQuest-Setup-1.9.21.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.21/DropQuest-Setup-1.9.21.exe)**, a versão mais nova.
 2. Abra o arquivo baixado. Se o Windows mostrar **"O Windows protegeu o computador"**, clique em **Mais informações → Executar assim mesmo** (aparece porque o app é novo e não tem assinatura paga).
 3. Escolha a pasta (ou deixe a sugerida) e siga o instalador até o fim. O DropQuest abre sozinho com a tela de abertura do Impstudio e depois fica na **bandeja do Windows**, perto do relógio.
 4. Na primeira vez, escolha **como você joga** (Iniciante, Intermediário ou Avançado). O app acha sozinho o log do Path of Exile 2 na Steam; se não achar, aponte o arquivo `Client.txt` em **Ajustes**. Depois, o botão **Fazer Tour pelo Aplicativo** mostra cada tela, e o menu **Guias** explica botão por botão.
@@ -127,7 +127,8 @@ A casa das suas builds, com um cartão para cada classe: colorida se você tem b
 - **Builds para Iniciar:** vídeos recomendados para começar a liga.
 - **Minhas Builds:** crie do zero, já na classe escolhida, ou importe um PoB do poe.ninja, um link do PoB ou um código do DropQuest. Dali você edita, salva, leva para o HUD e gera o código ou o link para dividir.
 - **Builds de HUD:** escolha o que aparece no jogo: a janela das gemas de cada ato e o quadradinho da árvore de passivas, com zoom.
-- **Builds Favoritas:** os links das builds que você gosta, por classe. A biblioteca **Builds da Comunidade** vem em breve.
+- **Builds Favoritas:** os links das builds que você gosta, por classe. 
+- **Builds da Comunidade:** veja e copie as builds de outros jogadores, sem login. Para publicar as suas, dar estrela ou denunciar, entre com o Discord.
 
 ![Drop Lab, Minhas Builds](docs/telas/04-drop-lab.jpg)
 
@@ -211,14 +212,14 @@ O DropQuest ocupa a mesma proporção da tela em **1080p, 2K, 4K e ultrawide**: 
 
 | Sistema | Arquivo na página de Releases | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.9.20.exe` | **Versão principal** (Beta), completa |
-| Linux (64 bits) | `DropQuest-1.9.20-linux-x86_64.AppImage` | ⚠️ **Versão de teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.9.20-mac-arm64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.9.20-mac-x64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.9.21.exe` | **Versão principal** (Beta), completa |
+| Linux (64 bits) | `DropQuest-1.9.19-linux-x86_64.AppImage` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.9.21-mac-arm64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.9.21-mac-x64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
 
 ### Windows
 
-1. Baixe o **[DropQuest-Setup-1.9.20.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.20/DropQuest-Setup-1.9.20.exe)**.
+1. Baixe o **[DropQuest-Setup-1.9.21.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.21/DropQuest-Setup-1.9.21.exe)**.
 2. Rode o instalador. O Windows pode mostrar "O Windows protegeu o computador" porque o app é novo e não tem assinatura paga: clique em **Mais informações → Executar assim mesmo**.
 3. O DropQuest abre com a tela de abertura do Impstudio e fica na bandeja do Windows, perto do relógio. Ele acha sozinho o log do jogo na Steam (ou escolha o `Client.txt` em **Ajustes**).
 4. Jogue em **janela** ou **tela cheia sem bordas**, para o HUD aparecer por cima do jogo.
@@ -272,7 +273,7 @@ O DropQuest é um **overlay**: um programa que roda **separado do jogo**, mostra
 | Uso não comercial da propriedade da GGG; não imitar o visual oficial | App **gratuito**, com visual próprio do Impstudio. |
 | Aviso obrigatório | *This product isn't affiliated with or endorsed by Grinding Gear Games in any way.* (também no app, em Ajustes) |
 
-O app não coleta dados de ninguém; só baixa as páginas públicas das fontes abaixo quando você atualiza os dados. Viu algo que parece fora das regras? Abra uma *Issue* aqui no GitHub.
+O app não coleta dados de quem só usa as telas dele. A única exceção é opcional: para **compartilhar builds com a comunidade** (publicar, dar estrela ou denunciar), você entra com o Discord, e o servidor do DropQuest guarda a sua identificação, o nome e a foto do Discord, as builds que você publicou, as estrelas e as denúncias. Ele nunca recebe a senha, o e-mail, as mensagens ou a lista de servidores. Ver e copiar builds não precisa de login. Para apagar tudo, use **Minhas publicações → Apagar minha conta**; se a conta tiver sido bloqueada, fica só a identificação, para o bloqueio continuar valendo. Viu algo que parece fora das regras? Abra uma *Issue* aqui no GitHub.
 
 ## Créditos e fontes
 
