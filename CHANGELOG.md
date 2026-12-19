@@ -2,6 +2,14 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.26
+
+- **Muito mais leve:** o motor de cálculo do Drop Builder guardava a sobra de cada conta e passava de 800 MB. Agora limpa depois de cada uma, devolve a memória ao Windows segundos depois de parar e sai de vez quando fica sem uso, voltando sozinho com a build aberta.
+- **HUD e barra do jogo só com o jogo aberto:** fora do jogo eles não ocupam mais memória. Com o DropQuest escondido, ele quase não trabalha.
+- **Ajustes organizado:** menu do lado com seis grupos (Geral, Jogo e dados, Dentro do jogo, Teclas e controle, Price Check e vendas, Backup e sobre) e um ícone para cada item.
+- **Conquerors of Wraeclast aparecia vazio no Crafting:** acontecia com quem já tinha usado o Atualizar Banco de Dados. Corrigido.
+- **Atualizar Banco de Dados faz a varredura completa:** traz as moedas novas com o grupo, o ícone e em que item cada uma entra. O banco baixado e os dados do app se completam, então nada que existe num falta no outro. Moeda de um tipo novo aparece em Especial.
+
 ## 1.9.25
 
 - **A corrida da campanha não zera mais ao fechar o app:** ela volta pausada de onde parou, e o ▶ continua. Assim o total também vale para quem joga a campanha em vários dias.
