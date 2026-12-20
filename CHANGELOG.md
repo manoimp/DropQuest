@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.32
+
+- **Apoie o DropQuest:** depois de meia hora de uso no dia, um aviso pequeno aparece uma vez no canto de baixo do jogo, com o link do APOIA.se. É só fechar, ou ele some sozinho em 20 segundos. O DropQuest continua gratuito.
+
 ## 1.9.31
 
 - **Softcore, SSF ou Hardcore nas builds:** escolha como você joga ao criar, importar ou editar uma build, e ela ganha a tag com o escudo da liga. SSF e Hardcore podem ir juntos. Dá para filtrar em Minhas Builds e nas Builds da Comunidade.
