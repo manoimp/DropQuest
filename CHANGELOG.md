@@ -2,6 +2,14 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.30
+
+- **Ícones nas listas do Crafting:** tipo de item, base e únicos aparecem com o ícone do tamanho das orbes, em colunas e com busca.
+- **Todos os prefixos e sufixos no Crafting:** a lista mostra tudo o que a base aceita, separado por origem: orbes, essências, Emoções Líquidas, ligas, Abismo, Conquerors, Árvore da Gênese e runas. Afixo que pede nível maior não some mais: clique nele e o item sobe de nível.
+- **Armadura, evasão, escudo e híbridos em linhas separadas:** antes ficavam juntos numa linha só.
+- **Orbes funcionando em Grand Visage, Grand Manchettes e Grand Cuisses**, e o Grasping Mail aceita os afixos de anel.
+- **Colar item com "Corrupted Blood":** às vezes a linha era lida como item corrompido. Corrigido.
+
 ## 1.9.29
 
 - **Comparar com ALT em Achar upgrades:** com o mouse em cima de um item à venda, segure ALT e ele aparece ao lado da peça que você usa, com dano, velocidade e defesas, a diferença de cada afixo e o que muda na sua build.
