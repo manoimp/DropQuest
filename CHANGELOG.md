@@ -2,6 +2,13 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.31
+
+- **Softcore, SSF ou Hardcore nas builds:** escolha como você joga ao criar, importar ou editar uma build, e ela ganha a tag com o escudo da liga. SSF e Hardcore podem ir juntos. Dá para filtrar em Minhas Builds e nas Builds da Comunidade.
+- **A liga entra sozinha pelo poe.ninja:** em Atualizar com o poe.ninja, cole o link do seu personagem. Se a liga estiver no link, a tag muda sem você marcar nada.
+- **Janelas do Drop Builder:** com a página rolada, elas abriam cortadas. Corrigido.
+- **Nova build logo ao abrir o app:** o formulário podia sumir sozinho nos primeiros segundos. Corrigido.
+
 ## 1.9.30
 
 - **Ícones nas listas do Crafting:** tipo de item, base e únicos aparecem com o ícone do tamanho das orbes, em colunas e com busca.
