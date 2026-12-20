@@ -114,6 +114,7 @@ Conteúdo do site sob CC BY-NC-SA 3.0, salvo indicação em contrário.
 ### Outras artes
 
 - **Centro da árvore** (`assets/arvore-jogo/centro/`, gerado por `scripts/gerar-centro-arvore.py`): a moldura oficial do círculo vem do **poe2-skilltree-export** da Grinding Gear Games; os medalhões dos bônus de campanha usam os ícones dos itens de missão do jogo (via **RePoE**), repintados em osso e dourado, e cinco desenhos próprios.
+- **Emblemas das classes** (`assets/arvore-jogo/emblemas/`): os símbolos oficiais das 12 classes de Path of Exile 2 (© Grinding Gear Games), da página do jogo em pathofexile2.com, usados no Drop Lab.
 - **Ícones dos jogos** (`assets/jogos/`): ícones oficiais de Path of Exile 2 (© Grinding Gear Games) e Diablo IV (© Blizzard Entertainment), obtidos da Steam e usados só para identificar o jogo no menu.
 - **FilterBlade** (`assets/filtro/filterblade-logo.png`): o ícone do site é do FilterBlade, usado só para apresentar o site com crédito.
 - **Lumerius** (`assets/filtro/fundo-lumerius.webp`): arte oficial de Path of Exile 2 (© Grinding Gear Games), enviada pelo Mano Imp, usada desfocada no fundo da aba Filtro de itens.

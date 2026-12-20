@@ -2,6 +2,14 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.28
+
+- **Linux de volta:** a 1.9.27 saiu só para Windows e Mac, porque o motor de cálculo novo do Drop Builder (Path of Building 0.27.0) não abria no Linux. Corrigido, com os mesmos números do Windows. Para Windows e Mac nada muda.
+
+## 1.9.27
+
+- **Emblema de cada classe no Drop Lab:** o símbolo oficial aparece embaixo do personagem em Minhas Builds, Builds da Comunidade, Favoritas e Builds de HUD. Acende em dourado nas classes em que você tem build e ao passar o mouse.
+
 ## 1.9.26
 
 - **Muito mais leve:** o motor de cálculo do Drop Builder guardava a sobra de cada conta e passava de 800 MB. Agora limpa depois de cada uma, devolve a memória ao Windows segundos depois de parar e sai de vez quando fica sem uso, voltando sozinho com a build aberta.
