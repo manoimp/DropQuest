@@ -2,6 +2,11 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.29
+
+- **Comparar com ALT em Achar upgrades:** com o mouse em cima de um item à venda, segure ALT e ele aparece ao lado da peça que você usa, com dano, velocidade e defesas, a diferença de cada afixo e o que muda na sua build.
+- **Runas dentro do cartão:** em itens com várias runas, o texto saía para fora do cartão em Achar upgrades. Corrigido.
+
 ## 1.9.28
 
 - **Linux de volta:** a 1.9.27 saiu só para Windows e Mac, porque o motor de cálculo novo do Drop Builder (Path of Building 0.27.0) não abria no Linux. Corrigido, com os mesmos números do Windows. Para Windows e Mac nada muda.
