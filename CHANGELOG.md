@@ -2,6 +2,11 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.38
+
+- **Regex das Waystones com os implícitos:** dá para pedir um mínimo de Chance de Drop de Pedra-guia, Raridade de Itens, Tamanho do Grupo de Monstros, Monstros Mágicos e Monstros Raros. O regex só acende as Waystones com o número igual ou maior.
+- **Ícone da habilidade da arma:** a linha "Concede a Habilidade" mostra o ícone da habilidade no Crafting, no Drop Builder e no Price Check.
+
 ## 1.9.37
 
 - **Weapon Set 3:** o Crafting e o Drop Builder ganharam o Swap III, para mecânicas como a da Manifold Master. A arma do conjunto 3 entra na conta do PoB, e cada habilidade pode ser marcada em I, II, III ou em todos.
