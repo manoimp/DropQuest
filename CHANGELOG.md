@@ -2,6 +2,12 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.36
+
+- **Salvar tudo no Ato pelo Drop Builder:** ao abrir o Crafting pela bigorna de um slot, agora também dá para salvar de uma vez tudo o que estiver equipado no boneco, além de usar só naquele slot.
+- **Alterar e tirar o item no próprio slot:** com o mouse em cima de um slot com item, a bigorna pequena abre o item no Crafting para alterar e o ✕ tira o item.
+- **Item mágico com a base no meio do nome:** itens como "Viscountess' Death Mail" não eram reconhecidos em alguns casos. Agora o app acha a base também com o nome em português.
+
 ## 1.9.35
 
 - **Ctrl+D sem o personagem andar:** o jogo lê o teclado direto e via o D apertado. Agora, no instante do atalho, o DropQuest avisa o jogo que o D foi solto, e o personagem nem sai do lugar. Vale também para o Ctrl+Shift+D.
