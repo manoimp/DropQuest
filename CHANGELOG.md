@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.35
+
+- **Ctrl+D sem o personagem andar:** o jogo lê o teclado direto e via o D apertado. Agora, no instante do atalho, o DropQuest avisa o jogo que o D foi solto, e o personagem nem sai do lugar. Vale também para o Ctrl+Shift+D.
+
 ## 1.9.34
 
 - **Ctrl+D sem o personagem andar, agora de verdade:** a correção da 1.9.33 não bastava. O DropQuest soltava o Ctrl sozinho ao copiar o item, mesmo com o seu dedo nele, e aí o D chegava ao jogo. Agora o Ctrl que você segura fica como está, como nos outros apps de price check.
