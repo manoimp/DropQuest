@@ -2,6 +2,13 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.40
+
+- **Passivas de escolha liberadas:** no Atlas e nas árvores das mecânicas (47 passivas, como Balance of Power, The Chosen Path e as Masteries), pegar a passiva abre as opções do jogo; a escolhida aparece no caminho e dá para trocar. Nas ascendências, 21 passivas de escolha (Path Seeker, Traditions of Combat, Implanted Gems, Formative Years…) abrem a lista e a opção entra na conta do PoB.
+- **Achar upgrades:** afixos escolhidos da lista do trade agora são conferidos com o valor certo em cada anúncio, cada arma da lista mostra o DPS total, e o Personalizado ganhou o filtro de DPS da arma (total, físico e elemental, com "Sem elemental").
+- **Waystones:** "Abrir no trade" leva os mínimos dos implícitos, a busca escolhe a liga e cada set-up pode ser marcado para uma estratégia (Farm geral, Ritual, Abismo…).
+- **Árvore de passivas:** build com passiva que saiu da árvore não quebra mais a aba.
+
 ## 1.9.39
 
 - **Qualidade acima de 20:** a Essência da Fenda (+20% à qualidade máxima) agora deixa o amuleto e o anel chegarem a 40 de qualidade no Crafting. Amuleto e anel colados do jogo também trazem a qualidade e o tipo do catalisador.
