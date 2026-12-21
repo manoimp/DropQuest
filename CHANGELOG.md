@@ -2,6 +2,11 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.41
+
+- **Weapon Set 3 na árvore de passivas:** com a Master at Arms, a árvore ganha o Weapon Set 3 em azul (o 1 é vermelho e o 2 é verde). As passivas pegas nele contam nos pontos do conjunto 3 e entram na conta do PoB, e o código importado do PoB traz essas passivas.
+- **Selo das habilidades:** o III aparece no clique só para a Master at Arms (ou build que já use o III).
+
 ## 1.9.40
 
 - **Passivas de escolha liberadas:** no Atlas e nas árvores das mecânicas (47 passivas, como Balance of Power, The Chosen Path e as Masteries), pegar a passiva abre as opções do jogo; a escolhida aparece no caminho e dá para trocar. Nas ascendências, 21 passivas de escolha (Path Seeker, Traditions of Combat, Implanted Gems, Formative Years…) abrem a lista e a opção entra na conta do PoB.
