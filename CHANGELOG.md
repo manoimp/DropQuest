@@ -2,6 +2,12 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.37
+
+- **Weapon Set 3:** o Crafting e o Drop Builder ganharam o Swap III, para mecânicas como a da Manifold Master. A arma do conjunto 3 entra na conta do PoB, e cada habilidade pode ser marcada em I, II, III ou em todos.
+- **Habilidade da arma:** a arma criada no Crafting agora traz a habilidade da base, como Spear Throw da lança, Parry da espada e do escudo e Mana Drain da varinha. Na aba Gemas, "Habilidades das armas" mostra cada uma com o botão Ativar, que cria a linha dela no Weapon Set certo para pôr os suportes.
+- **Comparar arma com ALT:** no Achar upgrades, o comparativo de arma mostra os seis campos do trade: Damage per second, Physical DPS, Elemental DPS, Damage, chance de crítico e ataques por segundo.
+
 ## 1.9.36
 
 - **Salvar tudo no Ato pelo Drop Builder:** ao abrir o Crafting pela bigorna de um slot, agora também dá para salvar de uma vez tudo o que estiver equipado no boneco, além de usar só naquele slot.
