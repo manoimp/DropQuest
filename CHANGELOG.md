@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.33
+
+- **Ctrl+D não faz mais o personagem andar:** quem joga com movimento no WASD via o personagem andar para a direita ao checar um item, porque o D do atalho chegava ao jogo. Agora o DropQuest espera você soltar o D antes de copiar o item e avisa o jogo que a tecla foi solta. Vale também para o Comparar item (Ctrl+Shift+D) e para atalhos trocados por você.
+
 ## 1.9.32
 
 - **Apoie o DropQuest:** depois de meia hora de uso no dia, um aviso pequeno aparece uma vez no canto de baixo do jogo, com o link do APOIA.se. É só fechar, ou ele some sozinho em 20 segundos. O DropQuest continua gratuito.
