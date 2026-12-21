@@ -2,6 +2,12 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.42
+
+- **Força das passivas (como o "Show Node Power" do PoB):** na árvore de passivas, ligue a barrinha e o PoB mede cada passiva que você ainda não pegou. A árvore fica pintada (vermelho ataque, azul defesa) e o relatório lista as melhores, com o ganho do caminho inteiro e por ponto. Clique numa linha para ver o caminho.
+- **Achar upgrades:** a busca usa o conjunto de arma da peça escolhida (antes, com o Swap II ativo, as armas do Swap I não achavam nada); a base escolhida é a que o PoB testa; "Sem elemental" não deixa passar arma com dano elemental; o seletor de base mostra o ícone de cada base e não esconde mais a sua; a skill dos amuletos da Breach aparece com o ícone; o escolhido do DPS elemental ganhou borda.
+- **Parceiros:** MelkorGames nos Streamers parceiros.
+
 ## 1.9.41
 
 - **Weapon Set 3 na árvore de passivas:** com a Master at Arms, a árvore ganha o Weapon Set 3 em azul (o 1 é vermelho e o 2 é verde). As passivas pegas nele contam nos pontos do conjunto 3 e entram na conta do PoB, e o código importado do PoB traz essas passivas.
