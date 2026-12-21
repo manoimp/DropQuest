@@ -2,6 +2,14 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.39
+
+- **Qualidade acima de 20:** a Essência da Fenda (+20% à qualidade máxima) agora deixa o amuleto e o anel chegarem a 40 de qualidade no Crafting. Amuleto e anel colados do jogo também trazem a qualidade e o tipo do catalisador.
+- **Catalisador várias vezes:** catalisadores e currency de qualidade ganharam ×5, ×10 e Até o máximo, seguindo as regras do jogo. O Desfazer volta tudo de uma vez.
+- **Poço das Almas fixo:** saiu da lista de currencies e virou uma ferramenta embaixo do item, acesa em verde quando há afixo do Abismo oculto.
+- **Achar upgrades, base para comparar:** escolha qualquer base do tipo, a mesma da sua peça ou uma base específica.
+- **Achar upgrades, todos os afixos do trade:** no Personalizado, digitando, aparecem todos os afixos do trade com o tipo exato (Pseudo, Explícito, Implícito, Profano, Fraturado, Runa…).
+
 ## 1.9.38
 
 - **Regex das Waystones com os implícitos:** dá para pedir um mínimo de Chance de Drop de Pedra-guia, Raridade de Itens, Tamanho do Grupo de Monstros, Monstros Mágicos e Monstros Raros. O regex só acende as Waystones com o número igual ou maior.
