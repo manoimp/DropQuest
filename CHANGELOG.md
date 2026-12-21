@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.43
+
+- **Runas no soquete:** salvar um item do Crafting na build não perde mais runas. Com runas iguais (ex.: 3 Perfect Iron Rune), a build ficava com 1 só e a conta usava o efeito de 1; agora vão as 3, com o efeito somado. Item que já perdeu runas: salve de novo pelo Crafting.
+
 ## 1.9.42
 
 - **Força das passivas (como o "Show Node Power" do PoB):** na árvore de passivas, ligue a barrinha e o PoB mede cada passiva que você ainda não pegou. A árvore fica pintada (vermelho ataque, azul defesa) e o relatório lista as melhores, com o ganho do caminho inteiro e por ponto. Clique numa linha para ver o caminho.
