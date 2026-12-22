@@ -2,6 +2,13 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.47
+
+- **Menu novo, em Dark e White:** todas as telas do jogo agora ficam numa barra só, sempre à vista, com o foguinho do Jarvimp ao lado do nome. A chave Dark | White troca a cor na hora, e a escolha fica guardada.
+- **Barra dentro do jogo:** recolhida, fica só o foguinho ao lado do minimapa. Clique nele e a barra abre para a esquerda; uns segundos depois que o mouse sai, ela se recolhe sozinha (dá para desligar em Ajustes → Dentro do jogo). Ela segue o Dark ou White do app.
+- **Ícone novo:** o DropQuest agora tem o Jarvimp, na mesma identidade dos outros programas do Impstudio.
+- **Tour pelo Aplicativo:** o botão fica na tela Guias.
+
 ## 1.9.46
 
 - **Jarvimp novo:** ele ganhou um visual pintado à mão, em 3D, com mais expressões. Na lanterna ele cochila em cubinhos; quando você chama, os cubinhos se soltam e viram fogo, e aí ele fala, pensa e comemora. Vale na barra de baixo, em Meu próximo passo, no Meu farm, na abertura do app e nas fotos dos guias.

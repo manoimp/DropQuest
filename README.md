@@ -10,7 +10,7 @@
 
 ## ⬇️ Baixar para Windows
 
-### 👉 [**Baixar DropQuest-Setup-1.9.46.exe**](https://github.com/manoimp/DropQuest/releases/download/v1.9.46/DropQuest-Setup-1.9.46.exe)
+### 👉 [**Baixar DropQuest-Setup-1.9.47.exe**](https://github.com/manoimp/DropQuest/releases/download/v1.9.47/DropQuest-Setup-1.9.47.exe)
 
 **Usa Windows 10 ou 11? É só esse arquivo.** Clicou, baixou, abriu. Não precisa de mais nenhum outro da lista.
 
@@ -19,9 +19,9 @@
 
 | Sistema | Arquivo |
 |---|---|
-| Linux (64 bits) | [DropQuest-1.9.46-linux-x86_64.AppImage](https://github.com/manoimp/DropQuest/releases/download/v1.9.46/DropQuest-1.9.46-linux-x86_64.AppImage) |
-| Mac com chip Apple (M1 ou mais novo) | [DropQuest-1.9.46-mac-arm64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.46/DropQuest-1.9.46-mac-arm64.zip) |
-| Mac com processador Intel | [DropQuest-1.9.46-mac-x64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.46/DropQuest-1.9.46-mac-x64.zip) |
+| Linux (64 bits) | [DropQuest-1.9.47-linux-x86_64.AppImage](https://github.com/manoimp/DropQuest/releases/download/v1.9.47/DropQuest-1.9.47-linux-x86_64.AppImage) |
+| Mac com chip Apple (M1 ou mais novo) | [DropQuest-1.9.47-mac-arm64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.47/DropQuest-1.9.47-mac-arm64.zip) |
+| Mac com processador Intel | [DropQuest-1.9.47-mac-x64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.47/DropQuest-1.9.47-mac-x64.zip) |
 
 Ainda estão em teste e podem apresentar bugs.
 
@@ -29,10 +29,10 @@ Ainda estão em teste e podem apresentar bugs.
 
 ### Como instalar no Windows
 
-1. Baixe o **[DropQuest-Setup-1.9.46.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.46/DropQuest-Setup-1.9.46.exe)**, a versão mais nova.
+1. Baixe o **[DropQuest-Setup-1.9.47.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.47/DropQuest-Setup-1.9.47.exe)**, a versão mais nova.
 2. Abra o arquivo baixado. Se o Windows mostrar **"O Windows protegeu o computador"**, clique em **Mais informações → Executar assim mesmo** (aparece porque o app é novo e não tem assinatura paga).
 3. Escolha a pasta (ou deixe a sugerida) e siga o instalador até o fim. O DropQuest abre sozinho com a tela de abertura do Impstudio e depois fica na **bandeja do Windows**, perto do relógio.
-4. Na primeira vez, escolha **como você joga** (Iniciante, Intermediário ou Avançado). O app acha sozinho o log do Path of Exile 2 na Steam; se não achar, aponte o arquivo `Client.txt` em **Ajustes**. Depois, o botão **Fazer Tour pelo Aplicativo** mostra cada tela, e o menu **Guias** explica botão por botão.
+4. Na primeira vez, escolha **como você joga** (Iniciante, Intermediário ou Avançado). O app acha sozinho o log do Path of Exile 2 na Steam; se não achar, aponte o arquivo `Client.txt` em **Ajustes**. Depois, o menu **Guias** explica botão por botão, e nele o botão **Fazer Tour pelo Aplicativo** mostra cada tela.
 5. Jogue em **janela** ou **tela cheia sem bordas** para o HUD aparecer por cima do jogo.
 
 **Atualizar:** quando sair uma versão nova, o botão **Atualizar** (na barra de baixo) acende. É só clicar: o app baixa, instala e abre de novo, sem perder builds, notas e progresso.
@@ -85,6 +85,13 @@ O ciclo do farm numa tela só: o **Top 5** do mercado com "Farmar esta", a **est
 
 ## Um tour pelas telas
 
+### Menu em Dark ou White
+
+![O menu em White](docs/telas/25-menu-white.jpg)
+
+- **Todas as telas à vista:** o menu fica numa barra só, com o foguinho do Jarvimp ao lado do nome.
+- **Dark ou White:** uma chave no próprio menu troca a cor do app e da barra dentro do jogo. A escolha fica guardada.
+
 ### Campanha e HUD
 
 ![Campanha](docs/telas/01-campanha.jpg)
@@ -97,7 +104,7 @@ O ciclo do farm numa tela só: o **Top 5** do mercado com "Farmar esta", a **est
 | ![HUD com a campanha](docs/telas/02-hud-campanha.jpg) | ![HUD com a build](docs/telas/03-hud-build.jpg) |
 
 - **HUD por cima do jogo:** o passo da campanha ou as gemas da build, com PIN, opacidade, tamanho e posição do seu jeito. Só aparece com o jogo na frente.
-- **Barra no jogo:** a barrinha do DropQuest abre as telas do app sem sair do jogo.
+- **Barra no jogo:** a barrinha do DropQuest abre as telas do app sem sair do jogo. Recolhida, fica só o foguinho ao lado do minimapa.
 - **Segure ESC** para abrir o painel por cima do jogo; um toque rápido continua indo para o jogo.
 
 <sub>Imagens ilustrativas: o HUD do app aplicado sobre uma cena do jogo.</sub>
@@ -213,14 +220,14 @@ O DropQuest ocupa a mesma proporção da tela em **1080p, 2K, 4K e ultrawide**: 
 
 | Sistema | Arquivo na página de Releases | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.9.46.exe` | **Versão principal** (Beta), completa |
-| Linux (64 bits) | `DropQuest-1.9.46-linux-x86_64.AppImage` | ⚠️ **Versão de teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.9.46-mac-arm64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.9.46-mac-x64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.9.47.exe` | **Versão principal** (Beta), completa |
+| Linux (64 bits) | `DropQuest-1.9.47-linux-x86_64.AppImage` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.9.47-mac-arm64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.9.47-mac-x64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
 
 ### Windows
 
-1. Baixe o **[DropQuest-Setup-1.9.46.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.46/DropQuest-Setup-1.9.46.exe)**.
+1. Baixe o **[DropQuest-Setup-1.9.47.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.47/DropQuest-Setup-1.9.47.exe)**.
 2. Rode o instalador. O Windows pode mostrar "O Windows protegeu o computador" porque o app é novo e não tem assinatura paga: clique em **Mais informações → Executar assim mesmo**.
 3. O DropQuest abre com a tela de abertura do Impstudio e fica na bandeja do Windows, perto do relógio. Ele acha sozinho o log do jogo na Steam (ou escolha o `Client.txt` em **Ajustes**).
 4. Jogue em **janela** ou **tela cheia sem bordas**, para o HUD aparecer por cima do jogo.
