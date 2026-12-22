@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.45
+
+- **Força das passivas:** novas medidas Dano de veneno, Dano de sangramento e Dano de ignição (o "Dano contínuo direto" do PoB não inclui veneno, então builds de veneno como Viper Strike ficavam sem resultado). Quando nenhuma passiva melhora a medida, o aviso sugere outra.
+
 ## 1.9.44
 
 - **Patuás e frascos únicos:** as listas de patuá e de frasco (Equipamento e Crafting) agora têm os únicos do jogo, como Arakaali's Gift, The Black Cat, Olroth's Resolve e Lavianga's Spirits, com o ícone e os efeitos de cada um. Na build, entram como item Único.
