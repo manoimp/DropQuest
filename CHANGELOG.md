@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.46
+
+- **Jarvimp novo:** ele ganhou um visual pintado à mão, em 3D, com mais expressões. Na lanterna ele cochila em cubinhos; quando você chama, os cubinhos se soltam e viram fogo, e aí ele fala, pensa e comemora. Vale na barra de baixo, em Meu próximo passo, no Meu farm, na abertura do app e nas fotos dos guias.
+
 ## 1.9.45
 
 - **Força das passivas:** novas medidas Dano de veneno, Dano de sangramento e Dano de ignição (o "Dano contínuo direto" do PoB não inclui veneno, então builds de veneno como Viper Strike ficavam sem resultado). Quando nenhuma passiva melhora a medida, o aviso sugere outra.
