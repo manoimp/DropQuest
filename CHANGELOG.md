@@ -2,6 +2,14 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.50
+
+- **Menus destravados na Expedição:** depois de entrar nela, as outras abas do Drop Atlas não respondiam. Agora dá para ir e voltar à vontade.
+- **Clique que nunca se perde:** quando a tela se atualizava bem na hora do clique, nada acontecia. Corrigido em todas as telas da janela principal.
+- **Expedição com o ícone da moeda:** os preços mostram a orbe ao lado do valor.
+- **Economia:** a lista de categorias rola sozinha, a última já não fica escondida, e trocar de categoria volta para o começo.
+- **Crafting e Guias:** os painéis laterais cabem inteiros na tela.
+
 ## 1.9.49
 
 - **Expedição (novo, no Drop Atlas):** diga quantos espaços a sua pedra tem e quais runas já vieram gravadas, e o app mostra o que dá para gravar, do mais caro para o mais barato, com o preço da sua liga. Tem também:
