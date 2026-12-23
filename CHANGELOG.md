@@ -2,6 +2,16 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.49
+
+- **Expedição (novo, no Drop Atlas):** diga quantos espaços a sua pedra tem e quais runas já vieram gravadas, e o app mostra o que dá para gravar, do mais caro para o mais barato, com o preço da sua liga. Tem também:
+  - **Aprender:** Iniciante, Intermediário e Avançado, com pedras de verdade e o passo a passo.
+  - **Ilhas e boatos:** marque os boatos da área, veja que ilhas existem ali e copie o resumo para a nota do jogo.
+  - **Sagas:** o que cada uma garante e quanto vale agora.
+- **Templo de Atziri, com a chave:** a Câmara de Acesso Real, que destranca os Aposentos de Atziri, agora entra na montagem e nas receitas prontas. A Atziri mostra um cadeado até a chave e o caminho estarem ligados.
+- **Templo de Atziri, ligações mais claras:** um quadradinho verde marca a emenda de cada par de salas ligadas.
+- **Importar mais simples:** nas passivas do Atlas, nas Pedras-guia e no Templo, é só colar e clicar em Importar.
+
 ## 1.9.48
 
 - **Templo de Atziri (novo, no Drop Atlas):** o app monta um templo pronto para Iniciante, Intermediário ou Avançado, mostra peça por peça e explica por que as salas se melhoram. Na montagem manual, as casas onde cada sala cabe ficam em verde. Dá para salvar, copiar o código e importar links de outro editor de templo.

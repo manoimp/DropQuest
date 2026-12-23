@@ -10,7 +10,7 @@
 
 ## ⬇️ Baixar para Windows
 
-### 👉 [**Baixar DropQuest-Setup-1.9.48.exe**](https://github.com/manoimp/DropQuest/releases/download/v1.9.48/DropQuest-Setup-1.9.48.exe)
+### 👉 [**Baixar DropQuest-Setup-1.9.49.exe**](https://github.com/manoimp/DropQuest/releases/download/v1.9.49/DropQuest-Setup-1.9.49.exe)
 
 **Usa Windows 10 ou 11? É só esse arquivo.** Clicou, baixou, abriu. Não precisa de mais nenhum outro da lista.
 
@@ -19,9 +19,9 @@
 
 | Sistema | Arquivo |
 |---|---|
-| Linux (64 bits) | [DropQuest-1.9.48-linux-x86_64.AppImage](https://github.com/manoimp/DropQuest/releases/download/v1.9.48/DropQuest-1.9.48-linux-x86_64.AppImage) |
-| Mac com chip Apple (M1 ou mais novo) | [DropQuest-1.9.48-mac-arm64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.48/DropQuest-1.9.48-mac-arm64.zip) |
-| Mac com processador Intel | [DropQuest-1.9.48-mac-x64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.48/DropQuest-1.9.48-mac-x64.zip) |
+| Linux (64 bits) | [DropQuest-1.9.49-linux-x86_64.AppImage](https://github.com/manoimp/DropQuest/releases/download/v1.9.49/DropQuest-1.9.49-linux-x86_64.AppImage) |
+| Mac com chip Apple (M1 ou mais novo) | [DropQuest-1.9.49-mac-arm64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.49/DropQuest-1.9.49-mac-arm64.zip) |
+| Mac com processador Intel | [DropQuest-1.9.49-mac-x64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.49/DropQuest-1.9.49-mac-x64.zip) |
 
 Ainda estão em teste e podem apresentar bugs.
 
@@ -29,7 +29,7 @@ Ainda estão em teste e podem apresentar bugs.
 
 ### Como instalar no Windows
 
-1. Baixe o **[DropQuest-Setup-1.9.48.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.48/DropQuest-Setup-1.9.48.exe)**, a versão mais nova.
+1. Baixe o **[DropQuest-Setup-1.9.49.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.49/DropQuest-Setup-1.9.49.exe)**, a versão mais nova.
 2. Abra o arquivo baixado. Se o Windows mostrar **"O Windows protegeu o computador"**, clique em **Mais informações → Executar assim mesmo** (aparece porque o app é novo e não tem assinatura paga).
 3. Escolha a pasta (ou deixe a sugerida) e siga o instalador até o fim. O DropQuest abre sozinho com a tela de abertura do Impstudio e depois fica na **bandeja do Windows**, perto do relógio.
 4. Na primeira vez, escolha **como você joga** (Iniciante, Intermediário ou Avançado). O app acha sozinho o log do Path of Exile 2 na Steam; se não achar, aponte o arquivo `Client.txt` em **Ajustes**. Depois, o menu **Guias** explica botão por botão, e nele o botão **Fazer Tour pelo Aplicativo** mostra cada tela.
@@ -115,7 +115,7 @@ O ciclo do farm numa tela só: o **Top 5** do mercado com "Farmar esta", a **est
 
 ![Drop Builder](docs/telas/06-drop-builder.jpg)
 
-O planejador com o **motor de cálculo do Path of Building PoE2** rodando dentro do app: DPS, vida, defesas, resistências e o maior golpe que você aguenta. Aceita código do PoB, link do pobb.in, poe.ninja, Maxroll ou Pastebin, e gera um código DropQuest para compartilhar.
+O planejador com o **motor de cálculo do Path of Building PoE2** rodando dentro do app: DPS, vida, defesas, resistências e o maior golpe que você aguenta. Aceita código do PoB, link do pobb.in, poe.ninja ou Pastebin, e gera um código DropQuest para compartilhar.
 
 | Equipamentos por fase | Gemas por fase |
 |---|---|
@@ -175,14 +175,23 @@ Os preços do câmbio do Path of Exile 2, atualizados de hora em hora: moedas, f
 
 ![Drop Atlas](docs/telas/09-drop-atlas.jpg)
 
-- **Estratégias de Atlas:** monte a sua clicando nas passivas ou cole o link do planner do Maxroll, com o caminho de evolução passo a passo e as árvores de Ritual, Abismo, Fenda, Expedição, Delírio e Incursion na mesma tela.
+- **Estratégias de Atlas:** monte a sua clicando nas passivas ou importe uma pronta, com o caminho de evolução passo a passo e as árvores de Ritual, Abismo, Fenda, Expedição, Delírio e Incursion na mesma tela.
 - **Mestres do Atlas** com as habilidades de cada um, e a **Genesis Tree** com salvar, importar e exportar por código.
+
+#### Expedição
+
+![Receitas de runas da Expedição](docs/telas/28-expedicao.jpg)
+
+- **Receitas de runas com preço:** diga como está a pedra e veja o que vale mais a pena gravar nela, na sua liga.
+- **Aprender** em três níveis, com pedras de verdade, e **Ilhas e boatos** para saber que ilhas existem na área.
+- **Sagas:** o que cada uma garante e quanto vale agora.
 
 #### Templo de Atziri
 
 ![Templo de Atziri](docs/telas/26-templo.jpg)
 
 - **Receitas prontas** para Iniciante, Intermediário e Avançado: o app monta o templo peça por peça e explica por que funciona.
+- **A chave da Atziri:** coloque a Câmara de Acesso Real e leve o caminho até ela para destrancar a porta. Um quadradinho verde marca cada ligação entre salas.
 - **Montagem manual** com as regras do jogo: as casas onde cada sala cabe ficam em verde. Dá para salvar, copiar o código e importar links de outro editor.
 - **Pedras-guia e Tábuas:** o que procurar ao rolar, com variantes para cada fase do farm e o **regex** pronto para a busca do jogo.
 - **Tempo por mapa** contado pelo log, com as médias da sessão.
@@ -229,14 +238,14 @@ O DropQuest ocupa a mesma proporção da tela em **1080p, 2K, 4K e ultrawide**: 
 
 | Sistema | Arquivo na página de Releases | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.9.48.exe` | **Versão principal** (Beta), completa |
-| Linux (64 bits) | `DropQuest-1.9.48-linux-x86_64.AppImage` | ⚠️ **Versão de teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.9.48-mac-arm64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.9.48-mac-x64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.9.49.exe` | **Versão principal** (Beta), completa |
+| Linux (64 bits) | `DropQuest-1.9.49-linux-x86_64.AppImage` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.9.49-mac-arm64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.9.49-mac-x64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
 
 ### Windows
 
-1. Baixe o **[DropQuest-Setup-1.9.48.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.48/DropQuest-Setup-1.9.48.exe)**.
+1. Baixe o **[DropQuest-Setup-1.9.49.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.49/DropQuest-Setup-1.9.49.exe)**.
 2. Rode o instalador. O Windows pode mostrar "O Windows protegeu o computador" porque o app é novo e não tem assinatura paga: clique em **Mais informações → Executar assim mesmo**.
 3. O DropQuest abre com a tela de abertura do Impstudio e fica na bandeja do Windows, perto do relógio. Ele acha sozinho o log do jogo na Steam (ou escolha o `Client.txt` em **Ajustes**).
 4. Jogue em **janela** ou **tela cheia sem bordas**, para o HUD aparecer por cima do jogo.
@@ -312,6 +321,7 @@ O DropQuest foi **desenvolvido pelo Mano Imp no Impstudio**, usando referências
 - **[RePoE](https://github.com/repoe-fork/repoe-fork)**, **[ExileData](https://data.exiledata.dev)**, **[Path of Exile 2 Wiki](https://www.poe2wiki.net)** e **[vaal.tools](https://vaal.tools)**: dados abertos do jogo, o Atlas, a Genesis Tree e as novidades de cada patch.
 
 **Serviços e importações**
+- **[poe.gnejs.app](https://poe.gnejs.app/poe2/expedition/sagas)**: as páginas de Expedição que inspiraram a tela da Expedição. O código e o desenho do DropQuest são próprios.
 - **[Atziri Temple Planner](https://tetriszocker.github.io/atziri-temple-editor/)**, do Tetriszocker: o planejador que inspirou o Templo de Atziri. O código, o gerador e o desenho do DropQuest são próprios.
 - **[Maxroll](https://maxroll.gg)** e **[Mobalytics](https://mobalytics.gg)**: planners de Atlas, Waystones e Tábuas e arquivos de build que o app importa.
 - **pobb.in**, **pob.codes** e **Pastebin**: links de código do Path of Building.

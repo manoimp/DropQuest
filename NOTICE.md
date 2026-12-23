@@ -123,6 +123,7 @@ Conteúdo do site sob CC BY-NC-SA 3.0, salvo indicação em contrário.
 
 - **Ícones das abas do Drop Atlas** (`assets/abas/`): arte oficial de Path of Exile 2 (© Grinding Gear Games), obtida pelo poe2db.
 - **Templo de Atziri** (`assets/templo/`): ícones das salas, do Medalhão e de Atziri, arte oficial de Path of Exile 2 (© Grinding Gear Games), obtidos pelo poe2db, de onde vêm também os nomes e os números das salas. O planejador foi inspirado no **Atziri Temple Planner**, do [Tetriszocker](https://tetriszocker.github.io/atziri-temple-editor/); o código, o gerador e o desenho do DropQuest são próprios.
+- **Expedição** (`src/expedicao-dados.js`, `assets/expedicao/`): receitas de runas, nomes, boatos das ilhas e ícones das runas e das sagas, dados e arte oficiais de Path of Exile 2 (© Grinding Gear Games), obtidos pelo poe2db. Os preços são os da Economia do app (poe.ninja). A tela foi inspirada nas páginas de Expedição de [poe.gnejs.app](https://poe.gnejs.app/poe2/expedition/sagas), de onde vêm notas da comunidade sobre as ilhas e as sagas; o código e o desenho do DropQuest são próprios.
 
 ### Fontes tipográficas
 
