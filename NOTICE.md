@@ -117,9 +117,12 @@ Conteúdo do site sob CC BY-NC-SA 3.0, salvo indicação em contrário.
 - **Emblemas das classes** (`assets/arvore-jogo/emblemas/`): os símbolos oficiais das 12 classes de Path of Exile 2 (© Grinding Gear Games), da página do jogo em pathofexile2.com, usados no Drop Lab.
 - **Ícones dos jogos** (`assets/jogos/`): ícones oficiais de Path of Exile 2 (© Grinding Gear Games) e Diablo IV (© Blizzard Entertainment), obtidos da Steam e usados só para identificar o jogo no menu.
 - **FilterBlade** (`assets/filtro/filterblade-logo.png`): o ícone do site é do FilterBlade, usado só para apresentar o site com crédito.
-- **Lumerius** (`assets/filtro/fundo-lumerius.webp`): arte oficial de Path of Exile 2 (© Grinding Gear Games), enviada pelo Mano Imp, usada desfocada no fundo da aba Filtro de itens.
+- **Lumerius** (`assets/filtro/fundo-lumerius.webp`): arte oficial de Path of Exile 2 (© Grinding Gear Games), enviada pelo Mano Imp, usada na entrada do Path of Exile 2 e, desfocada, no fundo da aba Filtro de itens. O logo do jogo na entrada (`assets/jogos/poe2-logo.webp`) também é © Grinding Gear Games.
 - **Jarvimp** (guia do app, uma lanterna com um espírito de chama): personagem original do DropQuest, desenhada em código (voxel).
 - **Símbolo de membros do canal Mano Imp** (`assets/simbolo-membros.png`): marca do canal Mano Imp, usada só na tela de introdução.
+
+- **Ícones das abas do Drop Atlas** (`assets/abas/`): arte oficial de Path of Exile 2 (© Grinding Gear Games), obtida pelo poe2db.
+- **Templo de Atziri** (`assets/templo/`): ícones das salas, do Medalhão e de Atziri, arte oficial de Path of Exile 2 (© Grinding Gear Games), obtidos pelo poe2db, de onde vêm também os nomes e os números das salas. O planejador foi inspirado no **Atziri Temple Planner**, do [Tetriszocker](https://tetriszocker.github.io/atziri-temple-editor/); o código, o gerador e o desenho do DropQuest são próprios.
 
 ### Fontes tipográficas
 

@@ -2,6 +2,16 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.48
+
+- **Templo de Atziri (novo, no Drop Atlas):** o app monta um templo pronto para Iniciante, Intermediário ou Avançado, mostra peça por peça e explica por que as salas se melhoram. Na montagem manual, as casas onde cada sala cabe ficam em verde. Dá para salvar, copiar o código e importar links de outro editor de templo.
+- **Entrada do Path of Exile 2:** ao abrir o app, a tela do jogo com o Lumerius; um clique abre o menu.
+- **Fundo mais confortável:** o preto virou um grafite suave, no app e na barra dentro do jogo.
+- **Regex de Pedra-guia:** agora com Ressurreições, Raridade de Monstros e Efetividade de Monstros, com os nomes atuais do jogo. Copiar, abrir no trade, exportar e salvar ficam numa barra presa no alto.
+- **Price Check para Cloud Gaming (em teste):** com o Modo nuvem ligado, o app lê o item pela imagem da tela, no seu próprio PC. Quem joga no próprio computador continua como antes.
+- **Ícones nas abas do Drop Atlas.**
+- **Correções:** a tela não pisca mais em vermelho ao trocar entre Dark e White, e os nomes do menu não tremem ao mudar de tela.
+
 ## 1.9.47
 
 - **Menu novo, em Dark e White:** todas as telas do jogo agora ficam numa barra só, sempre à vista, com o foguinho do Jarvimp ao lado do nome. A chave Dark | White troca a cor na hora, e a escolha fica guardada.
