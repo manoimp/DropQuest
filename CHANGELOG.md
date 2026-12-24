@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.55
+
+- **Encaixe vazio sem cartão trocado:** no Drop Builder e no Crafting, o mouse em cima de um encaixe vazio (Elmo, Luvas, Cinto e os outros) abria um cartão de "Anel". Agora o encaixe vazio não abre cartão nenhum.
+
 ## 1.9.54
 
 - **Passivas 100% em português:** as 47 opções das passivas de escolha das ascendências que ainda apareciam em inglês agora têm nome e texto em português.
