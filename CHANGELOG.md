@@ -2,6 +2,13 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.54
+
+- **Passivas 100% em português:** as 47 opções das passivas de escolha das ascendências que ainda apareciam em inglês agora têm nome e texto em português.
+- **O que a habilidade faz, na própria árvore:** o mouse em cima de uma passiva que dá habilidade mostra também o que ela faz, com números e qualidade.
+- **Wiki com mais 39 habilidades:** as que só as ascendências dão, como os Estalões do Cavaleiro e as Lições de Guerra do Mestre de Armas, agora têm página própria.
+- **Correção:** a dica da árvore de passivas não fica mais presa na tela ao mudar de aba.
+
 ## 1.9.53
 
 - **Tudo sobre o item só passando o mouse:** em qualquer tela da janela principal, o mouse em cima de um item, gema, moeda, essência, runa, presságio ou patuá abre um cartão com o que a Wiki do app sabe dele: o que faz, números, porcentagens, efeitos, qualidade e requisitos. Vale também para a orbe ao lado de um preço.
