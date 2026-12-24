@@ -2,6 +2,8 @@
 
 # DropQuest · um projeto Impstudio
 
+**Uso comercial não autorizado, email de parcerias: contatomanoimp@gmail.com**
+
 ### A lanterna que te guia pelos jogos. Nenhuma quest no escuro!
 
 **O companheiro gratuito para Path of Exile 2: campanha, builds, Atlas, crafting e economia num app só, do jeito certo para Iniciante, Intermediário e Avançado.**
@@ -362,4 +364,6 @@ O DropQuest é **obra do Mano Imp (Impstudio)** e é **gratuito para usar**. O c
 - **Só existe um lugar oficial:** esta página. O app mostra em *Ajustes → Sobre* se a sua cópia é a oficial.
 - **Versões antigas:** até a 1.9.2 o código foi publicado com licença aberta, e essas versões continuam com os termos delas.
 
-Quer usar alguma parte ou fazer uma parceria? Fale com o Mano Imp pelos canais oficiais. Os termos completos estão no [LICENSE](LICENSE) e os detalhes do visual em [IDENTIDADE-VISUAL.md](IDENTIDADE-VISUAL.md).
+**Uso comercial não autorizado, email de parcerias: contatomanoimp@gmail.com**
+
+Os termos completos estão no [LICENSE](LICENSE) e os detalhes do visual em [IDENTIDADE-VISUAL.md](IDENTIDADE-VISUAL.md).
