@@ -2,6 +2,12 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.51
+
+- **Estrela e Favoritar separados (Builds da Comunidade):** a estrela agora só curte a build. Para guardar, use o novo botão **Favoritar**, dentro da build ou no cartão da lista.
+- **Favoritar sem login:** as favoritas ficam guardadas no seu PC, em Builds Favoritas. Só a estrela pede o Discord.
+- **Nada se perde:** as builds em que você já tinha dado estrela entram sozinhas em Builds Favoritas quando você está conectado ao Discord.
+
 ## 1.9.50
 
 - **Menus destravados na Expedição:** depois de entrar nela, as outras abas do Drop Atlas não respondiam. Agora dá para ir e voltar à vontade.
