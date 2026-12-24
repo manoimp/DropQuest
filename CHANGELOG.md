@@ -2,6 +2,13 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.56
+
+- **Toda gema com cartão no mouse:** na janela de escolher gema do Drop Builder, 146 gemas não abriam o cartão. Agora todas abrem, com o que fazem e os números: golpes básicos das armas, habilidades de itens e suportes. Gema que não está na lista do jogo hoje aparece com um aviso.
+- **Wiki com mais habilidades:** os golpes básicos, como Golpe com Machado e Disparo com Arco, e mais habilidades que vêm de itens, como Aparar e Esmagar a Terra, ganharam página própria.
+- **Lista de gemas vazia:** quando o app renovava os dados com a aba Gemas aberta, a janela podia mostrar 0 gemas até você trocar de aba. Corrigido.
+- **Cartão trocado no Crafting:** o mouse no título Equipamento abria o cartão da passiva Vazio. Corrigido.
+
 ## 1.9.55
 
 - **Encaixe vazio sem cartão trocado:** no Drop Builder e no Crafting, o mouse em cima de um encaixe vazio (Elmo, Luvas, Cinto e os outros) abria um cartão de "Anel". Agora o encaixe vazio não abre cartão nenhum.
