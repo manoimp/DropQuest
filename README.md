@@ -10,7 +10,7 @@
 
 ## ⬇️ Baixar para Windows
 
-### 👉 [**Baixar DropQuest-Setup-1.9.51.exe**](https://github.com/manoimp/DropQuest/releases/download/v1.9.51/DropQuest-Setup-1.9.51.exe)
+### 👉 [**Baixar DropQuest-Setup-1.9.52.exe**](https://github.com/manoimp/DropQuest/releases/download/v1.9.52/DropQuest-Setup-1.9.52.exe)
 
 **Usa Windows 10 ou 11? É só esse arquivo.** Clicou, baixou, abriu. Não precisa de mais nenhum outro da lista.
 
@@ -19,9 +19,9 @@
 
 | Sistema | Arquivo |
 |---|---|
-| Linux (64 bits) | [DropQuest-1.9.51-linux-x86_64.AppImage](https://github.com/manoimp/DropQuest/releases/download/v1.9.51/DropQuest-1.9.51-linux-x86_64.AppImage) |
-| Mac com chip Apple (M1 ou mais novo) | [DropQuest-1.9.51-mac-arm64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.51/DropQuest-1.9.51-mac-arm64.zip) |
-| Mac com processador Intel | [DropQuest-1.9.51-mac-x64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.51/DropQuest-1.9.51-mac-x64.zip) |
+| Linux (64 bits) | [DropQuest-1.9.52-linux-x86_64.AppImage](https://github.com/manoimp/DropQuest/releases/download/v1.9.52/DropQuest-1.9.52-linux-x86_64.AppImage) |
+| Mac com chip Apple (M1 ou mais novo) | [DropQuest-1.9.52-mac-arm64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.52/DropQuest-1.9.52-mac-arm64.zip) |
+| Mac com processador Intel | [DropQuest-1.9.52-mac-x64.zip](https://github.com/manoimp/DropQuest/releases/download/v1.9.52/DropQuest-1.9.52-mac-x64.zip) |
 
 Ainda estão em teste e podem apresentar bugs.
 
@@ -29,7 +29,7 @@ Ainda estão em teste e podem apresentar bugs.
 
 ### Como instalar no Windows
 
-1. Baixe o **[DropQuest-Setup-1.9.51.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.51/DropQuest-Setup-1.9.51.exe)**, a versão mais nova.
+1. Baixe o **[DropQuest-Setup-1.9.52.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.52/DropQuest-Setup-1.9.52.exe)**, a versão mais nova.
 2. Abra o arquivo baixado. Se o Windows mostrar **"O Windows protegeu o computador"**, clique em **Mais informações → Executar assim mesmo** (aparece porque o app é novo e não tem assinatura paga).
 3. Escolha a pasta (ou deixe a sugerida) e siga o instalador até o fim. O DropQuest abre sozinho com a tela de abertura do Impstudio e depois fica na **bandeja do Windows**, perto do relógio.
 4. Na primeira vez, escolha **como você joga** (Iniciante, Intermediário ou Avançado). O app acha sozinho o log do Path of Exile 2 na Steam; se não achar, aponte o arquivo `Client.txt` em **Ajustes**. Depois, o menu **Guias** explica botão por botão, e nele o botão **Fazer Tour pelo Aplicativo** mostra cada tela.
@@ -228,7 +228,7 @@ Mais de 6.500 páginas de Path of Exile 2 dentro do app, em português e inglês
 
 ## Jogos a caminho
 
-**Diablo IV** e **No Rest for the Wicked** já têm lugar reservado no menu do app. Quando saírem, o botão **Atualizar** avisa.
+**No Rest for the Wicked** é o próximo jogo e já tem lugar reservado no menu do app. **Diablo IV** está em espera e vem depois. Quando saírem, o botão **Atualizar** avisa.
 
 ## Do tamanho certo em qualquer monitor
 
@@ -238,14 +238,14 @@ O DropQuest ocupa a mesma proporção da tela em **1080p, 2K, 4K e ultrawide**: 
 
 | Sistema | Arquivo na página de Releases | Situação |
 |---|---|---|
-| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.9.51.exe` | **Versão principal** (Beta), completa |
-| Linux (64 bits) | `DropQuest-1.9.51-linux-x86_64.AppImage` | ⚠️ **Versão de teste**: pode apresentar bugs |
-| Mac com chip Apple (M1 a M4) | `DropQuest-1.9.51-mac-arm64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
-| Mac com processador Intel | `DropQuest-1.9.51-mac-x64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| **Windows 10/11 (64 bits)** | `DropQuest-Setup-1.9.52.exe` | **Versão principal** (Beta), completa |
+| Linux (64 bits) | `DropQuest-1.9.52-linux-x86_64.AppImage` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| Mac com chip Apple (M1 a M4) | `DropQuest-1.9.52-mac-arm64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
+| Mac com processador Intel | `DropQuest-1.9.52-mac-x64.zip` | ⚠️ **Versão de teste**: pode apresentar bugs |
 
 ### Windows
 
-1. Baixe o **[DropQuest-Setup-1.9.51.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.51/DropQuest-Setup-1.9.51.exe)**.
+1. Baixe o **[DropQuest-Setup-1.9.52.exe](https://github.com/manoimp/DropQuest/releases/download/v1.9.52/DropQuest-Setup-1.9.52.exe)**.
 2. Rode o instalador. O Windows pode mostrar "O Windows protegeu o computador" porque o app é novo e não tem assinatura paga: clique em **Mais informações → Executar assim mesmo**.
 3. O DropQuest abre com a tela de abertura do Impstudio e fica na bandeja do Windows, perto do relógio. Ele acha sozinho o log do jogo na Steam (ou escolha o `Client.txt` em **Ajustes**).
 4. Jogue em **janela** ou **tela cheia sem bordas**, para o HUD aparecer por cima do jogo.

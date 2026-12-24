@@ -2,6 +2,13 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.52
+
+- **Banco de Dados atualizado vale na hora:** essências, ídolos, equipamentos, únicos e gemas que entram pelo Atualizar Banco de Dados agora aparecem no Crafting e nas outras telas sem reiniciar o app. Antes, o Crafting continuava com a lista antiga.
+- **Idioma por cima da tela de entrada:** na entrada do Path of Exile 2, a lista de idiomas abria escondida atrás da imagem. Agora ela aparece por cima.
+- **Clique fora da lista:** com a lista de idiomas aberta, clicar fora só fecha a lista, sem sair da tela de entrada.
+- **Próximo jogo:** o No Rest for the Wicked passa a ser o próximo a chegar ao DropQuest. O Diablo IV continua nos planos, em espera.
+
 ## 1.9.51
 
 - **Estrela e Favoritar separados (Builds da Comunidade):** a estrela agora só curte a build. Para guardar, use o novo botão **Favoritar**, dentro da build ou no cartão da lista.
