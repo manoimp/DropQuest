@@ -350,6 +350,16 @@ Os dados das fontes pertencem aos seus autores; o app só os lê e mostra, sempr
 
 *This product isn't affiliated with or endorsed by Grinding Gear Games in any way.*
 
+## Uso gratuito, uso comercial não autorizado
+
+- ✅ **O uso é gratuito**, inclusive em vídeos e lives.
+- 🚫 **Uso comercial não autorizado:** não pode vender, alugar, cobrar pelo acesso nem colocar o DropQuest em produto pago.
+- 🚫 É proibido usar o nome, os logos ou o Jarvimp em outro produto, ou pedir dinheiro em nome do projeto.
+- 🤝 **Parcerias e autorizações:** contatomanoimp@gmail.com
+- ❤️ **Quer apoiar?** É opcional, e o apoio mensal é pelo Apoia.se oficial do Impstudio: [apoia.se/manoimp](https://apoia.se/manoimp)
+
+As regras completas estão no [LICENSE](LICENSE). O código do projeto é fechado.
+
 ## Autoria e proteção
 
 O DropQuest é **obra do Mano Imp (Impstudio)** e é **gratuito para usar**. O código não é aberto, e esta página traz só o que você precisa: o **instalador**, as novidades e os créditos.
@@ -363,7 +373,5 @@ O DropQuest é **obra do Mano Imp (Impstudio)** e é **gratuito para usar**. O c
 - **O app é marcado.** Os arquivos levam marcas de autoria, visíveis e não visíveis, com uma **assinatura digital** que só o autor consegue criar. Se uma cópia aparecer por aí, dá para provar de onde ela saiu.
 - **Só existe um lugar oficial:** esta página. O app mostra em *Ajustes → Sobre* se a sua cópia é a oficial.
 - **Versões antigas:** até a 1.9.2 o código foi publicado com licença aberta, e essas versões continuam com os termos delas.
-
-**Uso comercial não autorizado, email de parcerias: contatomanoimp@gmail.com**
 
 Os termos completos estão no [LICENSE](LICENSE) e os detalhes do visual em [IDENTIDADE-VISUAL.md](IDENTIDADE-VISUAL.md).
