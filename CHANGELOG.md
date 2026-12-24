@@ -2,6 +2,12 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.53
+
+- **Tudo sobre o item só passando o mouse:** em qualquer tela da janela principal, o mouse em cima de um item, gema, moeda, essência, runa, presságio ou patuá abre um cartão com o que a Wiki do app sabe dele: o que faz, números, porcentagens, efeitos, qualidade e requisitos. Vale também para a orbe ao lado de um preço.
+- **Crafting mais completo:** o cartão das essências e runas agora mostra o efeito em cada tipo de item, não só no que está na bancada.
+- **Wiki mais completa:** patuás e frascos com efeito, duração e cargas; armas com a habilidade que elas dão; e o nível mínimo das orbes Maiores e Perfeitas.
+
 ## 1.9.52
 
 - **Banco de Dados atualizado vale na hora:** essências, ídolos, equipamentos, únicos e gemas que entram pelo Atualizar Banco de Dados agora aparecem no Crafting e nas outras telas sem reiniciar o app. Antes, o Crafting continuava com a lista antiga.
