@@ -2,6 +2,10 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.57
+
+- **Crafting não trava mais:** na aba Conquerors of Wraeclast, rolar a lista ou passar o mouse em cima de Reforjar podia congelar o app. Corrigido.
+
 ## 1.9.56
 
 - **Toda gema com cartão no mouse:** na janela de escolher gema do Drop Builder, 146 gemas não abriam o cartão. Agora todas abrem, com o que fazem e os números: golpes básicos das armas, habilidades de itens e suportes. Gema que não está na lista do jogo hoje aparece com um aviso.
