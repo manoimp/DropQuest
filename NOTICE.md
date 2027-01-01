@@ -18,6 +18,7 @@
 | **Electron** (https://www.electronjs.org) | A base do app: as janelas, o painel e o HUD | MIT |
 | **electron-updater** e **electron-builder** (https://www.electron.build) | O botão Atualizar e os instaladores de Windows, Linux e Mac | MIT |
 | **Path of Building Community PoE2** (https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), © David Gowor e colaboradores | O motor de cálculo do Drop Builder (DPS, vida, defesas, resistências). O app baixa o código do GitHub oficial na primeira vez que o Drop Builder é usado (e nas atualizações) e o roda sem alterações | MIT (texto em `data/LICENCA-PathOfBuilding.txt`) |
+| **Path of Building Community PoE2, suporte às Timeless Jewels** (commit 9d981c8) | A mudança oficial que faz o motor entender a Heroic Tragedy e a Undying Hate (src/builder/timeless-pob.json) e a tabela das joias, baixada do mesmo GitHub quando o jogador pede | MIT |
 | **LuaJIT** (lua51.dll) e **lua-utf8** | Rodam o código do Path of Building. No Windows vêm junto com ele; no Linux o app leva o LuaJIT compilado pela conda-forge (https://anaconda.org/conda-forge/luajit, licença em src/builder/linux), e converte na memória alguns trechos do código do Path of Building para a escrita que esse LuaJIT entende | MIT |
 | **vcruntime140.dll** (Visual C++ da Microsoft) | O LuaJIT do Windows precisa dele. Vem junto com o Path of Building e é baixado do mesmo repositório | Microsoft, arquivo redistribuível |
 | **koffi** (https://koffi.dev) | Carrega o LuaJIT do Path of Building e diz ao app qual programa está na frente | MIT |

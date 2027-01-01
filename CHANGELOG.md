@@ -2,6 +2,13 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.58
+
+- **Nova aba Timeless Jewel no Drop Builder:** cada Heroic Tragedy e cada Undying Hate tem um número, e é ele que decide em que as passivas em volta do encaixe se transformam. O app testa todos os números na sua build e mostra os melhores antes de você comprar.
+- **Do seu jeito:** busque por mais dano, mais sobrevivência, equilíbrio ou pelas passivas que você quer. O gráfico compara tudo com a sua build de hoje, e a árvore aparece já com as passivas transformadas.
+- **Já tem uma joia?** Digite o número dela e veja o que ela faz. Dá para pôr a joia na build ou abrir o trade oficial já com os números, na sua liga.
+- **Como ligar:** na primeira vez, clique em Baixar a tabela (16 MB). Ela vem do GitHub oficial do Path of Building e funciona já na versão 0.28.0. As linhas profanadas da Undying Hate ainda não entram na conta.
+
 ## 1.9.57
 
 - **Crafting não trava mais:** na aba Conquerors of Wraeclast, rolar a lista ou passar o mouse em cima de Reforjar podia congelar o app. Corrigido.
