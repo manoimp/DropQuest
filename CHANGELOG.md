@@ -2,6 +2,11 @@
 
 O DropQuest está em **Beta** até o lançamento oficial, o **DropQuest 2.0**. Aqui fica o que mudou em cada versão; as notas de cada Release mostram só a versão daquela Release.
 
+## 1.9.59
+
+- **Timeless Jewel no trade, agora a joia exata:** a lupa do Equipamento buscava a Heroic Tragedy e a Undying Hate só pelo nome e trazia milhares de joias. Agora ela busca o número e o conquistador da sua.
+- **Ver os 10 no trade funcionando:** com vários números, o trade podia recusar a busca. O app procura em partes, marca na lista o preço de cada joia à venda e abre a página só com elas. Se ninguém estiver vendendo, ele avisa.
+
 ## 1.9.58
 
 - **Nova aba Timeless Jewel no Drop Builder:** cada Heroic Tragedy e cada Undying Hate tem um número, e é ele que decide em que as passivas em volta do encaixe se transformam. O app testa todos os números na sua build e mostra os melhores antes de você comprar.
