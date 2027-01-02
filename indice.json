@@ -1,0 +1,54 @@
+{
+ "fonte": "poe.ninja (https://poe.ninja/poe2/economy)",
+ "gerado": "2027-01-02T16:04:40.201Z",
+ "ligas": [
+  {
+   "id": "Conquerors of Wraeclast",
+   "nome": "Conquerors of Wraeclast",
+   "arquivo": "liga-conquerors-of-wraeclast.json",
+   "historico": "hist-conquerors-of-wraeclast.json",
+   "itens": 1522,
+   "gerado": "2027-01-02T16:04:40.202Z"
+  },
+  {
+   "id": "HC Conquerors of Wraeclast",
+   "nome": "HC Conquerors of Wraeclast",
+   "arquivo": "liga-hc-conquerors-of-wraeclast.json",
+   "historico": "hist-hc-conquerors-of-wraeclast.json",
+   "itens": 1156,
+   "gerado": "2027-01-02T16:05:08.330Z"
+  },
+  {
+   "id": "Standard",
+   "nome": "Standard",
+   "arquivo": "liga-standard.json",
+   "historico": "hist-standard.json",
+   "itens": 69,
+   "gerado": "2027-01-02T16:05:36.837Z"
+  },
+  {
+   "id": "Hardcore",
+   "nome": "Hardcore",
+   "arquivo": "liga-hardcore.json",
+   "historico": "hist-hardcore.json",
+   "itens": 0,
+   "gerado": "2027-01-02T16:06:08.083Z"
+  },
+  {
+   "id": "Early Access",
+   "nome": "Early Access",
+   "arquivo": "liga-early-access.json",
+   "historico": "hist-early-access.json",
+   "itens": 296,
+   "gerado": "2027-01-02T16:06:39.311Z"
+  },
+  {
+   "id": "HC Early Access",
+   "nome": "HC Early Access",
+   "arquivo": "liga-hc-early-access.json",
+   "historico": "hist-hc-early-access.json",
+   "itens": 3,
+   "gerado": "2027-01-02T16:07:10.540Z"
+  }
+ ]
+}
